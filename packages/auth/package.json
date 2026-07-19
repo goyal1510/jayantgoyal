@@ -8,8 +8,11 @@
     "./cookies": "./src/cookies.ts",
     "./entry": "./src/entry.ts",
     "./logout": "./src/logout.ts",
+    "./password": "./src/password.ts",
     "./redirects": "./src/redirects.ts",
-    "./server": "./src/server.ts"
+    "./server": "./src/server.ts",
+    "./service-role": "./src/service-role.ts",
+    "./surface": "./src/surface.ts"
   },
   "scripts": {
     "build": "echo 'source package — nothing to compile'",
