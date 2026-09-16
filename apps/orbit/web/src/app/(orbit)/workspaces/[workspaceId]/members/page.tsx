@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { InvitePanel } from "@/features/home/invite-panel";
 import { MembersPanel } from "@/features/workspaces/members-panel";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { listWorkspaceBoards } from "@/server/queries/boards";
 import { listWorkspaceMembersDetailed } from "@/server/queries/lifecycle";
 import { listMyWorkspaces } from "@/server/queries/workspaces";
 
@@ -18,7 +19,10 @@ export default async function WorkspaceMembersPage({ params }: MembersPageProps)
   const workspace = workspaces.find((entry) => entry.id === workspaceId);
   if (!workspace) notFound();
 
-  const members = await listWorkspaceMembersDetailed(supabase, workspaceId);
+  const [members, boards] = await Promise.all([
+    listWorkspaceMembersDetailed(supabase, workspaceId),
+    listWorkspaceBoards(supabase, workspaceId),
+  ]);
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -36,7 +40,7 @@ export default async function WorkspaceMembersPage({ params }: MembersPageProps)
           Invitations (test separately)
         </summary>
         <div className="mt-3">
-          <InvitePanel workspaceId={workspaceId} />
+          <InvitePanel workspaceId={workspaceId} boards={boards} />
         </div>
       </details>
       <MembersPanel workspaceId={workspaceId} members={members} />
