@@ -166,7 +166,7 @@ export function buildPortfolioAiCatalog() {
         type: "text/markdown",
         url: `${SITE_URL}${AGENT_DISCOVERY_PATHS.authMd}`,
         representativeQueries: [
-          "does jayantgoyal.com require OAuth",
+          `does ${host} require OAuth`,
           "where do humans sign in",
         ],
       },
