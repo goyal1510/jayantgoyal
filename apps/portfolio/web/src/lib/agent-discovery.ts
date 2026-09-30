@@ -6,8 +6,7 @@ const SITE_URL = applicationOrigin(
   process.env.NEXT_PUBLIC_SITE_URL,
 );
 
-export const AUTH_ISSUER =
-  "https://orwfvyditlguqvxvztkw.supabase.co/auth/v1";
+const AUTH_ISSUER = "https://orwfvyditlguqvxvztkw.supabase.co/auth/v1";
 
 export const AGENT_DISCOVERY_PATHS = {
   apiCatalog: "/.well-known/api-catalog",
@@ -166,7 +165,7 @@ export function buildPortfolioAiCatalog() {
         type: "text/markdown",
         url: `${SITE_URL}${AGENT_DISCOVERY_PATHS.authMd}`,
         representativeQueries: [
-          "does jayantgoyal.com require OAuth",
+          `does ${host} require OAuth`,
           "where do humans sign in",
         ],
       },
