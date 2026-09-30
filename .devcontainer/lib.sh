@@ -17,10 +17,17 @@ ensure_runtime() {
     return 1
   fi
 
-  corepack enable pnpm
-  corepack prepare "pnpm@${REQUIRED_PNPM_VERSION}" --activate
-
   local pnpm_version
+  pnpm_version="$(pnpm --version 2>/dev/null || true)"
+  if [[ "${pnpm_version}" == "${REQUIRED_PNPM_VERSION}" ]]; then
+    return
+  fi
+
+  mkdir -p "${HOME}/.local/bin"
+  corepack prepare "pnpm@${REQUIRED_PNPM_VERSION}" --activate
+  corepack enable pnpm --install-directory "${HOME}/.local/bin"
+  export PATH="${HOME}/.local/bin:${PATH}"
+
   pnpm_version="$(pnpm --version)"
   if [[ "${pnpm_version}" != "${REQUIRED_PNPM_VERSION}" ]]; then
     printf 'pnpm %s is required; found %s.\n' \
