@@ -5,15 +5,15 @@ clients. The `.env.example` files remain the executable contract.
 
 ## Shared Supabase and Auth variables
 
-| Variable                         | Clients                        | Exposure      | Purpose and missing behavior                                                                                      |
-| -------------------------------- | ------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Variable                         | Clients                               | Exposure      | Purpose and missing behavior                                                                                      |
+| -------------------------------- | ------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`       | Portfolio, Studio, Admin, Auth, Orbit | public        | Supabase project origin. Required for canonical data/auth; product-specific public fallbacks are limited.         |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY`  | Portfolio, Studio, Admin, Auth, Orbit | public        | RLS-bound anonymous key. It is not a service-role secret.                                                         |
-| `SUPABASE_SERVICE_ROLE_KEY`      | Studio, Admin                  | secret/server | Elevated operations after independent authorization. Never used by Portfolio/Auth or client modules.              |
-| `NEXT_PUBLIC_AUTH_SESSION_MODE`  | Studio, Admin, Auth, Orbit     | public        | `platform`, `compatibility`, or `legacy`; defaults to shared `platform`.                                          |
-| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` | Studio, Admin, Auth, Orbit     | public        | Optional validated `.localhost`/`.test` shared development domain; production domain is code-owned.               |
-| `NEXT_PUBLIC_AUTH_URL`           | Studio, Admin, Orbit           | public        | Canonical/local Auth entry origin; strict resolution falls back to canonical production or recognized local Auth. |
-| `NEXT_PUBLIC_ORBIT_URL`          | Orbit, Auth                    | public        | Orbit links and allowed Auth return origin.                                                                       |
+| `SUPABASE_SERVICE_ROLE_KEY`      | Studio, Admin                         | secret/server | Elevated operations after independent authorization. Never used by Portfolio/Auth or client modules.              |
+| `NEXT_PUBLIC_AUTH_SESSION_MODE`  | Studio, Admin, Auth, Orbit            | public        | `platform`, `compatibility`, or `legacy`; defaults to shared `platform`.                                          |
+| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` | Studio, Admin, Auth, Orbit            | public        | Optional validated `.localhost`/`.test` shared development domain; production domain is code-owned.               |
+| `NEXT_PUBLIC_AUTH_URL`           | Studio, Admin, Orbit                  | public        | Canonical/local Auth entry origin; strict resolution falls back to canonical production or recognized local Auth. |
+| `NEXT_PUBLIC_ORBIT_URL`          | Orbit, Auth                           | public        | Orbit links and allowed Auth return origin.                                                                       |
 
 ## Application origin variables
 
@@ -95,6 +95,44 @@ has no `SUPABASE_SERVICE_ROLE_KEY`.
 The tooling never accepts a service-role key. LinkedIn and Supabase tokens are
 stored in separate ignored owner-only files so either provider can be renewed
 without coupling the credentials.
+
+## GitHub Codespaces secret names
+
+Codespaces uses one repository environment, but app servers still receive only
+their owned privileged variables. Browser-safe shared values keep their normal
+names. Privileged or app-specific account secrets use the names below and are
+mapped by `.devcontainer/dev-app.sh` only when the owning client starts.
+
+| Codespaces secret                               | Runtime variable                     | Owner             |
+| ----------------------------------------------- | ------------------------------------ | ----------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`                      | same                                 | All web clients   |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`                 | same                                 | All web clients   |
+| `CODESPACES_SUPABASE_SERVICE_ROLE_KEY`          | `SUPABASE_SERVICE_ROLE_KEY`          | Studio, Admin     |
+| `CODESPACES_APP_GITHUB_TOKEN`                   | `GITHUB_TOKEN`                       | Portfolio, Studio |
+| `CODESPACES_CONTACT_RATE_LIMIT_SECRET`          | `CONTACT_RATE_LIMIT_SECRET`          | Portfolio         |
+| `CODESPACES_GOOGLE_RESUME_DOCUMENT_ID`          | `GOOGLE_RESUME_DOCUMENT_ID`          | Portfolio         |
+| `CODESPACES_GOOGLE_SERVICE_ACCOUNT_EMAIL`       | `GOOGLE_SERVICE_ACCOUNT_EMAIL`       | Portfolio         |
+| `CODESPACES_GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | Portfolio         |
+| `CODESPACES_RESEND_API_KEY`                     | `RESEND_API_KEY`                     | Portfolio         |
+| `CODESPACES_RESEND_FROM_EMAIL`                  | `RESEND_FROM_EMAIL`                  | Portfolio         |
+| `CODESPACES_CLOUDFLARE_API_TOKEN`               | `CLOUDFLARE_API_TOKEN`               | Portfolio         |
+| `CODESPACES_CLOUDFLARE_ZONE_ID`                 | `CLOUDFLARE_ZONE_ID`                 | Portfolio         |
+| `CODESPACES_CLOUDFLARE_ACCOUNT_API_TOKEN`       | `CLOUDFLARE_ACCOUNT_API_TOKEN`       | Portfolio         |
+| `CODESPACES_CLOUDFLARE_ACCOUNT_ID`              | `CLOUDFLARE_ACCOUNT_ID`              | Portfolio         |
+| `CODESPACES_CLOUDFLARE_WEB_ANALYTICS_SITE_TAG`  | `CLOUDFLARE_WEB_ANALYTICS_SITE_TAG`  | Portfolio         |
+| `CODESPACES_WORDLE_SEED_SECRET`                 | `WORDLE_SEED_SECRET`                 | Studio            |
+| `CODESPACES_OPENWEATHER_API_KEY`                | `NEXT_PUBLIC_OPENWEATHER_API_KEY`    | Studio            |
+| `CODESPACES_VERCEL_TOKEN`                       | `VERCEL_TOKEN`                       | Admin             |
+| `CODESPACES_VERCEL_TEAM_ID`                     | `VERCEL_TEAM_ID`                     | Admin             |
+| `CODESPACES_VERCEL_PROJECT_ID_STUDIO`           | `VERCEL_PROJECT_ID_STUDIO`           | Admin             |
+| `CODESPACES_VERCEL_PROJECT_ID_ADMIN`            | `VERCEL_PROJECT_ID_ADMIN`            | Admin             |
+
+`TEST_USER_EMAIL`, `TEST_USER_PASSWORD`, and the three `LINKEDIN_*` operator
+variables keep their normal names because their dedicated tools consume them
+directly. The Codespaces-provided `GITHUB_TOKEN` is not replaced. Do not add
+the ephemeral `VERCEL_OIDC_TOKEN` to Codespaces. Codespaces secrets are
+available to the trusted repository terminal and lifecycle scripts, so only
+create a Codespace from trusted branches and pull requests.
 
 ## Rotation and incident rule
 

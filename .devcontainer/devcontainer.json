@@ -1,0 +1,126 @@
+{
+  "name": "jayantgoyal monorepo",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "containerEnv": {
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/refresh.sh",
+  "forwardPorts": [3000, 3001, 3002, 3003],
+  "portsAttributes": {
+    "3000": {
+      "label": "Portfolio",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    },
+    "3001": {
+      "label": "Studio",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    },
+    "3002": {
+      "label": "Admin",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    },
+    "3003": {
+      "label": "Auth",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss"
+      ]
+    }
+  },
+  "secrets": {
+    "NEXT_PUBLIC_SUPABASE_URL": {
+      "description": "Public Supabase project URL used by all current web clients."
+    },
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": {
+      "description": "Public RLS-bound Supabase anonymous key used by all current web clients."
+    },
+    "CODESPACES_SUPABASE_SERVICE_ROLE_KEY": {
+      "description": "Server-only Supabase service-role key mapped only into Studio or Admin."
+    },
+    "CODESPACES_APP_GITHUB_TOKEN": {
+      "description": "Provider token used by Portfolio and Studio GitHub data features; distinct from GitHub Codespaces GITHUB_TOKEN."
+    },
+    "CODESPACES_CONTACT_RATE_LIMIT_SECRET": {
+      "description": "Portfolio contact rate-limit secret."
+    },
+    "CODESPACES_GOOGLE_RESUME_DOCUMENT_ID": {
+      "description": "Portfolio Google Resume document identifier."
+    },
+    "CODESPACES_GOOGLE_SERVICE_ACCOUNT_EMAIL": {
+      "description": "Portfolio Google service-account email."
+    },
+    "CODESPACES_GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY": {
+      "description": "Portfolio Google service-account private key."
+    },
+    "CODESPACES_RESEND_API_KEY": {
+      "description": "Portfolio Resend API key."
+    },
+    "CODESPACES_RESEND_FROM_EMAIL": {
+      "description": "Portfolio Resend sender address."
+    },
+    "CODESPACES_CLOUDFLARE_API_TOKEN": {
+      "description": "Portfolio Cloudflare zone analytics token."
+    },
+    "CODESPACES_CLOUDFLARE_ZONE_ID": {
+      "description": "Portfolio Cloudflare zone identifier."
+    },
+    "CODESPACES_CLOUDFLARE_ACCOUNT_API_TOKEN": {
+      "description": "Portfolio Cloudflare account analytics token."
+    },
+    "CODESPACES_CLOUDFLARE_ACCOUNT_ID": {
+      "description": "Portfolio Cloudflare account identifier."
+    },
+    "CODESPACES_CLOUDFLARE_WEB_ANALYTICS_SITE_TAG": {
+      "description": "Portfolio Cloudflare Web Analytics site tag."
+    },
+    "CODESPACES_WORDLE_SEED_SECRET": {
+      "description": "Studio online Wordle seed secret."
+    },
+    "CODESPACES_OPENWEATHER_API_KEY": {
+      "description": "Studio browser-visible OpenWeather provider key."
+    },
+    "CODESPACES_VERCEL_TOKEN": {
+      "description": "Admin Vercel API token."
+    },
+    "CODESPACES_VERCEL_TEAM_ID": {
+      "description": "Admin Vercel team identifier."
+    },
+    "CODESPACES_VERCEL_PROJECT_ID_STUDIO": {
+      "description": "Admin allowlisted Studio Vercel project identifier."
+    },
+    "CODESPACES_VERCEL_PROJECT_ID_ADMIN": {
+      "description": "Admin allowlisted Admin Vercel project identifier."
+    },
+    "TEST_USER_EMAIL": {
+      "description": "Non-production test user email used by authenticated tests."
+    },
+    "TEST_USER_PASSWORD": {
+      "description": "Non-production test user password used by authenticated tests."
+    },
+    "LINKEDIN_CLIENT_ID": {
+      "description": "LinkedIn operator application client identifier."
+    },
+    "LINKEDIN_CLIENT_SECRET": {
+      "description": "LinkedIn operator application client secret."
+    },
+    "LINKEDIN_REDIRECT_URI": {
+      "description": "LinkedIn operator OAuth callback URL."
+    }
+  }
+}
