@@ -5,15 +5,15 @@ clients. The `.env.example` files remain the executable contract.
 
 ## Shared Supabase and Auth variables
 
-| Variable                         | Clients                               | Exposure      | Purpose and missing behavior                                                                                      |
-| -------------------------------- | ------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Variable                         | Clients                        | Exposure      | Purpose and missing behavior                                                                                      |
+| -------------------------------- | ------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`       | Portfolio, Studio, Admin, Auth, Orbit | public        | Supabase project origin. Required for canonical data/auth; product-specific public fallbacks are limited.         |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY`  | Portfolio, Studio, Admin, Auth, Orbit | public        | RLS-bound anonymous key. It is not a service-role secret.                                                         |
-| `SUPABASE_SERVICE_ROLE_KEY`      | Studio, Admin                         | secret/server | Elevated operations after independent authorization. Never used by Portfolio/Auth or client modules.              |
-| `NEXT_PUBLIC_AUTH_SESSION_MODE`  | Studio, Admin, Auth, Orbit            | public        | `platform`, `compatibility`, or `legacy`; defaults to shared `platform`.                                          |
-| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` | Studio, Admin, Auth, Orbit            | public        | Optional validated `.localhost`/`.test` shared development domain; production domain is code-owned.               |
-| `NEXT_PUBLIC_AUTH_URL`           | Studio, Admin, Orbit                  | public        | Canonical/local Auth entry origin; strict resolution falls back to canonical production or recognized local Auth. |
-| `NEXT_PUBLIC_ORBIT_URL`          | Orbit, Auth                           | public        | Orbit links and allowed Auth return origin.                                                                       |
+| `SUPABASE_SERVICE_ROLE_KEY`      | Studio, Admin                  | secret/server | Elevated operations after independent authorization. Never used by Portfolio/Auth or client modules.              |
+| `NEXT_PUBLIC_AUTH_SESSION_MODE`  | Studio, Admin, Auth, Orbit     | public        | `platform`, `compatibility`, or `legacy`; defaults to shared `platform`.                                          |
+| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` | Studio, Admin, Auth, Orbit     | public        | Optional validated `.localhost`/`.test` shared development domain; production domain is code-owned.               |
+| `NEXT_PUBLIC_AUTH_URL`           | Studio, Admin, Orbit           | public        | Canonical/local Auth entry origin; strict resolution falls back to canonical production or recognized local Auth. |
+| `NEXT_PUBLIC_ORBIT_URL`          | Orbit, Auth                    | public        | Orbit links and allowed Auth return origin.                                                                       |
 
 ## Application origin variables
 
@@ -95,23 +95,6 @@ has no `SUPABASE_SERVICE_ROLE_KEY`.
 The tooling never accepts a service-role key. LinkedIn and Supabase tokens are
 stored in separate ignored owner-only files so either provider can be renewed
 without coupling the credentials.
-
-## Database validation variables
-
-These values are optional and belong only to explicitly authorized remote
-database validation. They are not needed for setup, lint, type checking, unit
-tests, or builds.
-
-| Variable                         | Exposure      | Requirement/fallback                                                                                   |
-| -------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------ |
-| `DATABASE_TEST_SUPABASE_URL`     | test config   | Dedicated Supabase test origin; falls back to `NEXT_PUBLIC_SUPABASE_URL`.                              |
-| `DATABASE_TEST_ANON_KEY`         | public/test   | Dedicated test project's anonymous key; falls back to `NEXT_PUBLIC_SUPABASE_ANON_KEY`.                 |
-| `DATABASE_TEST_SERVICE_ROLE_KEY` | secret/server | Dedicated test project's service-role key; falls back to `SUPABASE_SERVICE_ROLE_KEY`.                  |
-| `SUPABASE_PROJECT_REF`           | test config   | Optional project reference for the read-only migration-history workflow when no local CLI link exists. |
-
-`pnpm test:db:linked` creates and removes hosted test identities and records.
-Possessing these variables is not authorization to run it. The Supabase CLI's
-own access token remains outside repository environment files.
 
 ## Rotation and incident rule
 
