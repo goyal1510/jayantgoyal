@@ -1,11 +1,6 @@
 {
   "name": "jayantgoyal monorepo",
-  "image": "mcr.microsoft.com/devcontainers/universal:2-linux",
-  "features": {
-    "ghcr.io/devcontainers/features/node:1": {
-      "version": "22"
-    }
-  },
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
   "hostRequirements": {
     "cpus": 2,
     "memory": "8gb",
@@ -127,6 +122,5 @@
     "LINKEDIN_REDIRECT_URI": {
       "description": "LinkedIn operator OAuth callback URL."
     }
-  },
-  "remoteUser": "codespace"
+  }
 }
