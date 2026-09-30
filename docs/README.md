@@ -93,6 +93,7 @@ or capabilities that do not exist.
 - [Code quality](engineering/code-quality.md)
 - [Testing and quality gates](engineering/testing.md)
 - [Documentation governance](engineering/documentation.md)
+- [Codex Cloud setup](engineering/codex-cloud.md)
 
 ## Operations
 
