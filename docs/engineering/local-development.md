@@ -26,6 +26,38 @@ Each `.env.example` is authoritative for that client. Do not give every client
 the union of all secrets. Turbo build hashing is likewise owned by each
 client's `turbo.json`.
 
+## GitHub Codespaces
+
+Create one Codespace for the repository from the `main` branch. The checked-in
+`.devcontainer/devcontainer.json` selects Node.js 22 and a minimum
+2-core/8-GB/32-GB machine. Setup installs pnpm 10.32.1, installs the frozen
+workspace graph, and generates Next.js route types. The resume/branch-change
+maintenance command repeats those idempotent operations from the cache; neither
+command runs a full build or test suite.
+
+```bash
+bash .devcontainer/setup.sh
+bash .devcontainer/refresh.sh
+```
+
+Codespaces development secrets are injected into terminal sessions at runtime,
+not image-build time. Do not materialize them in `.env.local`. The application
+wrappers derive exact private forwarded URLs from `CODESPACE_NAME` and
+`GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`, leave the cookie-domain override
+unset, and expose only the owning application's privileged variables to its
+Next.js process:
+
+```bash
+pnpm dev:codespaces:portfolio
+pnpm dev:codespaces:studio
+pnpm dev:codespaces:admin
+pnpm dev:codespaces:auth
+```
+
+Ports 3000-3003 are private by default and require the same GitHub account to
+open them. Stop the Codespace when it is idle; personal-account Codespaces have
+a monthly included quota, not unlimited lifetime compute.
+
 ## Run clients
 
 ```bash

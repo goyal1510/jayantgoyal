@@ -4,13 +4,18 @@ Run repository commands from the monorepo root unless a page says otherwise.
 
 ## Development and build
 
-| Command                                        | Purpose                              |
-| ---------------------------------------------- | ------------------------------------ |
-| `pnpm install`                                 | Install the frozen workspace graph   |
-| `pnpm dev`                                     | Run all client development tasks     |
-| `pnpm --filter @jayantgoyal/<product>-web dev` | Run one product web client           |
-| `pnpm build`                                   | Build every workspace                |
-| `pnpm format`                                  | Format TypeScript and Markdown files |
+| Command                                        | Purpose                                                          |
+| ---------------------------------------------- | ---------------------------------------------------------------- |
+| `pnpm install`                                 | Install the frozen workspace graph                               |
+| `pnpm dev`                                     | Run all client development tasks                                 |
+| `pnpm --filter @jayantgoyal/<product>-web dev` | Run one product web client                                       |
+| `pnpm dev:codespaces:<product>`                | Run one client with private forwarded origins and scoped secrets |
+| `pnpm build`                                   | Build every workspace                                            |
+| `pnpm format`                                  | Format TypeScript and Markdown files                             |
+
+`<product>` is `portfolio`, `studio`, `admin`, or `auth`. Codespaces setup and
+maintenance use `bash .devcontainer/setup.sh` and
+`bash .devcontainer/refresh.sh` respectively.
 
 ## Required quality
 
