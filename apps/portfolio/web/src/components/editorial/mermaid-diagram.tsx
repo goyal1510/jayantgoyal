@@ -58,6 +58,11 @@ export function MermaidDiagram({
   source: string;
   label?: string;
 }) {
+  const compactMarker = "%% compact-diagram %%";
+  const compact = source.startsWith(compactMarker);
+  const diagramSource = compact
+    ? source.slice(compactMarker.length).trimStart()
+    : source;
   const reactId = useId();
   const [state, setState] = useState<MermaidState>({ status: "loading" });
 
@@ -68,7 +73,7 @@ export function MermaidDiagram({
     async function renderDiagram() {
       try {
         const mermaid = await loadMermaid();
-        const rendered = await mermaid.render(diagramId, source);
+        const rendered = await mermaid.render(diagramId, diagramSource);
 
         if (active) {
           setState({ status: "ready", svg: rendered.svg });
@@ -90,7 +95,7 @@ export function MermaidDiagram({
     return () => {
       active = false;
     };
-  }, [reactId, source]);
+  }, [reactId, diagramSource]);
 
   if (state.status === "loading") {
     return (
@@ -110,7 +115,7 @@ export function MermaidDiagram({
 
   return (
     <div
-      className="editorial-prose__diagram"
+      className={`editorial-prose__diagram${compact ? " editorial-prose__diagram--compact" : ""}`}
       role="img"
       aria-label={label}
       dangerouslySetInnerHTML={{ __html: state.svg }}
