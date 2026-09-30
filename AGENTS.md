@@ -87,7 +87,8 @@ work.
   any schema, table, function, policy, publication, or bucket.
 - Check every Supabase error.
 - Never expose a service-role key to client code.
-- Portfolio and Auth must not use a service-role key.
+- Admin server-side operations may use a service-role key after live caller
+  capability authorization; Portfolio and Auth must not use one.
 - Treat `supabase/.temp` as machine-local and never commit it.
 - Inspect local/remote migration history before any remote apply.
 - Never edit an applied migration. Add a new reviewed migration.
