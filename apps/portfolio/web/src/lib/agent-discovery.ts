@@ -6,8 +6,7 @@ const SITE_URL = applicationOrigin(
   process.env.NEXT_PUBLIC_SITE_URL,
 );
 
-export const AUTH_ISSUER =
-  "https://orwfvyditlguqvxvztkw.supabase.co/auth/v1";
+const AUTH_ISSUER = "https://orwfvyditlguqvxvztkw.supabase.co/auth/v1";
 
 export const AGENT_DISCOVERY_PATHS = {
   apiCatalog: "/.well-known/api-catalog",
