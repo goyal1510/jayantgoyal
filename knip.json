@@ -11,6 +11,9 @@
         "scripts/linkedin/post.mjs"
       ]
     },
+    "apps/portfolio/web": {
+      "entry": ["next.config.test.ts"]
+    },
     "apps/studio/web": {
       "entry": ["next.config.test.ts"]
     }

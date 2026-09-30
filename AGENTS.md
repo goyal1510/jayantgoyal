@@ -71,64 +71,6 @@ application-local `@/*` alias for its `src/*` files.
 Portfolio deliberately owns its editorial component system and must not import
 the shared application shell or application-surface stylesheet.
 
-## Codex Cloud and repository workflow
-
-Use one repository environment. The workspace has one Node/pnpm dependency
-graph, and ordinary lint, type, and unit-test work does not require a database,
-queue, Docker daemon, or external provider.
-
-Run `bash scripts/codex-cloud/setup.sh` for a new environment. Run
-`bash scripts/codex-cloud/maintenance.sh` after a cached environment changes
-branches or receives a new lockfile. Both commands enforce Node 22+, activate
-pnpm 10.32.1, install from `pnpm-lock.yaml`, and refresh Next.js route types;
-they intentionally do not build or test the repository.
-
-Repository map:
-
-- `apps/<product>/web`: the four Next.js clients listed below.
-- `apps/portfolio/contracts`: Portfolio/Admin data and validation contracts.
-- `packages/foundation`: framework-neutral identity.
-- `packages/web`: shared web auth, brand, URL, SEO, UI, and styling contracts.
-- `packages/integrations`: external-provider adapters.
-- `packages/tooling`: shared lint and TypeScript configuration.
-- `supabase`: migrations, current schema snapshots, and local CLI configuration.
-- `scripts`: structural checks, database workflows, provider operations, and
-  repeatable Codex Cloud preparation.
-- `docs`: current-state architecture and operating guidance.
-
-Run one client with its package-specific command:
-
-```bash
-pnpm --filter @jayantgoyal/portfolio-web dev # port 3000
-pnpm --filter @jayantgoyal/studio-web dev    # port 3001
-pnpm --filter @jayantgoyal/admin-web dev     # port 3002
-pnpm --filter @jayantgoyal/auth-web dev      # port 3003
-```
-
-For a package-level change, run its `lint` and `check-types` scripts with
-`pnpm --filter <workspace> <script>`, then run the relevant Vitest project or
-the root `pnpm test`. Shared-package changes must also validate dependents. Use
-`pnpm turbo run lint check-types --filter='...<workspace>'` to include the
-changed workspace and its downstream consumers. Important consumer paths are:
-
-- `@jayantgoyal/portfolio-contracts` -> Portfolio and Admin.
-- `@jayantgoyal/github` -> Portfolio and Studio.
-- `@jayantgoyal/web-auth` and `@jayantgoyal/web-ui` -> Studio, Admin, and Auth.
-- `@jayantgoyal/web-brand`, `@jayantgoyal/web-urls`, and
-  `@jayantgoyal/web-seo` -> all importing clients and shared packages.
-- `@jayantgoyal/identity` -> its shared-package consumers and, transitively,
-  every web client.
-
-The common repository gates are `pnpm lint`, `pnpm check-types`, and
-`pnpm test`; use the structural checks in the Commands section when the change
-touches their contract. Do not substitute `pnpm build` for type checking.
-
-Cloud tasks must not create `.env.local` files from real credentials. Unit
-tests use mocks and safe inline values. Configure provider or linked-database
-credentials only for an explicitly authorized task, prefer network secrets for
-HTTPS-only provider credentials, and never run `pnpm test:db:linked` as a
-routine validation command.
-
 ## Supabase safety
 
 The canonical linked project is `jayantgoyal` (`orwfvyditlguqvxvztkw`). Read

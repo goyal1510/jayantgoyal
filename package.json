@@ -2,8 +2,6 @@
   "name": "jayantgoyal",
   "private": true,
   "scripts": {
-    "codex:setup": "bash scripts/codex-cloud/setup.sh",
-    "codex:maintenance": "bash scripts/codex-cloud/maintenance.sh",
     "analyze:portfolio": "ANALYZE=true pnpm --filter @jayantgoyal/portfolio-web exec next build --webpack",
     "analyze:portfolio:static": "ANALYZE=true ANALYZE_OPEN=false pnpm --filter @jayantgoyal/portfolio-web exec next build --webpack",
     "analyze:portfolio:turbopack": "pnpm --filter @jayantgoyal/portfolio-web exec next experimental-analyze",
