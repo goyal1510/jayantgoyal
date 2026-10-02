@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignoreDependencies": ["vercel"],
+  "ignoreDependencies": ["supabase", "vercel"],
   "ignoreUnresolved": ["^next$"],
   "workspaces": {
     ".": {
