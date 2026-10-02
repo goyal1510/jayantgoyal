@@ -105,7 +105,7 @@ export function HeroForm({ initialData }: HeroFormProps) {
               Public identity
             </p>
             <p className="mt-1 text-lg font-semibold">
-              {PERSON_BRAND.displayName}
+              {PERSON_BRAND.name}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               Fixed by the shared identity registry; it is not editable CMS
@@ -239,7 +239,7 @@ export function HeroForm({ initialData }: HeroFormProps) {
           <div className="space-y-2 rounded-lg border bg-muted/30 p-4">
             <Label>Derived Search & Social Title</Label>
             <p className="text-sm font-medium">
-              {PERSON_BRAND.displayName} |{" "}
+              {PERSON_BRAND.name} |{" "}
               {formData.role || "Software Engineer"}
             </p>
             <p className="text-xs text-muted-foreground">

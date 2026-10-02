@@ -42,7 +42,7 @@ export default async function AnalyticsPage({
   return (
     <main className={`editorial-page ${styles.page}`}>
       <EditorialSubpageHeader
-        brandLabel={shell.profile.displayName}
+        brandLabel={shell.profile.name}
         navigation={shell.navigation}
         contact={shell.sectionContent.contact}
       />

@@ -1,4 +1,3 @@
-import { PERSON_IDENTITY } from "./person";
 import { TECHNICAL_IDENTITY } from "./technical";
 
 const primaryDomain = TECHNICAL_IDENTITY.primaryDomain;
@@ -8,7 +7,7 @@ export const PRODUCT_IDENTITIES = {
   portfolio: {
     id: "portfolio",
     name: "Portfolio",
-    publicName: PERSON_IDENTITY.displayName,
+    publicName: "Portfolio",
     canonicalOrigin: `https://${primaryDomain}`,
     canonicalHosts: [primaryDomain, `www.${primaryDomain}`],
     developmentOrigin: "http://localhost:3000",
@@ -16,7 +15,7 @@ export const PRODUCT_IDENTITIES = {
   studio: {
     id: "studio",
     name: "Studio",
-    publicName: `Studio by ${PERSON_IDENTITY.displayName}`,
+    publicName: "Studio",
     canonicalOrigin: `https://studio.${primaryDomain}`,
     canonicalHosts: [`studio.${primaryDomain}`],
     developmentOrigin: "http://localhost:3001",
@@ -24,7 +23,7 @@ export const PRODUCT_IDENTITIES = {
   admin: {
     id: "admin",
     name: "Admin",
-    publicName: `Admin by ${PERSON_IDENTITY.displayName}`,
+    publicName: "Admin",
     canonicalOrigin: `https://admin.${primaryDomain}`,
     canonicalHosts: [`admin.${primaryDomain}`],
     developmentOrigin: "http://localhost:3002",
@@ -32,7 +31,7 @@ export const PRODUCT_IDENTITIES = {
   auth: {
     id: "auth",
     name: "Auth",
-    publicName: `Auth by ${PERSON_IDENTITY.displayName}`,
+    publicName: "Auth",
     canonicalOrigin: `https://auth.${primaryDomain}`,
     canonicalHosts: [`auth.${primaryDomain}`],
     developmentOrigin: "http://localhost:3003",

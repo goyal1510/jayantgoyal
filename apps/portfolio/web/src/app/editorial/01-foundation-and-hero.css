@@ -124,6 +124,11 @@ main footer[id] {
   white-space: nowrap;
 }
 
+.monogram--long-name {
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+}
+
 .site-header nav {
   display: flex;
   font-size: 0.78rem;

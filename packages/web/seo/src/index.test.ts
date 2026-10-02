@@ -21,15 +21,15 @@ describe("shared SEO helpers", () => {
       themeColor: "#ffffff",
     });
 
-    expect(metadata.applicationName).toBe("Studio by Jayant");
+    expect(metadata.applicationName).toBe("Studio");
     expect(metadata.authors).toEqual([
-      { name: "Jayant", url: "https://jayantgoyal.com" },
+      { name: "Jayant Goyal", url: "https://jayantgoyal.com" },
     ]);
-    expect(metadata.openGraph?.siteName).toBe("Studio by Jayant");
+    expect(metadata.openGraph?.siteName).toBe("Studio");
     expect(metadata.twitter?.images).toEqual([
       "https://studio.jayantgoyal.com/images/social/studio-preview.jpg?v=20260816",
     ]);
-    expect(manifest.name).toBe("Studio by Jayant");
+    expect(manifest.name).toBe("Studio");
     expect(manifest.short_name).toBe("Studio");
   });
 
@@ -47,9 +47,9 @@ describe("shared SEO helpers", () => {
     expect(metadata.alternates?.canonical).toBe(
       "https://studio.jayantgoyal.com/weather",
     );
-    expect(metadata.openGraph?.title).toBe("Weather | Studio");
-    expect(metadata.openGraph?.siteName).toBe("Studio by Jayant");
-    expect(metadata.twitter?.title).toBe("Weather | Studio");
+    expect(metadata.openGraph?.title).toBe("Weather | Jayant Goyal");
+    expect(metadata.openGraph?.siteName).toBe("Studio");
+    expect(metadata.twitter?.title).toBe("Weather | Jayant Goyal");
   });
 
   it("normalizes complete article metadata from the shared app contract", () => {
@@ -63,7 +63,7 @@ describe("shared SEO helpers", () => {
     });
 
     expect(metadata.description?.length).toBeLessThanOrEqual(160);
-    expect(metadata.openGraph?.siteName).toBe("Jayant");
+    expect(metadata.openGraph?.siteName).toBe("Portfolio");
     expect(metadata.openGraph).toMatchObject({ type: "article" });
   });
 
@@ -78,7 +78,7 @@ describe("shared SEO helpers", () => {
     });
 
     expect(metadata.description).toBe(
-      "The portfolio of Jayant, a software engineer shaping clear, dependable digital products from idea through delivery.",
+      "The portfolio of Jayant Goyal, a software engineer shaping clear, dependable digital products from idea through delivery.",
     );
     expect(metadata.openGraph?.description).toBe(metadata.description);
     expect(metadata.twitter?.description).toBe(metadata.description);

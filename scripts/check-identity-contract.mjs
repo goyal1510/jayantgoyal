@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 const canonicalRootName = "jayantgoyal";
 const canonicalScope = "@jayantgoyal/";
 const legacyScopes = [`@${"jayant"}/`, `@${"repo"}/`];
-const expandedPublicName = ["Jayant", "Goyal"].join(" ");
+const canonicalPersonName = ["Jayant", "Goyal"].join(" ");
 const canonicalDomain = "jayantgoyal.com";
 const identitySource = "packages/foundation/identity/src";
 const failures = [];
@@ -52,10 +52,6 @@ for (const file of files) {
     }
   }
   const isImmutableMigration = file.startsWith("supabase/migrations/");
-  if (!isImmutableMigration && source.includes(expandedPublicName)) {
-    failures.push(`${file}: never expand the public name to ${expandedPublicName}.`);
-  }
-
   const isRuntimeSource =
     /^(?:apps|packages)\/.+\.(?:ts|tsx|js|jsx|mjs|cjs)$/.test(file) &&
     !/\.(?:test|spec)\.[^.]+$/.test(file) &&
@@ -68,8 +64,8 @@ for (const file of files) {
   if (source.includes(canonicalDomain)) {
     failures.push(`${file}: consume canonical hosts from the foundation registry.`);
   }
-  if (/PERSON_(?:IDENTITY|BRAND)\.(?:fullName|givenName|monogram)/.test(source)) {
-    failures.push(`${file}: use displayName, officialName, or shortMark.`);
+  if (/PERSON_(?:IDENTITY|BRAND)\.(?:displayName|officialName|fullName|givenName|monogram)/.test(source)) {
+    failures.push(`${file}: use name or shortMark.`);
   }
 }
 
@@ -80,5 +76,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `Identity contract passed: Jayant is public, jg is the short mark, and ${canonicalRootName}/${canonicalScope} are technical identifiers.`,
+  `Identity contract passed: ${canonicalPersonName} is public, jg is the short mark, and ${canonicalRootName}/${canonicalScope} are technical identifiers.`,
 );

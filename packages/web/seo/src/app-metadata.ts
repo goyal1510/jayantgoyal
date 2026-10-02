@@ -54,9 +54,9 @@ export function buildAppRootMetadata({
     applicationName: brand.publicName,
     keywords,
     authors: [
-      { name: PERSON_BRAND.displayName, url: PERSON_BRAND.canonicalUrl },
+      { name: PERSON_BRAND.name, url: PERSON_BRAND.canonicalUrl },
     ],
-    creator: PERSON_BRAND.displayName,
+    creator: PERSON_BRAND.name,
     alternates: { canonical: resolvedCanonicalUrl },
     openGraph: {
       type,

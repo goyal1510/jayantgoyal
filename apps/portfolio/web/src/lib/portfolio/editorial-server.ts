@@ -147,8 +147,7 @@ function mapProfile(hero: HeroRow, contact: ContactRow): PortfolioProfile {
     )?.href ?? `https://github.com/${hero.github_username}`;
 
   return {
-    name: PERSON_BRAND.displayName,
-    displayName: PERSON_BRAND.displayName,
+    name: PERSON_BRAND.name,
     role: hero.role,
     headline: hero.headline,
     introduction: echoHeadlineInBody(hero.headline, hero.blurb),
@@ -158,7 +157,7 @@ function mapProfile(hero: HeroRow, contact: ContactRow): PortfolioProfile {
     resume: hero.resume_url,
     githubUsername: hero.github_username,
     github,
-    seoTitle: `${PERSON_BRAND.displayName} | ${hero.role}`,
+    seoTitle: `${PERSON_BRAND.name} | ${hero.role}`,
     seoDescription: hero.seo_description,
     location: contact.location,
     email: contact.email,
@@ -428,7 +427,7 @@ const loadPortfolioShellData = async () => {
   );
 
   return {
-    brandLabel: profile.displayName,
+    brandLabel: profile.name,
     navigation: mapNavigation(
       castData<NavigationRow[]>(navigationResult.data ?? []),
     ),

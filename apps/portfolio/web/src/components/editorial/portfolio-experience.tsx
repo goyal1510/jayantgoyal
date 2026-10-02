@@ -1,4 +1,5 @@
 import { getSectionLabel } from "@jayantgoyal/portfolio-contracts";
+import { PERSON_BRAND } from "@jayantgoyal/web-brand";
 import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import Link from "next/link";
 
@@ -202,8 +203,12 @@ export function PortfolioExperience({
 
       <header className="site-header">
         <div className="shell site-header__inner">
-          <a className="monogram" href="#top" aria-label="Back to top">
-            {profile.displayName}
+          <a
+            className={`monogram ${profile.name.length > 10 ? "monogram--long-name" : ""}`}
+            href="#top"
+            aria-label="Back to top"
+          >
+            {profile.name}
           </a>
           <PortfolioNavigation
             surface="home"
@@ -298,7 +303,7 @@ export function PortfolioExperience({
         <AboutPreview
           about={about}
           content={sectionContent.about}
-          workCta="About Jayant"
+          workCta={`About ${PERSON_BRAND.name}`}
         />
       ) : null}
       {sectionContent.contact.isVisible ? (

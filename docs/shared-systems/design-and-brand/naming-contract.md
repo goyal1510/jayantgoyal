@@ -40,12 +40,12 @@ They are not workspace package scopes.
 
 ## Product presentation
 
-| Product   | Public presentation                                   | Short application label |
-| --------- | ----------------------------------------------------- | ----------------------- |
-| Portfolio | `Jayant` or `Jayant Portfolio` where context requires | `Portfolio`             |
-| Studio    | `Studio by Jayant`                                    | `Studio`                |
-| Admin     | `Admin by Jayant`                                     | `Admin`                 |
-| Auth      | `Auth by Jayant`                                      | `Auth`                  |
+| Product   | Public presentation                                       | Short application label |
+| --------- | --------------------------------------------------------- | ----------------------- |
+| Portfolio | `Jayant Goyal` or `Jayant Goyal Portfolio` where needed | `Portfolio`             |
+| Studio    | `Studio \| Jayant Goyal`                                  | `Studio`                |
+| Admin     | `Admin \| Jayant Goyal`                                  | `Admin`                 |
+| Auth      | `Auth \| Jayant Goyal`                                   | `Auth`                  |
 
 The person name is not an account-system or workspace umbrella. Prefer “your
 account,” “connected applications,” or the explicit product names instead of

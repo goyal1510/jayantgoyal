@@ -28,7 +28,7 @@ export function AuthWelcomeShell({ children }: { children: ReactNode }) {
                 href={PERSON_BRAND.canonicalUrl}
                 className="group inline-flex items-center gap-2 font-serif text-xl tracking-[-0.03em]"
               >
-                {PERSON_BRAND.displayName}
+                {PERSON_BRAND.name}
                 <ArrowUpRight className="size-3.5 opacity-60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
               <span className="size-8" aria-hidden="true" />

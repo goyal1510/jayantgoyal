@@ -34,7 +34,7 @@ export default async function ContactPage({
   return (
     <main className="editorial-page">
       <EditorialSubpageHeader
-        brandLabel={portfolio.profile.displayName}
+        brandLabel={portfolio.profile.name}
         navigation={portfolio.navigation}
         contact={portfolio.sectionContent.contact}
       />

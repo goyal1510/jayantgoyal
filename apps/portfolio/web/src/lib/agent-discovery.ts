@@ -6,7 +6,7 @@ const SITE_URL = applicationOrigin(
   process.env.NEXT_PUBLIC_SITE_URL,
 );
 
-export const AUTH_ISSUER =
+const AUTH_ISSUER =
   "https://orwfvyditlguqvxvztkw.supabase.co/auth/v1";
 
 export const AGENT_DISCOVERY_PATHS = {
@@ -40,7 +40,7 @@ export function estimateMarkdownTokens(content: string) {
 export function buildPortfolioLlmsText() {
   const portfolio = APP_BRANDS.portfolio;
 
-  return `# ${PERSON_BRAND.displayName} Portfolio
+  return `# ${PERSON_BRAND.name} Portfolio
 
 > ${portfolio.description}
 
@@ -135,7 +135,7 @@ export function buildPortfolioAiCatalog() {
   return {
     specVersion: "1.0",
     host: {
-      displayName: `${PERSON_BRAND.displayName} Portfolio`,
+      displayName: `${PERSON_BRAND.name} Portfolio`,
       identifier: `did:web:${host}`,
     },
     entries: [
@@ -145,8 +145,8 @@ export function buildPortfolioAiCatalog() {
         type: "text/markdown",
         url: `${SITE_URL}${AGENT_DISCOVERY_PATHS.llms}`,
         representativeQueries: [
-          "who is Jayant",
-          "what software does Jayant build",
+          `who is ${PERSON_BRAND.name}`,
+          `what software does ${PERSON_BRAND.name} build`,
           "where is the public resume",
         ],
       },
@@ -156,7 +156,7 @@ export function buildPortfolioAiCatalog() {
         type: "application/linkset+json",
         url: `${SITE_URL}${AGENT_DISCOVERY_PATHS.apiCatalog}`,
         representativeQueries: [
-          "how do I send Jayant a contact enquiry",
+          `how do I send ${PERSON_BRAND.name} a contact enquiry`,
           "where are the public GitHub stats APIs",
         ],
       },
@@ -166,7 +166,7 @@ export function buildPortfolioAiCatalog() {
         type: "text/markdown",
         url: `${SITE_URL}${AGENT_DISCOVERY_PATHS.authMd}`,
         representativeQueries: [
-          "does jayantgoyal.com require OAuth",
+          "does this Portfolio require OAuth",
           "where do humans sign in",
         ],
       },
@@ -250,12 +250,12 @@ export function buildPortfolioA2aAgentCard() {
   };
 
   return {
-    name: `${PERSON_BRAND.displayName} Portfolio`,
+    name: `${PERSON_BRAND.name} Portfolio`,
     version: "1.0.0",
     description: APP_BRANDS.portfolio.description,
     documentationUrl: `${SITE_URL}${AGENT_DISCOVERY_PATHS.llms}`,
     provider: {
-      organization: PERSON_BRAND.displayName,
+      organization: PERSON_BRAND.name,
       url: SITE_URL,
     },
     supportedInterfaces: [
@@ -278,9 +278,12 @@ export function buildPortfolioA2aAgentCard() {
         id: "read-portfolio",
         name: "Read Portfolio",
         description:
-          "Read public editorial pages and discovery documents for Jayant's software work.",
+          `Read public editorial pages and discovery documents for ${PERSON_BRAND.name}'s software work.`,
         tags: ["portfolio", "discovery", "editorial"],
-        examples: ["Who is Jayant?", "What products has Jayant shipped?"],
+        examples: [
+          `Who is ${PERSON_BRAND.name}?`,
+          `What products has ${PERSON_BRAND.name} shipped?`,
+        ],
         ...skillModes,
       },
       {
@@ -289,7 +292,7 @@ export function buildPortfolioA2aAgentCard() {
         description:
           "Send a public contact enquiry through POST /api/contact. No agent credential is required.",
         tags: ["contact", "email"],
-        examples: ["How do I send Jayant a short product note?"],
+        examples: [`How do I send ${PERSON_BRAND.name} a short product note?`],
         ...skillModes,
       },
     ],
@@ -299,7 +302,7 @@ export function buildPortfolioA2aAgentCard() {
 export function buildPortfolioDiscoverySkillMarkdown() {
   return `---
 name: portfolio-discovery
-description: Read Jayant's public Portfolio discovery documents and pages.
+description: Read ${PERSON_BRAND.name}'s public Portfolio discovery documents and pages.
 ---
 
 # Portfolio discovery
@@ -321,7 +324,7 @@ export function buildPortfolioAgentSkillsIndex(digestHex: string) {
         name: "portfolio-discovery",
         type: "skill-md",
         description:
-          "Instructions for reading Jayant's public Portfolio pages and discovery documents.",
+          `Instructions for reading ${PERSON_BRAND.name}'s public Portfolio pages and discovery documents.`,
         url: `${SITE_URL}${AGENT_DISCOVERY_PATHS.agentSkill}`,
         digest: `sha256:${digestHex}`,
       },
@@ -340,7 +343,7 @@ export function buildAnonymousIdentityResponse() {
 export function buildPortfolioAuthMarkdown() {
   return `# auth.md
 
-This origin (${SITE_URL}) is Jayant's public editorial Portfolio. HTML pages
+This origin (${SITE_URL}) is ${PERSON_BRAND.name}'s public editorial Portfolio. HTML pages
 and the public JSON handlers listed in \`/.well-known/api-catalog\` do not
 require an access token.
 
