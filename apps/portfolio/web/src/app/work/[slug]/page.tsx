@@ -60,7 +60,7 @@ export default async function WorkCaseStudyPage({
 
   return (
     <CaseStudyContent
-      brandLabel={portfolio.profile.displayName}
+      brandLabel={portfolio.profile.name}
       navigation={portfolio.navigation}
       project={project}
       nextProject={nextProject}

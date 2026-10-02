@@ -18,7 +18,7 @@ import { STUDIO_URL } from "@/lib/platform/urls";
 const STUDIO_BRAND = APP_BRANDS.studio;
 
 export const SITE_URL = STUDIO_URL;
-export const PERSON_NAME = PERSON_BRAND.displayName;
+export const PERSON_NAME = PERSON_BRAND.name;
 export const SITE_NAME = STUDIO_BRAND.publicName;
 export const SITE_TITLE = STUDIO_BRAND.defaultTitle;
 export const SITE_DESCRIPTION = STUDIO_BRAND.description;

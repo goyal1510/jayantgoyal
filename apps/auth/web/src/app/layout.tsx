@@ -31,7 +31,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   ...buildAppRootMetadata({
     appId: "auth",
-    keywords: ["secure sign in", "account security", PERSON_BRAND.displayName],
+    keywords: ["secure sign in", "account security", PERSON_BRAND.name],
     robots: { index: false, follow: false, nocache: true },
   }),
   manifest: "/manifest.webmanifest",

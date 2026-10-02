@@ -41,7 +41,7 @@ export function TermsContent() {
           <p className="text-sm text-muted-foreground leading-relaxed">
             This service is operated by{" "}
             <strong className="text-foreground">
-              {PERSON_BRAND.displayName}
+              {PERSON_BRAND.name}
             </strong>{" "}
             as an individual developer showcasing web development skills,
             experimental features, and technical capabilities.
@@ -373,7 +373,7 @@ export function TermsContent() {
         <div className="pl-9 space-y-3">
           <p className="text-sm text-muted-foreground leading-relaxed">
             All service code, design, content, and branding are the property of{" "}
-            {PERSON_BRAND.displayName}
+            {PERSON_BRAND.name}
             unless otherwise stated. You may not copy, modify, distribute, or
             create derivative works without explicit permission.
           </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { PERSON_BRAND } from "@jayantgoyal/web-brand";
 
 const PORTFOLIO_PAGES = [
   { path: "/", description: "Editorial home" },
@@ -36,7 +37,7 @@ export function PortfolioWebMcp() {
       {
         name: "list_portfolio_pages",
         description:
-          "List the public Portfolio pages an agent can open for Jayant.",
+          `List the public Portfolio pages an agent can open for ${PERSON_BRAND.name}.`,
         inputSchema: {
           type: "object",
           properties: {},

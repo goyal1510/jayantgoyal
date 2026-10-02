@@ -8,8 +8,10 @@ import {
 
 describe("foundation identity", () => {
   it("keeps the public person separate from technical identifiers", () => {
-    expect(PERSON_IDENTITY.displayName).toBe("Jayant");
-    expect(PERSON_IDENTITY.officialName).toBe("Jayant");
+    expect(PERSON_IDENTITY).toEqual({
+      name: "Jayant Goyal",
+      shortMark: "jg",
+    });
     expect(PERSON_IDENTITY.shortMark).toBe("jg");
     expect(TECHNICAL_IDENTITY.repositoryName).toBe("jayantgoyal");
     expect(TECHNICAL_IDENTITY.packageScope).toBe("@jayantgoyal");

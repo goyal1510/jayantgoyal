@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
+import { PERSON_BRAND } from "@jayantgoyal/web-brand";
 
 import { EditorialSubpageHeader } from "@/components/editorial/subpage-header";
 import { getPortfolioShellData } from "@/lib/portfolio/editorial-server";
@@ -44,7 +45,7 @@ export default async function ResumePage() {
                 data-analytics-event="file_download"
                 data-analytics-source="resume_page"
                 data-analytics-content-type="resume_pdf"
-                data-analytics-item-name="Jayant resume"
+                data-analytics-item-name={`${PERSON_BRAND.name} resume`}
               >
                 Download PDF <ArrowDownToLine aria-hidden="true" />
               </a>
@@ -68,7 +69,7 @@ export default async function ResumePage() {
         <iframe
           loading="lazy"
           src={resumeHref}
-          title="Jayant resume PDF"
+          title={`${PERSON_BRAND.name} resume PDF`}
           className="editorial-resume__frame"
         />
       </section>

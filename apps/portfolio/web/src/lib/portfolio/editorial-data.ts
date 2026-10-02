@@ -8,7 +8,6 @@ export type PortfolioSocialLink = {
 
 export type PortfolioProfile = {
   name: string;
-  displayName: string;
   email: string;
   phone: string;
   location: string;

@@ -29,7 +29,7 @@ export default async function AboutPage() {
   return (
     <main className="editorial-page editorial-about-page">
       <EditorialSubpageHeader
-        brandLabel={portfolio.profile.displayName}
+        brandLabel={portfolio.profile.name}
         navigation={portfolio.navigation}
         contact={portfolio.sectionContent.contact}
       />

@@ -303,7 +303,7 @@ export default async function PortfolioPage() {
           </div>
           <div className="rounded-xl border bg-muted/30 p-4">
             <p className="truncate text-lg font-semibold">
-              {PERSON_BRAND.displayName}
+              {PERSON_BRAND.name}
             </p>
             <p className="mt-1 text-xs uppercase tracking-[0.16em] text-muted-foreground">
               {heroRecord?.role || "Portfolio owner"}

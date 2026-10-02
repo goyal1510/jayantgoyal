@@ -30,7 +30,7 @@ export default async function WorkPage() {
   return (
     <main className="editorial-page editorial-work-page">
       <EditorialSubpageHeader
-        brandLabel={portfolio.profile.displayName}
+        brandLabel={portfolio.profile.name}
         navigation={portfolio.navigation}
         contact={portfolio.sectionContent.contact}
       />
