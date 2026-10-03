@@ -173,7 +173,7 @@ export function GithubContributions({
             showWeekdayLabels
             weekStart={1}
             theme={{
-              light: ["#ebe8df", "#d9e8c9", "#a9ce88", "#6ea74e", "#2d6c31"],
+              light: ["#d2cec2", "#bad69a", "#86b961", "#4e923f", "#246b30"],
               dark: ["#242727", "#304536", "#426c49", "#62a768", "#91d596"],
             }}
           />
