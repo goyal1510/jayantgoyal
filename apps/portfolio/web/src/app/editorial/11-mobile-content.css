@@ -267,28 +267,6 @@
     font-size: 1.35rem;
   }
 
-  .github-code-stats__metrics {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .github-code-stats__metrics > div,
-  .github-code-stats__metrics > div + div,
-  .github-code-stats__metrics > div:nth-child(4) {
-    display: grid;
-    grid-template-columns: minmax(130px, 0.7fr) 1fr;
-    align-items: baseline;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--line);
-    border-left: 0;
-  }
-
-  .github-code-stats__metrics strong {
-    overflow: visible;
-    font-size: 2.15rem;
-    text-overflow: clip;
-  }
-
   .credential-gallery__heading {
     gap: 14px;
   }

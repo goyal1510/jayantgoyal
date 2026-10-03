@@ -2,7 +2,6 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import { EditorialReveal } from "@/components/editorial/editorial-reveal";
-import { GithubCodeStats } from "@/components/editorial/github-code-stats";
 import { GithubContributions } from "@/components/editorial/github-contributions";
 import type {
   PortfolioProfile,
@@ -42,7 +41,6 @@ export function GithubActivity({
             profileUrl={profile.github}
             profileLabel={profile.github.replace(/^https?:\/\//, "")}
           />
-          <GithubCodeStats username={profile.githubUsername} />
         </EditorialReveal>
       </div>
     </section>
