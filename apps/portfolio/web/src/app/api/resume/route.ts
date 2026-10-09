@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const DRIVE_EXPORT_MIME_TYPE = "application/pdf";
 const DRIVE_READONLY_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
-const RESUME_FILE_NAME = "Jayant_Resume.pdf";
+const RESUME_FILE_NAME = "Jayant - Software Engineer.pdf";
 const STATIC_RESUME_PATH = join(
   process.cwd(),
   "public",
