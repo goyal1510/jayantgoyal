@@ -19,7 +19,11 @@ export function EditorialSubpageHeader({
   return (
     <header className="editorial-subpage-header">
       <div className="shell editorial-subpage-header__inner">
-        <Link href="/" className="monogram" aria-label="Portfolio home">
+        <Link
+          href="/"
+          className={`monogram ${brandLabel.length > 10 ? "monogram--long-name" : ""}`}
+          aria-label="Portfolio home"
+        >
           {brandLabel}
         </Link>
         <PortfolioNavigation
