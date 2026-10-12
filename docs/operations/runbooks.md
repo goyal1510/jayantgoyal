@@ -124,12 +124,15 @@ archived QA evidence.
 
 ## Direct-to-main shipping
 
-1. Work in the approved worktree, not the protected source clone.
-2. Fetch `origin/main` and verify it is an ancestor of the branch.
+1. Use the active Codespace checkout; no secondary clone or multi-account Git
+   setup is required.
+2. Fetch `origin/main` and verify the reviewed branch includes its latest
+   commit.
 3. Run relevant full validation, production build for app changes, and a
    security/secrets/generated-artifact review.
-4. Stage explicit paths, review the staged diff, and create cohesive
-   conventional commits.
-5. Fetch and verify base freshness again, then push the reviewed commit to
-   `main` as explicitly authorized for this repository.
+4. Stage and review the complete diff, then create a cohesive conventional
+   commit with the configured author identity and required Copilot co-author
+   trailer.
+5. Push directly to `main` only when explicitly requested; otherwise push the
+   reviewed feature branch.
 6. Verify GitHub Quality, affected Vercel projects, and production smoke routes.

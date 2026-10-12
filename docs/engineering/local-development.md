@@ -58,6 +58,15 @@ Ports 3000-3003 are private by default and require the same GitHub account to
 open them. Stop the Codespace when it is idle; personal-account Codespaces have
 a monthly included quota, not unlimited lifetime compute.
 
+### Git workflow
+
+Use the active Codespace checkout as the working copy. Codespaces supplies Git
+authentication; use normal `git fetch`, `git push`, and repository commands
+without setting up a second account, clone, credential helper, or SSH key.
+Keep Git identity/signing configuration in the environment, not the repository.
+Do not print credentials or store them in files. Whether to push directly to
+`main` or use a feature branch depends on the task's explicit shipping request.
+
 ## Run clients
 
 ```bash
@@ -68,7 +77,7 @@ pnpm --filter @jayantgoyal/admin-web dev      # http://localhost:3002
 pnpm --filter @jayantgoyal/auth-web dev       # http://localhost:3003
 ```
 
-## Vercel environment pull
+## Vercel environment pull (outside Codespaces)
 
 Link the exact client project from its client directory before pulling local
 environment values:

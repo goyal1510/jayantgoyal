@@ -42,7 +42,26 @@ There are no placeholder mobile, desktop, commerce, advertising, or sales
 implementations. A real client or capability is added inside the owning product
 when it exists, while remaining in this monorepo.
 
-## Start locally
+## GitHub Codespaces
+
+The checked-in `.devcontainer` configures Node.js 22, installs dependencies,
+and refreshes generated route types. Codespaces secrets are injected into the
+terminal environment; do not create `.env.local` files there. Start the client
+you want with its environment-scoping wrapper:
+
+```bash
+pnpm dev:codespaces:portfolio
+pnpm dev:codespaces:studio
+pnpm dev:codespaces:admin
+pnpm dev:codespaces:auth
+```
+
+Use the active Codespace checkout for changes. GitHub credentials are provided
+by the Codespaces Git integration; no separate clone, multi-account credential
+setup, or repository-level Git identity configuration is required. Use normal
+`git fetch` and `git push` commands.
+
+## Run outside Codespaces (optional)
 
 Requirements: Node.js 22+ and pnpm 10.32.1.
 
@@ -54,6 +73,8 @@ cp apps/admin/web/.env.example apps/admin/web/.env.local
 cp apps/auth/web/.env.example apps/auth/web/.env.local
 pnpm dev
 ```
+
+Do not use these local `.env.local` steps inside Codespaces.
 
 Run one client with its workspace name, for example:
 
