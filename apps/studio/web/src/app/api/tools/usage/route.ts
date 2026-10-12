@@ -1,3 +1,4 @@
+import { isSameOriginMutation } from "@/lib/http/mutation-origin";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { allTools } from "@/lib/tools/tools";
@@ -8,20 +9,14 @@ function isValidToolId(toolId: unknown): toolId is string {
   return typeof toolId === "string" && validToolIds.has(toolId);
 }
 
-function isSameOriginRequest(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-
-  return origin === new URL(request.url).origin;
-}
-
 async function getAuthedClient() {
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
 
-  return { supabase, user };
+  return { supabase, user: error ? null : user };
 }
 
 export async function GET() {
@@ -36,51 +31,28 @@ export async function GET() {
       });
     }
 
-    const [
-      { data: favorites, error: favoritesError },
-      { data: history, error: historyError },
-    ] = await Promise.all([
-      supabase
-        .schema("studio")
-        .from("tool_favorites")
-        .select("tool_id, created_at")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: true }),
-      supabase
-        .schema("studio")
-        .from("tool_history")
-        .select("tool_id, visited_at, visit_count")
-        .eq("user_id", user.id)
-        .order("visited_at", { ascending: false })
-        .limit(20),
-    ]);
-
-    if (favoritesError || historyError) {
-      console.error(
-        "Error fetching tools usage:",
-        favoritesError ?? historyError,
-      );
+    const { data: favorites, error } = await supabase
+      .schema("studio")
+      .from("tool_favorites")
+      .select("tool_id")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true });
+    if (error)
       return NextResponse.json(
-        { error: "Unable to fetch tools usage." },
+        { error: "Unable to fetch favorites." },
         { status: 500 },
       );
-    }
-
-    return NextResponse.json({
-      authenticated: true,
-      favoriteToolIds:
-        favorites
-          ?.map((favorite) => favorite.tool_id)
-          .filter((toolId): toolId is string => validToolIds.has(toolId)) ?? [],
-      history:
-        history
-          ?.filter((entry) => validToolIds.has(entry.tool_id))
-          .map((entry) => ({
-            toolId: entry.tool_id,
-            visitedAt: entry.visited_at,
-            visitCount: entry.visit_count,
-          })) ?? [],
-    });
+    return NextResponse.json(
+      {
+        authenticated: true,
+        userId: user.id,
+        favoriteToolIds:
+          favorites
+            ?.map((row) => row.tool_id)
+            .filter((id) => validToolIds.has(id)) ?? [],
+      },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   } catch (error) {
     console.error("Error in GET /api/tools/usage:", error);
     return NextResponse.json(
@@ -92,7 +64,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isSameOriginMutation(request)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -114,7 +86,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "record-history") {
-      const { data: existingHistory } = await supabase
+      const { data: existingHistory, error: historyError } = await supabase
         .schema("studio")
         .from("tool_history")
         .select("visit_count")
@@ -122,6 +94,11 @@ export async function POST(request: NextRequest) {
         .eq("tool_id", toolId)
         .maybeSingle();
 
+      if (historyError)
+        return NextResponse.json(
+          { error: "Unable to read tool history." },
+          { status: 500 },
+        );
       const { error } = await supabase
         .schema("studio")
         .from("tool_history")
@@ -227,7 +204,7 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isSameOriginMutation(request)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

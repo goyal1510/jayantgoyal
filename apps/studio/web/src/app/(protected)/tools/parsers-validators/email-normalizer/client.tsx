@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -11,23 +12,13 @@ import {
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 function normalizeEmail(email: string): string {
-  const trimmed = email.trim().toLowerCase();
-  const [localPart, domain] = trimmed.split("@");
-
-  if (!localPart || !domain) return trimmed;
-
-  // Remove dots from local part (Gmail style)
-  const normalizedLocal = localPart.replace(/\./g, "");
-
-  // Remove everything after + (plus addressing)
-  const plusIndex = normalizedLocal.indexOf("+");
-  const finalLocal =
-    plusIndex > 0 ? normalizedLocal.slice(0, plusIndex) : normalizedLocal;
-
-  return `${finalLocal}@${domain}`;
+  const trimmed = email.trim();
+  const at = trimmed.lastIndexOf("@");
+  return at < 1
+    ? trimmed
+    : trimmed.slice(0, at) + "@" + trimmed.slice(at + 1).toLowerCase();
 }
 
 export default function EmailNormalizerClient() {
@@ -43,8 +34,7 @@ export default function EmailNormalizerClient() {
   }, [input]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(normalized);
-    toast.success("Normalized email copied to clipboard");
+    void copyToolText(normalized, "Normalized email copied to clipboard");
   };
 
   return (

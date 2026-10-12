@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -12,7 +13,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 
 function generateRandomPort(): number {
   // Generate port between 1024 and 65535 (outside known ports 0-1023)
@@ -36,13 +36,11 @@ export default function RandomPortGeneratorClient() {
   }, [generatePorts]);
 
   const copyToClipboard = (port: number) => {
-    navigator.clipboard.writeText(port.toString());
-    toast.success("Port copied to clipboard");
+    void copyToolText(port.toString(), "Port copied to clipboard");
   };
 
   const copyAllToClipboard = () => {
-    navigator.clipboard.writeText(ports.join("\n"));
-    toast.success("All ports copied to clipboard");
+    void copyToolText(ports.join("\n"), "All ports copied to clipboard");
   };
 
   return (

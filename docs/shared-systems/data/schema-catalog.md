@@ -11,7 +11,7 @@ are not current APIs.
 | `foundation`  |      0 | Shared data layer | Private primitives                                        |
 | `iam`         |     13 | Cross-product IAM | Intentional self/read RPCs; privileged service operations |
 | `iam_private` |      0 | Cross-product IAM | Private RLS and trusted authorization helpers             |
-| `studio`      |     14 | Studio            | Active membership, capabilities, and resource attributes  |
+| `studio`      |     21 | Studio            | Active membership, capabilities, and resource attributes  |
 | `portfolio`   |     14 | Portfolio         | Selected public reads; capability-authorized Admin writes |
 
 ## Foundation
@@ -57,14 +57,41 @@ part of the Data API schema list.
 
 ## Studio
 
-### Currency Calculator
+### Expense Tracker
 
-| Table                                       | Purpose                                     |
-| ------------------------------------------- | ------------------------------------------- |
-| `studio.currency_calculations`              | One user-owned saved calculation            |
-| `studio.currency_calculation_denominations` | Validated denomination details for a result |
+| Table                         | Responsibility                                              |
+| ----------------------------- | ----------------------------------------------------------- |
+| `studio.finance_accounts`     | Owned accounts, opening balances, icons and archive state   |
+| `studio.finance_settings`     | Currency, default account, display and date preferences     |
+| `studio.finance_categories`   | Separate nested income/expense category trees               |
+| `studio.finance_transactions` | Exact integer amounts, account transfers, dates and notes   |
+| `studio.finance_budgets`      | Monthly overall/category spending limits and income targets |
 
-Calculator quantities enforce non-negative value invariants.
+Composite owner foreign keys and validation triggers bind every account,
+destination and category to the same owner, prohibit hierarchy cycles and
+preserve category-kind/currency invariants. Account balances and category
+actuals are derived by `finance_overview`; transfers are excluded from monthly
+income and spending. `finance_backup` uses a single stable database snapshot.
+The cash-denomination calculator tables and capabilities are removed.
+
+### Personal boards
+
+| Table                           | Responsibility                                         |
+| ------------------------------- | ------------------------------------------------------ |
+| `studio.scratchpad_boards`      | Owned boards and protected default board               |
+| `studio.scratchpad_statuses`    | Custom ordered board statuses                          |
+| `studio.scratchpad_groups`      | Custom ordered groups, icons and colors                |
+| `studio.scratchpad_links`       | HTTP(S) links attached to owned cards                  |
+| `studio.scratchpad_attachments` | Relationships to existing owned File Manager documents |
+| `studio.workspace_preferences`  | Account-scoped File Manager and Scratchpad views       |
+
+`studio.scratchpad_entries` contains the board/status/group assignment, title,
+content, order and archive state. Composite foreign keys retain one owner
+across boards, columns, cards and files. `save_scratchpad_card` saves content,
+links and attachments atomically and checks the previous update timestamp.
+The owned card/status/group/link/attachment tables are published through
+Realtime. Attachment relationships do not duplicate file bytes or change
+File Manager ownership.
 
 ### Files
 
@@ -105,17 +132,17 @@ participant attributes through RLS.
 
 ### Presentation and editorial data
 
-| Table                                                    | Purpose                                                   |
-| -------------------------------------------------------- | --------------------------------------------------------- |
-| `portfolio.hero`, `portfolio.about`, `portfolio.contact` | Singleton public presentation records                     |
-| `portfolio.education`, `portfolio.experience`            | Ordered professional history                              |
-| `portfolio.certificates`                                 | Credentials and supporting assets                         |
-| `portfolio.skill_categories`, `portfolio.skills`         | Grouped skill evidence                                    |
-| `portfolio.work`                                         | Work summaries, links, images, and case studies           |
-| `portfolio.nav_items`                                    | Ordered public section navigation                         |
+| Table                                                    | Purpose                                                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `portfolio.hero`, `portfolio.about`, `portfolio.contact` | Singleton public presentation records                                                      |
+| `portfolio.education`, `portfolio.experience`            | Ordered professional history                                                               |
+| `portfolio.certificates`                                 | Credentials and supporting assets                                                          |
+| `portfolio.skill_categories`, `portfolio.skills`         | Grouped skill evidence                                                                     |
+| `portfolio.work`                                         | Work summaries, links, images, and case studies                                            |
+| `portfolio.nav_items`                                    | Ordered public section navigation                                                          |
 | `portfolio.section_content`                              | Presentation copy and named chrome labels for known sections, including Home and Analytics |
-| `portfolio.writing_posts`                                | Portfolio-owned Writing publication and editorial content |
-| `portfolio.linkedin_posts`                               | Private LinkedIn queue and publication lifecycle ledger   |
+| `portfolio.writing_posts`                                | Portfolio-owned Writing publication and editorial content                                  |
+| `portfolio.linkedin_posts`                               | Private LinkedIn queue and publication lifecycle ledger                                    |
 
 Public policies expose only the intended visible data. Admin reads use
 `portfolio.content.read`; create, update, and delete are independent

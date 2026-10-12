@@ -162,6 +162,74 @@ $$;
 ALTER FUNCTION "studio"."create_directory_path"("p_user_id" "uuid", "p_directory_path" "text") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "studio"."create_scratchpad_board"("p_name" "text") RETURNS "uuid"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+declare result uuid;
+begin
+ if (select auth.uid()) is null or not (select iam_private.has_capability('studio.scratchpad.create')) then raise exception using errcode='42501',message='Board creation is not assigned';end if;
+ perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text,0));
+ insert into studio.scratchpad_boards(user_id,name,is_default) values(auth.uid(),p_name,not exists(select 1 from studio.scratchpad_boards where user_id=auth.uid())) returning id into result;
+ insert into studio.scratchpad_statuses(user_id,board_id,name,color,position)
+ select auth.uid(),result,status.name,status.color,status.position from(values('Inbox','sage',0),('In progress','blue',100),('Done','lavender',200)) status(name,color,position);
+ return result;
+end $$;
+
+
+ALTER FUNCTION "studio"."create_scratchpad_board"("p_name" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "studio"."finance_backup"() RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE
+    SET "search_path" TO ''
+    AS $_$
+declare resource text;size bigint;begin
+ if auth.uid() is null or not iam_private.has_capability('studio.finance.read') then raise exception using errcode='42501',message='Finance read access is not assigned';end if;
+ foreach resource in array array['finance_accounts','finance_categories','finance_transactions','finance_budgets','finance_settings'] loop
+   execute format('select count(*) from studio.%I where user_id=$1',resource) into size using auth.uid();
+   if size>100000 then raise exception using errcode='54000',message='This export is too large; export filtered record pages instead';end if;
+ end loop;
+ return jsonb_build_object(
+ 'finance_accounts',coalesce((select jsonb_agg(to_jsonb(item) order by id) from studio.finance_accounts item where user_id=auth.uid()),'[]'::jsonb),
+ 'finance_categories',coalesce((select jsonb_agg(to_jsonb(item) order by id) from studio.finance_categories item where user_id=auth.uid()),'[]'::jsonb),
+ 'finance_transactions',coalesce((select jsonb_agg(to_jsonb(item) order by id) from studio.finance_transactions item where user_id=auth.uid()),'[]'::jsonb),
+ 'finance_budgets',coalesce((select jsonb_agg(to_jsonb(item) order by id) from studio.finance_budgets item where user_id=auth.uid()),'[]'::jsonb),
+ 'finance_settings',coalesce((select jsonb_agg(to_jsonb(item)) from studio.finance_settings item where user_id=auth.uid()),'[]'::jsonb));
+end $_$;
+
+
+ALTER FUNCTION "studio"."finance_backup"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "studio"."finance_overview"("p_month" "date") RETURNS "jsonb"
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO ''
+    AS $$
+with recursive tree as (
+ select id ancestor,id descendant,user_id from studio.finance_categories where user_id=(select auth.uid())
+ union all select tree.ancestor,child.id,tree.user_id from tree join studio.finance_categories child on child.parent_id=tree.descendant and child.user_id=tree.user_id
+), month_records as (
+ select * from studio.finance_transactions where user_id=(select auth.uid())
+ and occurred_on>=date_trunc('month',p_month)::date and occurred_on<(date_trunc('month',p_month)+interval '1 month')::date
+), category_totals as (
+ select tree.ancestor,sum(record.amount_minor)::text total from tree join month_records record on record.category_id=tree.descendant group by tree.ancestor
+)
+select jsonb_build_object(
+ 'accounts',coalesce((select jsonb_agg(to_jsonb(account)||jsonb_build_object('balance_minor',(
+   account.opening_minor+coalesce((select sum(case when record.kind='income' then record.amount_minor else -record.amount_minor end) from studio.finance_transactions record where record.user_id=account.user_id and record.account_id=account.id),0)
+   +coalesce((select sum(amount_minor) from studio.finance_transactions record where record.user_id=account.user_id and record.destination_id=account.id),0)
+ )::text) order by account.created_at) from studio.finance_accounts account where account.user_id=(select auth.uid())),'[]'::jsonb),
+ 'categories',coalesce((select jsonb_agg(to_jsonb(category)||jsonb_build_object('actual_minor',coalesce(total.total,'0')) order by category.position,category.name) from studio.finance_categories category left join category_totals total on total.ancestor=category.id where category.user_id=(select auth.uid())),'[]'::jsonb),
+ 'expense_minor',coalesce((select sum(amount_minor)::text from month_records where kind='expense'),'0'),
+ 'income_minor',coalesce((select sum(amount_minor)::text from month_records where kind='income'),'0')
+);
+$$;
+
+
+ALTER FUNCTION "studio"."finance_overview"("p_month" "date") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "studio"."generate_storage_path"("p_user_id" "uuid", "p_file_name" "text") RETURNS "text"
     LANGUAGE "plpgsql"
     SET "search_path" TO ''
@@ -241,21 +309,34 @@ CREATE OR REPLACE FUNCTION "studio"."handle_soft_delete"() RETURNS "trigger"
     SET "search_path" TO ''
     AS $$
 begin
-  if new.is_deleted and not old.is_deleted then
-    new.deleted_at := now();
-    if new.parent_id is not null then
-      update studio.file_entries
-      set child_count = greatest(child_count - 1, 0),
-          updated_at = now()
-      where id = new.parent_id;
-    end if;
-  end if;
-  return new;
-end;
-$$;
+ if new.is_deleted and not old.is_deleted then
+   if auth.uid() is distinct from new.user_id or not iam_private.has_capability('studio.files.delete') then
+     raise exception using errcode='42501',message='Studio file deletion is not assigned';
+   end if;
+   new.deleted_at:=now();
+   if new.parent_id is not null then
+     update studio.file_entries set child_count=greatest(child_count-1,0),updated_at=now() where id=new.parent_id and user_id=new.user_id;
+   end if;
+ end if;
+ return new;
+end $$;
 
 
 ALTER FUNCTION "studio"."handle_soft_delete"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "studio"."initialize_finance_settings"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+ perform pg_advisory_xact_lock(hashtextextended(new.user_id::text,2));
+ insert into studio.finance_settings(user_id) values(new.user_id) on conflict(user_id) do nothing;
+ return new;
+end $$;
+
+
+ALTER FUNCTION "studio"."initialize_finance_settings"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "studio"."list_directory"("p_user_id" "uuid", "p_directory_path" "text" DEFAULT '/'::"text") RETURNS TABLE("id" "uuid", "file_path" "text", "file_name" "text", "display_name" "text", "mime_type" "text", "size_bytes" bigint, "file_type" "text", "is_directory" boolean, "child_count" integer, "created_at" timestamp with time zone, "updated_at" timestamp with time zone)
@@ -302,6 +383,26 @@ $$;
 
 
 ALTER FUNCTION "studio"."list_directory"("p_user_id" "uuid", "p_directory_path" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "studio"."protect_scratchpad_structure"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+ if tg_table_name='scratchpad_boards' then
+   if old.is_default and auth.uid() is not null then raise exception using errcode='22023',message='The default board cannot be deleted';end if;
+ else
+   perform pg_advisory_xact_lock(hashtextextended(old.board_id::text,3));
+   if exists(select 1 from studio.scratchpad_boards where id=old.board_id) and (select count(*) from studio.scratchpad_statuses where board_id=old.board_id)<=1 then
+     raise exception using errcode='22023',message='Keep at least one status in a board';
+   end if;
+ end if;
+ return old;
+end $$;
+
+
+ALTER FUNCTION "studio"."protect_scratchpad_structure"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "studio"."record_game_action"("p_actor_user_id" "uuid", "p_session_id" "uuid", "p_participant_id" "uuid", "p_move_number" integer, "p_move_payload" "jsonb", "p_resulting_state" "jsonb", "p_next_turn_participant_id" "uuid", "p_winner_participant_id" "uuid", "p_session_status" "studio"."game_session_status", "p_completed_at" timestamp with time zone, "p_result_outcome" "text" DEFAULT NULL::"text", "p_result_winner_participant_id" "uuid" DEFAULT NULL::"uuid", "p_result_summary" "jsonb" DEFAULT NULL::"jsonb") RETURNS integer
@@ -433,26 +534,135 @@ $$;
 ALTER FUNCTION "studio"."record_game_action"("p_actor_user_id" "uuid", "p_session_id" "uuid", "p_participant_id" "uuid", "p_move_number" integer, "p_move_payload" "jsonb", "p_resulting_state" "jsonb", "p_next_turn_participant_id" "uuid", "p_winner_participant_id" "uuid", "p_session_status" "studio"."game_session_status", "p_completed_at" timestamp with time zone, "p_result_outcome" "text", "p_result_winner_participant_id" "uuid", "p_result_summary" "jsonb") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "studio"."restore_file"("p_file_id" "uuid") RETURNS boolean
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+declare
+  item studio.file_entries;
+  affected_ids uuid[];
+begin
+  perform studio.assert_file_actor((select auth.uid()));
+  if not (select iam_private.has_capability('studio.files.update')) then
+    raise exception using errcode='42501', message='Studio file restoration is not assigned';
+  end if;
+  select * into item from studio.file_entries
+  where id=p_file_id and user_id=(select auth.uid()) and is_deleted for update;
+  if not found then raise exception using errcode='P0002', message='Deleted entry not found'; end if;
+
+  with recursive ancestors as (
+    select id,parent_id from studio.file_entries where id=item.id and user_id=item.user_id
+    union
+    select parent.id,parent.parent_id from studio.file_entries parent join ancestors child on child.parent_id=parent.id
+    where parent.user_id=item.user_id
+  )
+  select array_agg(distinct id) into affected_ids from (
+    select id from ancestors
+    union
+    select id from studio.file_entries where user_id=item.user_id and item.is_directory
+      and is_deleted and deleted_at=item.deleted_at
+      and left(file_path,length(item.file_path))=item.file_path
+  ) selected;
+
+  -- A live-path conflict aborts the complete restore, including ancestors.
+  update studio.file_entries set is_deleted=false,deleted_at=null,updated_at=now()
+  where user_id=item.user_id and id=any(affected_ids);
+  update studio.file_entries parent set child_count=(
+    select count(*) from studio.file_entries child where child.parent_id=parent.id and not child.is_deleted
+  ),updated_at=now()
+  where parent.user_id=item.user_id and parent.is_directory and (
+    parent.id=any(affected_ids) or parent.id in (select parent_id from studio.file_entries where id=any(affected_ids))
+  );
+  return true;
+end;
+$$;
+
+
+ALTER FUNCTION "studio"."restore_file"("p_file_id" "uuid") OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "studio"."scratchpad_entries" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "content" "text" NOT NULL,
+    "entry_type" "text" NOT NULL,
+    "language" "text",
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "board_id" "uuid" NOT NULL,
+    "status_id" "uuid" NOT NULL,
+    "group_id" "uuid",
+    "title" "text" DEFAULT 'Untitled'::"text" NOT NULL,
+    "position" integer DEFAULT 0 NOT NULL,
+    "archived" boolean DEFAULT false NOT NULL,
+    CONSTRAINT "scratchpad_entries_title_check" CHECK ((("length"("btrim"("title")) >= 1) AND ("length"("btrim"("title")) <= 140))),
+    CONSTRAINT "scratchpad_entries_type_check" CHECK (("entry_type" = ANY (ARRAY['text'::"text", 'code'::"text"])))
+);
+
+ALTER TABLE ONLY "studio"."scratchpad_entries" REPLICA IDENTITY FULL;
+
+
+ALTER TABLE "studio"."scratchpad_entries" OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_group_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[]) RETURNS "studio"."scratchpad_entries"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+declare result studio.scratchpad_entries; existing studio.scratchpad_entries; link text;
+begin
+ if auth.uid() is null then raise exception using errcode='42501',message='Authentication required';end if;
+ if length(p_title)>140 or length(p_content)>100000 or p_entry_type not in('text','code') or length(coalesce(p_language,''))>40 then raise exception using errcode='22023',message='Invalid card fields';end if;
+ if p_links is null or jsonb_typeof(p_links)<>'array' or jsonb_array_length(p_links)>20 or coalesce(array_length(p_files,1),0)>20 then raise exception using errcode='22023',message='Use up to 20 links and attachments';end if;
+ if p_id is null or p_expected is null then
+   if not iam_private.has_capability('studio.scratchpad.create') then raise exception using errcode='42501',message='Card creation is not assigned';end if;
+   insert into studio.scratchpad_entries(id,user_id,board_id,status_id,group_id,title,content,entry_type,language,position)
+   values(coalesce(p_id,foundation.uuid_v7()),auth.uid(),p_board_id,p_status_id,p_group_id,p_title,p_content,p_entry_type,case when p_entry_type='code' then p_language else null end,p_position) returning * into result;
+ else
+   if not iam_private.has_capability('studio.scratchpad.update') then raise exception using errcode='42501',message='Card updates are not assigned';end if;
+   select * into existing from studio.scratchpad_entries where id=p_id and user_id=auth.uid() for update;
+   if not found then raise exception using errcode='P0002',message='Card not found';end if;
+   if existing.updated_at is distinct from p_expected then raise exception using errcode='40001',message='This card changed on another device. Reload before saving';end if;
+   update studio.scratchpad_entries set board_id=p_board_id,status_id=p_status_id,group_id=p_group_id,title=p_title,content=p_content,entry_type=p_entry_type,
+   language=case when p_entry_type='code' then p_language else null end,position=p_position,updated_at=now()
+   where id=p_id and user_id=auth.uid() returning * into result;
+ end if;
+ if exists(select 1 from unnest(p_files) id where not exists(select 1 from studio.file_entries file where file.id=id and file.user_id=auth.uid() and not file.is_deleted and not file.is_directory)) then raise exception using errcode='22023',message='Attachments must be active files owned by you';end if;
+ delete from studio.scratchpad_links where entry_id=result.id and user_id=auth.uid();
+ for link in select jsonb_array_elements_text(p_links) loop
+   insert into studio.scratchpad_links(user_id,entry_id,url) values(auth.uid(),result.id,link);
+ end loop;
+ delete from studio.scratchpad_attachments where entry_id=result.id and user_id=auth.uid();
+ insert into studio.scratchpad_attachments(user_id,entry_id,file_id) select auth.uid(),result.id,id from(select distinct unnest(p_files) id) files;
+ return result;
+end $$;
+
+
+ALTER FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_group_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[]) OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "studio"."soft_delete_file"("p_file_id" "uuid", "p_user_id" "uuid") RETURNS boolean
     LANGUAGE "plpgsql"
     SET "search_path" TO ''
     AS $$
+declare item studio.file_entries;
 begin
   perform studio.assert_file_actor(p_user_id);
-
   if not (select iam_private.has_capability('studio.files.delete')) then
-    raise exception using errcode = '42501', message = 'Studio file deletion is not assigned';
+    raise exception using errcode='42501', message='Studio file deletion is not assigned';
   end if;
-
-  update studio.file_entries
-  set is_deleted = true,
-      deleted_at = now(),
-      updated_at = now()
-  where id = p_file_id
-    and user_id = p_user_id
-    and not is_deleted;
-
-  return found;
+  select * into item from studio.file_entries where id=p_file_id and user_id=p_user_id and not is_deleted for update;
+  if not found then return false; end if;
+  if item.file_path='/' then raise exception using errcode='22023',message='The root folder cannot be deleted'; end if;
+  with recursive descendants as (
+    select id from studio.file_entries where id=item.id and user_id=p_user_id
+    union
+    select child.id from studio.file_entries child join descendants parent on child.parent_id=parent.id
+    where child.user_id=p_user_id
+  )
+  update studio.file_entries set is_deleted=true,deleted_at=now(),updated_at=now()
+  where user_id=p_user_id and not is_deleted and id in(select id from descendants);
+  return true;
 end;
 $$;
 
@@ -515,30 +725,74 @@ $$;
 ALTER FUNCTION "studio"."validate_file_type"() OWNER TO "postgres";
 
 
-CREATE TABLE IF NOT EXISTS "studio"."currency_calculation_denominations" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
-    "calculation_id" "uuid" NOT NULL,
-    "denomination" integer NOT NULL,
-    "count" integer NOT NULL,
-    "total" integer,
-    "bundle_count" bigint,
-    "open_count" bigint,
-    CONSTRAINT "currency_denominations_value_check" CHECK ((("denomination" > 0) AND ("count" >= 0) AND (("total" IS NULL) OR ("total" >= 0)) AND (("bundle_count" IS NULL) OR ("bundle_count" >= 0)) AND (("open_count" IS NULL) OR ("open_count" >= 0))))
-);
+CREATE OR REPLACE FUNCTION "studio"."validate_finance_category"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+declare parent studio.finance_categories;
+begin
+ perform pg_advisory_xact_lock(hashtextextended(new.user_id::text,1));
+ if new.parent_id is not null then
+   select * into parent from studio.finance_categories where id=new.parent_id and user_id=new.user_id;
+   if not found or parent.kind<>new.kind then raise exception using errcode='22023',message='Parent category must belong to the same owner and type'; end if;
+   if exists(with recursive chain as (
+     select id,parent_id from studio.finance_categories where id=new.parent_id and user_id=new.user_id
+     union select c.id,c.parent_id from studio.finance_categories c join chain on c.id=chain.parent_id where c.user_id=new.user_id
+   ) select 1 from chain where id=new.id) then raise exception using errcode='22023',message='Category hierarchy cannot contain a cycle'; end if;
+ end if;
+ if tg_op='UPDATE' and new.kind<>old.kind and (
+   exists(select 1 from studio.finance_categories where parent_id=old.id)
+   or exists(select 1 from studio.finance_transactions where category_id=old.id)
+   or exists(select 1 from studio.finance_budgets where category_id=old.id)
+ ) then raise exception using errcode='22023',message='A used category cannot change income/expense type'; end if;
+ return new;
+end $$;
 
 
-ALTER TABLE "studio"."currency_calculation_denominations" OWNER TO "postgres";
+ALTER FUNCTION "studio"."validate_finance_category"() OWNER TO "postgres";
 
 
-CREATE TABLE IF NOT EXISTS "studio"."currency_calculations" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "timezone"('utc'::"text", "now"()) NOT NULL,
-    "note" "text",
-    "user_id" "uuid" NOT NULL
-);
+CREATE OR REPLACE FUNCTION "studio"."validate_finance_currency"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+ perform pg_advisory_xact_lock(hashtextextended(new.user_id::text,2));
+ if tg_op='UPDATE' and new.currency<>old.currency and exists(select 1 from studio.finance_accounts where user_id=new.user_id) then
+   raise exception using errcode='22023',message='Currency is fixed once accounts exist; amounts cannot be relabeled';
+ end if;
+ return new;
+end $$;
 
 
-ALTER TABLE "studio"."currency_calculations" OWNER TO "postgres";
+ALTER FUNCTION "studio"."validate_finance_currency"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "studio"."validate_finance_record"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+declare category studio.finance_categories;
+begin
+ if new.category_id is not null then
+   select * into category from studio.finance_categories where id=new.category_id and user_id=new.user_id;
+   if not found or category.kind<>new.kind then raise exception using errcode='22023',message='Category type must match the transaction or budget'; end if;
+   if exists(with recursive chain as(
+     select id,parent_id,archived from studio.finance_categories where id=category.id and user_id=new.user_id
+     union select c.id,c.parent_id,c.archived from studio.finance_categories c join chain on c.id=chain.parent_id where c.user_id=new.user_id
+   )select 1 from chain where archived) then raise exception using errcode='22023',message='Archived categories cannot receive new records'; end if;
+ end if;
+ if tg_table_name='finance_transactions' then
+ if (
+   not exists(select 1 from studio.finance_accounts where id=new.account_id and user_id=new.user_id and not archived)
+   or(new.destination_id is not null and not exists(select 1 from studio.finance_accounts where id=new.destination_id and user_id=new.user_id and not archived))
+ ) then raise exception using errcode='22023',message='Select active accounts owned by you'; end if;
+ end if;
+ return new;
+end $$;
+
+
+ALTER FUNCTION "studio"."validate_finance_record"() OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."file_type_categories" (
@@ -554,6 +808,96 @@ CREATE TABLE IF NOT EXISTS "studio"."file_type_categories" (
 
 
 ALTER TABLE "studio"."file_type_categories" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "studio"."finance_accounts" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "name" "text" NOT NULL,
+    "kind" "text" NOT NULL,
+    "icon" "text" DEFAULT 'wallet'::"text" NOT NULL,
+    "color" "text" DEFAULT 'sage'::"text" NOT NULL,
+    "opening_minor" bigint DEFAULT 0 NOT NULL,
+    "archived" boolean DEFAULT false NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "finance_accounts_kind_check" CHECK (("kind" = ANY (ARRAY['bank'::"text", 'cash'::"text", 'wallet'::"text", 'savings'::"text", 'credit'::"text"]))),
+    CONSTRAINT "finance_accounts_name_check" CHECK ((("length"("btrim"("name")) >= 1) AND ("length"("btrim"("name")) <= 120))),
+    CONSTRAINT "finance_accounts_opening_minor_check" CHECK (("abs"("opening_minor") <= '999999999999'::bigint))
+);
+
+
+ALTER TABLE "studio"."finance_accounts" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "studio"."finance_budgets" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "month" "date" NOT NULL,
+    "kind" "text" NOT NULL,
+    "category_id" "uuid",
+    "amount_minor" bigint NOT NULL,
+    CONSTRAINT "finance_budgets_amount_minor_check" CHECK ((("amount_minor" >= 1) AND ("amount_minor" <= '999999999999'::bigint))),
+    CONSTRAINT "finance_budgets_kind_check" CHECK (("kind" = ANY (ARRAY['expense'::"text", 'income'::"text"]))),
+    CONSTRAINT "finance_budgets_month_check" CHECK ((EXTRACT(day FROM "month") = (1)::numeric))
+);
+
+
+ALTER TABLE "studio"."finance_budgets" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "studio"."finance_categories" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "parent_id" "uuid",
+    "name" "text" NOT NULL,
+    "kind" "text" NOT NULL,
+    "icon" "text" DEFAULT 'tag'::"text" NOT NULL,
+    "color" "text" DEFAULT 'sage'::"text" NOT NULL,
+    "position" integer DEFAULT 0 NOT NULL,
+    "archived" boolean DEFAULT false NOT NULL,
+    CONSTRAINT "finance_categories_kind_check" CHECK (("kind" = ANY (ARRAY['expense'::"text", 'income'::"text"]))),
+    CONSTRAINT "finance_categories_name_check" CHECK ((("length"("btrim"("name")) >= 1) AND ("length"("btrim"("name")) <= 120)))
+);
+
+
+ALTER TABLE "studio"."finance_categories" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "studio"."finance_settings" (
+    "user_id" "uuid" NOT NULL,
+    "currency" "text" DEFAULT 'INR'::"text" NOT NULL,
+    "show_decimals" boolean DEFAULT true NOT NULL,
+    "default_view" "text" DEFAULT 'records'::"text" NOT NULL,
+    "date_format" "text" DEFAULT 'dd/mm/yyyy'::"text" NOT NULL,
+    "default_account_id" "uuid",
+    CONSTRAINT "finance_settings_currency_check" CHECK (("currency" = ANY (ARRAY['INR'::"text", 'USD'::"text", 'EUR'::"text", 'GBP'::"text", 'JPY'::"text", 'AUD'::"text", 'CAD'::"text"]))),
+    CONSTRAINT "finance_settings_date_format_check" CHECK (("date_format" = ANY (ARRAY['dd/mm/yyyy'::"text", 'yyyy-mm-dd'::"text"]))),
+    CONSTRAINT "finance_settings_default_view_check" CHECK (("default_view" = ANY (ARRAY['records'::"text", 'accounts'::"text", 'categories'::"text", 'budgets'::"text", 'analysis'::"text"])))
+);
+
+
+ALTER TABLE "studio"."finance_settings" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "studio"."finance_transactions" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "kind" "text" NOT NULL,
+    "account_id" "uuid" NOT NULL,
+    "destination_id" "uuid",
+    "category_id" "uuid",
+    "amount_minor" bigint NOT NULL,
+    "occurred_on" "date" NOT NULL,
+    "note" "text" DEFAULT ''::"text" NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "finance_transactions_amount_minor_check" CHECK ((("amount_minor" >= 1) AND ("amount_minor" <= '999999999999'::bigint))),
+    CONSTRAINT "finance_transactions_check" CHECK (((("kind" = 'transfer'::"text") AND ("destination_id" IS NOT NULL) AND ("destination_id" <> "account_id") AND ("category_id" IS NULL)) OR (("kind" <> 'transfer'::"text") AND ("destination_id" IS NULL) AND ("category_id" IS NOT NULL)))),
+    CONSTRAINT "finance_transactions_kind_check" CHECK (("kind" = ANY (ARRAY['expense'::"text", 'income'::"text", 'transfer'::"text"]))),
+    CONSTRAINT "finance_transactions_note_check" CHECK (("length"("note") <= 2000))
+);
+
+
+ALTER TABLE "studio"."finance_transactions" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."game_session_moves" (
@@ -631,22 +975,72 @@ CREATE TABLE IF NOT EXISTS "studio"."game_sessions" (
 ALTER TABLE "studio"."game_sessions" OWNER TO "postgres";
 
 
-CREATE TABLE IF NOT EXISTS "studio"."scratchpad_entries" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+CREATE TABLE IF NOT EXISTS "studio"."scratchpad_attachments" (
     "user_id" "uuid" NOT NULL,
-    "content" "text" NOT NULL,
-    "entry_type" "text" NOT NULL,
-    "language" "text",
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "is_read" boolean DEFAULT false,
-    CONSTRAINT "scratchpad_entries_type_check" CHECK (("entry_type" = ANY (ARRAY['text'::"text", 'code'::"text"])))
+    "entry_id" "uuid" NOT NULL,
+    "file_id" "uuid" NOT NULL
 );
 
-ALTER TABLE ONLY "studio"."scratchpad_entries" REPLICA IDENTITY FULL;
+
+ALTER TABLE "studio"."scratchpad_attachments" OWNER TO "postgres";
 
 
-ALTER TABLE "studio"."scratchpad_entries" OWNER TO "postgres";
+CREATE TABLE IF NOT EXISTS "studio"."scratchpad_boards" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "name" "text" NOT NULL,
+    "is_default" boolean DEFAULT false NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "scratchpad_boards_name_check" CHECK ((("length"("btrim"("name")) >= 1) AND ("length"("btrim"("name")) <= 120)))
+);
+
+
+ALTER TABLE "studio"."scratchpad_boards" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "studio"."scratchpad_groups" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "board_id" "uuid" NOT NULL,
+    "name" "text" NOT NULL,
+    "icon" "text" DEFAULT 'folder'::"text" NOT NULL,
+    "color" "text" DEFAULT 'sage'::"text" NOT NULL,
+    "position" integer DEFAULT 0 NOT NULL,
+    CONSTRAINT "scratchpad_groups_name_check" CHECK ((("length"("btrim"("name")) >= 1) AND ("length"("btrim"("name")) <= 120)))
+);
+
+ALTER TABLE ONLY "studio"."scratchpad_groups" REPLICA IDENTITY FULL;
+
+
+ALTER TABLE "studio"."scratchpad_groups" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "studio"."scratchpad_links" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "entry_id" "uuid" NOT NULL,
+    "url" "text" NOT NULL,
+    CONSTRAINT "scratchpad_links_url_check" CHECK ((("length"("url") <= 2000) AND ("url" ~ '^https?://[^/[:space:]]+'::"text")))
+);
+
+
+ALTER TABLE "studio"."scratchpad_links" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "studio"."scratchpad_statuses" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "board_id" "uuid" NOT NULL,
+    "name" "text" NOT NULL,
+    "color" "text" DEFAULT 'sage'::"text" NOT NULL,
+    "position" integer DEFAULT 0 NOT NULL,
+    CONSTRAINT "scratchpad_statuses_name_check" CHECK ((("length"("btrim"("name")) >= 1) AND ("length"("btrim"("name")) <= 120)))
+);
+
+ALTER TABLE ONLY "studio"."scratchpad_statuses" REPLICA IDENTITY FULL;
+
+
+ALTER TABLE "studio"."scratchpad_statuses" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."tool_favorites" (
@@ -692,13 +1086,20 @@ CREATE TABLE IF NOT EXISTS "studio"."typing_test_results" (
 ALTER TABLE "studio"."typing_test_results" OWNER TO "postgres";
 
 
-ALTER TABLE ONLY "studio"."currency_calculation_denominations"
-    ADD CONSTRAINT "currency_calculation_denominations_pkey" PRIMARY KEY ("id");
+CREATE TABLE IF NOT EXISTS "studio"."workspace_preferences" (
+    "user_id" "uuid" NOT NULL,
+    "surface" "text" NOT NULL,
+    "preferences" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    CONSTRAINT "workspace_preferences_preferences_check" CHECK ((("jsonb_typeof"("preferences") = 'object'::"text") AND ("length"(("preferences")::"text") <= 2000))),
+    CONSTRAINT "workspace_preferences_surface_check" CHECK (("surface" = ANY (ARRAY['files'::"text", 'scratchpad'::"text"])))
+);
 
 
+ALTER TABLE "studio"."workspace_preferences" OWNER TO "postgres";
 
-ALTER TABLE ONLY "studio"."currency_calculations"
-    ADD CONSTRAINT "currency_calculations_pkey" PRIMARY KEY ("id");
+
+ALTER TABLE ONLY "studio"."file_entries"
+    ADD CONSTRAINT "file_entries_owner_key" UNIQUE ("id", "user_id");
 
 
 
@@ -707,13 +1108,43 @@ ALTER TABLE ONLY "studio"."file_entries"
 
 
 
-ALTER TABLE ONLY "studio"."file_entries"
-    ADD CONSTRAINT "file_manager_files_user_id_file_path_is_deleted_key" UNIQUE ("user_id", "file_path", "is_deleted");
-
-
-
 ALTER TABLE ONLY "studio"."file_type_categories"
     ADD CONSTRAINT "file_type_categories_pkey" PRIMARY KEY ("type_name");
+
+
+
+ALTER TABLE ONLY "studio"."finance_accounts"
+    ADD CONSTRAINT "finance_accounts_id_user_id_key" UNIQUE ("id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."finance_accounts"
+    ADD CONSTRAINT "finance_accounts_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "studio"."finance_budgets"
+    ADD CONSTRAINT "finance_budgets_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "studio"."finance_categories"
+    ADD CONSTRAINT "finance_categories_id_user_id_key" UNIQUE ("id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."finance_categories"
+    ADD CONSTRAINT "finance_categories_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "studio"."finance_settings"
+    ADD CONSTRAINT "finance_settings_pkey" PRIMARY KEY ("user_id");
+
+
+
+ALTER TABLE ONLY "studio"."finance_transactions"
+    ADD CONSTRAINT "finance_transactions_pkey" PRIMARY KEY ("id");
 
 
 
@@ -757,8 +1188,58 @@ ALTER TABLE ONLY "studio"."game_sessions"
 
 
 
+ALTER TABLE ONLY "studio"."scratchpad_attachments"
+    ADD CONSTRAINT "scratchpad_attachments_pkey" PRIMARY KEY ("entry_id", "file_id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_boards"
+    ADD CONSTRAINT "scratchpad_boards_id_user_id_key" UNIQUE ("id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_boards"
+    ADD CONSTRAINT "scratchpad_boards_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_entries"
+    ADD CONSTRAINT "scratchpad_entries_owner_key" UNIQUE ("id", "user_id");
+
+
+
 ALTER TABLE ONLY "studio"."scratchpad_entries"
     ADD CONSTRAINT "scratchpad_entries_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_groups"
+    ADD CONSTRAINT "scratchpad_groups_id_board_id_user_id_key" UNIQUE ("id", "board_id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_groups"
+    ADD CONSTRAINT "scratchpad_groups_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_links"
+    ADD CONSTRAINT "scratchpad_links_entry_id_url_key" UNIQUE ("entry_id", "url");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_links"
+    ADD CONSTRAINT "scratchpad_links_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_statuses"
+    ADD CONSTRAINT "scratchpad_statuses_id_board_id_user_id_key" UNIQUE ("id", "board_id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_statuses"
+    ADD CONSTRAINT "scratchpad_statuses_pkey" PRIMARY KEY ("id");
 
 
 
@@ -787,6 +1268,47 @@ ALTER TABLE ONLY "studio"."typing_test_results"
 
 
 
+ALTER TABLE ONLY "studio"."workspace_preferences"
+    ADD CONSTRAINT "workspace_preferences_pkey" PRIMARY KEY ("user_id", "surface");
+
+
+
+CREATE INDEX "file_active_document_order" ON "studio"."file_entries" USING "btree" ("user_id", "created_at" DESC) WHERE ((NOT "is_deleted") AND (NOT "is_directory"));
+
+
+
+CREATE UNIQUE INDEX "file_entries_live_path_key" ON "studio"."file_entries" USING "btree" ("user_id", "file_path", "is_deleted") WHERE (NOT "is_deleted");
+
+
+
+CREATE INDEX "finance_account_owner_order" ON "studio"."finance_accounts" USING "btree" ("user_id", "created_at");
+
+
+
+CREATE UNIQUE INDEX "finance_budget_category" ON "studio"."finance_budgets" USING "btree" ("user_id", "month", "kind", "category_id") WHERE ("category_id" IS NOT NULL);
+
+
+
+CREATE UNIQUE INDEX "finance_budget_overall" ON "studio"."finance_budgets" USING "btree" ("user_id", "month", "kind") WHERE ("category_id" IS NULL);
+
+
+
+CREATE INDEX "finance_categories_parent" ON "studio"."finance_categories" USING "btree" ("user_id", "parent_id");
+
+
+
+CREATE INDEX "finance_transactions_account" ON "studio"."finance_transactions" USING "btree" ("user_id", "account_id");
+
+
+
+CREATE INDEX "finance_transactions_destination" ON "studio"."finance_transactions" USING "btree" ("user_id", "destination_id") WHERE ("destination_id" IS NOT NULL);
+
+
+
+CREATE INDEX "finance_transactions_month" ON "studio"."finance_transactions" USING "btree" ("user_id", "occurred_on" DESC, "id");
+
+
+
 CREATE UNIQUE INDEX "game_hub_session_participants_active_seat_key" ON "studio"."game_session_participants" USING "btree" ("session_id", "seat") WHERE ("left_at" IS NULL);
 
 
@@ -804,14 +1326,6 @@ CREATE INDEX "game_sessions_current_turn_idx" ON "studio"."game_sessions" USING 
 
 
 CREATE INDEX "game_sessions_winner_idx" ON "studio"."game_sessions" USING "btree" ("winner_participant_id") WHERE ("winner_participant_id" IS NOT NULL);
-
-
-
-CREATE INDEX "idx_currency_calculations_user_created" ON "studio"."currency_calculations" USING "btree" ("user_id", "created_at" DESC);
-
-
-
-CREATE INDEX "idx_currency_denominations_calculation" ON "studio"."currency_calculation_denominations" USING "btree" ("calculation_id");
 
 
 
@@ -903,7 +1417,51 @@ CREATE INDEX "idx_tool_history_user_visited" ON "studio"."tool_history" USING "b
 
 
 
+CREATE INDEX "scratchpad_attachment_file_owner" ON "studio"."scratchpad_attachments" USING "btree" ("user_id", "file_id");
+
+
+
+CREATE INDEX "scratchpad_attachment_owner" ON "studio"."scratchpad_attachments" USING "btree" ("user_id", "entry_id");
+
+
+
+CREATE INDEX "scratchpad_board_cards" ON "studio"."scratchpad_entries" USING "btree" ("user_id", "board_id", "archived", "position", "created_at" DESC);
+
+
+
+CREATE INDEX "scratchpad_board_owner_order" ON "studio"."scratchpad_boards" USING "btree" ("user_id", "created_at");
+
+
+
+CREATE UNIQUE INDEX "scratchpad_default_board" ON "studio"."scratchpad_boards" USING "btree" ("user_id") WHERE "is_default";
+
+
+
+CREATE INDEX "scratchpad_group_order" ON "studio"."scratchpad_groups" USING "btree" ("user_id", "board_id", "position");
+
+
+
+CREATE INDEX "scratchpad_link_owner" ON "studio"."scratchpad_links" USING "btree" ("user_id", "entry_id");
+
+
+
+CREATE INDEX "scratchpad_status_order" ON "studio"."scratchpad_statuses" USING "btree" ("user_id", "board_id", "position");
+
+
+
 CREATE OR REPLACE TRIGGER "handle_soft_delete_trigger" BEFORE UPDATE ON "studio"."file_entries" FOR EACH ROW EXECUTE FUNCTION "studio"."handle_soft_delete"();
+
+
+
+CREATE OR REPLACE TRIGGER "initialize_finance_settings" BEFORE INSERT ON "studio"."finance_accounts" FOR EACH ROW EXECUTE FUNCTION "studio"."initialize_finance_settings"();
+
+
+
+CREATE OR REPLACE TRIGGER "protect_scratchpad_board" BEFORE DELETE ON "studio"."scratchpad_boards" FOR EACH ROW EXECUTE FUNCTION "studio"."protect_scratchpad_structure"();
+
+
+
+CREATE OR REPLACE TRIGGER "protect_scratchpad_last_status" BEFORE DELETE ON "studio"."scratchpad_statuses" FOR EACH ROW EXECUTE FUNCTION "studio"."protect_scratchpad_structure"();
 
 
 
@@ -927,13 +1485,19 @@ CREATE OR REPLACE TRIGGER "validate_file_type_trigger" BEFORE INSERT OR UPDATE O
 
 
 
-ALTER TABLE ONLY "studio"."currency_calculations"
-    ADD CONSTRAINT "currency_calculator_calculations_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+CREATE OR REPLACE TRIGGER "validate_finance_budget" BEFORE INSERT OR UPDATE ON "studio"."finance_budgets" FOR EACH ROW EXECUTE FUNCTION "studio"."validate_finance_record"();
 
 
 
-ALTER TABLE ONLY "studio"."currency_calculation_denominations"
-    ADD CONSTRAINT "currency_calculator_denominations_calc_fkey" FOREIGN KEY ("calculation_id") REFERENCES "studio"."currency_calculations"("id") ON DELETE CASCADE;
+CREATE OR REPLACE TRIGGER "validate_finance_category" BEFORE INSERT OR UPDATE ON "studio"."finance_categories" FOR EACH ROW EXECUTE FUNCTION "studio"."validate_finance_category"();
+
+
+
+CREATE OR REPLACE TRIGGER "validate_finance_currency" BEFORE UPDATE ON "studio"."finance_settings" FOR EACH ROW EXECUTE FUNCTION "studio"."validate_finance_currency"();
+
+
+
+CREATE OR REPLACE TRIGGER "validate_finance_transaction" BEFORE INSERT OR UPDATE ON "studio"."finance_transactions" FOR EACH ROW EXECUTE FUNCTION "studio"."validate_finance_record"();
 
 
 
@@ -944,6 +1508,61 @@ ALTER TABLE ONLY "studio"."file_entries"
 
 ALTER TABLE ONLY "studio"."file_entries"
     ADD CONSTRAINT "file_manager_files_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."finance_accounts"
+    ADD CONSTRAINT "finance_accounts_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."finance_budgets"
+    ADD CONSTRAINT "finance_budgets_category_id_user_id_fkey" FOREIGN KEY ("category_id", "user_id") REFERENCES "studio"."finance_categories"("id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."finance_budgets"
+    ADD CONSTRAINT "finance_budgets_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."finance_categories"
+    ADD CONSTRAINT "finance_categories_parent_id_user_id_fkey" FOREIGN KEY ("parent_id", "user_id") REFERENCES "studio"."finance_categories"("id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."finance_categories"
+    ADD CONSTRAINT "finance_categories_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."finance_settings"
+    ADD CONSTRAINT "finance_settings_default_account_id_user_id_fkey" FOREIGN KEY ("default_account_id", "user_id") REFERENCES "studio"."finance_accounts"("id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."finance_settings"
+    ADD CONSTRAINT "finance_settings_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."finance_transactions"
+    ADD CONSTRAINT "finance_transactions_account_id_user_id_fkey" FOREIGN KEY ("account_id", "user_id") REFERENCES "studio"."finance_accounts"("id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."finance_transactions"
+    ADD CONSTRAINT "finance_transactions_category_id_user_id_fkey" FOREIGN KEY ("category_id", "user_id") REFERENCES "studio"."finance_categories"("id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."finance_transactions"
+    ADD CONSTRAINT "finance_transactions_destination_id_user_id_fkey" FOREIGN KEY ("destination_id", "user_id") REFERENCES "studio"."finance_accounts"("id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."finance_transactions"
+    ADD CONSTRAINT "finance_transactions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
 
 
@@ -997,8 +1616,53 @@ ALTER TABLE ONLY "studio"."typing_test_results"
 
 
 
+ALTER TABLE ONLY "studio"."scratchpad_attachments"
+    ADD CONSTRAINT "scratchpad_attachments_entry_id_user_id_fkey" FOREIGN KEY ("entry_id", "user_id") REFERENCES "studio"."scratchpad_entries"("id", "user_id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_attachments"
+    ADD CONSTRAINT "scratchpad_attachments_file_id_user_id_fkey" FOREIGN KEY ("file_id", "user_id") REFERENCES "studio"."file_entries"("id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_boards"
+    ADD CONSTRAINT "scratchpad_boards_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_entries"
+    ADD CONSTRAINT "scratchpad_entries_board_id_user_id_fkey" FOREIGN KEY ("board_id", "user_id") REFERENCES "studio"."scratchpad_boards"("id", "user_id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_entries"
+    ADD CONSTRAINT "scratchpad_entries_group_id_board_id_user_id_fkey" FOREIGN KEY ("group_id", "board_id", "user_id") REFERENCES "studio"."scratchpad_groups"("id", "board_id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_entries"
+    ADD CONSTRAINT "scratchpad_entries_status_id_board_id_user_id_fkey" FOREIGN KEY ("status_id", "board_id", "user_id") REFERENCES "studio"."scratchpad_statuses"("id", "board_id", "user_id");
+
+
+
 ALTER TABLE ONLY "studio"."scratchpad_entries"
     ADD CONSTRAINT "scratchpad_entries_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_groups"
+    ADD CONSTRAINT "scratchpad_groups_board_id_user_id_fkey" FOREIGN KEY ("board_id", "user_id") REFERENCES "studio"."scratchpad_boards"("id", "user_id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_links"
+    ADD CONSTRAINT "scratchpad_links_entry_id_user_id_fkey" FOREIGN KEY ("entry_id", "user_id") REFERENCES "studio"."scratchpad_entries"("id", "user_id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_statuses"
+    ADD CONSTRAINT "scratchpad_statuses_board_id_user_id_fkey" FOREIGN KEY ("board_id", "user_id") REFERENCES "studio"."scratchpad_boards"("id", "user_id") ON DELETE CASCADE;
 
 
 
@@ -1012,51 +1676,8 @@ ALTER TABLE ONLY "studio"."tool_history"
 
 
 
-ALTER TABLE "studio"."currency_calculation_denominations" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "studio"."currency_calculations" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "currency_calculations_delete_owned" ON "studio"."currency_calculations" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.calculator.delete'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "currency_calculations_insert_owned" ON "studio"."currency_calculations" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.calculator.create'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "currency_calculations_select_owned" ON "studio"."currency_calculations" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.calculator.read'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "currency_calculations_update_owned" ON "studio"."currency_calculations" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.calculator.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.calculator.update'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "currency_denominations_delete_owned" ON "studio"."currency_calculation_denominations" FOR DELETE TO "authenticated" USING (((EXISTS ( SELECT 1
-   FROM "studio"."currency_calculations" "calculation"
-  WHERE (("calculation"."id" = "currency_calculation_denominations"."calculation_id") AND ("calculation"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))) AND ( SELECT "iam_private"."has_capability"('studio.calculator.delete'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "currency_denominations_insert_owned" ON "studio"."currency_calculation_denominations" FOR INSERT TO "authenticated" WITH CHECK (((EXISTS ( SELECT 1
-   FROM "studio"."currency_calculations" "calculation"
-  WHERE (("calculation"."id" = "currency_calculation_denominations"."calculation_id") AND ("calculation"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))) AND ( SELECT "iam_private"."has_capability"('studio.calculator.create'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "currency_denominations_select_owned" ON "studio"."currency_calculation_denominations" FOR SELECT TO "authenticated" USING (((EXISTS ( SELECT 1
-   FROM "studio"."currency_calculations" "calculation"
-  WHERE (("calculation"."id" = "currency_calculation_denominations"."calculation_id") AND ("calculation"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))) AND ( SELECT "iam_private"."has_capability"('studio.calculator.read'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "currency_denominations_update_owned" ON "studio"."currency_calculation_denominations" FOR UPDATE TO "authenticated" USING (((EXISTS ( SELECT 1
-   FROM "studio"."currency_calculations" "calculation"
-  WHERE (("calculation"."id" = "currency_calculation_denominations"."calculation_id") AND ("calculation"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))) AND ( SELECT "iam_private"."has_capability"('studio.calculator.update'::"text") AS "has_capability"))) WITH CHECK (((EXISTS ( SELECT 1
-   FROM "studio"."currency_calculations" "calculation"
-  WHERE (("calculation"."id" = "currency_calculation_denominations"."calculation_id") AND ("calculation"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))) AND ( SELECT "iam_private"."has_capability"('studio.calculator.update'::"text") AS "has_capability")));
+ALTER TABLE ONLY "studio"."workspace_preferences"
+    ADD CONSTRAINT "workspace_preferences_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
 
 
@@ -1071,7 +1692,7 @@ CREATE POLICY "file_entries_insert_owned" ON "studio"."file_entries" FOR INSERT 
 
 
 
-CREATE POLICY "file_entries_select_owned" ON "studio"."file_entries" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (NOT "is_deleted") AND ( SELECT "iam_private"."has_capability"('studio.files.read'::"text") AS "has_capability")));
+CREATE POLICY "file_entries_select_owned" ON "studio"."file_entries" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.files.read'::"text") AS "has_capability")));
 
 
 
@@ -1083,6 +1704,97 @@ ALTER TABLE "studio"."file_type_categories" ENABLE ROW LEVEL SECURITY;
 
 
 CREATE POLICY "file_type_categories_select_members" ON "studio"."file_type_categories" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('studio.files.read'::"text") AS "has_capability"));
+
+
+
+ALTER TABLE "studio"."finance_accounts" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "studio"."finance_budgets" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "studio"."finance_categories" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "finance_create_owned" ON "studio"."finance_accounts" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.create'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_create_owned" ON "studio"."finance_budgets" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.create'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_create_owned" ON "studio"."finance_categories" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.create'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_create_owned" ON "studio"."finance_settings" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.create'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_create_owned" ON "studio"."finance_transactions" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.create'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_delete_owned" ON "studio"."finance_accounts" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.delete'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_delete_owned" ON "studio"."finance_budgets" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.delete'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_delete_owned" ON "studio"."finance_categories" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.delete'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_delete_owned" ON "studio"."finance_transactions" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.delete'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_read_owned" ON "studio"."finance_accounts" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.read'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_read_owned" ON "studio"."finance_budgets" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.read'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_read_owned" ON "studio"."finance_categories" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.read'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_read_owned" ON "studio"."finance_settings" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.read'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_read_owned" ON "studio"."finance_transactions" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.read'::"text") AS "has_capability")));
+
+
+
+ALTER TABLE "studio"."finance_settings" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "studio"."finance_transactions" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "finance_update_owned" ON "studio"."finance_accounts" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_update_owned" ON "studio"."finance_budgets" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_update_owned" ON "studio"."finance_categories" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_update_owned" ON "studio"."finance_settings" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "finance_update_owned" ON "studio"."finance_transactions" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability")));
 
 
 
@@ -1114,14 +1826,98 @@ CREATE POLICY "game_sessions_select_accessible" ON "studio"."game_sessions" FOR 
 
 
 
+CREATE POLICY "preferences_create_owned" ON "studio"."workspace_preferences" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = "auth"."uid"()) AND "iam_private"."has_capability"((('studio.'::"text" || "surface") || '.create'::"text"))));
+
+
+
+CREATE POLICY "preferences_read_owned" ON "studio"."workspace_preferences" FOR SELECT TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND "iam_private"."has_capability"((('studio.'::"text" || "surface") || '.read'::"text"))));
+
+
+
+CREATE POLICY "preferences_update_owned" ON "studio"."workspace_preferences" FOR UPDATE TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND "iam_private"."has_capability"((('studio.'::"text" || "surface") || '.update'::"text")))) WITH CHECK ((("user_id" = "auth"."uid"()) AND "iam_private"."has_capability"((('studio.'::"text" || "surface") || '.update'::"text"))));
+
+
+
+ALTER TABLE "studio"."scratchpad_attachments" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "studio"."scratchpad_boards" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "scratchpad_child_delete_owned" ON "studio"."scratchpad_attachments" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability"))));
+
+
+
+CREATE POLICY "scratchpad_child_delete_owned" ON "studio"."scratchpad_links" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability"))));
+
+
+
+CREATE POLICY "scratchpad_child_insert_owned" ON "studio"."scratchpad_attachments" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))));
+
+
+
+CREATE POLICY "scratchpad_child_insert_owned" ON "studio"."scratchpad_links" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))));
+
+
+
+CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_boards" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_groups" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_statuses" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_boards" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability")));
+
+
+
 CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_entries" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_groups" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_statuses" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability")));
 
 
 
 ALTER TABLE "studio"."scratchpad_entries" ENABLE ROW LEVEL SECURITY;
 
 
+ALTER TABLE "studio"."scratchpad_groups" ENABLE ROW LEVEL SECURITY;
+
+
 CREATE POLICY "scratchpad_insert_owned" ON "studio"."scratchpad_entries" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability")));
+
+
+
+ALTER TABLE "studio"."scratchpad_links" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_attachments" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_boards" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_groups" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_links" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_statuses" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
 
 
 
@@ -1129,7 +1925,30 @@ CREATE POLICY "scratchpad_select_owned" ON "studio"."scratchpad_entries" FOR SEL
 
 
 
+ALTER TABLE "studio"."scratchpad_statuses" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_attachments" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_boards" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
+
+
+
 CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_entries" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_groups" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_links" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_statuses" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
 
 
 
@@ -1178,6 +1997,9 @@ CREATE POLICY "typing_results_select_owned" ON "studio"."typing_test_results" FO
 ALTER TABLE "studio"."typing_test_results" ENABLE ROW LEVEL SECURITY;
 
 
+ALTER TABLE "studio"."workspace_preferences" ENABLE ROW LEVEL SECURITY;
+
+
 GRANT USAGE ON SCHEMA "studio" TO "authenticated";
 GRANT USAGE ON SCHEMA "studio" TO "service_role";
 
@@ -1197,6 +2019,24 @@ GRANT ALL ON FUNCTION "studio"."assert_file_actor"("p_user_id" "uuid") TO "servi
 REVOKE ALL ON FUNCTION "studio"."create_directory_path"("p_user_id" "uuid", "p_directory_path" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "studio"."create_directory_path"("p_user_id" "uuid", "p_directory_path" "text") TO "service_role";
 GRANT ALL ON FUNCTION "studio"."create_directory_path"("p_user_id" "uuid", "p_directory_path" "text") TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "studio"."create_scratchpad_board"("p_name" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "studio"."create_scratchpad_board"("p_name" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "studio"."create_scratchpad_board"("p_name" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "studio"."finance_backup"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "studio"."finance_backup"() TO "authenticated";
+GRANT ALL ON FUNCTION "studio"."finance_backup"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "studio"."finance_overview"("p_month" "date") FROM PUBLIC;
+GRANT ALL ON FUNCTION "studio"."finance_overview"("p_month" "date") TO "authenticated";
+GRANT ALL ON FUNCTION "studio"."finance_overview"("p_month" "date") TO "service_role";
 
 
 
@@ -1222,14 +2062,39 @@ GRANT ALL ON FUNCTION "studio"."handle_soft_delete"() TO "service_role";
 
 
 
+REVOKE ALL ON FUNCTION "studio"."initialize_finance_settings"() FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "studio"."list_directory"("p_user_id" "uuid", "p_directory_path" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "studio"."list_directory"("p_user_id" "uuid", "p_directory_path" "text") TO "service_role";
 GRANT ALL ON FUNCTION "studio"."list_directory"("p_user_id" "uuid", "p_directory_path" "text") TO "authenticated";
 
 
 
+REVOKE ALL ON FUNCTION "studio"."protect_scratchpad_structure"() FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "studio"."record_game_action"("p_actor_user_id" "uuid", "p_session_id" "uuid", "p_participant_id" "uuid", "p_move_number" integer, "p_move_payload" "jsonb", "p_resulting_state" "jsonb", "p_next_turn_participant_id" "uuid", "p_winner_participant_id" "uuid", "p_session_status" "studio"."game_session_status", "p_completed_at" timestamp with time zone, "p_result_outcome" "text", "p_result_winner_participant_id" "uuid", "p_result_summary" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "studio"."record_game_action"("p_actor_user_id" "uuid", "p_session_id" "uuid", "p_participant_id" "uuid", "p_move_number" integer, "p_move_payload" "jsonb", "p_resulting_state" "jsonb", "p_next_turn_participant_id" "uuid", "p_winner_participant_id" "uuid", "p_session_status" "studio"."game_session_status", "p_completed_at" timestamp with time zone, "p_result_outcome" "text", "p_result_winner_participant_id" "uuid", "p_result_summary" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "studio"."restore_file"("p_file_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "studio"."restore_file"("p_file_id" "uuid") TO "authenticated";
+GRANT ALL ON FUNCTION "studio"."restore_file"("p_file_id" "uuid") TO "service_role";
+
+
+
+GRANT ALL ON TABLE "studio"."scratchpad_entries" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_entries" TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_group_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_group_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[]) TO "authenticated";
+GRANT ALL ON FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_group_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[]) TO "service_role";
 
 
 
@@ -1249,18 +2114,45 @@ GRANT ALL ON FUNCTION "studio"."validate_file_type"() TO "service_role";
 
 
 
-GRANT ALL ON TABLE "studio"."currency_calculation_denominations" TO "service_role";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."currency_calculation_denominations" TO "authenticated";
+REVOKE ALL ON FUNCTION "studio"."validate_finance_category"() FROM PUBLIC;
 
 
 
-GRANT ALL ON TABLE "studio"."currency_calculations" TO "service_role";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."currency_calculations" TO "authenticated";
+REVOKE ALL ON FUNCTION "studio"."validate_finance_currency"() FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "studio"."validate_finance_record"() FROM PUBLIC;
 
 
 
 GRANT ALL ON TABLE "studio"."file_type_categories" TO "service_role";
 GRANT SELECT ON TABLE "studio"."file_type_categories" TO "authenticated";
+
+
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_accounts" TO "authenticated";
+GRANT ALL ON TABLE "studio"."finance_accounts" TO "service_role";
+
+
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_budgets" TO "authenticated";
+GRANT ALL ON TABLE "studio"."finance_budgets" TO "service_role";
+
+
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_categories" TO "authenticated";
+GRANT ALL ON TABLE "studio"."finance_categories" TO "service_role";
+
+
+
+GRANT SELECT,INSERT,UPDATE ON TABLE "studio"."finance_settings" TO "authenticated";
+GRANT ALL ON TABLE "studio"."finance_settings" TO "service_role";
+
+
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_transactions" TO "authenticated";
+GRANT ALL ON TABLE "studio"."finance_transactions" TO "service_role";
 
 
 
@@ -1284,8 +2176,28 @@ GRANT SELECT ON TABLE "studio"."game_sessions" TO "authenticated";
 
 
 
-GRANT ALL ON TABLE "studio"."scratchpad_entries" TO "service_role";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_entries" TO "authenticated";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_attachments" TO "authenticated";
+GRANT ALL ON TABLE "studio"."scratchpad_attachments" TO "service_role";
+
+
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_boards" TO "authenticated";
+GRANT ALL ON TABLE "studio"."scratchpad_boards" TO "service_role";
+
+
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_groups" TO "authenticated";
+GRANT ALL ON TABLE "studio"."scratchpad_groups" TO "service_role";
+
+
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_links" TO "authenticated";
+GRANT ALL ON TABLE "studio"."scratchpad_links" TO "service_role";
+
+
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_statuses" TO "authenticated";
+GRANT ALL ON TABLE "studio"."scratchpad_statuses" TO "service_role";
 
 
 
@@ -1301,3 +2213,8 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."tool_history" TO "authentic
 
 GRANT ALL ON TABLE "studio"."typing_test_results" TO "service_role";
 GRANT SELECT,INSERT ON TABLE "studio"."typing_test_results" TO "authenticated";
+
+
+
+GRANT SELECT,INSERT,UPDATE ON TABLE "studio"."workspace_preferences" TO "authenticated";
+GRANT ALL ON TABLE "studio"."workspace_preferences" TO "service_role";

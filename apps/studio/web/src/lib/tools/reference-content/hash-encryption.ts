@@ -19,23 +19,6 @@ export const hashEncryptionToolReferences = {
         "A hash is not encryption and cannot be decrypted. Do not use fast general-purpose hashes such as MD5 or SHA-256 alone for password storage.",
     },
   ),
-  "/tools/hash-encryption/bcrypt": createToolReference(
-    "/tools/hash-encryption/bcrypt",
-    {
-      summary:
-        "Create bcrypt password hashes and compare candidate text with an existing bcrypt digest while testing authentication and migration workflows.",
-      useCases: [
-        "Verify development password-hashing behavior across cost settings.",
-        "Check whether a test password matches a stored bcrypt fixture.",
-      ],
-      examples: [
-        "Generate a bcrypt hash for an integration-test account.",
-        "Compare a candidate value with a copied development digest.",
-      ],
-      considerations:
-        "Choose a cost factor that matches current operational guidance and your latency budget. Never paste real user passwords into an untrusted environment.",
-    },
-  ),
   "/tools/hash-encryption/encrypt-decrypt": createToolReference(
     "/tools/hash-encryption/encrypt-decrypt",
     {

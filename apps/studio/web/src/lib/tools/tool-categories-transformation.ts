@@ -11,13 +11,10 @@ import {
   Fingerprint,
   Hash,
   Key,
-  KeyRound,
   Lock,
   Network,
   Palette,
   RefreshCw,
-  Shield,
-  ShieldCheck,
   Thermometer,
   Type,
   Zap,
@@ -58,28 +55,12 @@ export const transformationToolCategories: ToolCategory[] = [
         path: "/tools/generators/ulid-generator",
       },
       {
-        id: "bip39-generator",
-        title: "BIP39 Passphrase Generator",
-        description:
-          "Generate a BIP39 passphrase from an existing or random mnemonic, or get the mnemonic from the passphrase.",
-        icon: KeyRound,
-        path: "/tools/generators/bip39-generator",
-      },
-      {
         id: "rsa-key-generator",
         title: "RSA Key Pair Generator",
         description:
           "Generate a new random RSA private and public pem certificate key pair.",
         icon: Key,
         path: "/tools/generators/rsa-key-generator",
-      },
-      {
-        id: "otp-generator",
-        title: "OTP Code Generator",
-        description:
-          "Generate and validate time-based OTP (one time password) for multi-factor authentication.",
-        icon: ShieldCheck,
-        path: "/tools/generators/otp-generator",
       },
       {
         id: "random-port-generator",
@@ -117,23 +98,15 @@ export const transformationToolCategories: ToolCategory[] = [
         id: "hash-text",
         title: "Hash Text",
         description:
-          "Hash a text string using the function you need : MD5, SHA1, SHA256, SHA224, SHA512, SHA384, SHA3 or RIPEMD160.",
+          "Calculate SHA-1, SHA-256, SHA-384, or SHA-512 text digests locally.",
         icon: Hash,
         path: "/tools/hash-encryption/hash-text",
-      },
-      {
-        id: "bcrypt",
-        title: "Bcrypt",
-        description:
-          "Hash and compare text string using bcrypt. Bcrypt is a password-hashing function based on the Blowfish cipher.",
-        icon: Shield,
-        path: "/tools/hash-encryption/bcrypt",
       },
       {
         id: "encrypt-decrypt",
         title: "Encrypt / Decrypt Text",
         description:
-          "Encrypt clear text and decrypt ciphertext using crypto algorithms like AES, TripleDES, Rabbit or RC4.",
+          "Encrypt and decrypt text locally using password-derived AES keys.",
         icon: FileLock,
         path: "/tools/hash-encryption/encrypt-decrypt",
       },

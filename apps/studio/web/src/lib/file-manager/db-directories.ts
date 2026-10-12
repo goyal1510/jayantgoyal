@@ -1,3 +1,4 @@
+import { DirectoryOperationError, normalizeDirectoryPath } from "./directory-errors";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   DirectoryListingItem,
@@ -10,7 +11,7 @@ import type {
  * @param supabase - Supabase client instance
  * @param userId - User ID
  * @param directoryPath - Directory path (e.g., '/documents/personal/adhar')
- * @returns Directory ID (UUID) or null if failed
+ * @returns Directory ID (UUID); database errors retain their classification.
  */
 export async function createDirectoryPath(
   supabase: SupabaseClient,
@@ -21,12 +22,12 @@ export async function createDirectoryPath(
     .schema("studio")
     .rpc("create_directory_path", {
       p_user_id: userId,
-      p_directory_path: directoryPath,
+      p_directory_path: normalizeDirectoryPath(directoryPath),
     } as CreateDirectoryPathParams);
 
   if (error) {
     console.error("Error creating directory path:", error);
-    return null;
+    throw new DirectoryOperationError(error.code, "Directory operation failed.");
   }
 
   return data;
@@ -37,7 +38,7 @@ export async function createDirectoryPath(
  * @param supabase - Supabase client instance
  * @param userId - User ID
  * @param directoryPath - Directory path (default: '/')
- * @returns Array of directory items or null if error
+ * @returns Directory items; errors retain their database classification.
  */
 export async function listDirectory(
   supabase: SupabaseClient,
@@ -48,12 +49,12 @@ export async function listDirectory(
     .schema("studio")
     .rpc("list_directory", {
       p_user_id: userId,
-      p_directory_path: directoryPath,
+      p_directory_path: normalizeDirectoryPath(directoryPath),
     } as ListDirectoryParams);
 
   if (error) {
     console.error("Error listing directory:", error);
-    return null;
+    throw new DirectoryOperationError(error.code, "Directory operation failed.");
   }
 
   return data;

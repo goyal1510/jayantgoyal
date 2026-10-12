@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -9,7 +10,6 @@ import {
 } from "@jayantgoyal/web-ui/card";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 const gitCommands = [
   {
@@ -66,8 +66,7 @@ const gitCommands = [
 
 export default function GitCheatsheetClient() {
   const copyToClipboard = (command: string) => {
-    navigator.clipboard.writeText(command);
-    toast.success("Command copied to clipboard");
+    void copyToolText(command, "Command copied to clipboard");
   };
 
   return (

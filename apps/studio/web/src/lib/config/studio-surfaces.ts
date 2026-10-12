@@ -1,6 +1,6 @@
 import {
   Boxes,
-  Calculator,
+  Wallet,
   FileText,
   FolderOpen,
   Gamepad2,
@@ -70,17 +70,17 @@ export const STUDIO_SURFACES = {
     external: false,
     searchKeywords: ["tools", "utilities", "developer tools"],
   },
-  "currency-calculator": {
-    id: "currency-calculator",
-    name: "Currency Calculator",
-    navLabel: "Currency Calculator",
-    href: "/calculator/new",
-    icon: Calculator,
+  "expense-tracker": {
+    id: "expense-tracker",
+    name: "Expense Tracker",
+    navLabel: "Expense Tracker",
+    href: "/expenses",
+    icon: Wallet,
     color: "text-amber-500 dark:text-amber-400",
-    section: "catalog",
+    section: "workspace",
     isPublic: false,
     external: false,
-    searchKeywords: ["currency", "cash", "calculator"],
+    searchKeywords: ["expenses", "income", "transfers", "accounts", "budgets"],
   },
   "file-manager": {
     id: "file-manager",
@@ -104,7 +104,7 @@ export const STUDIO_SURFACES = {
     section: "workspace",
     isPublic: false,
     external: false,
-    searchKeywords: ["scratchpad", "sync", "notes", "snippets"],
+    searchKeywords: ["scratchpad", "sync", "notes", "snippets", "tasks", "kanban", "boards", "links"],
   },
   "game-hub": {
     id: "game-hub",

@@ -3,7 +3,8 @@ import { ScratchpadPage } from "@/components/scratchpad/scratchpad-page"
 
 export const metadata: Metadata = {
   title: "Sync Scratchpad",
-  description: "Real-time messaging with Supabase Realtime — send and receive entries instantly.",
+  robots: { index: false, follow: false },
+  description: "Personal Kanban boards for notes, tasks, code, links, and documents.",
 }
 
 export default function ScratchpadRoute() {

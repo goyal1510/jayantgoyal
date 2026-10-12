@@ -17,6 +17,7 @@ import {
 } from "@/lib/tools/tools";
 import { getToolToneIndex, TOOL_TONES } from "@/lib/tools/tool-tones";
 import {
+  reloadToolFavorites,
   useToolsUsageHydration,
   useToolsUsageStore,
 } from "@/lib/tools/use-tools-usage-store";
@@ -137,6 +138,7 @@ export default function ToolsClient({
   const [selectedFilter, setSelectedFilter] = React.useState(initialCategory);
   const hasHydrated = useToolsUsageHydration();
   const favoriteToolIds = useToolsUsageStore((state) => state.favoriteToolIds);
+  const favoritesError = useToolsUsageStore(state => state.error);
   const normalizedQuery = query.trim().toLowerCase();
 
   const filteredTools = React.useMemo(() => {
@@ -224,6 +226,7 @@ export default function ToolsClient({
         </div>
       </header>
 
+      {favoritesError && <div role="status" className="flex flex-wrap items-center gap-3 text-sm"><p>{favoritesError}</p><Button variant="outline" onClick={() => void reloadToolFavorites()}>Retry favorites</Button></div>}
       <section className="space-y-4" aria-labelledby="tool-results">
         <div className="flex flex-col gap-3 border-b border-border/80 pb-4 xl:flex-row xl:items-end xl:justify-between">
           <div

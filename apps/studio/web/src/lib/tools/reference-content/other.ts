@@ -67,23 +67,6 @@ export const otherToolReferences = {
     considerations:
       "An extension does not prove a file's real format. Use authoritative registries where required and validate content independently instead of relying only on MIME type, extension, or browser sniffing.",
   }),
-  "/tools/other/html-wysiwyg-editor": createToolReference(
-    "/tools/other/html-wysiwyg-editor",
-    {
-      summary:
-        "Compose formatted content visually while reviewing the generated HTML source for prototypes, email drafts, and content-management workflows.",
-      useCases: [
-        "Draft a formatted content block without writing every HTML tag manually.",
-        "Inspect how visual formatting translates into editable markup.",
-      ],
-      examples: [
-        "Create a heading, paragraph, list, and link for a CMS draft.",
-        "Prepare a simple formatted block before moving it into an email template.",
-      ],
-      considerations:
-        "Sanitize untrusted or user-generated HTML before rendering it. Review accessibility, semantic structure, inline styles, email-client support, and script or event-handler risks before publishing.",
-    },
-  ),
   "/tools/other/outlook-safelink-decoder": createToolReference(
     "/tools/other/outlook-safelink-decoder",
     {
@@ -166,23 +149,6 @@ export const otherToolReferences = {
         "Escaping is context-specific and is not a complete sanitizer. HTML text, attributes, URLs, CSS, and JavaScript require different defenses against injection.",
     },
   ),
-  "/tools/other/benchmark-builder": createToolReference(
-    "/tools/other/benchmark-builder",
-    {
-      summary:
-        "Compare the browser execution time of small JavaScript tasks using repeatable snippets and multiple runs for quick relative performance checks.",
-      useCases: [
-        "Compare two implementations of a small transformation.",
-        "Observe whether a code change affects a repeatable browser-side task.",
-      ],
-      examples: [
-        "Compare two ways to iterate over the same fixture array.",
-        "Measure relative execution time before and after a local optimization.",
-      ],
-      considerations:
-        "Browser benchmarks are affected by warm-up, just-in-time compilation, background work, throttling, fixtures, and sample size. Use representative data and dedicated profilers for consequential performance decisions.",
-    },
-  ),
   "/tools/other/emoji-picker": createToolReference(
     "/tools/other/emoji-picker",
     {
@@ -198,23 +164,6 @@ export const otherToolReferences = {
       ],
       considerations:
         "Emoji rendering varies by operating system, font, skin-tone modifier, variation selector, and joined grapheme sequence. Test visual and text-handling behavior on target platforms.",
-    },
-  ),
-  "/tools/other/personal-information-form": createToolReference(
-    "/tools/other/personal-information-form",
-    {
-      summary:
-        "Enter and review common personal-information fields while prototyping forms, validation rules, and structured profile-data workflows.",
-      useCases: [
-        "Test how a profile form handles names, dates, phone numbers, age, and gender fields.",
-        "Create disposable sample data for a local form demonstration.",
-      ],
-      examples: [
-        "Check date-of-birth and derived-age behavior with fictional data.",
-        "Review how optional demographic fields appear in a prototype.",
-      ],
-      considerations:
-        "Use fictional data unless the environment and privacy policy explicitly support real personal information. Minimize collected fields, secure storage and transmission, and handle consent, retention, access, and deletion requirements.",
     },
   ),
 } satisfies ToolReferenceRegistry;

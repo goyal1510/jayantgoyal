@@ -1,4 +1,6 @@
 "use client";
+import { obfuscateString } from "@/lib/tools/text-encoding";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -12,23 +14,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
-
-function obfuscateString(
-  text: string,
-  keepStart: number = 2,
-  keepEnd: number = 2,
-): string {
-  if (text.length <= keepStart + keepEnd) {
-    return "*".repeat(text.length);
-  }
-
-  const start = text.slice(0, keepStart);
-  const end = text.slice(-keepEnd);
-  const middle = "*".repeat(Math.max(4, text.length - keepStart - keepEnd));
-
-  return `${start}${middle}${end}`;
-}
 
 export default function StringObfuscatorClient() {
   const [input, setInput] = React.useState("");
@@ -45,8 +30,7 @@ export default function StringObfuscatorClient() {
   }, [input, keepStart, keepEnd]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(output);
-    toast.success("Obfuscated string copied to clipboard");
+    void copyToolText(output, "Obfuscated string copied to clipboard");
   };
 
   return (

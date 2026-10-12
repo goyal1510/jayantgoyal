@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@jayantgoyal/web-ui/card";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 const emojis = [
   "\u{1F600}",
@@ -139,8 +139,7 @@ export default function EmojiPickerClient() {
   const [selected, setSelected] = React.useState<string | null>(null);
 
   const copyToClipboard = (emoji: string) => {
-    navigator.clipboard.writeText(emoji);
-    toast.success("Emoji copied to clipboard");
+    void copyToolText(emoji, "Emoji copied to clipboard");
     setSelected(emoji);
   };
 
@@ -148,7 +147,7 @@ export default function EmojiPickerClient() {
     return Array.from(emoji)
       .map(
         (char) =>
-          `U+${char.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}`,
+          `U+${char.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`,
       )
       .join(" ");
   };
@@ -161,10 +160,11 @@ export default function EmojiPickerClient() {
           <CardDescription>Click an emoji to copy</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-10 gap-2">
+          <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
             {emojis.map((emoji, index) => (
               <button
                 key={index}
+                aria-label={`Copy ${getUnicode(emoji)}`}
                 onClick={() => copyToClipboard(emoji)}
                 className="cursor-pointer text-2xl p-2 rounded hover:bg-accent transition-colors"
               >

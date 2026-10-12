@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -92,8 +93,7 @@ export default function HMACGeneratorClient() {
   }, [generateHMACValue]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(hmac);
-    toast.success("HMAC copied to clipboard");
+    void copyToolText(hmac, "HMAC copied to clipboard");
   };
 
   return (

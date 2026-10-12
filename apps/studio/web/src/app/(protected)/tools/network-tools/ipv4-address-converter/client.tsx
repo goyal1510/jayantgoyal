@@ -1,4 +1,6 @@
 "use client";
+import { convertIP } from "@/lib/tools/ipv4";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -11,28 +13,6 @@ import {
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
-
-function convertIP(ip: string) {
-  const parts = ip.split(".").map(Number);
-  if (parts.length !== 4 || parts.some((p) => isNaN(p) || p < 0 || p > 255)) {
-    return null;
-  }
-
-  const decimal =
-    (parts[0]! << 24) + (parts[1]! << 16) + (parts[2]! << 8) + parts[3]!;
-  const binary = parts.map((p) => p.toString(2).padStart(8, "0")).join(".");
-  const hex = parts
-    .map((p) => p.toString(16).toUpperCase().padStart(2, "0"))
-    .join(":");
-
-  return {
-    decimal,
-    binary,
-    hex,
-    dottedDecimal: ip,
-  };
-}
 
 export default function IPv4AddressConverterClient() {
   const [input, setInput] = React.useState("");
@@ -42,8 +22,7 @@ export default function IPv4AddressConverterClient() {
   );
 
   const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success("Copied to clipboard");
+    void copyToolText(text, "Copied to clipboard");
   };
 
   return (

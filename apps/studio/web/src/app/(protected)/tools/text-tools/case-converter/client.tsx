@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -12,7 +13,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 const caseTypes = [
   { id: "lowercase", label: "lowercase", fn: (s: string) => s.toLowerCase() },
@@ -94,8 +94,7 @@ export default function CaseConverterClient() {
   }, [input]);
 
   const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success("Copied to clipboard");
+    void copyToolText(text, "Copied to clipboard");
   };
 
   return (

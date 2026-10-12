@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import sitemap from "./app/sitemap";
-import { buildProductionRobotsContent } from "./app/robots.txt/route";
+import { buildProductionRobotsContent } from "./lib/seo/robots";
 import { getStudioProduct } from "./lib/config/studio-inventory";
 import { LAST_SIGNIFICANT_UPDATE } from "./lib/seo/config";
 import { buildStudioProductMetadata } from "./lib/seo/product-metadata";

@@ -1,4 +1,6 @@
 "use client";
+import { textToUnicode, unicodeToText } from "@/lib/tools/text-encoding";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -10,31 +12,6 @@ import {
 } from "@jayantgoyal/web-ui/card";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
-
-function textToUnicode(text: string): string {
-  return text
-    .split("")
-    .map((char) => {
-      const code = char.charCodeAt(0);
-      return `U+${code.toString(16).toUpperCase().padStart(4, "0")}`;
-    })
-    .join(" ");
-}
-
-function unicodeToText(unicode: string): string {
-  return unicode
-    .split(/\s+/)
-    .map((code) => {
-      try {
-        const hex = code.replace(/^U\+/i, "");
-        return String.fromCharCode(parseInt(hex, 16));
-      } catch {
-        return "";
-      }
-    })
-    .join("");
-}
 
 export default function TextToUnicodeClient() {
   const [mode, setMode] = React.useState<"to-unicode" | "from-unicode">(
@@ -61,8 +38,7 @@ export default function TextToUnicodeClient() {
   }, [input, mode]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(output);
-    toast.success("Copied to clipboard");
+    void copyToolText(output, "Copied to clipboard");
   };
 
   return (

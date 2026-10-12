@@ -1,4 +1,6 @@
 "use client";
+import { evaluateMath } from "@/lib/tools/math-expression";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -11,28 +13,6 @@ import {
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
-
-function evaluateMath(expression: string): {
-  result: number | null;
-  error: string | null;
-} {
-  try {
-    // Safe evaluation using Function constructor
-    const sanitized = expression.replace(
-      /[^0-9+\-*/().\s,sqrtcosinabslogexppow]/gi,
-      "",
-    );
-    const func = new Function("Math", `return ${sanitized}`);
-    const result = func(Math);
-    if (typeof result === "number" && !isNaN(result) && isFinite(result)) {
-      return { result, error: null };
-    }
-    return { result: null, error: "Invalid expression" };
-  } catch {
-    return { result: null, error: "Invalid expression" };
-  }
-}
 
 export default function MathEvaluatorClient() {
   const [expression, setExpression] = React.useState("");
@@ -53,8 +33,7 @@ export default function MathEvaluatorClient() {
 
   const copyToClipboard = () => {
     if (result !== null) {
-      navigator.clipboard.writeText(result.toString());
-      toast.success("Result copied to clipboard");
+      void copyToolText(result.toString(), "Result copied to clipboard");
     }
   };
 

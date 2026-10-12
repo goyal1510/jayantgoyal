@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -12,7 +13,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 export default function BasicAuthGeneratorClient() {
   const [username, setUsername] = React.useState("");
@@ -29,8 +29,7 @@ export default function BasicAuthGeneratorClient() {
   }, [username, password]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(header);
-    toast.success("Authorization header copied to clipboard");
+    void copyToolText(header, "Authorization header copied to clipboard");
   };
 
   return (

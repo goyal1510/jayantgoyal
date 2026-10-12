@@ -87,7 +87,7 @@ export function DeleteDialog({
               </span>
             )}
             <span className="block mt-2">
-              This action cannot be undone. The{" "}
+              You can restore this item from Trash. The{" "}
               {isDirectory ? "folder" : "file"} will be moved to trash.
             </span>
           </DialogDescription>

@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -155,8 +156,7 @@ export default function EncryptDecryptClient() {
   };
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(output);
-    toast.success("Copied to clipboard");
+    void copyToolText(output, "Copied to clipboard");
   };
 
   return (

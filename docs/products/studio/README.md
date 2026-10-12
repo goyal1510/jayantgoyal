@@ -20,9 +20,9 @@ when Studio links to it. No commerce surface is currently implemented.
 
 ## Implemented surface
 
-The current web route tree contains product discovery, 87 utility pages, nine
+The current web route tree contains product discovery, 78 utility pages, nine
 games, and three account workspaces. The public
-utility collection has 87 tool pages in 11 categories. Game Hub has nine games,
+utility collection has 78 tool pages in 11 categories. Game Hub has nine games,
 eight with online-room support. Exact current inventories are documented in:
 
 - [capability catalog](capability-catalog.md): products, tools, games, and
@@ -66,15 +66,17 @@ redirect there with a validated return target.
 ## Capability architecture
 
 Public utilities are mostly browser-local and retain their UI/logic under the
-Studio client. Tool favorites and recently used history are persisted for
-signed-in users.
+Studio client. Tool favorites are persisted for signed-in users. The current UI does not
+record or load recent tool history.
 
 Account workspaces use Studio-owned API routes and capability-aware `studio`
 RLS:
 
-- Currency Calculator: calculations and denomination rows;
+- Expense Tracker: exact account balances, income/expenses/transfers, nested categories,
+  monthly budgets, account preferences, and a full JSON backup;
 - File Manager: metadata/RPCs plus private Storage objects and signed uploads;
-- Sync Scratchpad: private entries and Realtime updates;
+- Sync Scratchpad: private Kanban boards, custom statuses/groups, note/code cards,
+  links, File Manager attachments, preferences, and Realtime updates;
 - Game Hub: sessions, participants, ordered moves, results, and typing scores;
 - Tool usage: favorites and bounded recent history.
 
@@ -83,7 +85,7 @@ RLS:
 Studio consumes `@jayantgoyal/web-auth`, `@jayantgoyal/web-brand`, `@jayantgoyal/web-urls`,
 `@jayantgoyal/web-seo`, `@jayantgoyal/web-ui`, shared Tailwind, and tooling
 configuration. Studio product rules, game engines, file operations,
-calculators, and tool metadata remain inside Studio because another product
+finance, and tool metadata remain inside Studio because another product
 does not consume those domains.
 
 ## Environment and security
@@ -106,3 +108,23 @@ For a public surface, reconcile the product/surface/tool registry, route page,
 navigation, command palette, proxy, AuthGate, metadata, JSON-LD/breadcrumb,
 sitemap, API cost class, and tests. For an account capability, also update RLS,
 API authorization, data catalog, failure behavior, and operational signals.
+
+## Workspace database contract
+
+Expense Tracker owns accounts, transactions, categories, monthly budgets and
+settings in the `studio` schema. IAM grants the exact finance CRUD capabilities.
+Scratchpad owns boards, statuses, groups, cards, links and relationships to
+owned File Manager documents. File trash/restore is atomic and directory rows
+use the `inode/directory` reference category.
+
+Coordinate workspace schema/API changes with deployment of every consuming
+client. Use the approved migration workflow and refresh hosted schema snapshots
+after application. A code build alone does not upgrade the database.
+
+The local PostgreSQL regression runner is
+`pnpm test:db:local:studio`. It creates a disposable
+Unix-socket-only cluster from the hosted snapshots, seeds isolated fixtures,
+checks ownership/atomic saves/balances/recovery, and
+removes its test records and cluster. It requires PostgreSQL 15 executables;
+`STUDIO_TEST_POSTGRES_BIN` can select their directory. It never connects to the
+linked project.

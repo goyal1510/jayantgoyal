@@ -63,21 +63,9 @@ function getBreadcrumbItems(pathname: string): { name: string; url: string }[] {
     return items;
   }
 
-  // Calculator routes
-  if (pathname.startsWith("/calculator")) {
-    items.push({
-      name: "Currency Calculator",
-      url: `${SITE_URL}/calculator/new`,
-    });
-    if (pathname === "/calculator/new")
-      items.push({ name: "New", url: `${SITE_URL}${pathname}` });
-    else if (pathname === "/calculator/history")
-      items.push({ name: "History", url: `${SITE_URL}${pathname}` });
-    return items;
-  }
-
   // Simple single-level pages
   const simplePages: Record<string, string> = {
+    "/expenses": getStudioSurface("expense-tracker").name,
     "/scratchpad": getStudioSurface("scratchpad").name,
     "/files": getStudioSurface("file-manager").name,
     "/terms-conditions": "Terms & Conditions",

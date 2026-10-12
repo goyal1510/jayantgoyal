@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server"
+import { NextResponse } from "next/server";
 
-import { PORTFOLIO_URL } from "@/lib/platform/urls"
-import { SITE_URL } from "@/lib/seo/config"
+import { PORTFOLIO_URL } from "@/lib/platform/urls";
+import { SITE_URL } from "@/lib/seo/config";
 
 export async function GET() {
   return NextResponse.json(
@@ -25,19 +25,10 @@ export async function GET() {
             },
           ],
         },
-        {
-          anchor: `${SITE_URL}/api/github-loc`,
-          "service-desc": [
-            {
-              href: `${SITE_URL}/api/github-loc`,
-              type: "application/json",
-            },
-          ],
-        },
       ],
     },
     {
       headers: { "Content-Type": "application/linkset+json" },
     },
-  )
+  );
 }

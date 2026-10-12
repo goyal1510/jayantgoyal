@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -11,7 +12,6 @@ import {
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 const ROMAN_VALUES: Record<string, number> = {
   M: 1000,
@@ -105,8 +105,7 @@ export default function RomanNumeralConverterClient() {
   }, [convert]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(output);
-    toast.success("Copied to clipboard");
+    void copyToolText(output, "Copied to clipboard");
   };
 
   return (

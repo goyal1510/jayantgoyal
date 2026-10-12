@@ -16,7 +16,7 @@ export function GET() {
 ## Features
 - Developer Tools: ${allTools.length} utilities for generation, conversion, formatting, validation, and inspection
 - Games: ${games.length} games (${games.join(", ")})
-- Account-backed workspaces: File Manager, Sync Scratchpad, and Currency Calculator
+- Account-backed workspaces: File Manager, Sync Scratchpad, and Expense Tracker
 - Public products: the developer-tools catalog
 
 ## Links

@@ -12,9 +12,9 @@ const ROUTE_MAP: {
   { prefix: "/tools", appId: "tech-tools" },
   { prefix: "/scratchpad", appId: "scratchpad" },
   {
-    prefix: "/calculator",
-    appId: "currency-calculator",
-    navResolver: (p) => (p === "/calculator/new" ? "new" : "history"),
+    prefix: "/expenses",
+    appId: "expense-tracker",
+    navResolver: () => "records",
   },
   { prefix: "/files", appId: "file-manager" },
   { prefix: "/about", appId: "portfolio", navResolver: () => "about" },

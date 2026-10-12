@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -11,7 +12,6 @@ import {
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 function calculateChmod(
   owner: number,
@@ -98,8 +98,7 @@ export default function ChmodCalculatorClient() {
   const result = calculateChmod(owner, group, others);
 
   const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success("Copied to clipboard");
+    void copyToolText(text, "Copied to clipboard");
   };
 
   return (

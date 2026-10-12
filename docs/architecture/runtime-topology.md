@@ -75,7 +75,7 @@ Browser with shared session cookie
   → response or Realtime update
 ```
 
-Currency Calculator history, File Manager, Sync Scratchpad, tool
+Expense Tracker, File Manager, Sync Scratchpad, tool
 favorites/history, typing results, and online game rooms are account-backed.
 RLS and explicit user checks prevent one account from operating on another
 account's records.

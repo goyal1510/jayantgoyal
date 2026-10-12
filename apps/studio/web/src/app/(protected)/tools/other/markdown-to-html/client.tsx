@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@jayantgoyal/web-ui/card";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 function markdownToHTML(markdown: string): string {
   const html = markdown
@@ -39,8 +39,7 @@ export default function MarkdownToHTMLClient() {
   }, [input]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(html);
-    toast.success("HTML copied to clipboard");
+    void copyToolText(html, "HTML copied to clipboard");
   };
 
   return (

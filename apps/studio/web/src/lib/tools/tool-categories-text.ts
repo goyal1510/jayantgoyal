@@ -4,8 +4,6 @@ import {
   CreditCard,
   Diff,
   EyeOff,
-  FileCheck,
-  FileCode,
   FileText,
   Hash,
   Key,
@@ -101,14 +99,6 @@ export const textAndParserToolCategories: ToolCategory[] = [
         path: "/tools/text-tools/numeronym-generator",
       },
       {
-        id: "ascii-art-generator",
-        title: "ASCII Art Text Generator",
-        description:
-          "Generate copyable ASCII art text with a selection of readable fonts and visual styles.",
-        icon: FileCode,
-        path: "/tools/text-tools/ascii-art-generator",
-      },
-      {
         id: "lorem-ipsum-generator",
         title: "Lorem Ipsum Generator",
         description:
@@ -179,14 +169,6 @@ export const textAndParserToolCategories: ToolCategory[] = [
           "Validate and parse IBAN numbers. Check if an IBAN is valid and get information about it.",
         icon: CreditCard,
         path: "/tools/parsers-validators/iban-validator",
-      },
-      {
-        id: "pdf-signature-checker",
-        title: "PDF Signature Checker",
-        description:
-          "Inspect a PDF's embedded signatures to determine whether its contents may have changed after the document was signed.",
-        icon: FileCheck,
-        path: "/tools/parsers-validators/pdf-signature-checker",
       },
     ],
   },

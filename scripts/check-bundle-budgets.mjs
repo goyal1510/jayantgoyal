@@ -21,18 +21,11 @@ const routeBudgets = [
     maximumGzipKiB: 250,
   },
   {
-    name: "Studio Calculator history",
+    name: "Studio Expense Tracker",
     app: "studio",
     manifest:
-      "server/app/(protected)/calculator/history/page_client-reference-manifest.js",
+      "server/app/(protected)/expenses/page_client-reference-manifest.js",
     maximumGzipKiB: 245,
-  },
-  {
-    name: "Studio Personal Information generator",
-    app: "studio",
-    manifest:
-      "server/app/(protected)/tools/other/personal-information-form/page_client-reference-manifest.js",
-    maximumGzipKiB: 400,
   },
 ];
 
