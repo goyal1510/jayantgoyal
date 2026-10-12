@@ -19,7 +19,7 @@ Canonical storage buckets are `studio-files`, `portfolio-assets`, and
 every query error, and preserve RLS or an equivalent server authorization
 boundary.
 
-The current snapshots contain 41 application tables: 13 in `iam`, 14 in
+The current snapshots contain 39 application tables: 13 in `iam`, 12 in
 `studio`, and 14 in `portfolio`. `foundation` and `iam_private` contain only
 functions. See the [schema
 catalog](schema-catalog.md) for table purpose, access model, database functions,
@@ -33,7 +33,6 @@ and Storage ownership.
 - `supabase/schemas/iam_private.sql`: private authorization helpers.
 - `supabase/schemas/studio.sql`: Studio schema snapshot.
 - `supabase/schemas/portfolio.sql`: canonical Portfolio schema snapshot.
-- `supabase/schemas/career.sql`: canonical private Career operations snapshot.
 - `supabase/config.toml`: local CLI services and Auth/API parity.
 
 Never edit an applied migration. Historical migrations may contain historical
@@ -90,7 +89,7 @@ contracts/tests pass, and the schema catalog and ownership page are updated.
 ## Local parity
 
 The local and hosted Data API configuration exposes `public`,
-`graphql_public`, `iam`, `studio`, `portfolio`, and `career`.
+`graphql_public`, `iam`, `studio`, and `portfolio`.
 `foundation` and `iam_private` remain private.
 
 A fresh `supabase db reset` over the complete historical migration directory is

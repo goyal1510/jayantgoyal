@@ -10,11 +10,7 @@
         "NEXT_PUBLIC_AUTH_COOKIE_DOMAIN",
         "NEXT_PUBLIC_AUTH_URL",
         "NEXT_PUBLIC_SITE_URL",
-        "NEXT_PUBLIC_PORTFOLIO_URL",
-        "VERCEL_TOKEN",
-        "VERCEL_TEAM_ID",
-        "VERCEL_PROJECT_ID_STUDIO",
-        "VERCEL_PROJECT_ID_ADMIN"
+        "NEXT_PUBLIC_PORTFOLIO_URL"
       ]
     },
     "lint": {
@@ -26,11 +22,7 @@
         "NEXT_PUBLIC_AUTH_COOKIE_DOMAIN",
         "NEXT_PUBLIC_AUTH_URL",
         "NEXT_PUBLIC_SITE_URL",
-        "NEXT_PUBLIC_PORTFOLIO_URL",
-        "VERCEL_TOKEN",
-        "VERCEL_TEAM_ID",
-        "VERCEL_PROJECT_ID_STUDIO",
-        "VERCEL_PROJECT_ID_ADMIN"
+        "NEXT_PUBLIC_PORTFOLIO_URL"
       ]
     }
   }

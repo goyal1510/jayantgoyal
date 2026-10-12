@@ -54,7 +54,7 @@
       "description": "Server-only Supabase service-role key mapped only into Studio or Admin."
     },
     "CODESPACES_APP_GITHUB_TOKEN": {
-      "description": "Provider token used by Portfolio and Studio GitHub data features; distinct from GitHub Codespaces GITHUB_TOKEN."
+      "description": "Portfolio provider token for GitHub data; distinct from GitHub Codespaces GITHUB_TOKEN."
     },
     "CODESPACES_CONTACT_RATE_LIMIT_SECRET": {
       "description": "Portfolio contact rate-limit secret."
@@ -91,21 +91,6 @@
     },
     "CODESPACES_WORDLE_SEED_SECRET": {
       "description": "Studio online Wordle seed secret."
-    },
-    "CODESPACES_OPENWEATHER_API_KEY": {
-      "description": "Studio browser-visible OpenWeather provider key."
-    },
-    "CODESPACES_VERCEL_TOKEN": {
-      "description": "Admin Vercel API token."
-    },
-    "CODESPACES_VERCEL_TEAM_ID": {
-      "description": "Admin Vercel team identifier."
-    },
-    "CODESPACES_VERCEL_PROJECT_ID_STUDIO": {
-      "description": "Admin allowlisted Studio Vercel project identifier."
-    },
-    "CODESPACES_VERCEL_PROJECT_ID_ADMIN": {
-      "description": "Admin allowlisted Admin Vercel project identifier."
     },
     "TEST_USER_EMAIL": {
       "description": "Non-production test user email used by authenticated tests."

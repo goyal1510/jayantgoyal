@@ -17,16 +17,12 @@ const portfolioSectionRedirects = [
 ] as const;
 
 const studioPublicPagePrefixes = [
-  "/activity-tracker",
   "/calculator",
-  "/custom-calculator",
   "/files",
   "/games",
-  "/github-stats",
   "/loader-preview",
   "/scratchpad",
   "/tools",
-  "/weather",
   "/terms-conditions",
 ] as const;
 
@@ -40,7 +36,6 @@ const studioSessionPagePrefixes = [
 
 const studioApiPrefixes = [
   "/api/account",
-  "/api/activity-tracker",
   "/api/calculator",
   "/api/files",
   "/api/games",

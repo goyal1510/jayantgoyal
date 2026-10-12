@@ -54,7 +54,7 @@ because they require validation, secrets, or provider access.
 Browser
   → Studio proxy public classification
   → protected-group layout and client AuthGate classification
-  → public catalog/tool/weather/GitHub/custom-calculator page
+  → public catalog/tool page
 ```
 
 Public Studio pages avoid a full Supabase identity lookup when possible. Public
@@ -75,8 +75,8 @@ Browser with shared session cookie
   → response or Realtime update
 ```
 
-Activity Tracker, Currency Calculator history, File Manager, Sync Scratchpad,
-tool favorites/history, typing results, and online game rooms are account-backed.
+Currency Calculator history, File Manager, Sync Scratchpad, tool
+favorites/history, typing results, and online game rooms are account-backed.
 RLS and explicit user checks prevent one account from operating on another
 account's records.
 
@@ -110,8 +110,8 @@ Browser
 
 Admin access does not transfer product ownership. Portfolio remains the owner
 of its content contract; Admin is the privileged editor. `admin.viewer` is
-read-only. `admin.full_access` includes the current access-management,
-Portfolio mutation, and deployment operations.
+read-only. `admin.full_access` includes the current access-management and
+Portfolio mutation operations.
 
 ## Data ownership and access modes
 
@@ -146,7 +146,7 @@ for provider paths.
 
 The four web clients deploy independently, so one deployment can fail without
 removing all products. Supabase or shared-session failures can affect several
-products. Provider failures should degrade only the owning feature: GitHub
-statistics, contact delivery, Resume export, weather, or deployment operations.
+products. Provider failures should degrade only the owning feature: Portfolio
+GitHub statistics, contact delivery, or Resume export.
 Canonical content and authorization failures are surfaced rather than silently
 converted into successful but incorrect behavior.

@@ -9,17 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/", changeFrequency: "weekly" as const, priority: 1.0 },
     { path: "/products", changeFrequency: "weekly" as const, priority: 0.9 },
     { path: "/tools", changeFrequency: "monthly" as const, priority: 0.8 },
-    { path: "/weather", changeFrequency: "daily" as const, priority: 0.6 },
-    {
-      path: "/custom-calculator",
-      changeFrequency: "monthly" as const,
-      priority: 0.5,
-    },
-    {
-      path: "/github-stats",
-      changeFrequency: "daily" as const,
-      priority: 0.5,
-    },
     {
       path: "/terms-conditions",
       changeFrequency: "yearly" as const,

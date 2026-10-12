@@ -16,19 +16,7 @@ const ROUTE_MAP: {
     appId: "currency-calculator",
     navResolver: (p) => (p === "/calculator/new" ? "new" : "history"),
   },
-  {
-    prefix: "/activity-tracker",
-    appId: "activity-tracker",
-    navResolver: (p) => {
-      if (p.includes("/tracker")) return "tracker";
-      if (p.includes("/management")) return "management";
-      return "dashboard";
-    },
-  },
   { prefix: "/files", appId: "file-manager" },
-  { prefix: "/weather", appId: "weather" },
-  { prefix: "/github-stats", appId: "github-stats" },
-  { prefix: "/custom-calculator", appId: "custom-calculator" },
   { prefix: "/about", appId: "portfolio", navResolver: () => "about" },
   { prefix: "/writing", appId: "writing" },
   { prefix: "/blogs", appId: "writing" },

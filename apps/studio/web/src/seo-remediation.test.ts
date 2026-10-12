@@ -20,13 +20,13 @@ describe("Studio search metadata", () => {
   });
 
   it("distinguishes product overviews from their launch routes", () => {
-    const weather = getStudioProduct("weather");
-    if (!weather) throw new Error("Weather product fixture is missing");
-    const metadata = buildStudioProductMetadata(weather);
+    const tools = getStudioProduct("tech-tools");
+    if (!tools) throw new Error("Tech Tools product fixture is missing");
+    const metadata = buildStudioProductMetadata(tools);
 
-    expect(metadata.title).toBe("Weather Product Overview");
+    expect(metadata.title).toBe("Tech Tools Product Overview");
     expect(metadata.alternates?.canonical).toBe(
-      "https://studio.jayantgoyal.com/products/weather",
+      "https://studio.jayantgoyal.com/products/tech-tools",
     );
   });
 

@@ -15,10 +15,7 @@ of the domains it administers. Its current responsibilities are:
 
 - Portfolio editorial overview and section workspaces;
 - Portfolio Work, Writing, and public asset administration;
-- identity profile and Admin access administration;
-- Vercel deployment listing, inspection, events, and redeployment actions.
-- private career-pipeline visibility across opportunities, applications,
-  professional contacts, outreach, and automation health.
+- identity profile and Admin access administration.
 
 Portfolio owns its public content contract. Auth owns credentials, MFA, and
 account security. Studio owns its product capabilities even though a reserved
@@ -31,10 +28,10 @@ factor exists, and evaluates the live `admin.console.enter` capability through
 IAM. Roles bundle capabilities; clients do not infer authorization from role
 names or JWT metadata.
 
-`admin.full_access` grants the current Admin, Portfolio, and deployment read and
-mutation capabilities. `admin.viewer` grants Admin entry plus read-only users,
-access, deployments, and unpublished Portfolio content. The preserved operator
-accounts `goyal151002@gmail.com` and `gacbbl@gmail.com` are backfilled with
+`admin.full_access` grants the current Admin, Portfolio, and access-management
+capabilities. `admin.viewer` grants Admin entry plus read-only users, access,
+and unpublished Portfolio content. The preserved operator accounts
+`goyal151002@gmail.com` and `gacbbl@gmail.com` are backfilled with
 `admin.full_access`. Other identities have no Admin access unless an authorized
 operator explicitly activates their Admin membership and assigns one of these
 roles.
@@ -48,8 +45,7 @@ callback compatibility path are the only public destinations.
 | Domain     | Active workspace                                                            | Viewer                     | Full access                        |
 | ---------- | --------------------------------------------------------------------------- | -------------------------- | ---------------------------------- |
 | Portfolio  | Overview, Home, About, Skills, Experience, Activity, Work, Writing, Contact | Read unpublished content   | Read and mutate canonical CMS data |
-| Operations | Users, deployments, and deployment detail                                   | Read users and deployments | Manage access and deployments      |
-| Career     | Job pipeline, referral outreach, and automation runs                        | Read private tracker       | Read private tracker               |
+| Operations | Users                                                                      | Read users                 | Manage access                      |
 | Studio     | None                                                                        | No implemented workspace   | No implemented workspace           |
 
 Several older granular URLs redirect to the current section-owned workspaces;
@@ -67,14 +63,7 @@ Account administration combines `iam.profiles`, product memberships, and role
 assignments with Supabase Auth admin data so full-access operators can associate
 Admin access with real identities. Assignment and revocation use transactional,
 service-role-only IAM functions that re-evaluate the actor's capability and
-write an audit event. Deployment
-operations use server-only Vercel credentials and are currently scoped to the
-Studio and Admin project IDs.
-
-Career operations read the product-owned private `career` schema only after an
-`admin.career.read` check. Browser clients receive no direct grants. Scheduled
-automation may maintain this schema from Jayant's trusted local environment;
-application and outreach sends remain explicit user-approved actions.
+write an audit event.
 
 The Portfolio hero editor treats public person identity as read-only shared
 configuration. It edits mutable positioning and SEO-description content, then
@@ -89,8 +78,6 @@ derives the preview title from the shared person name and the selected role.
 - `src/app/api/portfolio/[table]/helpers.ts` owns Portfolio allowlists,
   validation, authorization, and revalidation.
 - `src/app/api/writing/[table]/helpers.ts` owns Writing allowlists and validation.
-- `src/lib/vercel-server.ts` is the server-only Vercel transport.
-
 Admin uses `@jayantgoyal/identity`, `@jayantgoyal/web-auth`,
 `@jayantgoyal/web-brand`, `@jayantgoyal/web-urls`, `@jayantgoyal/web-seo`,
 `@jayantgoyal/web-ui`, and shared tooling/style packages. It does not export a
@@ -100,14 +87,12 @@ reusable application API.
 
 The environment contract is `apps/admin/web/.env.example`. Supabase anonymous
 values support normal session/RLS behavior; the service-role key is used only
-after route-specific capability authorization. Auth/session variables support the shared
-web cookie and canonical Auth redirects. Vercel token, team, and project IDs
-are super-admin server-only inputs.
+after route-specific capability authorization. Auth/session variables support
+the shared web cookie and canonical Auth redirects.
 
 Admin is non-indexable and intentionally has no installable web manifest.
-Responses carrying identity, role, or deployment data
-must remain private. Logs must not expose tokens, auth user metadata, or
-deployment environment values.
+Responses carrying identity or role data must remain private. Logs must not
+expose tokens or Auth user metadata.
 
 ## Change checklist
 

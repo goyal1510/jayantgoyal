@@ -14,7 +14,7 @@ every future client.
 | Content               | Supabase Portfolio/Writing, React Markdown, Remark GFM      |
 | Testing               | Vitest, strict type checks, ESLint, structural Node scripts |
 | Deployment            | Four independent Vercel projects from one Git repository    |
-| Providers             | GitHub, Resend, Google, OpenWeather, Vercel                 |
+| Providers             | GitHub, Resend, Google, Vercel                              |
 
 Client-specific libraries include chess.js, React DnD, Recharts, jsPDF,
 syntax highlighting, activity calendars, Sonner, and next-themes. Check the

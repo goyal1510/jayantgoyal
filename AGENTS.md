@@ -11,7 +11,6 @@ remain authoritative when prose disagrees.
 
 ## Operating rules
 
-- Work only in an approved worktree; never edit the protected source clone.
 - Keep all products and future clients in this monorepo.
 - Put a client under `apps/<product>/<platform>` only when that client exists.
   Do not create empty mobile, desktop, commerce, advertising, or sales folders.

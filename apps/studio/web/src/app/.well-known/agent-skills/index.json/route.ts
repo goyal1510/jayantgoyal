@@ -4,14 +4,14 @@ import { NextResponse } from "next/server"
 
 import { PORTFOLIO_URL } from "@/lib/platform/urls"
 import { SITE_URL } from "@/lib/seo/config"
+import { allTools } from "@/lib/tools/tools"
 
 export async function GET() {
   const skills = [
     {
       name: "developer-tools",
       type: "tool",
-      description:
-        "99+ developer utilities including UUID generator, JSON formatter, Base64 encoder, hash generators, regex tester, and more",
+      description: `${allTools.length} developer utilities for generation, conversion, formatting, validation, and inspection`,
       url: `${SITE_URL}/tools`,
       digest: "",
     },
@@ -21,22 +21,6 @@ export async function GET() {
       description:
         "Full-stack developer portfolio with projects, skills, experience, and certifications",
       url: PORTFOLIO_URL,
-      digest: "",
-    },
-    {
-      name: "weather",
-      type: "tool",
-      description:
-        "Weather lookup with city search, geolocation, and 5-day forecast",
-      url: `${SITE_URL}/weather`,
-      digest: "",
-    },
-    {
-      name: "github-stats",
-      type: "tool",
-      description:
-        "GitHub profile explorer with contribution calendar, repository stats, and language breakdown",
-      url: `${SITE_URL}/github-stats`,
       digest: "",
     },
   ]

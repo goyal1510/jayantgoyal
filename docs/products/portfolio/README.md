@@ -19,9 +19,9 @@ Portfolio owns the professional narrative presented to public visitors:
 - public, aggregate Cloudflare traffic, interactive geography, cache, security-signal, and real-user performance analytics;
 - public SEO, structured data, sitemap, robots, agent discovery catalogs, and web manifest behavior.
 
-Portfolio does not own account entry, private Studio workspaces, access
-administration, or deployment operations. Admin edits Portfolio data but does
-not become the owner of the Portfolio contract.
+Portfolio does not own account entry, private Studio workspaces, or account
+access administration. Admin edits Portfolio data but does not become the
+owner of the Portfolio contract.
 
 ## Current web surface
 

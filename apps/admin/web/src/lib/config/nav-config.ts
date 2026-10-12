@@ -8,9 +8,7 @@ import {
   Mail,
   LayoutDashboard,
   LineChart,
-  Rocket,
   BookOpen,
-  SearchCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -25,8 +23,8 @@ export interface NavItem {
 }
 
 export interface AdminNavigationDomain {
-  id: "portfolio" | "studio" | "career" | "system";
-  label: "Portfolio" | "Studio" | "Career" | "Operations";
+  id: "portfolio" | "studio" | "system";
+  label: "Portfolio" | "Studio" | "Operations";
   homeHref: string | null;
   items: readonly NavItem[];
   roles: readonly UserRole[];
@@ -65,14 +63,6 @@ const systemNavItems: NavItem[] = [
   { label: "Users", href: "/users", icon: Users },
 ];
 
-const careerNavItems: NavItem[] = [
-  { label: "Job pipeline", href: "/career", icon: SearchCheck },
-];
-
-const deploymentNavItems: NavItem[] = [
-  { label: "Deployments", href: "/deployments", icon: Rocket },
-];
-
 export const adminNavigationDomains: readonly AdminNavigationDomain[] = [
   {
     id: "portfolio",
@@ -89,17 +79,10 @@ export const adminNavigationDomains: readonly AdminNavigationDomain[] = [
     roles: ["full_access"],
   },
   {
-    id: "career",
-    label: "Career",
-    homeHref: "/career",
-    items: careerNavItems,
-    roles: ["viewer", "full_access"],
-  },
-  {
     id: "system",
     label: "Operations",
     homeHref: "/users",
-    items: [...systemNavItems, ...deploymentNavItems],
+    items: systemNavItems,
     roles: ["viewer", "full_access"],
   },
 ];
@@ -118,13 +101,7 @@ export function isAdminNavigationItemActive(
 ): boolean {
   const canonicalPath = getCanonicalAdminPath(pathname);
 
-  if (canonicalPath === item.href) return true;
-
-  return (
-    item.href === "/deployments" &&
-    /^\/deployments\/[^/]+$/.test(pathname) &&
-    pathname !== "/deployments/env"
-  );
+  return canonicalPath === item.href;
 }
 
 export interface AdminNavigationContext {
@@ -142,16 +119,6 @@ export function getAdminNavigationContext(
       (candidate) => candidate.href === canonicalPath,
     );
     if (item) return { domain, pageLabel: item.label };
-  }
-
-  if (
-    pathname !== "/deployments/env" &&
-    /^\/deployments\/[^/]+$/.test(pathname)
-  ) {
-    const system = adminNavigationDomains.find(
-      (domain) => domain.id === "system",
-    );
-    return system ? { domain: system, pageLabel: "Deployment Detail" } : null;
   }
 
   return null;

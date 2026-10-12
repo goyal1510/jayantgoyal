@@ -9,11 +9,7 @@ files.
 | Product card        | Access  | Status    | Owned implementation                                           |
 | ------------------- | ------- | --------- | -------------------------------------------------------------- |
 | Tech Tools          | public  | available | 87 browser utility pages plus optional account usage history   |
-| Weather             | public  | available | City/geolocation search, current conditions, five-day forecast |
-| GitHub Stats        | public  | available | Public profile, repository, language, and activity summaries   |
-| Calculator Builder  | public  | beta      | Drag/drop inputs, operations, outputs, local persisted state   |
 | Game Hub            | account | available | Nine local/computer games; eight online-room variants          |
-| Activity Tracker    | account | available | Activity definitions, daily entries, dashboard statistics      |
 | Currency Calculator | account | available | Cash denominations, saved calculations, history/PDF detail     |
 | File Manager        | account | available | Private folders/files, upload, move, copy, rename, soft delete |
 | Sync Scratchpad     | account | beta      | Private text/code entries with Realtime synchronization        |
@@ -171,12 +167,6 @@ record the transition atomically.
 
 ## Account workspace flows
 
-### Activity Tracker
-
-Activities define what the user tracks. Entries record date, completion, and
-notes. Dashboard statistics combine both tables. Management creates/edits
-activities; Tracker records daily entries; Dashboard summarizes progress.
-
 ### Currency Calculator
 
 The form computes denomination totals client-side, then saves a calculation and
@@ -205,7 +195,4 @@ history.
 
 ## Browser-local and provider-backed capabilities
 
-Calculator Builder uses a persisted Zustand store with manual hydration. Most
-tools process input in the browser. Weather calls OpenWeather using the
-browser-visible key and must show a clear provider/configuration error. GitHub
-Stats calls Studio server routes so the GitHub token never enters the browser.
+Most tools process input in the browser.

@@ -63,21 +63,6 @@ function getBreadcrumbItems(pathname: string): { name: string; url: string }[] {
     return items;
   }
 
-  // Activity Tracker routes
-  if (pathname.startsWith("/activity-tracker")) {
-    items.push({
-      name: "Activity Tracker",
-      url: `${SITE_URL}/activity-tracker/dashboard`,
-    });
-    if (pathname.includes("/dashboard"))
-      items.push({ name: "Dashboard", url: `${SITE_URL}${pathname}` });
-    else if (pathname.includes("/tracker"))
-      items.push({ name: "Tracker", url: `${SITE_URL}${pathname}` });
-    else if (pathname.includes("/management"))
-      items.push({ name: "Management", url: `${SITE_URL}${pathname}` });
-    return items;
-  }
-
   // Calculator routes
   if (pathname.startsWith("/calculator")) {
     items.push({
@@ -95,9 +80,6 @@ function getBreadcrumbItems(pathname: string): { name: string; url: string }[] {
   const simplePages: Record<string, string> = {
     "/scratchpad": getStudioSurface("scratchpad").name,
     "/files": getStudioSurface("file-manager").name,
-    "/weather": getStudioSurface("weather").name,
-    "/github-stats": getStudioSurface("github-stats").name,
-    "/custom-calculator": getStudioSurface("custom-calculator").name,
     "/terms-conditions": "Terms & Conditions",
   };
 

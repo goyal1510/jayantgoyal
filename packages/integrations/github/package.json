@@ -5,7 +5,6 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./proxy": "./src/proxy.ts",
     "./server": "./src/server.ts"
   },
   "scripts": {

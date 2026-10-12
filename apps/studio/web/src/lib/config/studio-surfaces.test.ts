@@ -17,10 +17,14 @@ describe("Studio surface registry", () => {
       name: "Game Hub",
       href: "/games",
     });
-    expect(STUDIO_SURFACES["custom-calculator"]).toMatchObject({
-      name: "Calculator Builder",
-      href: "/custom-calculator",
-    });
+    for (const retiredId of [
+      "weather",
+      "github-stats",
+      "custom-calculator",
+      "activity-tracker",
+    ]) {
+      expect(ids).not.toContain(retiredId);
+    }
   });
 
   it("exposes every direct discovery destination", () => {
@@ -31,8 +35,6 @@ describe("Studio surface registry", () => {
         "studio-home",
         "studio-products",
         "tech-tools",
-        "weather",
-        "github-stats",
       ]),
     );
   });

@@ -1,6 +1,6 @@
 # System map
 
-Jayant is one monorepo containing five implemented products. Each product owns
+Jayant is one monorepo containing four implemented products. Each product owns
 its clients and policies; shared packages own only stable cross-product
 contracts.
 
@@ -13,10 +13,10 @@ Account holders ─► Auth web ───────────────►
                           │
                           └── shared web session ─► Studio / Admin
 
-Authorized operators ─► Admin web ─────────► Portfolio CMS, IAM, Vercel
+Authorized operators ─► Admin web ─────────► Portfolio CMS, IAM
 
 All web clients ─► shared web identity, URLs, auth, SEO, UI, and styling
-Selected clients ─► GitHub, Resend, Google, OpenWeather, and Vercel providers
+Selected clients ─► GitHub, Resend, Google, and Vercel providers
 GitHub main ──────► Vercel projects ───────► independent production hosts
 ```
 
@@ -26,9 +26,8 @@ GitHub main ──────► Vercel projects ───────► indep
 | --------- | -------------- | -------------------------- | -------------------------------------- |
 | Portfolio | Web            | Public                     | Professional and editorial presence    |
 | Studio    | Web            | Public and account holders | Products, utilities, games, workspaces |
-| Admin     | Web            | Authorized operators       | Content, access, deployment operations |
+| Admin     | Web            | Authorized operators       | Portfolio content and account access   |
 | Auth      | Web            | Account holders            | Entry, recovery, MFA, account security |
-| Orbit     | Web            | Invited account holders    | Workspaces, boards, cards, collaboration |
 
 Web is the only implemented client platform. Mobile, desktop, command-line,
 commerce, subscription, sales, and advertising clients/modules do not

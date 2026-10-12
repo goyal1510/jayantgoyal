@@ -14,9 +14,6 @@ const PUBLIC_PREFIXES = [
   "/blogs",
   "/blog",
   "/writing",
-  "/weather",
-  "/custom-calculator",
-  "/github-stats",
 ];
 const PUBLIC_EXACT = new Set(["/", "/about", "/terms-conditions"]);
 

@@ -12,8 +12,6 @@ import {
   Circle,
   Brain,
   LayoutDashboard,
-  Target,
-  Settings,
   Plus,
   History,
   Type,
@@ -235,31 +233,6 @@ const GAME_HUB_NAV: NavItem[] = [
 // Tech Tools - uses nested navigation from lib/tools/tools.ts
 // This is just a placeholder, actual navigation is rendered from toolCategories
 
-// Activity Tracker navigation items
-const ACTIVITY_TRACKER_NAV: NavItem[] = [
-  {
-    id: "dashboard",
-    label: "Dashboard",
-    icon: LayoutDashboard,
-    color: "text-blue-500 dark:text-blue-400",
-    url: "/activity-tracker/dashboard",
-  },
-  {
-    id: "tracker",
-    label: "Tracker",
-    icon: Target,
-    color: "text-green-500 dark:text-green-400",
-    url: "/activity-tracker/tracker",
-  },
-  {
-    id: "management",
-    label: "Management",
-    icon: Settings,
-    color: "text-gray-500 dark:text-gray-400",
-    url: "/activity-tracker/management",
-  },
-];
-
 // Currency Calculator navigation items
 const CURRENCY_CALC_NAV: NavItem[] = [
   {
@@ -283,7 +256,6 @@ const CURRENCY_CALC_NAV: NavItem[] = [
 export const HUB_APPS: AppConfig[] = [
   // --- Private apps (dropdowns first) ---
   createSurfaceApp("game-hub", GAME_HUB_NAV),
-  createSurfaceApp("activity-tracker", ACTIVITY_TRACKER_NAV),
   createSurfaceApp("currency-calculator", CURRENCY_CALC_NAV),
   createSurfaceApp("file-manager"),
   createSurfaceApp("scratchpad"),
@@ -291,9 +263,6 @@ export const HUB_APPS: AppConfig[] = [
   createSurfaceApp("portfolio", PORTFOLIO_NAV),
   createSurfaceApp("tech-tools"),
   createSurfaceApp("writing"),
-  createSurfaceApp("weather"),
-  createSurfaceApp("custom-calculator"),
-  createSurfaceApp("github-stats"),
 ];
 
 const STUDIO_HOME_APP = createSurfaceApp("studio-home");

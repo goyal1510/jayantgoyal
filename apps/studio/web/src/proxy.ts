@@ -38,8 +38,6 @@ export const config = {
 /** Zero-cost paths — instant pass-through, no Supabase at all */
 const ZERO_COST_PATHS = [
   "/api/contact",
-  "/api/github-loc",
-  "/api/github-stats",
   "/api/resume",
   "/favicon_io/site.webmanifest",
   "/assets/",
@@ -60,10 +58,7 @@ const PUBLIC_PAGES = [
   "/blogs",
   "/blog",
   "/writing",
-  "/weather",
-  "/custom-calculator",
   "/terms-conditions",
-  "/github-stats",
   "/reset-password",
   "/auth/callback",
 ];
@@ -78,8 +73,6 @@ const AUTH_PUBLIC_PATHS = [
 const EXACT_MATCH = new Set([
   "/",
   "/about",
-  "/weather",
-  "/custom-calculator",
   "/terms-conditions",
 ]);
 
