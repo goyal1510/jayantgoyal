@@ -10,7 +10,7 @@ second Supabase project is not part of the approved architecture.
 
 ## Current physical structure
 
-The project contains six application schemas:
+The project contains five application schemas:
 
 | Physical schema | Tables | Current contents                                                    |
 | --------------- | -----: | ------------------------------------------------------------------- |
@@ -19,7 +19,6 @@ The project contains six application schemas:
 | `iam_private`   |      0 | Private authorization, provisioning, and RLS predicates             |
 | `studio`        |     14 | Studio workspaces, games, personalization, and file metadata        |
 | `portfolio`     |     14 | Portfolio, Writing, LinkedIn planning, and contact-abuse state      |
-| `career`        |      8 | Private job discovery, applications, contacts, outreach, and runs   |
 
 The predecessor `jg_account` and `jg_app` schemas no longer exist.
 
@@ -32,7 +31,6 @@ The predecessor `jg_account` and `jg_app` schemas no longer exist.
 | `iam_private` | Caller-bound and trusted authorization predicates used by RLS and transactional commands                                 | Private; never a Data API schema                                                          |
 | `studio`      | Studio tools, workspaces, games, personalization, and Studio file metadata                                               | RLS-protected operations with IAM product/capability checks                               |
 | `portfolio`   | Portfolio and Writing content, private LinkedIn publication planning, and abuse-control state                            | Selected public reads and capability-authorized Admin writes                              |
-| `career`      | Job opportunities, application state, professional contacts, outreach drafts, and automation evidence                    | Service-role only after Admin authorization or from trusted local automation              |
 
 Supabase-managed `auth`, `storage`, `realtime`, and `extensions` retain their
 platform ownership. Application migrations must not rename or add arbitrary
@@ -91,7 +89,7 @@ Typed product and workforce assignments are preferred over a polymorphic
 resource roles remain product-owned rather than moving into central IAM.
 
 Roles are bundles, never part of a capability key. `admin.full_access` grants
-the current Admin, Portfolio CMS, deployment, and access-management CRUD;
+the current Admin, Portfolio CMS, and access-management CRUD;
 `admin.viewer` grants Admin entry and read capabilities only. An Admin viewer
 must have an explicit active Admin membership and role assignment. New Auth
 users receive an IAM profile and Auth membership only, so they do not gain
@@ -130,8 +128,6 @@ The cutover split the mixed predecessor schema by actual owner:
 | `jg_app.update_updated_at()`        | `foundation.set_updated_at()`               | Move and give the trigger responsibility an explicit name.                           |
 | `jg_app.is_nonblank_text_array()`   | `foundation.is_nonblank_text_array()`       | Move; currently used by cross-product constraints.                                   |
 | `jg_app.writing_posts`              | `portfolio.writing_posts`                   | Move with policies, indexes, triggers, Admin APIs, Portfolio readers, and contracts. |
-| `activity_tracker_activities`       | `studio.activity_tracker_activities`        | Keep the feature-qualified name.                                                     |
-| `activity_tracker_entries`          | `studio.activity_tracker_entries`           | Keep the feature-qualified name and enforce activity/user consistency.               |
 | `currency_calculator_calculations`  | `studio.currency_calculations`              | Shorten without losing meaning.                                                      |
 | `currency_calculator_denominations` | `studio.currency_calculation_denominations` | Name the parent relationship explicitly.                                             |
 | `file_manager_files`                | `studio.file_entries`                       | Represent both files and directories without colliding with Storage objects.         |
@@ -157,9 +153,6 @@ The cutover is also a data-integrity and authorization correction:
 
 - Make owner and required parent foreign keys non-null where the application
   already requires them.
-- Prevent an Activity Tracker entry from naming one user's `user_id` while
-  referencing another user's activity, using a composite invariant or a
-  parent-derived owner.
 - Remove `ist_timestamp` text and use the canonical timezone-aware creation
   timestamp; locale rendering belongs in the client.
 - Add non-negative and range constraints for calculation quantities, file

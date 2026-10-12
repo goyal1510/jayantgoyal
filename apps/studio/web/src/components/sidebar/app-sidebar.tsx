@@ -17,16 +17,13 @@ const DISCOVERY_IDS = [
   "studio-home",
   "studio-products",
   "tech-tools",
-  "weather",
-  "github-stats",
 ];
 const WORKSPACE_IDS = [
-  "activity-tracker",
   "currency-calculator",
   "file-manager",
   "scratchpad",
 ];
-const EXPERIMENT_IDS = ["game-hub", "custom-calculator"];
+const EXPERIMENT_IDS = ["game-hub"];
 
 function selectApps(apps: AppConfig[], ids: string[]) {
   return ids.flatMap((id) => {

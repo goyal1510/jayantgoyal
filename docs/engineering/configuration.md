@@ -24,8 +24,8 @@ and explains ownership only.
 Copy or pull only the environment for the client being run. Giving every
 client the union of all credentials increases blast radius and hides ownership
 mistakes. Portfolio and Auth intentionally have no service-role key. Vercel
-credentials belong only to Admin. Weather belongs only to Studio. Contact and
-Google Resume credentials belong only to Portfolio.
+credentials belong only to Admin. Contact and Google Resume credentials belong
+only to Portfolio.
 
 The exact variable-by-variable contract is in [environment
 variables](../reference/environment-variables.md).

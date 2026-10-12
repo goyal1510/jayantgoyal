@@ -111,31 +111,8 @@ export function DynamicBreadcrumb() {
       return { appName: surface.name, appHref: surface.href, pageName };
     }
 
-    if (pathname.startsWith("/activity-tracker")) {
-      const surface = getStudioSurface("activity-tracker");
-      let pageName: string | null = null;
-
-      if (pathname.includes("/dashboard")) pageName = "Dashboard";
-      else if (pathname.includes("/tracker")) pageName = "Tracker";
-      else if (pathname.includes("/management")) pageName = "Management";
-
-      return { appName: surface.name, appHref: surface.href, pageName };
-    }
-
     if (pathname === "/files" || pathname.startsWith("/files/")) {
       return getSurfaceBreadcrumb("file-manager");
-    }
-
-    if (pathname === "/weather") {
-      return getSurfaceBreadcrumb("weather");
-    }
-
-    if (pathname === "/github-stats") {
-      return getSurfaceBreadcrumb("github-stats");
-    }
-
-    if (pathname === "/custom-calculator") {
-      return getSurfaceBreadcrumb("custom-calculator");
     }
 
     if (pathname === "/" || pathname === "") {

@@ -22,7 +22,7 @@ layers.
 
 - `NEXT_PUBLIC_*` variables are browser-visible by design and must never contain
   secrets.
-- Supabase service-role, Vercel, Resend, Google service-account, GitHub, and
+- Supabase service-role, Resend, Google service-account, GitHub, and
   product seed secrets remain server-only.
 - Portfolio and Auth do not use `SUPABASE_SERVICE_ROLE_KEY`.
 - A client module must never import service-role code, even indirectly.
@@ -33,9 +33,10 @@ layers.
 violations and prevents service-role references in Portfolio.
 
 Credential access is least-scope by deployed project. Auth and Portfolio never
-receive the service role. Admin alone receives Vercel operations credentials.
+receive the service role. Vercel hosting credentials are managed by the
+deployment platform, outside the applications.
 Portfolio alone receives contact/Resume delivery credentials. Studio alone
-receives the Wordle seed and Weather configuration.
+receives the Wordle seed configuration.
 
 ## Authorization
 

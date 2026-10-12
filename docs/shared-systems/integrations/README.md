@@ -7,11 +7,10 @@ only when multiple products share it.
 | Provider    | Current consumers        | Purpose                                      |
 | ----------- | ------------------------ | -------------------------------------------- |
 | Supabase    | All products             | Auth, Postgres, Realtime, Storage            |
-| GitHub      | Portfolio and Studio     | Contribution and repository statistics       |
+| GitHub      | Portfolio                | Contribution and repository statistics       |
 | Resend      | Portfolio                | Contact email delivery                       |
 | Google      | Portfolio                | Resume document export                       |
-| OpenWeather | Studio                   | Weather data                                 |
-| Vercel      | Admin and deployment ops | Deployments and independent web-client hosts |
+| Vercel      | Repository operations     | Independent web-client hosting and deployments |
 
 `packages/integrations/github` is the current shared provider package. Other
 adapters remain in their owning client until cross-product reuse is stable.
@@ -33,8 +32,8 @@ guide](../data/README.md).
 
 ### GitHub
 
-Portfolio and Studio share `@jayantgoyal/github` for typed server-side statistics.
-Each product owns its route validation, response shape, cache policy, and UI.
+Portfolio uses `@jayantgoyal/github` for typed server-side statistics and owns
+its route validation, response shape, cache policy, and UI.
 `GITHUB_TOKEN` stays server-only. Public usernames are pattern-validated and
 provider failures return bounded unavailable responses instead of leaking raw
 GitHub errors.
@@ -53,19 +52,10 @@ scope to export one configured document as PDF. The private key stays
 server-only. The checked-in Resume PDF and a non-recursive CMS destination are
 the defined fallback path.
 
-### OpenWeather
-
-Studio Weather calls OpenWeather from the browser using
-`NEXT_PUBLIC_OPENWEATHER_API_KEY`; the key is intentionally public/provider
-scoped. Location permission is optional. Missing permission or provider
-failure must not affect other Studio tools.
-
 ### Vercel
 
-Git integration deploys four client projects from `main`. Separately, Admin
-uses a server-only Vercel token/team/project allowlist to inspect or trigger
-Studio/Admin deployments for super admins. Deployment API responses must not
-include environment secrets or the bearer token.
+Git integration deploys the four web clients from `main`. Deployment
+administration is performed through Vercel rather than the Admin application.
 
 ## Integration checklist
 

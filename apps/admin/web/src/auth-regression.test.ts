@@ -161,12 +161,12 @@ describe("Admin Proxy authentication contract", () => {
   it("routes login entry to Auth unconditionally", async () => {
     const response = await adminProxy(
       new NextRequest(
-        "https://admin.jayantgoyal.com/welcome?redirect=%2Fdeployments",
+        "https://admin.jayantgoyal.com/welcome?redirect=%2Fusers",
       ),
     );
 
     expect(response.headers.get("location")).toBe(
-      "https://auth.jayantgoyal.com/welcome?return_to=https%3A%2F%2Fadmin.jayantgoyal.com%2Fdeployments",
+      "https://auth.jayantgoyal.com/welcome?return_to=https%3A%2F%2Fadmin.jayantgoyal.com%2Fusers",
     );
     expect(createRequestClientMock).not.toHaveBeenCalled();
   });

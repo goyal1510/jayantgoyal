@@ -24,11 +24,23 @@ describe("Studio product inventory", () => {
     expect(getStudioProduct("writing")).toBeUndefined();
   });
 
+  it("keeps retired surfaces out of the product catalog", () => {
+    const productIds = STUDIO_PRODUCTS.map((product) => product.id);
+
+    for (const retiredId of [
+      "weather",
+      "github-stats",
+      "custom-calculator",
+      "activity-tracker",
+    ]) {
+      expect(productIds).not.toContain(retiredId);
+    }
+  });
+
   it("features an intentional subset and builds public detail routes", () => {
     expect(FEATURED_STUDIO_PRODUCTS.map((product) => product.id)).toEqual([
       "tech-tools",
       "game-hub",
-      "activity-tracker",
     ]);
     expect(studioProductDetailHref(getStudioProduct("tech-tools")!)).toBe(
       "/products/tech-tools",

@@ -74,60 +74,6 @@ export type NavItem = PortfolioNavigationRecord;
 export type SectionContent = PortfolioSectionContentRecord;
 
 /**
- * Vercel Types
- */
-
-export type VercelDeploymentState =
-  | "BUILDING"
-  | "ERROR"
-  | "INITIALIZING"
-  | "QUEUED"
-  | "READY"
-  | "CANCELED";
-
-type VercelTarget = "production" | "preview" | null;
-
-export interface VercelDeployment {
-  uid: string;
-  name: string;
-  url: string;
-  created: number;
-  state: VercelDeploymentState;
-  target: VercelTarget;
-  meta?: {
-    githubCommitSha?: string;
-    githubCommitMessage?: string;
-    githubCommitRef?: string;
-    githubCommitAuthorName?: string;
-  };
-  creator?: {
-    uid: string;
-    username: string;
-  };
-  inspectorUrl?: string;
-  ready?: number;
-  buildingAt?: number;
-}
-
-export interface VercelDeploymentDetail extends VercelDeployment {
-  readyState: VercelDeploymentState;
-  aliasAssigned?: number;
-  aliasError?: { code: string; message: string } | null;
-  regions: string[];
-  routes?: unknown[];
-  plan: string;
-  projectId: string;
-}
-
-export interface VercelBuildLogEntry {
-  type: "stdout" | "stderr" | "command" | "delimiter";
-  created: number;
-  payload: string;
-}
-
-export type VercelProjectKey = "studio" | "admin";
-
-/**
  * Writing Types
  */
 

@@ -5,17 +5,18 @@ such as `(protected)` do not appear in public URLs.
 
 ## Public discovery and utility pages
 
-| Route                | Purpose                                    |
-| -------------------- | ------------------------------------------ |
-| `/`                  | Studio home and featured inventory         |
-| `/products`          | Complete product catalog                   |
-| `/products/[slug]`   | Product detail generated from inventory    |
-| `/tools`             | Tool catalog                               |
-| `/weather`           | Current conditions and forecast            |
-| `/github-stats`      | Public GitHub profile statistics           |
-| `/custom-calculator` | Calculator Builder beta                    |
-| `/terms-conditions`  | Studio account terms                       |
-| `GET /llms.txt`      | Generated product/tool/game discovery text |
+| Route              | Purpose                                    |
+| ------------------ | ------------------------------------------ |
+| `/`                | Studio home and featured inventory         |
+| `/products`        | Complete product catalog                   |
+| `/products/[slug]` | Product detail generated from inventory    |
+| `/tools`           | Tool catalog                               |
+| `/terms-conditions`| Studio account terms                       |
+| `GET /llms.txt`    | Generated product/tool/game discovery text |
+
+Retired Weather, GitHub Stats, Calculator Builder, and Activity Tracker page
+and product-detail URLs redirect to `/products`; their removed API routes
+return 404.
 
 All 87 `/tools/<category>/<slug>` pages are listed in the [capability
 catalog](capability-catalog.md) and generated into Studio's sitemap. The proxy
@@ -23,15 +24,12 @@ and client AuthGate must classify the same public routes.
 
 ## Account workspace pages
 
-| Route                          | Capability                        |
-| ------------------------------ | --------------------------------- |
-| `/activity-tracker/dashboard`  | Activity statistics               |
-| `/activity-tracker/management` | Activity definitions              |
-| `/activity-tracker/tracker`    | Daily activity entries            |
-| `/calculator/new`              | New cash-denomination calculation |
-| `/calculator/history`          | Saved calculation history         |
-| `/files/[[...path]]`           | Private file/folder tree          |
-| `/scratchpad`                  | Realtime private entries          |
+| Route                   | Capability                        |
+| ----------------------- | --------------------------------- |
+| `/calculator/new`       | New cash-denomination calculation |
+| `/calculator/history`   | Saved calculation history         |
+| `/files/[[...path]]`    | Private file/folder tree          |
+| `/scratchpad`           | Realtime private entries          |
 
 ## Game pages
 
@@ -73,18 +71,6 @@ with an Auth entry CTA.
 
 The init and terms endpoints are exempt from terms/MFA blocking only so the
 account can reach the state required by later APIs.
-
-## Activity Tracker APIs
-
-| Methods and route                    | Operation                              |
-| ------------------------------------ | -------------------------------------- |
-| `GET /api/activity-tracker`          | List user activities and related state |
-| `POST /api/activity-tracker`         | Create an activity                     |
-| `PATCH /api/activity-tracker/[id]`   | Update an owned activity               |
-| `DELETE /api/activity-tracker/[id]`  | Delete an owned activity               |
-| `GET /api/activity-tracker/entries`  | List owned daily entries               |
-| `POST /api/activity-tracker/entries` | Create/update daily entry state        |
-| `GET /api/activity-tracker/stats`    | Compute user dashboard statistics      |
 
 ## Currency Calculator APIs
 
@@ -148,16 +134,6 @@ verified account can persist personalization.
 Connect Four uses `POST /api/games/sessions/[roomCode]/moves`; there is no
 game-specific Connect Four route file. All actions still verify active
 membership and current session state before recording the transition.
-
-## Public provider APIs
-
-| Method and route        | Cost class           | Operation                            |
-| ----------------------- | -------------------- | ------------------------------------ |
-| `GET /api/github-loc`   | zero-cost proxy path | GitHub code statistics               |
-| `GET /api/github-stats` | zero-cost proxy path | GitHub profile/repository statistics |
-
-The endpoints are public but still validate usernames, bound cache/error
-behavior, and keep `GITHUB_TOKEN` server-only.
 
 ## Discovery and machine-readable routes
 

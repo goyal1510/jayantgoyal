@@ -19,13 +19,6 @@ admission paths, and privileged route handlers.
 | `/portfolio/writing`    | `portfolio.content.read` | Writing records and publication                  |
 | `/portfolio/contact`    | `portfolio.content.read` | Contact presentation and destination             |
 | `/users`                | `admin.users.read`       | Identities and Admin access assignments          |
-| `/deployments`          | `admin.deployments.read` | Vercel deployment list and redeploy entry        |
-| `/deployments/[id]`     | `admin.deployments.read` | Deployment detail and events                     |
-| `/career`               | `admin.career.read`      | Private job, application, outreach, and run view |
-
-`/deployments/env` exists as a page route but is not an active navigation
-destination or an environment-secret editor. Do not expose Vercel environment
-values through this route.
 
 ## Compatibility page routes
 
@@ -85,28 +78,6 @@ Successful mutations revalidate Portfolio content or Writing paths.
 Account APIs recheck the live capability before creating a service-role client.
 Assignable roles are limited to `admin.viewer` and `admin.full_access`.
 
-## Career API
-
-| Method and route  | Minimum capability  | Scope                                             |
-| ----------------- | ------------------- | ------------------------------------------------- |
-| `GET /api/career` | `admin.career.read` | Read the bounded private career-pipeline overview |
-
-Trusted local automation writes directly to the `career` schema with a service
-role. The browser-facing route is read-only and never exposes contact email
-fields or application-message bodies.
-
-## Deployment APIs
-
-| Method and route                          | Minimum capability         | Scope                                      |
-| ----------------------------------------- | -------------------------- | ------------------------------------------ |
-| `GET /api/vercel/deployments`             | `admin.deployments.read`   | List deployments for configured projects   |
-| `POST /api/vercel/deployments`            | `admin.deployments.update` | Trigger an approved redeployment operation |
-| `GET /api/vercel/deployments/[id]`        | `admin.deployments.read`   | Inspect one deployment                     |
-| `GET /api/vercel/deployments/[id]/events` | `admin.deployments.read`   | Read deployment build events               |
-
-The configured project allowlist currently contains Studio and Admin. The
-Vercel token is never returned to the browser.
-
 ## Privileged operation sequence
 
 ```text
@@ -115,7 +86,7 @@ Request
   → route handler live user lookup
   → route-specific capability check
   → allowlist and payload validation
-  → service-role or Vercel client creation
+  → service-role client creation
   → bounded domain operation
   → safe response and relevant revalidation
 ```

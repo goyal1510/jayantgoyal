@@ -10,7 +10,7 @@ personal workspace at
 Studio owns four kinds of experience:
 
 - public discovery of implemented products and capabilities;
-- public browser utilities, weather, GitHub statistics, and calculator builder;
+- public developer utilities;
 - account-owned productivity workspaces;
 - local/computer and realtime room-based games.
 
@@ -20,7 +20,8 @@ when Studio links to it. No commerce surface is currently implemented.
 
 ## Implemented surface
 
-The current web route tree contains 125 pages and 40 route handlers. The public
+The current web route tree contains product discovery, 87 utility pages, nine
+games, and three account workspaces. The public
 utility collection has 87 tool pages in 11 categories. Game Hub has nine games,
 eight with online-room support. Exact current inventories are documented in:
 
@@ -66,34 +67,29 @@ redirect there with a validated return target.
 
 Public utilities are mostly browser-local and retain their UI/logic under the
 Studio client. Tool favorites and recently used history are persisted for
-signed-in users. Weather uses the browser-visible OpenWeather key. GitHub
-statistics use server routes and the shared GitHub package.
+signed-in users.
 
 Account workspaces use Studio-owned API routes and capability-aware `studio`
 RLS:
 
-- Activity Tracker: activities, entries, and computed statistics;
 - Currency Calculator: calculations and denomination rows;
 - File Manager: metadata/RPCs plus private Storage objects and signed uploads;
 - Sync Scratchpad: private entries and Realtime updates;
 - Game Hub: sessions, participants, ordered moves, results, and typing scores;
 - Tool usage: favorites and bounded recent history.
 
-Calculator Builder currently persists browser state through Zustand rather
-than the database. This local state does not justify a foundation package.
-
 ## Dependencies
 
 Studio consumes `@jayantgoyal/web-auth`, `@jayantgoyal/web-brand`, `@jayantgoyal/web-urls`,
-`@jayantgoyal/web-seo`, `@jayantgoyal/web-ui`, `@jayantgoyal/github`, shared Tailwind, and
-tooling configuration. Studio product rules, game engines, file operations,
-weather, calculators, and tool metadata remain inside Studio because another
-product does not consume those domains.
+`@jayantgoyal/web-seo`, `@jayantgoyal/web-ui`, shared Tailwind, and tooling
+configuration. Studio product rules, game engines, file operations,
+calculators, and tool metadata remain inside Studio because another product
+does not consume those domains.
 
 ## Environment and security
 
 `apps/studio/web/.env.example` owns Supabase, shared Auth/session, application
-origins, Wordle seed, OpenWeather, and GitHub variables. The service-role key is
+origins, and Wordle seed. The service-role key is
 server-only and used by independently authorized account deletion and online
 game coordination routes. Those handlers authenticate the current user and
 validate room membership/state before elevated access; ordinary workspace

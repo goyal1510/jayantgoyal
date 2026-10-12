@@ -39,11 +39,9 @@ integration rules and remain configurable per deployed client.
 | Supabase outage/configuration | Auth/data features across products | Safe error/unavailable; no insecure fallback | Supabase status, client config, safe public routes |
 | Auth cookie/return regression | Auth, Studio, Admin                | Reject unsafe return; require sign-in again  | Cookie mode, host, callback and allowed origins    |
 | Portfolio CMS query failure   | Public Portfolio pages             | Surface error, no stale duplicate content    | Schema/RLS/query and required singleton records    |
-| GitHub failure                | Portfolio/Studio statistics        | Cached/unavailable provider state            | Token scope/quota and route response               |
+| GitHub failure                | Portfolio statistics               | Cached/unavailable provider state            | Token scope/quota and route response               |
 | Resend failure                | Portfolio contact delivery         | Safe delivery failure after rate limit       | Provider status/config without logging enquiry     |
-| OpenWeather failure           | Studio Weather                     | Weather-only error                           | Browser key/quota/provider response                |
 | Google Drive failure          | Resume live export                 | Static/CMS fallback                          | Service account scope/document access              |
-| Vercel API failure            | Admin deployment operations        | Admin-only operation error                   | Token/team/project allowlist                       |
 
 ## Minimum operational signals
 

@@ -515,31 +515,6 @@ $$;
 ALTER FUNCTION "studio"."validate_file_type"() OWNER TO "postgres";
 
 
-CREATE TABLE IF NOT EXISTS "studio"."activity_tracker_activities" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
-    "name" "text" NOT NULL,
-    "user_id" "uuid" NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"(),
-    "is_active" boolean DEFAULT true
-);
-
-
-ALTER TABLE "studio"."activity_tracker_activities" OWNER TO "postgres";
-
-
-CREATE TABLE IF NOT EXISTS "studio"."activity_tracker_entries" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
-    "activity_id" "uuid" NOT NULL,
-    "date" "date" NOT NULL,
-    "completed" boolean DEFAULT false,
-    "user_id" "uuid" NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"()
-);
-
-
-ALTER TABLE "studio"."activity_tracker_entries" OWNER TO "postgres";
-
-
 CREATE TABLE IF NOT EXISTS "studio"."currency_calculation_denominations" (
     "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
     "calculation_id" "uuid" NOT NULL,
@@ -717,26 +692,6 @@ CREATE TABLE IF NOT EXISTS "studio"."typing_test_results" (
 ALTER TABLE "studio"."typing_test_results" OWNER TO "postgres";
 
 
-ALTER TABLE ONLY "studio"."activity_tracker_activities"
-    ADD CONSTRAINT "activity_tracker_activities_id_user_key" UNIQUE ("id", "user_id");
-
-
-
-ALTER TABLE ONLY "studio"."activity_tracker_activities"
-    ADD CONSTRAINT "activity_tracker_activities_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "studio"."activity_tracker_entries"
-    ADD CONSTRAINT "activity_tracker_entries_activity_id_date_user_id_key" UNIQUE ("activity_id", "date", "user_id");
-
-
-
-ALTER TABLE ONLY "studio"."activity_tracker_entries"
-    ADD CONSTRAINT "activity_tracker_entries_pkey" PRIMARY KEY ("id");
-
-
-
 ALTER TABLE ONLY "studio"."currency_calculation_denominations"
     ADD CONSTRAINT "currency_calculation_denominations_pkey" PRIMARY KEY ("id");
 
@@ -832,10 +787,6 @@ ALTER TABLE ONLY "studio"."typing_test_results"
 
 
 
-CREATE INDEX "activity_entries_activity_owner_idx" ON "studio"."activity_tracker_entries" USING "btree" ("activity_id", "user_id");
-
-
-
 CREATE UNIQUE INDEX "game_hub_session_participants_active_seat_key" ON "studio"."game_session_participants" USING "btree" ("session_id", "seat") WHERE ("left_at" IS NULL);
 
 
@@ -853,26 +804,6 @@ CREATE INDEX "game_sessions_current_turn_idx" ON "studio"."game_sessions" USING 
 
 
 CREATE INDEX "game_sessions_winner_idx" ON "studio"."game_sessions" USING "btree" ("winner_participant_id") WHERE ("winner_participant_id" IS NOT NULL);
-
-
-
-CREATE INDEX "idx_at_activities_user_id" ON "studio"."activity_tracker_activities" USING "btree" ("user_id");
-
-
-
-CREATE INDEX "idx_at_entries_activity_id" ON "studio"."activity_tracker_entries" USING "btree" ("activity_id");
-
-
-
-CREATE INDEX "idx_at_entries_date" ON "studio"."activity_tracker_entries" USING "btree" ("date");
-
-
-
-CREATE INDEX "idx_at_entries_user_activity_date" ON "studio"."activity_tracker_entries" USING "btree" ("user_id", "activity_id", "date");
-
-
-
-CREATE INDEX "idx_at_entries_user_id" ON "studio"."activity_tracker_entries" USING "btree" ("user_id");
 
 
 
@@ -996,21 +927,6 @@ CREATE OR REPLACE TRIGGER "validate_file_type_trigger" BEFORE INSERT OR UPDATE O
 
 
 
-ALTER TABLE ONLY "studio"."activity_tracker_activities"
-    ADD CONSTRAINT "activity_tracker_activities_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "studio"."activity_tracker_entries"
-    ADD CONSTRAINT "activity_tracker_entries_activity_owner_fkey" FOREIGN KEY ("activity_id", "user_id") REFERENCES "studio"."activity_tracker_activities"("id", "user_id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "studio"."activity_tracker_entries"
-    ADD CONSTRAINT "activity_tracker_entries_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
-
 ALTER TABLE ONLY "studio"."currency_calculations"
     ADD CONSTRAINT "currency_calculator_calculations_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
@@ -1094,44 +1010,6 @@ ALTER TABLE ONLY "studio"."tool_favorites"
 ALTER TABLE ONLY "studio"."tool_history"
     ADD CONSTRAINT "tool_history_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
-
-
-CREATE POLICY "activity_activities_delete_owned" ON "studio"."activity_tracker_activities" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.activity.delete'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "activity_activities_insert_owned" ON "studio"."activity_tracker_activities" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.activity.create'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "activity_activities_select_owned" ON "studio"."activity_tracker_activities" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.activity.read'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "activity_activities_update_owned" ON "studio"."activity_tracker_activities" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.activity.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.activity.update'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "activity_entries_delete_owned" ON "studio"."activity_tracker_entries" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.activity.delete'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "activity_entries_insert_owned" ON "studio"."activity_tracker_entries" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.activity.create'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "activity_entries_select_owned" ON "studio"."activity_tracker_entries" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.activity.read'::"text") AS "has_capability")));
-
-
-
-CREATE POLICY "activity_entries_update_owned" ON "studio"."activity_tracker_entries" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.activity.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.activity.update'::"text") AS "has_capability")));
-
-
-
-ALTER TABLE "studio"."activity_tracker_activities" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "studio"."activity_tracker_entries" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "studio"."currency_calculation_denominations" ENABLE ROW LEVEL SECURITY;
@@ -1368,16 +1246,6 @@ GRANT ALL ON FUNCTION "studio"."update_parent_child_count"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "studio"."validate_file_type"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "studio"."validate_file_type"() TO "service_role";
-
-
-
-GRANT ALL ON TABLE "studio"."activity_tracker_activities" TO "service_role";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."activity_tracker_activities" TO "authenticated";
-
-
-
-GRANT ALL ON TABLE "studio"."activity_tracker_entries" TO "service_role";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."activity_tracker_entries" TO "authenticated";
 
 
 

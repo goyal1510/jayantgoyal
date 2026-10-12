@@ -32,9 +32,6 @@ const INDEXABLE_EXACT_PATHS = ["/", "/terms-conditions"] as const;
 const INDEXABLE_PREFIXES = [
   "/products",
   "/tools",
-  "/weather",
-  "/custom-calculator",
-  "/github-stats",
 ] as const;
 
 export { matchesPathOrChild, normalizePathname };
