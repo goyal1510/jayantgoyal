@@ -64,15 +64,15 @@ authorization check. Portfolio and Auth do not use it.
 1. Verify the authenticated account, project name, and project reference.
 2. Run `pnpm db:migrations:check` and inspect local/remote history.
 3. Review each proposed SQL statement, access policy, and data mutation.
-4. For an approved remote apply, use the dedicated clean disposable migration
-   workflow. Do not apply from the protected source clone or an ordinary dirty
-   worktree.
+4. For an approved remote apply, run `pnpm db:migrations:apply` from the active
+   Codespace checkout. The workflow creates and cleans a temporary Supabase
+   project; never run `supabase migration up` directly from the checkout.
 5. After a successful apply, dump every application schema, review the diffs
    for schema-only content and secrets, and commit the refreshed snapshots with
    the migration.
 
 `supabase/.temp` is machine-local state and must never be committed or copied
-between worktrees. Remove any generated pooler URL after linked checks.
+between environments. Remove any generated pooler URL after linked checks.
 
 `pnpm test:db:linked` performs remote test writes as part of its boundary
 verification. Run it only when the current task explicitly authorizes that
@@ -82,7 +82,7 @@ external mutation.
 
 A database change is not complete until the SQL is reviewed, the exact linked
 project is verified, migration history is inspected, the approved migration is
-applied through the disposable workflow, every affected schema snapshot is
+applied through the migration workflow, every affected schema snapshot is
 refreshed and reviewed, generated pooler data is removed, application
 contracts/tests pass, and the schema catalog and ownership page are updated.
 

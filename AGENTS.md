@@ -91,8 +91,9 @@ work.
 - Treat `supabase/.temp` as machine-local and never commit it.
 - Inspect local/remote migration history before any remote apply.
 - Never edit an applied migration. Add a new reviewed migration.
-- Use the dedicated remote-migration workflow for an approved apply; never
-  apply from the source clone or an ordinary worktree.
+- Use `pnpm db:migrations:apply` for an approved remote apply. The workflow
+  creates and removes its own temporary Supabase project; never run
+  `supabase migration up` directly from this checkout.
 - After an apply, refresh and review every affected canonical schema snapshot.
 
 `pnpm test:db:linked` reads and writes remote test records; run it only when the
@@ -173,7 +174,15 @@ Build success does not replace strict type checking. Keep app-specific
 environment contracts in `apps/<product>/web/.env.example` and per-client Turbo
 build inputs in `apps/<product>/web/turbo.json`.
 
-Before direct shipping, fetch `origin/main`, verify the branch contains it, run
-the relevant full checks, review the staged diff for secrets and generated
-files, commit under Jayant's configured identity without co-author trailers,
-and push the reviewed commit to `main`.
+Use the active Codespace checkout as the working copy. GitHub credentials are
+provided by the Codespaces Git integration; do not add multi-account clone,
+credential-helper, or SSH-key setup to repository configuration. Use normal
+`git fetch` and `git push` commands, and do not print credential values. Keep
+user and signing-key configuration local to the environment; never commit or
+change repository-wide identity/credential settings as an authentication fix.
+
+Before shipping, fetch `origin/main`, verify the branch contains it, run the
+relevant full checks, and review the staged diff for secrets and generated
+files. Commit with Jayant's configured identity and the required Copilot
+co-author trailer. Push to `main` only when directly shipping there is
+explicitly requested; otherwise push the reviewed feature branch.
