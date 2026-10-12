@@ -104,21 +104,4 @@ export const parserValidatorToolReferences = {
         "A valid checksum does not prove an account exists, belongs to a person, or can receive a transfer. Treat IBANs as sensitive financial data.",
     },
   ),
-  "/tools/parsers-validators/pdf-signature-checker": createToolReference(
-    "/tools/parsers-validators/pdf-signature-checker",
-    {
-      summary:
-        "Inspect embedded PDF signature information to understand whether a document contains signatures and whether reported integrity checks succeed.",
-      useCases: [
-        "Review a signed-document fixture during integration testing.",
-        "Check whether a PDF exposes expected signature metadata.",
-      ],
-      examples: [
-        "Inspect a vendor-provided sample signed PDF.",
-        "Compare an original signed fixture with a modified copy.",
-      ],
-      considerations:
-        "Signature presence or cryptographic integrity is not the same as signer identity or legal validity. Certificate trust, revocation, timestamping, and policy require authoritative verification.",
-    },
-  ),
 } satisfies ToolReferenceRegistry;

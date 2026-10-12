@@ -17,7 +17,7 @@ The project contains five application schemas:
 | `foundation`    |      0 | Private reusable UUID, timestamp, and validation helpers            |
 | `iam`           |     13 | Profiles, access, workforce, roles, capabilities, policy, and audit |
 | `iam_private`   |      0 | Private authorization, provisioning, and RLS predicates             |
-| `studio`        |     14 | Studio workspaces, games, personalization, and file metadata        |
+| `studio`        |     21 | Studio workspaces, games, personalization, and file metadata        |
 | `portfolio`     |     14 | Portfolio, Writing, LinkedIn planning, and contact-abuse state      |
 
 The predecessor `jg_account` and `jg_app` schemas no longer exist.
@@ -122,26 +122,24 @@ capabilities are explicit, MFA-protected where appropriate, and audited.
 
 The cutover split the mixed predecessor schema by actual owner:
 
-| Current object                      | Target                                      | Decision                                                                             |
-| ----------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `jg_app.uuid_v7()`                  | `foundation.uuid_v7()`                      | Move; currently reused by Studio and Portfolio.                                      |
-| `jg_app.update_updated_at()`        | `foundation.set_updated_at()`               | Move and give the trigger responsibility an explicit name.                           |
-| `jg_app.is_nonblank_text_array()`   | `foundation.is_nonblank_text_array()`       | Move; currently used by cross-product constraints.                                   |
-| `jg_app.writing_posts`              | `portfolio.writing_posts`                   | Move with policies, indexes, triggers, Admin APIs, Portfolio readers, and contracts. |
-| `currency_calculator_calculations`  | `studio.currency_calculations`              | Shorten without losing meaning.                                                      |
-| `currency_calculator_denominations` | `studio.currency_calculation_denominations` | Name the parent relationship explicitly.                                             |
-| `file_manager_files`                | `studio.file_entries`                       | Represent both files and directories without colliding with Storage objects.         |
-| `file_manager_type_categories`      | `studio.file_type_categories`               | Remove the redundant manager prefix.                                                 |
-| `game_hub_sessions`                 | `studio.game_sessions`                      | Remove the UI-surface term from the domain table.                                    |
-| `game_hub_session_participants`     | `studio.game_session_participants`          | Preserve the session relationship.                                                   |
-| `game_hub_session_moves`            | `studio.game_session_moves`                 | Preserve ordered action ownership.                                                   |
-| `game_hub_session_results`          | `studio.game_session_results`               | Preserve the one-result-per-session rule.                                            |
-| `game_hub_typing_speed_results`     | `studio.typing_test_results`                | Move the single-user capability out of the online-game aggregate name.               |
-| `scratchpad_entries`                | `studio.scratchpad_entries`                 | Keep the accepted product vocabulary.                                                |
-| `tool_favorites`                    | `studio.tool_favorites`                     | Keep.                                                                                |
-| `tool_history`                      | `studio.tool_history`                       | Keep.                                                                                |
-| `game_hub_session_status`           | `studio.game_session_status`                | Rename with the aggregate.                                                           |
-| `record_game_hub_action()`          | `studio.record_game_action()`               | Keep as a trusted transactional command and bind it to an authorized actor.          |
+| Current object                    | Target                                | Decision                                                                             |
+| --------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------ |
+| `jg_app.uuid_v7()`                | `foundation.uuid_v7()`                | Move; currently reused by Studio and Portfolio.                                      |
+| `jg_app.update_updated_at()`      | `foundation.set_updated_at()`         | Move and give the trigger responsibility an explicit name.                           |
+| `jg_app.is_nonblank_text_array()` | `foundation.is_nonblank_text_array()` | Move; currently used by cross-product constraints.                                   |
+| `jg_app.writing_posts`            | `portfolio.writing_posts`             | Move with policies, indexes, triggers, Admin APIs, Portfolio readers, and contracts. |
+| `file_manager_files`              | `studio.file_entries`                 | Represent both files and directories without colliding with Storage objects.         |
+| `file_manager_type_categories`    | `studio.file_type_categories`         | Remove the redundant manager prefix.                                                 |
+| `game_hub_sessions`               | `studio.game_sessions`                | Remove the UI-surface term from the domain table.                                    |
+| `game_hub_session_participants`   | `studio.game_session_participants`    | Preserve the session relationship.                                                   |
+| `game_hub_session_moves`          | `studio.game_session_moves`           | Preserve ordered action ownership.                                                   |
+| `game_hub_session_results`        | `studio.game_session_results`         | Preserve the one-result-per-session rule.                                            |
+| `game_hub_typing_speed_results`   | `studio.typing_test_results`          | Move the single-user capability out of the online-game aggregate name.               |
+| `scratchpad_entries`              | `studio.scratchpad_entries`           | Keep the accepted product vocabulary.                                                |
+| `tool_favorites`                  | `studio.tool_favorites`               | Keep.                                                                                |
+| `tool_history`                    | `studio.tool_history`                 | Keep.                                                                                |
+| `game_hub_session_status`         | `studio.game_session_status`          | Rename with the aggregate.                                                           |
+| `record_game_hub_action()`        | `studio.record_game_action()`         | Keep as a trusted transactional command and bind it to an authorized actor.          |
 
 Table, constraint, index, trigger, policy, function, RPC, TypeScript contract,
 test, and Realtime names must move together. Historical applied migrations are
@@ -216,7 +214,9 @@ The current buckets are `studio-files`, `portfolio-assets`, and
   product capability. A service-role upload has no automatic user owner and
   therefore needs explicit application ownership validation.
 
-`studio.scratchpad_entries` is explicitly included in `supabase_realtime`.
+`studio.scratchpad_entries`, `scratchpad_statuses`, `scratchpad_groups`,
+`scratchpad_links`, and `scratchpad_attachments` are explicitly included in
+`supabase_realtime`.
 Historical Messenger tables remain removed. Retained client subscriptions use
 the `studio` schema name.
 
@@ -232,3 +232,17 @@ the `studio` schema name.
 - Use a reviewed forward fix if hosted verification fails.
 - `pnpm test:db:linked` performs hosted writes and requires explicit
   authorization.
+
+## Studio personal workspace ownership
+
+Expense Tracker owns accounts, settings, category trees, transactions and
+monthly budgets under `studio.finance_*`; `iam` owns the exact
+`studio.finance.read/create/update/delete` capabilities. Board structure,
+cards, links, file-attachment relationships and view preferences remain
+Studio-owned. Attachments reference existing File Manager metadata; they do
+not create a second Storage bucket or ownership model. No Activity Tracker
+objects or capabilities are introduced.
+
+Finance and board schema/API changes require coordinated client deployment as
+described in [Studio](../../products/studio/README.md#workspace-database-contract).
+Do not refresh a hosted snapshot from a disposable local test database.

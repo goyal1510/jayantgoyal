@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -12,7 +13,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 
 function formatDate(date: Date, format: string): string {
   const year = date.getFullYear();
@@ -103,8 +103,7 @@ export default function DateTimeConverterClient() {
   };
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(output);
-    toast.success("Copied to clipboard");
+    void copyToolText(output, "Copied to clipboard");
   };
 
   return (

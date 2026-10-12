@@ -29,7 +29,7 @@ const STUDIO_SEARCH_IDS: StudioSurfaceId[] = [
   "portfolio",
 ];
 
-const WORKSPACE_IDS = ["currency-calculator"];
+const WORKSPACE_IDS = ["expense-tracker"];
 
 /** Studio-owned search index; the shared palette only renders these groups. */
 export function buildStudioSearchGroups(): StudioCommandPaletteGroup[] {

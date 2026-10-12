@@ -1,4 +1,5 @@
 "use client";
+import { expandRange } from "@/lib/tools/ipv4";
 
 import * as React from "react";
 import {
@@ -10,45 +11,6 @@ import {
 } from "@jayantgoyal/web-ui/card";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
-
-function ipToNumber(ip: string): number | null {
-  const parts = ip.split(".").map(Number);
-  if (parts.length !== 4 || parts.some((p) => isNaN(p) || p < 0 || p > 255))
-    return null;
-  return (parts[0]! << 24) + (parts[1]! << 16) + (parts[2]! << 8) + parts[3]!;
-}
-
-function numberToIP(num: number): string {
-  return [
-    (num >>> 24) & 0xff,
-    (num >>> 16) & 0xff,
-    (num >>> 8) & 0xff,
-    num & 0xff,
-  ].join(".");
-}
-
-function expandRange(startIP: string, endIP: string) {
-  const start = ipToNumber(startIP);
-  const end = ipToNumber(endIP);
-
-  if (start === null || end === null || start > end) return null;
-
-  const range = end - start + 1;
-  const prefixLength = 32 - Math.ceil(Math.log2(range));
-
-  // Find the network address
-  const networkMask = (0xffffffff << (32 - prefixLength)) >>> 0;
-  const networkAddress = start & networkMask;
-
-  return {
-    startIP,
-    endIP,
-    network: numberToIP(networkAddress),
-    broadcast: numberToIP(networkAddress | (~networkMask >>> 0)),
-    cidr: `${numberToIP(networkAddress)}/${prefixLength}`,
-    hostCount: range,
-  };
-}
 
 export default function IPv4RangeExpanderClient() {
   const [startIP, setStartIP] = React.useState("");

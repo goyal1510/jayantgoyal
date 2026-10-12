@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -12,7 +13,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 
 function generateUUID(): string {
   return crypto.randomUUID();
@@ -35,13 +35,11 @@ export default function UUIDGeneratorClient() {
   }, [generateUUIDs]);
 
   const copyToClipboard = (uuid: string) => {
-    navigator.clipboard.writeText(uuid);
-    toast.success("UUID copied to clipboard");
+    void copyToolText(uuid, "UUID copied to clipboard");
   };
 
   const copyAllToClipboard = () => {
-    navigator.clipboard.writeText(uuids.join("\n"));
-    toast.success("All UUIDs copied to clipboard");
+    void copyToolText(uuids.join("\n"), "All UUIDs copied to clipboard");
   };
 
   return (

@@ -1,0 +1,28 @@
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+do $$ declare bank uuid;cash uuid;food uuid;groceries uuid;salary uuid;overview jsonb;begin
+ insert into studio.finance_accounts(user_id,name,kind,opening_minor) values(auth.uid(),'Bank','bank',100000) returning id into bank;
+ insert into studio.finance_accounts(user_id,name,kind) values(auth.uid(),'Cash','cash') returning id into cash;
+ insert into studio.finance_categories(user_id,name,kind) values(auth.uid(),'Food','expense') returning id into food;
+ insert into studio.finance_categories(user_id,parent_id,name,kind) values(auth.uid(),food,'Groceries','expense') returning id into groceries;
+ insert into studio.finance_categories(user_id,name,kind) values(auth.uid(),'Salary','income') returning id into salary;
+ insert into studio.finance_transactions(user_id,kind,account_id,category_id,amount_minor,occurred_on) values(auth.uid(),'income',bank,salary,20000,'2026-10-12'),(auth.uid(),'expense',bank,groceries,5000,'2026-10-12');
+ insert into studio.finance_transactions(user_id,kind,account_id,destination_id,amount_minor,occurred_on) values(auth.uid(),'transfer',bank,cash,10000,'2026-10-12');
+ insert into studio.finance_budgets(user_id,month,kind,category_id,amount_minor) values(auth.uid(),'2026-10-01','expense',food,15000);
+ overview:=studio.finance_overview('2026-10-01');
+ if jsonb_array_length(studio.finance_backup()->'finance_transactions')<>3 then raise exception 'Backup lost records';end if;
+ if overview->>'expense_minor'<>'5000' or overview->>'income_minor'<>'20000' then raise exception 'Transfer counted as income or expense'; end if;
+ if (select item->>'balance_minor' from jsonb_array_elements(overview->'accounts') item where item->>'id'=bank::text)<>'105000' then raise exception 'Bank balance mismatch'; end if;
+ if (select item->>'balance_minor' from jsonb_array_elements(overview->'accounts') item where item->>'id'=cash::text)<>'10000' then raise exception 'Cash balance mismatch'; end if;
+ if (select item->>'actual_minor' from jsonb_array_elements(overview->'categories') item where item->>'id'=food::text)<>'5000' then raise exception 'Parent budget rollup mismatch'; end if;
+ begin delete from studio.finance_settings where user_id=auth.uid();raise exception 'Currency settings removed';exception when insufficient_privilege then null;end;
+ begin update studio.finance_categories set parent_id=groceries where id=food;raise exception 'Cycle permitted'; exception when invalid_parameter_value then null;end;
+ begin update studio.finance_settings set currency='EUR' where user_id=auth.uid();raise exception 'Currency relabeled';exception when invalid_parameter_value then null;end;
+ begin insert into studio.finance_transactions(user_id,kind,account_id,destination_id,amount_minor,occurred_on) values(auth.uid(),'transfer',bank,bank,100,'2026-10-12');raise exception 'Self transfer permitted';exception when check_violation then null;end;
+ perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+ if exists(select 1 from studio.finance_accounts where id=bank) then raise exception 'Other owner can read account';end if;
+ if jsonb_array_length(studio.finance_backup()->'finance_transactions')<>0 then raise exception 'Backup leaks owner data';end if;
+ if jsonb_array_length(studio.finance_overview('2026-10-01')->'accounts')<>0 then raise exception 'Overview leaks owner data';end if;
+end $$;
+rollback;

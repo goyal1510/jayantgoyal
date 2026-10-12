@@ -28,7 +28,8 @@
     "test": "vitest run",
     "test:db:linked": "node scripts/verify-database-boundaries.mjs",
     "test:watch": "vitest",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\""
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "test:db:local:studio": "node scripts/verify-studio-workspaces-local.mjs"
   },
   "devDependencies": {
     "@next/bundle-analyzer": "16.3.5",

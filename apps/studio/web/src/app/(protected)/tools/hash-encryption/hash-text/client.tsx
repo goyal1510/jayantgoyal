@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -48,19 +49,6 @@ async function hashText(text: string, algorithm: string): Promise<string> {
   }
 }
 
-// Simple MD5 implementation (for demo - not cryptographically secure)
-function md5(text: string): string {
-  // This is a simplified version - in production use a proper crypto library
-  const encoder = new TextEncoder();
-  const data = encoder.encode(text);
-  let hash = 0;
-  for (let i = 0; i < data.length; i++) {
-    hash = (hash << 5) - hash + data[i]!;
-    hash = hash & hash;
-  }
-  return Math.abs(hash).toString(16).padStart(32, "0");
-}
-
 export default function HashTextClient() {
   const [input, setInput] = React.useState("");
   const [algorithm, setAlgorithm] = React.useState("SHA-256");
@@ -68,7 +56,6 @@ export default function HashTextClient() {
   const [isHashing, setIsHashing] = React.useState(false);
 
   const algorithms = [
-    { value: "MD5", label: "MD5" },
     { value: "SHA-1", label: "SHA-1" },
     { value: "SHA-256", label: "SHA-256" },
     { value: "SHA-384", label: "SHA-384" },
@@ -83,12 +70,7 @@ export default function HashTextClient() {
 
     setIsHashing(true);
     try {
-      let result: string;
-      if (algorithm === "MD5") {
-        result = md5(input);
-      } else {
-        result = await hashText(input, algorithm);
-      }
+      const result = await hashText(input, algorithm);
       setHashed(result);
     } catch {
       toast.error("Failed to hash text");
@@ -103,8 +85,7 @@ export default function HashTextClient() {
   }, [performHash]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(hashed);
-    toast.success("Hash copied to clipboard");
+    void copyToolText(hashed, "Hash copied to clipboard");
   };
 
   return (

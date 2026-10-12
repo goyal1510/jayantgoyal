@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@jayantgoyal/web-ui/card";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 function jsonToCSV(json: Record<string, unknown>[]): string {
   if (json.length === 0) return "";
@@ -59,8 +59,7 @@ export default function JSONToCSVClient() {
   }, [input]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(csv);
-    toast.success("CSV copied to clipboard");
+    void copyToolText(csv, "CSV copied to clipboard");
   };
 
   return (

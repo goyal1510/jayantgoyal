@@ -25,6 +25,8 @@ export function ToolFavoriteButton({
   const hasHydrated = useToolsUsageHydration();
   const favoriteToolIds = useToolsUsageStore((state) => state.favoriteToolIds);
   const toggleFavorite = useToolsUsageStore((state) => state.toggleFavorite);
+  const pending = useToolsUsageStore(state => state.pendingToolIds.includes(toolId));
+  const error = useToolsUsageStore(state => state.error);
   const isFavorite = favoriteToolIds.includes(toolId);
 
   return (
@@ -32,7 +34,7 @@ export function ToolFavoriteButton({
       type="button"
       variant={variant}
       size={size}
-      disabled={!hasHydrated}
+      disabled={!hasHydrated || pending || !!error}
       aria-pressed={isFavorite}
       aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
       title={isFavorite ? "Remove from favorites" : "Add to favorites"}
@@ -40,7 +42,7 @@ export function ToolFavoriteButton({
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        toggleFavorite(toolId);
+        void toggleFavorite(toolId);
       }}
     >
       <Star

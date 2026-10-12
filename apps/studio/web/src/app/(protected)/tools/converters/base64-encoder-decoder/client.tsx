@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@jayantgoyal/web-ui/card";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 export default function Base64EncoderDecoderClient() {
   const [mode, setMode] = React.useState<"encode" | "decode">("encode");
@@ -45,8 +45,7 @@ export default function Base64EncoderDecoderClient() {
   }, [convert]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(output);
-    toast.success("Copied to clipboard");
+    void copyToolText(output, "Copied to clipboard");
   };
 
   return (

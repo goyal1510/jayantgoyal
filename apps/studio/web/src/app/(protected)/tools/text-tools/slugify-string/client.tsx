@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -11,7 +12,6 @@ import {
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 function slugify(text: string): string {
   return text
@@ -35,8 +35,7 @@ export default function SlugifyStringClient() {
   }, [input]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(slug);
-    toast.success("Slug copied to clipboard");
+    void copyToolText(slug, "Slug copied to clipboard");
   };
 
   return (

@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -11,7 +12,6 @@ import {
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 function generateNumeronym(word: string): string {
   const trimmed = word.trim();
@@ -40,8 +40,7 @@ export default function NumeronymGeneratorClient() {
   }, [input]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(output);
-    toast.success("Numeronym copied to clipboard");
+    void copyToolText(output, "Numeronym copied to clipboard");
   };
 
   return (

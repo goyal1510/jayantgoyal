@@ -1,0 +1,11 @@
+create role anon;
+create role authenticated;
+create role service_role;
+create schema auth;
+create table auth.users(id uuid primary key);
+create schema extensions;
+create extension pgcrypto with schema extensions;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+grant usage on schema auth, extensions to authenticated, service_role;
+grant execute on function auth.uid() to authenticated, service_role;
+create schema iam_private;

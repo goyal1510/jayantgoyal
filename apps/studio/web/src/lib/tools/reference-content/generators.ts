@@ -53,23 +53,6 @@ export const generatorToolReferences = {
         "ULIDs expose an encoded creation timestamp, so avoid them where revealing approximate creation time would be undesirable.",
     },
   ),
-  "/tools/generators/bip39-generator": createToolReference(
-    "/tools/generators/bip39-generator",
-    {
-      summary:
-        "Generate or inspect BIP39 mnemonic phrases and derive the related seed material for wallet-development, interoperability, and recovery-flow testing.",
-      useCases: [
-        "Test wallet onboarding and recovery interfaces with disposable mnemonic data.",
-        "Check how a mnemonic and optional passphrase affect derived seed output.",
-      ],
-      examples: [
-        "Generate a throwaway mnemonic for a local wallet prototype.",
-        "Compare seed output with and without an additional BIP39 passphrase.",
-      ],
-      considerations:
-        "Never paste or generate a mnemonic that controls real funds in an untrusted environment. Verify the implementation and use an offline, audited workflow for production wallets.",
-    },
-  ),
   "/tools/generators/rsa-key-generator": createToolReference(
     "/tools/generators/rsa-key-generator",
     {
@@ -85,23 +68,6 @@ export const generatorToolReferences = {
       ],
       considerations:
         "Production private keys require an audited generator, appropriate key size, secure storage, rotation, and access controls. Do not reuse browser-generated test keys as production secrets.",
-    },
-  ),
-  "/tools/generators/otp-generator": createToolReference(
-    "/tools/generators/otp-generator",
-    {
-      summary:
-        "Generate and validate time-based one-time password codes while testing multi-factor authentication setup and verification flows.",
-      useCases: [
-        "Check a TOTP secret and current verification code during local development.",
-        "Prototype authenticator enrollment and code-validation interfaces.",
-      ],
-      examples: [
-        "Generate a current code from a disposable development secret.",
-        "Validate that a copied code matches the configured time window.",
-      ],
-      considerations:
-        "Do not paste production MFA secrets into an untrusted tool. Clock drift, algorithm, digit count, and time-step settings must match the authenticating service.",
     },
   ),
   "/tools/generators/random-port-generator": createToolReference(

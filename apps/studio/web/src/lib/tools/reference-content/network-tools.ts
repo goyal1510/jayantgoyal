@@ -53,21 +53,4 @@ export const networkToolReferences = {
         "One covering CIDR can include addresses outside the original range. Use multiple CIDRs when exact coverage matters and review reserved networks.",
     },
   ),
-  "/tools/network-tools/mac-address-lookup": createToolReference(
-    "/tools/network-tools/mac-address-lookup",
-    {
-      summary:
-        "Look up the organization associated with the vendor prefix of a MAC address for inventory review and network troubleshooting.",
-      useCases: [
-        "Identify the likely manufacturer of a device fixture.",
-        "Add vendor context while reviewing a local network inventory.",
-      ],
-      examples: [
-        "Look up the first three bytes of a copied MAC address.",
-        "Compare vendor results for several device addresses.",
-      ],
-      considerations:
-        "Vendor databases can be incomplete or outdated, and randomized or locally administered addresses may not identify a manufacturer or device owner.",
-    },
-  ),
 } satisfies ToolReferenceRegistry;

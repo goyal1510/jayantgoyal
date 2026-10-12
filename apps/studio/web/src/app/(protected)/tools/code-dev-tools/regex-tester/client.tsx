@@ -16,24 +16,56 @@ export default function RegexTesterClient() {
   const [testText, setTestText] = React.useState("");
   const [flags, setFlags] = React.useState("g");
   const [matches, setMatches] = React.useState<string[]>([]);
+  const [truncated, setTruncated] = React.useState(false);
   const [error, setError] = React.useState("");
 
   React.useEffect(() => {
-    if (!pattern.trim() || !testText.trim()) {
-      setMatches([]);
-      setError("");
+    setMatches([]);
+    setError("");
+    setTruncated(false);
+    if (!testText) return;
+    if (pattern.length > 2_000 || testText.length > 100_000) {
+      setError(
+        "Use a pattern up to 2,000 characters and text up to 100,000 characters.",
+      );
       return;
     }
-
+    let worker: Worker;
     try {
-      const regex = new RegExp(pattern, flags);
-      const foundMatches = testText.match(regex) || [];
-      setMatches(foundMatches);
-      setError("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid regex pattern");
-      setMatches([]);
+      worker = new Worker(
+        new URL("../../../../../lib/tools/regex.worker.ts", import.meta.url),
+      );
+    } catch {
+      setError("This browser cannot run the isolated regex worker.");
+      return;
     }
+    const timer = setTimeout(() => {
+      worker.terminate();
+      setError("Pattern timed out. Simplify it and try again.");
+    }, 1_000);
+    worker.onmessage = (
+      event: MessageEvent<{
+        matches: string[];
+        error: string;
+        truncated: boolean;
+      }>,
+    ) => {
+      clearTimeout(timer);
+      worker.terminate();
+      setMatches(event.data.matches);
+      setError(event.data.error);
+      setTruncated(event.data.truncated);
+    };
+    worker.onerror = () => {
+      clearTimeout(timer);
+      worker.terminate();
+      setError("Unable to execute this pattern.");
+    };
+    worker.postMessage({ pattern, text: testText, flags });
+    return () => {
+      clearTimeout(timer);
+      worker.terminate();
+    };
   }, [pattern, testText, flags]);
 
   return (
@@ -50,7 +82,7 @@ export default function RegexTesterClient() {
               id="pattern"
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
-              placeholder="/pattern/flags"
+              placeholder="Pattern without / delimiters"
               className="font-mono"
             />
           </div>
@@ -77,6 +109,7 @@ export default function RegexTesterClient() {
           </CardHeader>
           <CardContent>
             <textarea
+              aria-label="Test text"
               value={testText}
               onChange={(e) => setTestText(e.target.value)}
               placeholder="Enter text to test..."
@@ -92,11 +125,15 @@ export default function RegexTesterClient() {
           </CardHeader>
           <CardContent>
             {error ? (
-              <p className="text-red-500 text-sm">{error}</p>
+              <p role="alert" className="text-destructive text-sm">
+                {error}
+              </p>
             ) : matches.length > 0 ? (
               <div className="space-y-2">
                 <p className="text-sm font-semibold">
-                  Found {matches.length} match(es):
+                  {truncated
+                    ? "Showing the first 500 matches:"
+                    : `Found ${matches.length} match(es):`}
                 </p>
                 <div className="space-y-1 max-h-[250px] overflow-y-auto">
                   {matches.map((match, index) => (

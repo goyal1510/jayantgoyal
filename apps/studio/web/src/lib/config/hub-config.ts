@@ -12,8 +12,7 @@ import {
   Circle,
   Brain,
   LayoutDashboard,
-  Plus,
-  History,
+  Wallet,
   Type,
   Puzzle,
   Crown,
@@ -233,22 +232,9 @@ const GAME_HUB_NAV: NavItem[] = [
 // Tech Tools - uses nested navigation from lib/tools/tools.ts
 // This is just a placeholder, actual navigation is rendered from toolCategories
 
-// Currency Calculator navigation items
-const CURRENCY_CALC_NAV: NavItem[] = [
-  {
-    id: "new",
-    label: "New",
-    icon: Plus,
-    color: "text-green-500 dark:text-green-400",
-    url: "/calculator/new",
-  },
-  {
-    id: "history",
-    label: "History",
-    icon: History,
-    color: "text-blue-500 dark:text-blue-400",
-    url: "/calculator/history",
-  },
+// Finance navigation enters the records workspace.
+const FINANCE_NAV: NavItem[] = [
+ {id:"records",label:"Records",icon:Wallet,url:"/expenses",color:"text-emerald-600"},
 ];
 
 // All apps configuration
@@ -256,7 +242,7 @@ const CURRENCY_CALC_NAV: NavItem[] = [
 export const HUB_APPS: AppConfig[] = [
   // --- Private apps (dropdowns first) ---
   createSurfaceApp("game-hub", GAME_HUB_NAV),
-  createSurfaceApp("currency-calculator", CURRENCY_CALC_NAV),
+  createSurfaceApp("expense-tracker", FINANCE_NAV),
   createSurfaceApp("file-manager"),
   createSurfaceApp("scratchpad"),
   // --- Public apps (dropdowns first) ---

@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -12,14 +13,23 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 function generateSVGPlaceholder(
   width: number,
   height: number,
   text?: string,
 ): string {
-  const displayText = text || `${width}x${height}`;
+  const displayText = (text || `${width}x${height}`).replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&apos;",
+      })[char]!,
+  );
   return `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <rect width="100%" height="100%" fill="#f3f4f6"/>
   <text x="50%" y="50%" font-family="Arial, sans-serif" font-size="14" fill="#6b7280" text-anchor="middle" dominant-baseline="middle">${displayText}</text>
@@ -37,8 +47,7 @@ export default function SVGPlaceholderGeneratorClient() {
   }, [width, height, text]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(svg);
-    toast.success("SVG copied to clipboard");
+    void copyToolText(svg, "SVG copied to clipboard");
   };
 
   return (
@@ -101,7 +110,12 @@ export default function SVGPlaceholderGeneratorClient() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex justify-center border rounded p-4 bg-muted">
-            <div dangerouslySetInnerHTML={{ __html: svg }} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
+              alt="SVG placeholder preview"
+              className="max-w-full"
+            />
           </div>
           <textarea
             value={svg}

@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -75,15 +76,14 @@ export default function TokenGeneratorClient() {
   }, [generateToken]);
 
   const copyToClipboard = (token: string) => {
-    navigator.clipboard.writeText(token);
-    toast.success("Token copied to clipboard");
+    void copyToolText(token, "Token copied to clipboard");
   };
 
   const copyAllToClipboard = () => {
     if (tokens.length === 0) return;
     const allTokens = tokens.join("\n");
-    navigator.clipboard.writeText(allTokens);
-    toast.success(
+    void copyToolText(
+      allTokens,
       `${tokens.length} token${tokens.length > 1 ? "s" : ""} copied to clipboard`,
     );
   };

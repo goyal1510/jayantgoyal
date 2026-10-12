@@ -1,4 +1,5 @@
 "use client";
+import { parseCIDR } from "@/lib/tools/ipv4";
 
 import * as React from "react";
 import {
@@ -10,47 +11,6 @@ import {
 } from "@jayantgoyal/web-ui/card";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
-
-function parseCIDR(cidr: string) {
-  const [ip, prefix] = cidr.split("/");
-  if (!ip || !prefix) return null;
-
-  const prefixLength = parseInt(prefix);
-  if (prefixLength < 0 || prefixLength > 32) return null;
-
-  const ipParts = ip.split(".").map(Number);
-  if (ipParts.length !== 4 || ipParts.some((p) => isNaN(p) || p < 0 || p > 255))
-    return null;
-
-  const ipNumber =
-    (ipParts[0]! << 24) +
-    (ipParts[1]! << 16) +
-    (ipParts[2]! << 8) +
-    ipParts[3]!;
-  const subnetMask = (0xffffffff << (32 - prefixLength)) >>> 0;
-  const networkAddress = ipNumber & subnetMask;
-  const broadcastAddress = networkAddress | (~subnetMask >>> 0);
-  const hostCount = Math.pow(2, 32 - prefixLength) - 2;
-
-  return {
-    network: formatIP(networkAddress),
-    broadcast: formatIP(broadcastAddress),
-    subnetMask: formatIP(subnetMask),
-    firstHost: formatIP(networkAddress + 1),
-    lastHost: formatIP(broadcastAddress - 1),
-    hostCount,
-    prefixLength,
-  };
-}
-
-function formatIP(num: number): string {
-  return [
-    (num >>> 24) & 0xff,
-    (num >>> 16) & 0xff,
-    (num >>> 8) & 0xff,
-    num & 0xff,
-  ].join(".");
-}
 
 export default function IPv4SubnetCalculatorClient() {
   const [input, setInput] = React.useState("");

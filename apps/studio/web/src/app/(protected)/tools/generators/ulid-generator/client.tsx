@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -12,7 +13,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 
 // ULID generation implementation
 const ENCODING = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -62,13 +62,11 @@ export default function ULIDGeneratorClient() {
   }, [generateULIDs]);
 
   const copyToClipboard = (ulid: string) => {
-    navigator.clipboard.writeText(ulid);
-    toast.success("ULID copied to clipboard");
+    void copyToolText(ulid, "ULID copied to clipboard");
   };
 
   const copyAllToClipboard = () => {
-    navigator.clipboard.writeText(ulids.join("\n"));
-    toast.success("All ULIDs copied to clipboard");
+    void copyToolText(ulids.join("\n"), "All ULIDs copied to clipboard");
   };
 
   return (

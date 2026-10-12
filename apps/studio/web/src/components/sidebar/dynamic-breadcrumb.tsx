@@ -100,16 +100,7 @@ export function DynamicBreadcrumb() {
       return getSurfaceBreadcrumb("scratchpad");
     }
 
-    if (pathname.startsWith("/calculator")) {
-      const surface = getStudioSurface("currency-calculator");
-      const pageName =
-        pathname === "/calculator/new"
-          ? "New"
-          : pathname === "/calculator/history"
-            ? "History"
-            : null;
-      return { appName: surface.name, appHref: surface.href, pageName };
-    }
+    if (pathname === "/expenses") return getSurfaceBreadcrumb("expense-tracker");
 
     if (pathname === "/files" || pathname.startsWith("/files/")) {
       return getSurfaceBreadcrumb("file-manager");

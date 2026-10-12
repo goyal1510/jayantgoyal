@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -12,7 +13,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 
 function generateMACAddress(
   prefix?: string,
@@ -65,13 +65,11 @@ export default function MACGeneratorClient() {
   }, [generateMACs]);
 
   const copyToClipboard = (mac: string) => {
-    navigator.clipboard.writeText(mac);
-    toast.success("MAC address copied to clipboard");
+    void copyToolText(mac, "MAC address copied to clipboard");
   };
 
   const copyAllToClipboard = () => {
-    navigator.clipboard.writeText(macs.join("\n"));
-    toast.success("All MAC addresses copied to clipboard");
+    void copyToolText(macs.join("\n"), "All MAC addresses copied to clipboard");
   };
 
   return (

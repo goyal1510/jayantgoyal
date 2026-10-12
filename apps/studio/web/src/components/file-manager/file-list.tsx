@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
+import { toast } from "sonner";
 import { FolderOpen } from "lucide-react";
 
 import { Spinner } from "@jayantgoyal/web-ui/spinner";
 import { PageSpinner } from "@jayantgoyal/web-ui/page-spinner";
+import { Button } from "@jayantgoyal/web-ui/button";
 import { Card } from "@jayantgoyal/web-ui/card";
 import { WorkspaceHeader } from "@jayantgoyal/web-ui/workspace-header";
 import { CreateFolderDialog } from "@/components/file-manager/create-folder-dialog";
@@ -26,6 +29,9 @@ interface FileListProps {
 export function FileList({ initialPath = "/" }: FileListProps) {
   const {
     files,
+    loadError,
+    showTrash,
+    setShowTrash,
     currentPath,
     sortField,
     sortOrder,
@@ -60,6 +66,17 @@ export function FileList({ initialPath = "/" }: FileListProps) {
     navigateToPath,
   } = useFileList();
 
+  const [restoring, setRestoring] = useState<string | null>(null);
+  const restore = async (id: string) => {
+    setRestoring(id);
+    try {
+      const response=await fetch(`/api/files/${id}/restore`,{method:"POST"});
+      const result=await response.json();
+      if(!response.ok || !result.success) throw new Error(result.error || "Unable to restore file.");
+      toast.success("Restored");handleRefresh();
+    } catch(error) {toast.error(error instanceof Error ? error.message : "Unable to restore.");}
+    finally {setRestoring(null);}
+  };
   return (
     <div className="space-y-4">
       <WorkspaceHeader
@@ -69,7 +86,8 @@ export function FileList({ initialPath = "/" }: FileListProps) {
         tone="blue"
       />
 
-      <FileListToolbar
+      <div className="flex gap-2"><Button variant={!showTrash ? "default" : "outline"} aria-pressed={!showTrash} onClick={() => setShowTrash(false)}>Files</Button><Button variant={showTrash ? "default" : "outline"} aria-pressed={showTrash} onClick={() => setShowTrash(true)}>Trash</Button></div>
+      {!showTrash && <FileListToolbar
         currentPath={currentPath}
         sortField={sortField}
         sortOrder={sortOrder}
@@ -80,10 +98,14 @@ export function FileList({ initialPath = "/" }: FileListProps) {
         onUploadClick={() => setUploadDialogOpen(true)}
         onCreateFolderClick={() => setCreateFolderOpen(true)}
         onBreadcrumbClick={navigateToPath}
-      />
+      />}
 
       {loading && files.length === 0 ? (
         <PageSpinner />
+      ) : loadError ? (
+        <Card className="space-y-3 p-6" role="alert"><p>{loadError}</p><Button variant="outline" onClick={handleRefresh}>Retry loading folder</Button></Card>
+      ) : showTrash ? (
+        <Card className="p-5"><p className="mb-3 text-sm text-muted-foreground">Restore deleted items and their deleted parent folders. Path conflicts leave everything in trash. Showing up to 200 items.</p>{files.length === 0 ? <p>Trash is empty.</p> : <ul className="divide-y">{files.map(file => <li key={file.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="min-w-0 break-all">{file.file_path}</span><Button disabled={!!restoring} variant="outline" onClick={() => void restore(file.id)}>{restoring===file.id ? "Restoring…" : "Restore"}</Button></li>)}</ul>}</Card>
       ) : files.length === 0 ? (
         <Card className="p-12">
           <div className="text-center space-y-2">

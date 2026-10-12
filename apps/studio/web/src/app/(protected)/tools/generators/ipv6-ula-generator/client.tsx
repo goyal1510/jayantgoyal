@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@jayantgoyal/web-ui/card";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Copy, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 
 // RFC4193 IPv6 ULA Generator
 function generateIPv6ULA(): string {
@@ -69,13 +69,14 @@ export default function IPv6ULAGeneratorClient() {
   }, [generateAddresses]);
 
   const copyToClipboard = (address: string) => {
-    navigator.clipboard.writeText(address);
-    toast.success("IPv6 ULA address copied to clipboard");
+    void copyToolText(address, "IPv6 ULA address copied to clipboard");
   };
 
   const copyAllToClipboard = () => {
-    navigator.clipboard.writeText(addresses.join("\n"));
-    toast.success("All addresses copied to clipboard");
+    void copyToolText(
+      addresses.join("\n"),
+      "All addresses copied to clipboard",
+    );
   };
 
   return (

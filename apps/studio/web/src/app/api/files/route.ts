@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { DirectoryOperationError, normalizeDirectoryPath, directoryErrorResponse } from "@/lib/file-manager/directory-errors";
 import { listDirectory, createDirectoryPath } from "@/lib/file-manager/database";
 
 /**
@@ -30,12 +31,14 @@ export async function GET(request: NextRequest) {
     // Get query parameters
     const searchParams = request.nextUrl.searchParams;
     // URLSearchParams.get() already decodes the value, so we get the decoded path
-    let directoryPath = searchParams.get("path") || "/";
-
-    // Normalize the path: ensure it ends with / for directories
-    if (directoryPath !== "/" && !directoryPath.endsWith("/")) {
-      directoryPath = directoryPath + "/";
+    if (searchParams.get("trash") === "1") {
+      const { data, error } = await supabase.schema("studio").from("file_entries")
+        .select("id,file_path,file_name,display_name,mime_type,size_bytes,file_type,is_directory,child_count,created_at,updated_at")
+        .eq("user_id",user.id).eq("is_deleted",true).order("deleted_at",{ascending:false}).limit(200);
+      if(error) throw new DirectoryOperationError(error.code,"Unable to load trash.");
+      return NextResponse.json({ files:data ?? [], directoryPath:"/", count:data?.length ?? 0 });
     }
+    const directoryPath = normalizeDirectoryPath(searchParams.get("path") || "/");
 
     const sortField = searchParams.get("sort") || "name";
     const sortOrder = searchParams.get("order") || "asc";
@@ -58,42 +61,14 @@ export async function GET(request: NextRequest) {
     }
 
     // List directory contents
-    let files = await listDirectory(supabase, user.id, directoryPath);
-
-    // Only auto-create root directory if it doesn't exist
-    // For nested directories, return an error if they don't exist
-    if (files === null) {
-      // Only auto-create root directory
-      if (directoryPath === "/" || directoryPath === "") {
-        const dirId = await createDirectoryPath(supabase, user.id, "/");
-
-        if (dirId === null) {
-          return NextResponse.json(
-            { error: "Failed to create or access root directory" },
-            { status: 500 }
-          );
-        }
-
-        // Try listing again after creating the root directory
-        files = await listDirectory(supabase, user.id, "/");
-
-        if (files === null) {
-          return NextResponse.json(
-            { error: "Failed to list root directory after creation" },
-            { status: 500 }
-          );
-        }
-
-        // Return empty array if root directory was just created
-        files = files || [];
-      } else {
-        // For nested directories that don't exist, return an error
-        return NextResponse.json(
-          { error: "Directory not found" },
-          { status: 404 }
-        );
-      }
+    let files;
+    try { files = await listDirectory(supabase, user.id, directoryPath); }
+    catch (error) {
+      if (!(error instanceof DirectoryOperationError) || error.code !== "P0002" || directoryPath !== "/") throw error;
+      await createDirectoryPath(supabase, user.id, "/");
+      files = await listDirectory(supabase, user.id, "/");
     }
+    if (!files) throw new Error("Missing directory response");
 
     // Filter out any files/folders that have the same path as the current directory
     // This prevents showing a folder inside itself
@@ -142,10 +117,7 @@ export async function GET(request: NextRequest) {
       count: sortedFiles.length,
     });
   } catch (error) {
-    console.error("Error listing files:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    const failure = directoryErrorResponse(error);
+    return NextResponse.json({ error: failure.error }, { status: failure.status });
   }
 }

@@ -6,13 +6,13 @@ files.
 
 ## Product inventory
 
-| Product card        | Access  | Status    | Owned implementation                                           |
-| ------------------- | ------- | --------- | -------------------------------------------------------------- |
-| Tech Tools          | public  | available | 87 browser utility pages plus optional account usage history   |
-| Game Hub            | account | available | Nine local/computer games; eight online-room variants          |
-| Currency Calculator | account | available | Cash denominations, saved calculations, history/PDF detail     |
-| File Manager        | account | available | Private folders/files, upload, move, copy, rename, soft delete |
-| Sync Scratchpad     | account | beta      | Private text/code entries with Realtime synchronization        |
+| Product card    | Access  | Status    | Owned implementation                                           |
+| --------------- | ------- | --------- | -------------------------------------------------------------- |
+| Tech Tools      | public  | available | 78 browser utility pages plus optional account usage history   |
+| Game Hub        | account | available | Nine local/computer games; eight online-room variants          |
+| Expense Tracker | account | available | Accounts, transfers, nested categories, budgets and settings   |
+| File Manager    | account | available | Private folders/files, upload, move, copy, rename, soft delete |
+| Sync Scratchpad | account | beta      | Private text/code entries with Realtime synchronization        |
 
 Portfolio/Writing links in Studio navigation are external destinations owned by
 Portfolio, not Studio capabilities.
@@ -68,21 +68,18 @@ usage through `/api/tools/usage`.
 - `/tools/formatters/xml-formatter`
 - `/tools/formatters/yaml-prettify`
 
-### Generators (9)
+### Generators (7)
 
-- `/tools/generators/bip39-generator`
 - `/tools/generators/ipv6-ula-generator`
 - `/tools/generators/mac-generator`
-- `/tools/generators/otp-generator`
 - `/tools/generators/random-port-generator`
 - `/tools/generators/rsa-key-generator`
 - `/tools/generators/token-generator`
 - `/tools/generators/ulid-generator`
 - `/tools/generators/uuid-generator`
 
-### Hash and encryption (5)
+### Hash and encryption (4)
 
-- `/tools/hash-encryption/bcrypt`
 - `/tools/hash-encryption/encrypt-decrypt`
 - `/tools/hash-encryption/hash-text`
 - `/tools/hash-encryption/hmac-generator`
@@ -98,42 +95,36 @@ entered secrets are suitable for production key management.
 - `/tools/media-qr/svg-placeholder-generator`
 - `/tools/media-qr/wifi-qr-code-generator`
 
-### Network tools (4)
+### Network tools (3)
 
 - `/tools/network-tools/ipv4-address-converter`
 - `/tools/network-tools/ipv4-range-expander`
 - `/tools/network-tools/ipv4-subnet-calculator`
-- `/tools/network-tools/mac-address-lookup`
 
-### Other utilities (13)
+### Other utilities (10)
 
 - `/tools/other/basic-auth-generator`
-- `/tools/other/benchmark-builder`
 - `/tools/other/device-information`
 - `/tools/other/emoji-picker`
 - `/tools/other/html-entities`
-- `/tools/other/html-wysiwyg-editor`
 - `/tools/other/json-to-csv`
 - `/tools/other/markdown-to-html`
 - `/tools/other/mime-types`
 - `/tools/other/open-graph-generator`
 - `/tools/other/outlook-safelink-decoder`
-- `/tools/other/personal-information-form`
 - `/tools/other/url-encoder-decoder`
 
-### Parsers and validators (7)
+### Parsers and validators (6)
 
 - `/tools/parsers-validators/email-normalizer`
 - `/tools/parsers-validators/iban-validator`
 - `/tools/parsers-validators/jwt-parser`
-- `/tools/parsers-validators/pdf-signature-checker`
 - `/tools/parsers-validators/phone-parser`
 - `/tools/parsers-validators/url-parser`
 - `/tools/parsers-validators/user-agent-parser`
 
-### Text tools (12)
+### Text tools (11)
 
-- `/tools/text-tools/ascii-art-generator`
 - `/tools/text-tools/case-converter`
 - `/tools/text-tools/list-converter`
 - `/tools/text-tools/lorem-ipsum-generator`
@@ -167,25 +158,53 @@ record the transition atomically.
 
 ## Account workspace flows
 
-### Currency Calculator
+### Expense Tracker
 
-The form computes denomination totals client-side, then saves a calculation and
-its denomination rows. History filters saved calculations and can render detail
-or PDF output. Rows are always user-owned through RLS.
+`/expenses` has Records, Accounts, Categories, Budgets, Analysis and Settings
+views. Accounts have an exact opening balance and a balance derived from all
+records. Transfers are one atomic record moving money between two different
+owned accounts; they never count toward income, expenses or budgets.
+
+Income and expense categories form separate trees with cycle/ownership checks.
+Monthly spending limits and income targets may cover an entire month, a group
+or any subgroup. Parent actuals include their descendants; overlapping budgets
+are displayed independently rather than added together. Archived accounts and
+categories retain their existing records and cannot accept new ones.
+
+Amounts use integer minor units and exact decimal parsing. Currency lives in
+Settings and cannot be changed once accounts exist, preventing silent
+relabeling of balances. Settings also hold the default account, default view,
+date format and decimal display. JSON backup uses one consistent database snapshot of all owned records;
+record-page export explicitly contains only the displayed page. Neither export
+is an import or an automated external backup. Icons use the existing Lucide
+pack with named, searchable choices and restrained color badges.
 
 ### File Manager
 
 Metadata and directory hierarchy live in `studio.file_entries`; bytes live in
 `studio-files`. APIs create folders, request signed upload URLs,
-complete uploads, list directories, rename, soft-delete, copy, and move. File
+complete uploads, list directories, rename, trash, restore, copy, and move. A
+missing root is initialized only after an actual not-found response; permission
+and setup errors remain visible. Directory trash/restore is atomic for its
+children; path conflicts abort restoration. Account-scoped list/grid and sort
+preferences are stored in the database. File
 conflicts are explicit UI flows. Storage cleanup accompanies failed/overwritten
 metadata operations where possible.
 
 ### Sync Scratchpad
 
-The API creates, updates, and deletes private text/code entries. The page also
-subscribes to user-scoped Realtime changes so another active client reflects
-the canonical rows.
+Personal boards have custom ordered statuses and groups. Cards contain a title,
+optional note or code content, up to 20 HTTP(S) links, and up to 20 active,
+owned File Manager documents. Link and attachment metadata save atomically
+with the card. Existing notes retain their content during board initialization.
+The default board and a board’s last status are protected from deletion.
+
+Board/list view, grouping and selected-board preferences are account-scoped.
+Status/group selects work on touch screens and with a keyboard. Archives,
+title search and 100-card pagination keep larger boards usable. User-scoped
+Realtime notifications trigger canonical reloads; stale edits return a
+conflict instead of overwriting another device’s saved content. Attached files
+continue to belong to File Manager; deleting a card does not delete its bytes.
 
 ### Tool usage
 
@@ -195,4 +214,23 @@ history.
 
 ## Browser-local and provider-backed capabilities
 
-Most tools process input in the browser.
+Tools process input in the browser. QR code generation uses a local encoder,
+including Wi-Fi credentials. Structured JSON/YAML/TOML converters share a
+bounded parsing engine; duplicate YAML keys, unsafe integers and unsupported
+TOML null values are rejected instead of silently losing data. SQL formatting
+uses PostgreSQL syntax. XML conversion uses explicit `@_` attribute and `#text`
+mappings; ordered XML serialization preserves mixed-content text rather than
+inserting whitespace. Tool workbenches separate errors from output, support
+clear/copy actions and never upload or persist input. Clipboard success is
+reported only after a completed write. Regex execution runs in an isolated
+worker that is terminated after one second and collects at most 500 matches.
+
+JWT Parser strictly decodes UTF-8 compact tokens with JSON object headers and
+payloads. Decoding does not verify signatures or claims. Encrypted tokens are
+unsupported; token contents remain in page memory.
+
+Signed-in favorites are loaded from the database and remain in memory, with
+pending writes guarded against rapid toggles and stale account responses.
+Anonymous favorites use a separate device-local cache. Failed loads show a
+retry action; failed writes preserve the previous favorite state. Recent
+history is not loaded or recorded by the current tool UI.

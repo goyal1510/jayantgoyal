@@ -95,7 +95,7 @@ export async function createFileRecord(
 
 /**
  * Soft delete a file (mark as deleted)
- * Uses RPC function to bypass RLS issues with UPDATE policy
+ * Uses the owner/capability-bound RPC to trash the complete subtree atomically.
  * @param supabase - Supabase client instance
  * @param fileId - File ID
  * @param userId - User ID
@@ -106,7 +106,6 @@ export async function deleteFile(
   fileId: string,
   userId: string,
 ): Promise<boolean> {
-  // Try using RPC function first (if it exists)
   const { data: rpcData, error: rpcError } = await supabase
     .schema("studio")
     .rpc("soft_delete_file", {
@@ -114,29 +113,8 @@ export async function deleteFile(
       p_user_id: userId,
     });
 
-  if (!rpcError && rpcData === true) {
-    return true;
-  }
-
-  // Fallback to direct UPDATE (will work after RLS policy is fixed)
-  const { data, error } = await supabase
-    .schema("studio")
-    .from("file_entries")
-    .update({
-      is_deleted: true,
-      deleted_at: new Date().toISOString(),
-    })
-    .eq("id", fileId)
-    .eq("user_id", userId)
-    .select()
-    .single();
-
-  if (error) {
-    console.error("Error deleting file:", error);
-    return false;
-  }
-
-  return data !== null;
+  if (rpcError) console.error("File deletion failed:", rpcError.code);
+  return !rpcError && rpcData === true;
 }
 
 /**

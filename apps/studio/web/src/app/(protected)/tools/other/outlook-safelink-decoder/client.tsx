@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@jayantgoyal/web-ui/card";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 function decodeSafeLink(url: string): string {
   try {
@@ -38,8 +38,7 @@ export default function OutlookSafeLinkDecoderClient() {
   }, [input]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(decoded);
-    toast.success("Decoded URL copied to clipboard");
+    void copyToolText(decoded, "Decoded URL copied to clipboard");
   };
 
   return (

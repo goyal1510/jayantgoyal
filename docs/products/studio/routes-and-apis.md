@@ -5,31 +5,30 @@ such as `(protected)` do not appear in public URLs.
 
 ## Public discovery and utility pages
 
-| Route              | Purpose                                    |
-| ------------------ | ------------------------------------------ |
-| `/`                | Studio home and featured inventory         |
-| `/products`        | Complete product catalog                   |
-| `/products/[slug]` | Product detail generated from inventory    |
-| `/tools`           | Tool catalog                               |
-| `/terms-conditions`| Studio account terms                       |
-| `GET /llms.txt`    | Generated product/tool/game discovery text |
+| Route               | Purpose                                    |
+| ------------------- | ------------------------------------------ |
+| `/`                 | Studio home and featured inventory         |
+| `/products`         | Complete product catalog                   |
+| `/products/[slug]`  | Product detail generated from inventory    |
+| `/tools`            | Tool catalog                               |
+| `/terms-conditions` | Studio account terms                       |
+| `GET /llms.txt`     | Generated product/tool/game discovery text |
 
 Retired Weather, GitHub Stats, Calculator Builder, and Activity Tracker page
 and product-detail URLs redirect to `/products`; their removed API routes
 return 404.
 
-All 87 `/tools/<category>/<slug>` pages are listed in the [capability
+All 78 `/tools/<category>/<slug>` pages are listed in the [capability
 catalog](capability-catalog.md) and generated into Studio's sitemap. The proxy
 and client AuthGate must classify the same public routes.
 
 ## Account workspace pages
 
-| Route                   | Capability                        |
-| ----------------------- | --------------------------------- |
-| `/calculator/new`       | New cash-denomination calculation |
-| `/calculator/history`   | Saved calculation history         |
-| `/files/[[...path]]`    | Private file/folder tree          |
-| `/scratchpad`           | Realtime private entries          |
+| Route                | Capability                                       |
+| -------------------- | ------------------------------------------------ |
+| `/expenses`          | Personal accounts, records, budgets and settings |
+| `/files/[[...path]]` | Private file/folder tree                         |
+| `/scratchpad`        | Personal Kanban boards                           |
 
 ## Game pages
 
@@ -72,27 +71,33 @@ with an Auth entry CTA.
 The init and terms endpoints are exempt from terms/MFA blocking only so the
 account can reach the state required by later APIs.
 
-## Currency Calculator APIs
+## Expense Tracker APIs
 
-| Methods and route             | Operation                                        |
-| ----------------------------- | ------------------------------------------------ |
-| `GET /api/calculator`         | List owned calculations and denominations        |
-| `POST /api/calculator`        | Validate and persist one calculation transaction |
-| `DELETE /api/calculator/[id]` | Delete an owned calculation                      |
+| Methods and route         | Operation                                                                |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `GET /api/finance`        | Owned monthly overview, filtered/paginated records, budgets and settings |
+| `POST /api/finance`       | Allowlisted owned account/category/record/budget/settings mutations      |
+| `GET /api/finance/export` | Full owned JSON backup; refuses oversized exports rather than truncating |
+
+Old `/calculator/:path*` pages redirect to `/expenses`; the old calculator API
+handlers are removed. Finance APIs are protected and use the caller’s RLS
+session. Transfers and category ancestry are validated by database constraints
+and triggers.
 
 ## File Manager APIs
 
-| Methods and route                   | Operation                                         |
-| ----------------------------------- | ------------------------------------------------- |
-| `GET /api/files`                    | List directory contents                           |
-| `GET /api/files/[id]`               | Read owned metadata/detail                        |
-| `PATCH /api/files/[id]`             | Rename/update owned metadata                      |
-| `DELETE /api/files/[id]`            | Soft-delete owned file/folder                     |
-| `POST /api/files/folder`            | Create an owned directory path                    |
-| `POST /api/files/[id]/copy`         | Copy an owned object/tree                         |
-| `POST /api/files/[id]/move`         | Move an owned object/tree                         |
-| `POST /api/files/upload/signed-url` | Validate metadata and create signed upload target |
-| `POST /api/files/upload/complete`   | Verify uploaded object and finalize metadata      |
+| Methods and route                   | Operation                                                  |
+| ----------------------------------- | ---------------------------------------------------------- |
+| `GET /api/files`                    | List directory contents                                    |
+| `GET /api/files/[id]`               | Read owned metadata/detail                                 |
+| `PATCH /api/files/[id]`             | Rename/update owned metadata                               |
+| `DELETE /api/files/[id]`            | Trash an owned file/folder and its descendants             |
+| `POST /api/files/[id]/restore`      | Atomically restore owned metadata and its deleted children |
+| `POST /api/files/folder`            | Create an owned directory path                             |
+| `POST /api/files/[id]/copy`         | Copy an owned object/tree                                  |
+| `POST /api/files/[id]/move`         | Move an owned object/tree                                  |
+| `POST /api/files/upload/signed-url` | Validate metadata and create signed upload target          |
+| `POST /api/files/upload/complete`   | Verify uploaded object and finalize metadata               |
 
 File APIs authorize the current user, validate paths/conflicts, coordinate
 `studio.file_entries` with `studio-files`, and remove storage objects
@@ -100,17 +105,17 @@ when a partially completed operation must be rolled back.
 
 ## Scratchpad and tool APIs
 
-| Methods and route             | Operation                                    |
-| ----------------------------- | -------------------------------------------- |
-| `GET /api/scratchpad`         | List private entries                         |
-| `POST /api/scratchpad`        | Create a private entry                       |
-| `PATCH /api/scratchpad/[id]`  | Update an owned entry                        |
-| `DELETE /api/scratchpad/[id]` | Delete an owned entry                        |
-| `GET /api/tools/usage`        | Read favorites/recent history when signed in |
-| `POST /api/tools/usage`       | Favorite or record usage                     |
-| `DELETE /api/tools/usage`     | Remove favorite/history state                |
-| `GET /api/typing-test`        | List owned typing results                    |
-| `POST /api/typing-test`       | Save an owned result                         |
+| Methods and route         | Operation                                                             |
+| ------------------------- | --------------------------------------------------------------------- |
+| `GET /api/scratchpad`     | Owned board page, statuses/groups, links, attachments and preferences |
+| `POST /api/scratchpad`    | Allowlisted board/structure/card mutations, with version checks       |
+| `GET /api/preferences`    | Read owned File Manager or Scratchpad preferences                     |
+| `POST /api/preferences`   | Save validated account-scoped workspace preferences                   |
+| `GET /api/tools/usage`    | Read favorites when signed in                                         |
+| `POST /api/tools/usage`   | Favorite or record usage                                              |
+| `DELETE /api/tools/usage` | Remove favorite/history state                                         |
+| `GET /api/typing-test`    | List owned typing results                                             |
+| `POST /api/typing-test`   | Save an owned result                                                  |
 
 `/api/tools/usage` is auth-aware public: anonymous tool use is allowed, while a
 verified account can persist personalization.

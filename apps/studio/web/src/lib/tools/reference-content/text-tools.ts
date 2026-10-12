@@ -155,23 +155,6 @@ export const textToolReferences = {
         "Numeronyms are not always recognizable or unique. Use the full term when clarity and accessibility matter more than brevity.",
     },
   ),
-  "/tools/text-tools/ascii-art-generator": createToolReference(
-    "/tools/text-tools/ascii-art-generator",
-    {
-      summary:
-        "Render text as character-based ASCII art using selectable fonts and styles for terminals, comments, and plain-text banners.",
-      useCases: [
-        "Create a terminal banner for a local script.",
-        "Add a decorative heading to plain-text documentation.",
-      ],
-      examples: [
-        "Render a project name in a compact block font.",
-        "Generate a monospace heading for a command-line demo.",
-      ],
-      considerations:
-        "ASCII art depends on a monospace font and may wrap or become inaccessible on narrow screens. Keep a plain-text label alongside important content.",
-    },
-  ),
   "/tools/text-tools/lorem-ipsum-generator": createToolReference(
     "/tools/text-tools/lorem-ipsum-generator",
     {

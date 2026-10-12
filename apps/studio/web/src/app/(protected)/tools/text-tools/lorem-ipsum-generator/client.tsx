@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -12,7 +13,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 
 const loremWords = [
   "lorem",
@@ -126,8 +126,7 @@ export default function LoremIpsumGeneratorClient() {
   }, [generate]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(text);
-    toast.success("Lorem ipsum copied to clipboard");
+    void copyToolText(text, "Lorem ipsum copied to clipboard");
   };
 
   return (

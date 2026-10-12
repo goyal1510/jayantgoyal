@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -9,133 +10,147 @@ import {
   CardTitle,
 } from "@jayantgoyal/web-ui/card";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { Input } from "@jayantgoyal/web-ui/input";
+import { Label } from "@jayantgoyal/web-ui/label";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
 
-function parseJWT(token: string) {
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) {
-      throw new Error("Invalid JWT format");
-    }
-
-    const header = JSON.parse(
-      atob(parts[0]!.replace(/-/g, "+").replace(/_/g, "/")),
-    );
-    const payload = JSON.parse(
-      atob(parts[1]!.replace(/-/g, "+").replace(/_/g, "/")),
-    );
-    const signature = parts[2];
-
-    return {
-      header,
-      payload,
-      signature,
-      raw: {
-        header: parts[0],
-        payload: parts[1],
-        signature: parts[2],
-      },
-    };
-  } catch {
-    throw new Error("Failed to parse JWT");
-  }
-}
+import { parseJWT } from "@/lib/tools/jwt-parser";
 
 export default function JWTParserClient() {
   const [input, setInput] = React.useState("");
-  const [parsed, setParsed] = React.useState<ReturnType<
-    typeof parseJWT
-  > | null>(null);
-  const [error, setError] = React.useState("");
-
-  React.useEffect(() => {
-    if (!input.trim()) {
-      setParsed(null);
-      setError("");
-      return;
-    }
-
+  const inputRef = React.useRef<HTMLTextAreaElement>(null);
+  const result = React.useMemo(() => {
+    if (!input.trim()) return { parsed: null, error: "" };
     try {
-      const result = parseJWT(input);
-      setParsed(result);
-      setError("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid JWT");
-      setParsed(null);
+      return { parsed: parseJWT(input), error: "" };
+    } catch (error) {
+      return {
+        parsed: null,
+        error:
+          error instanceof Error ? error.message : "Unable to decode token.",
+      };
     }
   }, [input]);
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success("Copied to clipboard");
+  const copyToClipboard = async (text: string) => {
+    try {
+      await void copyToolText(text, "Copied to clipboard");
+    } catch {
+      toast.error("Unable to copy. Select the output and copy it manually.");
+    }
   };
 
   return (
-    <div className="space-y-6">
-      <Card>
+    <div className="min-w-0 space-y-6">
+      <div className="space-y-2 rounded-lg border p-4 text-sm">
+        <p className="font-medium">Decode only — signature not verified</p>
+        <p className="text-muted-foreground">
+          Decoded claims are untrusted. This tool does not check the signature,
+          issuer, audience, or whether the token has expired.
+        </p>
+        <p id="jwt-privacy" className="text-muted-foreground">
+          Token contents stay in this page’s memory and are not sent to a server
+          or saved in browser storage. Clear the input when finished.
+        </p>
+      </div>
+
+      <Card className="min-w-0">
         <CardHeader>
-          <CardTitle>JWT Token</CardTitle>
-          <CardDescription>Enter JWT to parse</CardDescription>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <CardTitle>JWT Token</CardTitle>
+              <CardDescription>
+                Paste a three-part token to inspect its header and payload.
+              </CardDescription>
+            </div>
+            <Button
+              variant="outline"
+              className="min-h-11"
+              disabled={!input}
+              onClick={() => {
+                setInput("");
+                inputRef.current?.focus();
+              }}
+            >
+              Clear token
+            </Button>
+          </div>
         </CardHeader>
-        <CardContent>
-          <Input
+        <CardContent className="space-y-2">
+          <Label htmlFor="jwt-input">Token to decode</Label>
+          <Textarea
+            ref={inputRef}
+            id="jwt-input"
             value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-            className="font-mono text-xs"
+            onChange={(event) => setInput(event.target.value)}
+            placeholder="header.payload.signature"
+            className="min-h-32 break-all font-mono"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={Boolean(result.error)}
+            aria-describedby={`jwt-privacy${result.error ? " jwt-error" : ""}`}
           />
-          {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
+          <div aria-live="polite" aria-atomic="true">
+            {result.error && (
+              <p id="jwt-error" className="text-sm text-destructive">
+                {result.error}
+              </p>
+            )}
+          </div>
         </CardContent>
       </Card>
 
-      {parsed && (
-        <div className="grid gap-6 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle>Header</CardTitle>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() =>
-                    copyToClipboard(JSON.stringify(parsed.header, null, 2))
-                  }
-                >
-                  <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <pre className="text-xs font-mono bg-muted p-3 rounded overflow-auto">
-                {JSON.stringify(parsed.header, null, 2)}
-              </pre>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle>Payload</CardTitle>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() =>
-                    copyToClipboard(JSON.stringify(parsed.payload, null, 2))
-                  }
-                >
-                  <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <pre className="text-xs font-mono bg-muted p-3 rounded overflow-auto">
-                {JSON.stringify(parsed.payload, null, 2)}
-              </pre>
-            </CardContent>
-          </Card>
-        </div>
+      {result.parsed ? (
+        <>
+          <p role="status" className="text-sm text-muted-foreground">
+            Header and payload decoded. Signature not verified.
+            {result.parsed.header.alg === "none" &&
+              " This token declares alg: none and has no signature."}
+          </p>
+          <div className="grid min-w-0 gap-6 md:grid-cols-2">
+            {(["header", "payload"] as const).map((section) => {
+              const title = section === "header" ? "Header" : "Payload";
+              const text = JSON.stringify(result.parsed[section], null, 2);
+              return (
+                <Card key={section} className="min-w-0">
+                  <CardHeader>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <CardTitle>{title}</CardTitle>
+                      <Button
+                        variant="outline"
+                        className="min-h-11"
+                        onClick={() => void copyToClipboard(text)}
+                        aria-label={`Copy decoded ${section}`}
+                      >
+                        <Copy className="size-4" aria-hidden="true" />
+                        Copy
+                      </Button>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    <Label htmlFor={`jwt-${section}`}>Decoded {section}</Label>
+                    <Textarea
+                      id={`jwt-${section}`}
+                      value={text}
+                      readOnly
+                      spellCheck={false}
+                      className="min-h-64 font-mono"
+                    />
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {result.error
+            ? "Fix the token above to see decoded output."
+            : "Decoded header and payload will appear here."}
+        </p>
       )}
     </div>
   );

@@ -10,7 +10,6 @@ import {
   FileCode2,
   FileJson,
   FileType,
-  Gauge,
   GitBranch,
   Globe,
   Globe2,
@@ -26,7 +25,6 @@ import {
   ShieldCheck,
   Smile,
   Timer,
-  User,
   Wifi,
 } from "lucide-react";
 
@@ -192,14 +190,6 @@ export const secondaryToolCategories: ToolCategory[] = [
         icon: Network,
         path: "/tools/network-tools/ipv4-range-expander",
       },
-      {
-        id: "mac-address-lookup",
-        title: "MAC Address Lookup",
-        description:
-          "Find the vendor and manufacturer of a device by its MAC address.",
-        icon: Network,
-        path: "/tools/network-tools/mac-address-lookup",
-      },
     ],
   },
   {
@@ -320,14 +310,6 @@ export const secondaryToolCategories: ToolCategory[] = [
         path: "/tools/other/mime-types",
       },
       {
-        id: "html-wysiwyg-editor",
-        title: "HTML WYSIWYG Editor",
-        description:
-          "Online, feature-rich WYSIWYG HTML editor which generates the source code of the content immediately.",
-        icon: FileCode,
-        path: "/tools/other/html-wysiwyg-editor",
-      },
-      {
         id: "outlook-safelink-decoder",
         title: "Outlook Safelink Decoder",
         description:
@@ -366,28 +348,12 @@ export const secondaryToolCategories: ToolCategory[] = [
         path: "/tools/other/html-entities",
       },
       {
-        id: "benchmark-builder",
-        title: "Benchmark Builder",
-        description:
-          "Easily compare execution time of tasks with this very simple online benchmark builder.",
-        icon: Gauge,
-        path: "/tools/other/benchmark-builder",
-      },
-      {
         id: "emoji-picker",
         title: "Emoji Picker",
         description:
           "Copy and paste emojis easily and get the unicode and code points value of each emoji.",
         icon: Smile,
         path: "/tools/other/emoji-picker",
-      },
-      {
-        id: "personal-information-form",
-        title: "Personal Information Form",
-        description:
-          "Fill out personal information including name, phone number, date of birth, age, and gender.",
-        icon: User,
-        path: "/tools/other/personal-information-form",
       },
     ],
   },

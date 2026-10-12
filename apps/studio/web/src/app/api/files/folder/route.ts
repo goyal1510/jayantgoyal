@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { normalizeDirectoryPath, directoryErrorResponse } from "@/lib/file-manager/directory-errors";
 import { createDirectoryPath } from "@/lib/file-manager/database";
 
 /**
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
     // Sanitize folder name (remove invalid characters)
     // eslint-disable-next-line no-control-regex
     const sanitizedName = name.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, "");
-    if (!sanitizedName) {
+    if (!sanitizedName || sanitizedName !== name.trim() || sanitizedName === "." || sanitizedName === ".." || sanitizedName.length > 255) {
       return NextResponse.json(
         { error: "Invalid folder name" },
         { status: 400 }
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Ensure parent path ends with /
-    const normalizedParentPath = parentPath === "/" ? "/" : parentPath.endsWith("/") ? parentPath : parentPath + "/";
+    const normalizedParentPath = normalizeDirectoryPath(parentPath);
 
     // Construct full directory path
     const directoryPath = normalizedParentPath + sanitizedName + "/";
@@ -69,10 +70,7 @@ export async function POST(request: NextRequest) {
       name: sanitizedName,
     });
   } catch (error) {
-    console.error("Error creating folder:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    const failure = directoryErrorResponse(error);
+    return NextResponse.json({ error: failure.error }, { status: failure.status });
   }
 }

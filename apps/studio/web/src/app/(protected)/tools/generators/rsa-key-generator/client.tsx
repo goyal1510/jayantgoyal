@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -81,8 +82,7 @@ export default function RSAKeyGeneratorClient() {
   }, [modulusLength]);
 
   const copyToClipboard = (text: string, type: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success(`${type} copied to clipboard`);
+    void copyToolText(text, `${type} copied to clipboard`);
   };
 
   const downloadKey = (key: string, filename: string) => {

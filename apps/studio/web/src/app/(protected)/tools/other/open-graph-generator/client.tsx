@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -12,7 +13,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 export default function OpenGraphGeneratorClient() {
   const [title, setTitle] = React.useState("");
@@ -42,8 +42,7 @@ export default function OpenGraphGeneratorClient() {
   }, [title, description, url, image, siteName]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(html);
-    toast.success("HTML copied to clipboard");
+    void copyToolText(html, "HTML copied to clipboard");
   };
 
   return (

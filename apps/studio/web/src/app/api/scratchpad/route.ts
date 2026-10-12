@@ -1,98 +1,72 @@
+import { isSameOriginMutation } from "@/lib/http/mutation-origin";
 import { NextRequest, NextResponse } from "next/server";
-import { getVerifiedRequestUserId } from "@/lib/auth/verified-request-user";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-const SCRATCHPAD_SELECT_COLUMNS =
-  "id,user_id,content,entry_type,language,created_at,updated_at,is_read";
-
-// GET /api/entries - Fetch all entries for the authenticated user
+import { getVerifiedRequestUserId } from "@/lib/auth/verified-request-user";
+import { readBoard } from "@/lib/scratchpad/read";
+import { mutateBoard } from "@/lib/scratchpad/save";
+function failure(error: unknown) {
+  const e = error as { code?: string; message?: string };
+  const status =
+    e.code === "42501"
+      ? 403
+      : e.code === "40001" || e.code === "PGRST116"
+        ? 409
+        : e.code === "23503" ||
+            e.code === "23505" ||
+            e.code === "22023" ||
+            error instanceof Error
+          ? 400
+          : 503;
+  return NextResponse.json(
+    {
+      error:
+        status === 409
+          ? "This card changed on another device. Reload before saving."
+          : status === 403
+            ? "This action is not assigned to your account."
+            : e.code === "23503"
+              ? "Move cards out of this status or group before deleting it."
+              : e.code === "23505"
+                ? "This item already exists."
+                : status === 400
+                  ? (e.message ?? "Invalid board values.")
+                  : "The board is unavailable. Please retry.",
+    },
+    { status },
+  );
+}
 export async function GET(request: NextRequest) {
   try {
-    const supabase = await createSupabaseServerClient();
-    const userId = await getVerifiedRequestUserId(request, supabase);
-
-    if (!userId) {
+    const client = await createSupabaseServerClient();
+    const userId = await getVerifiedRequestUserId(request, client);
+    if (!userId)
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const { data: entries, error } = await supabase
-      .schema("studio")
-      .from("scratchpad_entries")
-      .select(SCRATCHPAD_SELECT_COLUMNS)
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      console.error("Error fetching entries:", error);
-      return NextResponse.json(
-        { error: error.message || "Failed to fetch entries" },
-        { status: 500 },
-      );
-    }
-
-    return NextResponse.json({ entries: entries || [], userId });
-  } catch (error) {
-    console.error("Error in GET /api/entries:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
+      await readBoard(client, userId, request.nextUrl.searchParams),
+      { headers: { "Cache-Control": "private, no-store" } },
     );
+  } catch (error) {
+    return failure(error);
   }
 }
-
-// POST /api/entries - Create a new entry
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createSupabaseServerClient();
-    const userId = await getVerifiedRequestUserId(request, supabase);
-
-    if (!userId) {
+    if (!isSameOriginMutation(request))
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const client = await createSupabaseServerClient();
+    const userId = await getVerifiedRequestUserId(request, client);
+    if (!userId)
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     const body = await request.json();
-    const { content, entry_type, language } = body;
-
-    if (!content || !entry_type) {
-      return NextResponse.json(
-        { error: "Content and entry_type are required" },
-        { status: 400 },
-      );
-    }
-
-    if (entry_type !== "text" && entry_type !== "code") {
-      return NextResponse.json(
-        { error: "entry_type must be 'text' or 'code'" },
-        { status: 400 },
-      );
-    }
-
-    const { data: entry, error } = await supabase
-      .schema("studio")
-      .from("scratchpad_entries")
-      .insert({
-        user_id: userId,
-        content: content.trim(),
-        entry_type,
-        language: entry_type === "code" ? language || null : null,
-      })
-      .select(SCRATCHPAD_SELECT_COLUMNS)
-      .single();
-
-    if (error) {
-      console.error("Error creating entry:", error);
-      return NextResponse.json(
-        { error: error.message || "Failed to create entry" },
-        { status: 500 },
-      );
-    }
-
-    return NextResponse.json({ entry }, { status: 201 });
+    if (!body || typeof body !== "object" || Array.isArray(body))
+      throw new Error("Invalid request.");
+    const result = await mutateBoard(client, userId, body);
+    if (result.error) return failure(result.error);
+    return NextResponse.json({
+      ok: true,
+      id: typeof result.data === "string" ? result.data : result.data?.id,
+    });
   } catch (error) {
-    console.error("Error in POST /api/entries:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+    return failure(error);
   }
 }

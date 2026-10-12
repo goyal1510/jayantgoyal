@@ -1,4 +1,5 @@
 "use client";
+import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
 import {
@@ -82,8 +83,7 @@ export default function Base64FileConverterClient() {
   };
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(base64);
-    toast.success("Base64 copied to clipboard");
+    void copyToolText(base64, "Base64 copied to clipboard");
   };
 
   return (

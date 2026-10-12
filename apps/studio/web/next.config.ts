@@ -91,6 +91,8 @@ const nextConfig: NextConfig = {
         destination: "/scratchpad/:path*",
         permanent: true,
       },
+      {source:"/calculator/:path*",destination:"/expenses",permanent:true},
+      {source:"/products/currency-calculator",destination:"/products/expense-tracker",permanent:true},
       ...[
         "/weather/:path*",
         "/github-stats/:path*",
@@ -110,7 +112,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/calculator/:path*",
+        source: "/expenses/:path*",
         headers: noindexHeaders,
       },
       {
