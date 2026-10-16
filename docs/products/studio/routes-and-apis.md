@@ -24,11 +24,17 @@ and client AuthGate must classify the same public routes.
 
 ## Account workspace pages
 
-| Route                | Capability                                       |
-| -------------------- | ------------------------------------------------ |
-| `/expenses`          | Personal accounts, records, budgets and settings |
-| `/files/[[...path]]` | Private file/folder tree                         |
-| `/scratchpad`        | Personal Kanban boards                           |
+| Route                  | Capability                                                    |
+| ---------------------- | ------------------------------------------------------------- |
+| `/expenses`            | New record with income/expense/transfer and amount calculator |
+| `/expenses/dashboard`  | Monthly totals, spending breakdown and record management      |
+| `/expenses/accounts`   | Account balances and account management                       |
+| `/expenses/categories` | Nested income/expense category management                     |
+| `/expenses/budgets`    | Monthly budget planning and income targets                    |
+| `/expenses/settings`   | Currency, default account, display preferences and backup     |
+| `/files/[[...path]]`   | Private file/folder tree                                      |
+| `/scratchpad`          | Personal Kanban boards                                        |
+| `/scratchpad/settings` | Board, status, tag and due-time preferences                   |
 
 ## Game pages
 
@@ -105,17 +111,17 @@ when a partially completed operation must be rolled back.
 
 ## Scratchpad and tool APIs
 
-| Methods and route         | Operation                                                             |
-| ------------------------- | --------------------------------------------------------------------- |
-| `GET /api/scratchpad`     | Owned board page, statuses/groups, links, attachments and preferences |
-| `POST /api/scratchpad`    | Allowlisted board/structure/card mutations, with version checks       |
-| `GET /api/preferences`    | Read owned File Manager or Scratchpad preferences                     |
-| `POST /api/preferences`   | Save validated account-scoped workspace preferences                   |
-| `GET /api/tools/usage`    | Read favorites when signed in                                         |
-| `POST /api/tools/usage`   | Favorite or record usage                                              |
-| `DELETE /api/tools/usage` | Remove favorite/history state                                         |
-| `GET /api/typing-test`    | List owned typing results                                             |
-| `POST /api/typing-test`   | Save an owned result                                                  |
+| Methods and route         | Operation                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `GET /api/scratchpad`     | Owned board page, statuses, tags, deadlines, links, attachments and preferences |
+| `POST /api/scratchpad`    | Allowlisted board/structure/card mutations, with version checks                 |
+| `GET /api/preferences`    | Read owned File Manager or Scratchpad preferences                               |
+| `POST /api/preferences`   | Save validated account-scoped workspace preferences                             |
+| `GET /api/tools/usage`    | Read favorites when signed in                                                   |
+| `POST /api/tools/usage`   | Favorite or record usage                                                        |
+| `DELETE /api/tools/usage` | Remove favorite/history state                                                   |
+| `GET /api/typing-test`    | List owned typing results                                                       |
+| `POST /api/typing-test`   | Save an owned result                                                            |
 
 `/api/tools/usage` is auth-aware public: anonymous tool use is allowed, while a
 verified account can persist personalization.

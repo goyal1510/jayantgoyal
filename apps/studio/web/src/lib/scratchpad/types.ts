@@ -16,7 +16,9 @@ export interface BoardCard {
   id: string;
   board_id: string;
   status_id: string;
-  group_id: string | null;
+  due_date: string | null;
+  due_time: string | null;
+  due_timezone: string | null;
   title: string;
   content: string;
   entry_type: "text" | "code";
@@ -37,7 +39,7 @@ interface CardAttachment {
 }
 export interface BoardPreferences {
   view?: "board" | "list";
-  group_by?: "status" | "group";
+  time_zone?: string;
   selected_board?: string;
 }
 export interface BoardData {
@@ -45,7 +47,8 @@ export interface BoardData {
   boards: Board[];
   boardId: string | null;
   statuses: BoardColumn[];
-  groups: BoardColumn[];
+  tags: BoardColumn[];
+  cardTags: { entry_id: string; tag_id: string }[];
   cards: BoardCard[];
   links: CardLink[];
   attachments: CardAttachment[];

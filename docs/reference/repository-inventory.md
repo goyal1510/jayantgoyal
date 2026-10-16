@@ -27,7 +27,7 @@ Root `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `vitest.config.ts`,
 | Product   | Workspace                    | Path                 | Pages | Route handlers | Data/provider focus                              |
 | --------- | ---------------------------- | -------------------- | ----: | -------------: | ------------------------------------------------ |
 | Portfolio | `@jayantgoyal/portfolio-web` | `apps/portfolio/web` |     9 |             18 | Public CMS/Writing, contact, Resume, GitHub      |
-| Studio    | `@jayantgoyal/studio-web`    | `apps/studio/web`    |   109 |             35 | Public utilities plus account workspaces/games   |
+| Studio    | `@jayantgoyal/studio-web`    | `apps/studio/web`    |   115 |             35 | Public utilities plus account workspaces/games   |
 | Admin     | `@jayantgoyal/admin-web`     | `apps/admin/web`     |    25 |              7 | CMS and roles                                    |
 | Auth      | `@jayantgoyal/auth-web`      | `apps/auth/web`      |    15 |              3 | Entry, recovery, MFA, profile, providers, logout |
 
@@ -73,7 +73,7 @@ Frequently changing inventories should be edited in their runtime owners:
 
 ## Database inventory
 
-Current schema snapshots contain 48 application tables and 41 application
+Current schema snapshots contain 49 application tables and 41 application
 functions across `foundation`, `iam`, `iam_private`, `studio`, and `portfolio`, plus three active
 Storage buckets documented in the [schema
 catalog](../shared-systems/data/schema-catalog.md). Supabase has no repository

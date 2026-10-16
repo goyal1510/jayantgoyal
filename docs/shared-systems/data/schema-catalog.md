@@ -11,7 +11,7 @@ are not current APIs.
 | `foundation`  |      0 | Shared data layer | Private primitives                                        |
 | `iam`         |     13 | Cross-product IAM | Intentional self/read RPCs; privileged service operations |
 | `iam_private` |      0 | Cross-product IAM | Private RLS and trusted authorization helpers             |
-| `studio`      |     21 | Studio            | Active membership, capabilities, and resource attributes  |
+| `studio`      |     22 | Studio            | Active membership, capabilities, and resource attributes  |
 | `portfolio`   |     14 | Portfolio         | Selected public reads; capability-authorized Admin writes |
 
 ## Foundation
@@ -76,22 +76,29 @@ The cash-denomination calculator tables and capabilities are removed.
 
 ### Personal boards
 
-| Table                           | Responsibility                                         |
-| ------------------------------- | ------------------------------------------------------ |
-| `studio.scratchpad_boards`      | Owned boards and protected default board               |
-| `studio.scratchpad_statuses`    | Custom ordered board statuses                          |
-| `studio.scratchpad_groups`      | Custom ordered groups, icons and colors                |
-| `studio.scratchpad_links`       | HTTP(S) links attached to owned cards                  |
-| `studio.scratchpad_attachments` | Relationships to existing owned File Manager documents |
-| `studio.workspace_preferences`  | Account-scoped File Manager and Scratchpad views       |
+| Table                           | Responsibility                                                 |
+| ------------------------------- | -------------------------------------------------------------- |
+| `studio.scratchpad_boards`      | Owned boards and protected default board                       |
+| `studio.scratchpad_statuses`    | Custom ordered board statuses                                  |
+| `studio.scratchpad_tags`        | Board-owned tags, icons, colors and order                      |
+| `studio.scratchpad_card_tags`   | Multiple tag relationships per card, scoped to board and owner |
+| `studio.scratchpad_links`       | HTTP(S) links attached to owned cards                          |
+| `studio.scratchpad_attachments` | Relationships to existing owned File Manager documents         |
+| `studio.workspace_preferences`  | Account-scoped File Manager and Scratchpad views               |
 
-`studio.scratchpad_entries` contains the board/status/group assignment, title,
-content, order and archive state. Composite foreign keys retain one owner
-across boards, columns, cards and files. `save_scratchpad_card` saves content,
-links and attachments atomically and checks the previous update timestamp.
-The owned card/status/group/link/attachment tables are published through
+`studio.scratchpad_entries` contains the board/status assignment, title,
+content, order, archive state and optional `due_date`, `due_time` and
+`due_timezone` fields. Card-tag relationships allow several tags per card.
+Composite foreign keys retain one board and owner across cards, statuses and
+tags, and one owner across cards and files. `save_scratchpad_card` saves
+content, tags, deadlines, links and attachments atomically and checks the
+previous update timestamp. Removing a tag removes its relationships and keeps
+cards. Date-only deadlines have no clock time or zone; timed deadlines retain
+their named time zone.
+
+The owned card/status/tag/card-tag/link/attachment tables are published through
 Realtime. Attachment relationships do not duplicate file bytes or change
-File Manager ownership.
+File Manager ownership. Settings reads omit cards and document lists.
 
 ### Files
 

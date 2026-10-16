@@ -1,6 +1,14 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Plus } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  Plus,
+  Wallet,
+  LayoutDashboard,
+  Tags,
+  Target,
+  Settings2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
@@ -13,6 +21,8 @@ import type {
   FinanceData,
   FinanceRecord,
 } from "@/lib/finance/types";
+import { WorkspaceHeader } from "@jayantgoyal/web-ui/workspace-header";
+import { RecordForm } from "./record-form";
 import { ItemIcon } from "@/components/workspace/appearance-picker";
 import { FinanceRecords } from "./records";
 import { FinanceStructureLists } from "./structure-lists";
@@ -21,19 +31,50 @@ import { StructureDialog } from "./structure-dialog";
 import { Budgets } from "./budgets";
 import { FinanceSettings } from "./settings";
 
-const views = [
-  "records",
-  "accounts",
-  "categories",
-  "budgets",
-  "analysis",
-  "settings",
-] as const;
-type View = (typeof views)[number];
-export function FinancePage() {
-  const [view, setView] = useState<View>("records"),
-    [data, setData] = useState<FinanceData | null>(null),
+const pageDetails = {
+  entry: {
+    title: "New record",
+    description:
+      "Capture income, expenses and transfers. Calculate the amount as you go.",
+    icon: Wallet,
+  },
+  dashboard: {
+    title: "Dashboard",
+    description: "Your monthly income, spending and records in one place.",
+    icon: LayoutDashboard,
+  },
+  accounts: {
+    title: "Accounts",
+    description:
+      "Manage where your money sits, opening balances and account details.",
+    icon: Wallet,
+  },
+  categories: {
+    title: "Categories",
+    description:
+      "Organize income and spending into groups and as many subcategories as you need.",
+    icon: Tags,
+  },
+  budgets: {
+    title: "Budget planning",
+    description:
+      "Plan monthly spending limits and income targets for any group or subgroup.",
+    icon: Target,
+  },
+  settings: {
+    title: "Finance settings",
+    description: "Set your currency, preferred account and display options.",
+    icon: Settings2,
+  },
+};
+export function FinancePage({
+  view = "entry",
+}: {
+  view: keyof typeof pageDetails;
+}) {
+  const [data, setData] = useState<FinanceData | null>(null),
     [error, setError] = useState("");
+  const detail = pageDetails[view];
   const [period, setPeriod] = useState(() =>
     new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Kolkata",
@@ -51,12 +92,11 @@ export function FinancePage() {
     [loading, setLoading] = useState(true),
     [refresh, setRefresh] = useState(0);
   const [dialog, setDialog] = useState<
-    | { type: "record"; item?: FinanceRecord }
+    | { type: "record"; item: FinanceRecord }
     | { type: "account"; item?: FinanceAccount }
     | { type: "category"; item?: FinanceCategory }
     | null
   >(null);
-  const appliedPreferences = useRef(false);
   const reload = useCallback(() => setRefresh((n) => n + 1), []);
   useEffect(() => {
     const controller = new AbortController();
@@ -71,12 +111,6 @@ export function FinancePage() {
         .then((next) => {
           if (!controller.signal.aborted) {
             setData(next);
-            if (!appliedPreferences.current) {
-              appliedPreferences.current = true;
-              const saved = next.settings.default_view;
-              if (saved && views.includes(saved as View))
-                setView(saved as View);
-            }
           }
         })
         .catch((e) => {
@@ -156,43 +190,45 @@ export function FinancePage() {
       data?.settings.show_decimals ?? true,
     );
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">
-            Expense Tracker
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Your accounts, daily records, and monthly plans.
-          </p>
-        </div>
-        <Button
-          className="min-h-11"
-          disabled={!data}
-          onClick={() => setDialog({ type: "record" })}
-        >
-          <Plus aria-hidden="true" />
-          Add record
-        </Button>
-      </header>
-      <nav className="flex flex-wrap gap-2" aria-label="Finance views">
-        {views.map((v) => (
-          <Button
-            key={v}
-            variant={view === v ? "default" : "ghost"}
-            aria-pressed={view === v}
-            className="min-h-11 capitalize"
-            onClick={() => setView(v)}
-          >
-            {v}
-          </Button>
-        ))}
-      </nav>
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="space-y-1">
-          <Label htmlFor="finance-month">Month</Label>
+    <div className="min-w-0 w-full space-y-6">
+      <WorkspaceHeader
+        icon={detail.icon}
+        title={detail.title}
+        description={detail.description}
+        tone="sage"
+        actions={
+          view === "entry" ? undefined : view === "accounts" ||
+            view === "categories" ? (
+            <Button
+              className="h-11 rounded-xl"
+              disabled={!data}
+              onClick={() =>
+                setDialog({
+                  type: view === "accounts" ? "account" : "category",
+                })
+              }
+            >
+              <Plus aria-hidden="true" />
+              Create {view === "accounts" ? "account" : "category"}
+            </Button>
+          ) : (
+            <Button asChild className="h-11 rounded-xl">
+              <Link href="/expenses">
+                <Plus aria-hidden="true" />
+                New record
+              </Link>
+            </Button>
+          )
+        }
+      />
+      {["dashboard", "categories", "budgets"].includes(view) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card p-4 sm:p-5">
+          <Label htmlFor="finance-month">
+            {view === "budgets" ? "Plan for" : "Viewing month"}
+          </Label>
           <Input
             id="finance-month"
+            className="h-11 w-auto rounded-xl"
             type="month"
             value={period}
             onChange={(e) => {
@@ -201,33 +237,7 @@ export function FinancePage() {
             }}
           />
         </div>
-        {data && (
-          <div className="flex flex-wrap gap-6 text-sm">
-            <p>
-              Income{" "}
-              <strong className="block text-lg">
-                {amount(data.income_minor)}
-              </strong>
-            </p>
-            <p>
-              Expenses{" "}
-              <strong className="block text-lg">
-                {amount(data.expense_minor)}
-              </strong>
-            </p>
-            <p>
-              Net movement{" "}
-              <strong className="block text-lg">
-                {amount(
-                  (
-                    BigInt(data.income_minor) - BigInt(data.expense_minor)
-                  ).toString(),
-                )}
-              </strong>
-            </p>
-          </div>
-        )}
-      </div>
+      )}
       {error && (
         <div
           role="alert"
@@ -246,7 +256,34 @@ export function FinancePage() {
       )}
       {data && !error && (
         <>
-          {view === "records" && (
+          {view === "entry" && <RecordForm data={data} onSaved={reload} />}
+          {view === "dashboard" && (
+            <div className="grid gap-4 sm:grid-cols-3">
+              {[
+                { label: "Income", value: data.income_minor },
+                { label: "Expenses", value: data.expense_minor },
+                {
+                  label: "Net movement",
+                  value: (
+                    BigInt(data.income_minor) - BigInt(data.expense_minor)
+                  ).toString(),
+                },
+              ].map((item) => (
+                <section
+                  key={item.label}
+                  className="min-w-0 rounded-[1.75rem] border border-border/80 bg-card p-5 sm:p-6"
+                >
+                  <h2 className="text-sm text-muted-foreground">
+                    {item.label}
+                  </h2>
+                  <p className="mt-3 break-all text-3xl font-semibold tabular-nums tracking-tight">
+                    {amount(item.value)}
+                  </p>
+                </section>
+              ))}
+            </div>
+          )}
+          {view === "dashboard" && (
             <FinanceRecords
               data={data}
               amount={amount}
@@ -278,8 +315,8 @@ export function FinancePage() {
           {view === "settings" && (
             <FinanceSettings data={data} onSaved={reload} />
           )}
-          {view === "analysis" && (
-            <section className="space-y-4">
+          {view === "dashboard" && (
+            <section className="space-y-4 rounded-[1.75rem] border border-border/80 bg-card p-5 sm:p-6">
               <h2 className="text-lg font-medium">
                 Spending by top-level group
               </h2>
@@ -293,7 +330,6 @@ export function FinancePage() {
                         onClick={() => {
                           setCategory(c.id);
                           setPage(1);
-                          setView("records");
                         }}
                       >
                         <span className="inline-flex items-center gap-2">

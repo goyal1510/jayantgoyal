@@ -5,6 +5,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@jayantgoyal/web-ui/dialog";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
@@ -13,7 +14,7 @@ import { AppearancePicker } from "@/components/workspace/appearance-picker";
 import { saveBoard } from "@/lib/scratchpad/client";
 import type { Board, BoardColumn } from "@/lib/scratchpad/types";
 export interface StructureSelection {
-  type: "board" | "status" | "group";
+  type: "board" | "status" | "tag";
   item?: Board | BoardColumn;
 }
 export function BoardStructureDialog({
@@ -68,37 +69,42 @@ export function BoardStructureDialog({
           <DialogTitle>
             {item ? "Edit" : "Create"} {type}
           </DialogTitle>
+          <DialogDescription>
+            Customize your workspace. Changes sync to your account.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
-          <Label htmlFor="structure-name">Name</Label>
-          <Input
-            id="structure-name"
-            name="name"
-            required
-            maxLength={120}
-            defaultValue={item?.name ?? ""}
-            autoFocus
-          />
-          {type !== "board" && (
-            <>
-              <Label htmlFor="structure-order">Display order</Label>
-              <Input
-                id="structure-order"
-                name="position"
-                type="number"
-                min={0}
-                max={2147483647}
-                step={1}
-                required
-                defaultValue={column?.position ?? 0}
-              />
-              <AppearancePicker
-                showIcons={type === "group"}
-                initialIcon={column?.icon ?? "folder"}
-                initialColor={column?.color ?? "sage"}
-              />
-            </>
-          )}
+          <fieldset disabled={busy} className="space-y-4">
+            <Label htmlFor="structure-name">Name</Label>
+            <Input
+              id="structure-name"
+              name="name"
+              required
+              maxLength={120}
+              defaultValue={item?.name ?? ""}
+              autoFocus
+            />
+            {type !== "board" && (
+              <>
+                <Label htmlFor="structure-order">Display order</Label>
+                <Input
+                  id="structure-order"
+                  name="position"
+                  type="number"
+                  min={0}
+                  max={2147483647}
+                  step={1}
+                  required
+                  defaultValue={column?.position ?? 0}
+                />
+                <AppearancePicker
+                  showIcons={type === "tag"}
+                  initialIcon={column?.icon ?? "folder"}
+                  initialColor={column?.color ?? "sage"}
+                />
+              </>
+            )}
+          </fieldset>
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}

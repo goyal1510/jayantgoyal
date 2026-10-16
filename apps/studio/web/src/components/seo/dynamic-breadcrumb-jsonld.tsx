@@ -63,10 +63,26 @@ function getBreadcrumbItems(pathname: string): { name: string; url: string }[] {
     return items;
   }
 
+  if (pathname === "/expenses" || pathname.startsWith("/expenses/")) {
+    const surface = getStudioSurface("expense-tracker");
+    items.push({ name: surface.name, url: `${SITE_URL}${surface.href}` });
+    const page = getAppById("expense-tracker")?.navItems.find(
+      (item) => item.url === pathname,
+    );
+    if (page) items.push({ name: page.label, url: `${SITE_URL}${pathname}` });
+    return items;
+  }
+
+  if (pathname === "/scratchpad" || pathname.startsWith("/scratchpad/")) {
+    const surface = getStudioSurface("scratchpad");
+    items.push({ name: surface.name, url: `${SITE_URL}${surface.href}` });
+    if (pathname === "/scratchpad/settings")
+      items.push({ name: "Settings", url: `${SITE_URL}${pathname}` });
+    return items;
+  }
+
   // Simple single-level pages
   const simplePages: Record<string, string> = {
-    "/expenses": getStudioSurface("expense-tracker").name,
-    "/scratchpad": getStudioSurface("scratchpad").name,
     "/files": getStudioSurface("file-manager").name,
     "/terms-conditions": "Terms & Conditions",
   };

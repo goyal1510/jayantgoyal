@@ -97,10 +97,25 @@ export function DynamicBreadcrumb() {
     }
 
     if (pathname === "/scratchpad" || pathname.startsWith("/scratchpad/")) {
-      return getSurfaceBreadcrumb("scratchpad");
+      const surface = getStudioSurface("scratchpad");
+      return {
+        appName: surface.name,
+        appHref: surface.href,
+        pageName: pathname === "/scratchpad/settings" ? "Settings" : null,
+      };
     }
 
-    if (pathname === "/expenses") return getSurfaceBreadcrumb("expense-tracker");
+    if (pathname === "/expenses" || pathname.startsWith("/expenses/")) {
+      const surface = getStudioSurface("expense-tracker");
+      const page = getAppById("expense-tracker")?.navItems.find(
+        (item) => item.url === pathname,
+      );
+      return {
+        appName: surface.name,
+        appHref: surface.href,
+        pageName: page?.label ?? null,
+      };
+    }
 
     if (pathname === "/files" || pathname.startsWith("/files/")) {
       return getSurfaceBreadcrumb("file-manager");

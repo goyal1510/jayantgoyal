@@ -49,7 +49,19 @@ try {
   for (const schema of ["foundation", "iam_private", "iam", "studio"])
     file(join(root, `supabase/schemas/${schema}.sql`));
   file(join(fixtures, "fixture.sql"));
-  for (const test of ["directories", "trash", "finance", "boards"]) {
+  const hasTags =
+    run("psql", [
+      ...sqlArgs,
+      "-Atc",
+      "select to_regclass('studio.scratchpad_tags') is not null",
+    ]).trim() === "t";
+  for (const test of [
+    "directories",
+    "trash",
+    "finance",
+    ...(hasTags ? [] : ["boards"]),
+    "scratchpad-tags",
+  ]) {
     file(join(fixtures, `${test}.sql`));
     console.log(`${test}: passed`);
   }

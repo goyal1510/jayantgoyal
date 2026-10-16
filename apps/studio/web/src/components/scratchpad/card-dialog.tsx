@@ -5,11 +5,14 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@jayantgoyal/web-ui/dialog";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
+import { CardDetails } from "./card-details";
+import { CardAttachments } from "./card-attachments";
 import { saveBoard } from "@/lib/scratchpad/client";
 import type { BoardCard, BoardData } from "@/lib/scratchpad/types";
 export function CardDialog({
@@ -17,17 +20,21 @@ export function CardDialog({
   card,
   onClose,
   onSaved,
+  initialStatus,
+  timeZone,
 }: {
   data: BoardData;
   card?: BoardCard;
   onClose: () => void;
   onSaved: () => void;
+  initialStatus?: string;
+  timeZone?: string;
 }) {
   const [clientId] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const [type, setType] = useState(card?.entry_type ?? "text");
-  const [fileSearch, setFileSearch] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [selected, setSelected] = useState(() =>
     data.attachments
       .filter((a) => a.entry_id === card?.id && a.file)
@@ -45,6 +52,7 @@ export function CardDialog({
   ];
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy || uploading) return;
     const form = new FormData(e.currentTarget);
     setBusy(true);
     setError("");
@@ -55,7 +63,10 @@ export function CardDialog({
         expected: card?.updated_at,
         board_id: data.boardId,
         status_id: form.get("status"),
-        group_id: form.get("group"),
+        tags: form.getAll("tags"),
+        due_date: form.get("due_date"),
+        due_time: form.get("due_time"),
+        due_timezone: form.get("due_timezone"),
         title: form.get("title"),
         content: form.get("content"),
         entry_type: type,
@@ -79,154 +90,107 @@ export function CardDialog({
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open && !busy) onClose();
+        if (!open && !busy && !uploading) onClose();
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{card ? "Edit card" : "New card"}</DialogTitle>
+          <DialogDescription>
+            Keep a note, task, code snippet, links and files together.
+          </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="space-y-4">
-          <Label htmlFor="card-title">Title</Label>
-          <Input
-            id="card-title"
-            name="title"
-            required
-            maxLength={140}
-            defaultValue={card?.title ?? ""}
-            autoFocus
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="card-status">Status</Label>
-              <select
-                id="card-status"
-                name="status"
-                defaultValue={card?.status_id ?? data.statuses[0]?.id}
-                className="min-h-11 w-full rounded border bg-background p-2"
-                required
-              >
-                {data.statuses.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="card-group">Group</Label>
-              <select
-                id="card-group"
-                name="group"
-                defaultValue={card?.group_id ?? ""}
-                className="min-h-11 w-full rounded border bg-background p-2"
-              >
-                <option value="">Ungrouped</option>
-                {data.groups.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            {(["text", "code"] as const).map((t) => (
-              <Button
-                key={t}
-                type="button"
-                aria-pressed={type === t}
-                variant={type === t ? "default" : "outline"}
-                onClick={() => setType(t)}
-              >
-                {t === "text" ? "Note" : "Code"}
-              </Button>
-            ))}
-          </div>
-          {type === "code" && (
-            <>
-              <Label htmlFor="card-language">Language (optional)</Label>
-              <Input
-                id="card-language"
-                name="language"
-                maxLength={40}
-                defaultValue={card?.language ?? ""}
-              />
-            </>
-          )}
-          <Label htmlFor="card-content">Content (optional)</Label>
-          <Textarea
-            id="card-content"
-            name="content"
-            maxLength={100000}
-            rows={8}
-            defaultValue={card?.content ?? ""}
-            className={type === "code" ? "font-mono" : ""}
-          />
-          <Label htmlFor="card-links">Links — one per line, up to 20</Label>
-          <Textarea
-            id="card-links"
-            name="links"
-            rows={3}
-            defaultValue={data.links
-              .filter((l) => l.entry_id === card?.id)
-              .map((l) => l.url)
-              .join("\n")}
-            placeholder="https://example.com"
-          />
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">
-              Attach File Manager documents (up to 20)
-            </legend>
+        <form onSubmit={submit} className="space-y-5">
+          <fieldset disabled={busy || uploading} className="min-w-0 space-y-4">
+            <Label htmlFor="card-title">Title</Label>
             <Input
-              aria-label="Filter available documents"
-              value={fileSearch}
-              onChange={(e) => setFileSearch(e.target.value)}
-              placeholder="Search the latest 200 files"
+              id="card-title"
+              name="title"
+              required
+              maxLength={140}
+              defaultValue={card?.title ?? ""}
+              autoFocus
             />
-            <div className="max-h-40 overflow-y-auto rounded border p-2">
-              {files
-                .filter((f) =>
-                  `${f.file_name} ${f.file_path}`
-                    .toLowerCase()
-                    .includes(fileSearch.toLowerCase()),
-                )
-                .map((f) => (
-                  <label
-                    key={f.id}
-                    className="flex min-h-11 items-center gap-2 break-all text-sm"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(f.id)}
-                      disabled={
-                        !selected.includes(f.id) && selected.length >= 20
-                      }
-                      onChange={(e) =>
-                        setSelected((ids) =>
-                          e.target.checked
-                            ? [...ids, f.id]
-                            : ids.filter((id) => id !== f.id),
-                        )
-                      }
-                    />
-                    {f.file_path}
-                  </label>
-                ))}
-              {!files.length && (
-                <p className="text-sm text-muted-foreground">
-                  Upload documents in File Manager first.
-                </p>
-              )}
+            <div className="grid gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="card-status">Status</Label>
+                <select
+                  id="card-status"
+                  name="status"
+                  defaultValue={
+                    card?.status_id ?? initialStatus ?? data.statuses[0]?.id
+                  }
+                  className="min-h-11 w-full rounded-xl border bg-background p-3 text-sm"
+                  required
+                >
+                  {data.statuses.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
+            <CardDetails data={data} card={card} timeZone={timeZone} />
+            <div className="flex gap-2">
+              {(["text", "code"] as const).map((t) => (
+                <Button
+                  key={t}
+                  type="button"
+                  aria-pressed={type === t}
+                  variant={type === t ? "default" : "outline"}
+                  onClick={() => setType(t)}
+                >
+                  {t === "text" ? "Note" : "Code"}
+                </Button>
+              ))}
+            </div>
+            {type === "code" && (
+              <>
+                <Label htmlFor="card-language">Language (optional)</Label>
+                <Input
+                  id="card-language"
+                  name="language"
+                  maxLength={40}
+                  defaultValue={card?.language ?? ""}
+                />
+              </>
+            )}
+            <Label htmlFor="card-content">Content (optional)</Label>
+            <Textarea
+              id="card-content"
+              name="content"
+              maxLength={100000}
+              rows={8}
+              defaultValue={card?.content ?? ""}
+              className={type === "code" ? "font-mono" : ""}
+            />
+            <Label htmlFor="card-links">Links — one per line, up to 20</Label>
+            <Textarea
+              id="card-links"
+              name="links"
+              rows={3}
+              defaultValue={data.links
+                .filter((l) => l.entry_id === card?.id)
+                .map((l) => l.url)
+                .join("\n")}
+              placeholder="https://example.com"
+            />
           </fieldset>
+          <CardAttachments
+            files={files}
+            selected={selected}
+            onChange={setSelected}
+            disabled={busy}
+            onUploadingChange={setUploading}
+          />
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}
-          <Button className="min-h-11 w-full" disabled={busy}>
-            {busy ? "Saving…" : "Save card"}
+          <Button className="min-h-11 w-full" disabled={busy || uploading}>
+            {uploading ? "Uploading…" : busy ? "Saving…" : "Save card"}
           </Button>
         </form>
       </DialogContent>

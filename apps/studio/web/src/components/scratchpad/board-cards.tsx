@@ -1,192 +1,238 @@
 "use client";
 import { useState } from "react";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  closestCenter,
+  pointerWithin,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type KeyboardCoordinateGetter,
+} from "@dnd-kit/core";
+import { Plus } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { ItemIcon } from "@/components/workspace/appearance-picker";
 import { FileViewer } from "@/components/file-manager/file-viewer";
 import type { DirectoryListingItem } from "@/lib/file-manager/types";
-import type { BoardCard, BoardData } from "@/lib/scratchpad/types";
+import type { BoardCard, BoardColumn, BoardData } from "@/lib/scratchpad/types";
+import { CardTile, type CardActions } from "./card-tile";
+
+/** Arrow keys target whole lanes, including empty lanes and lanes outside the scroll viewport. */
+const columnKeyboardCoordinates: KeyboardCoordinateGetter = (
+  event,
+  { context, currentCoordinates },
+) => {
+  const direction = ["ArrowRight", "ArrowDown"].includes(event.code)
+    ? 1
+    : ["ArrowLeft", "ArrowUp"].includes(event.code)
+      ? -1
+      : 0;
+  if (!direction) return;
+  event.preventDefault();
+  const containers = context.droppableContainers.getEnabled();
+  const activeCard = context.active?.data.current?.card as
+    | BoardCard
+    | undefined;
+  const source = containers.findIndex((c) => c.id === context.over?.id);
+  const initial = containers.findIndex((c) =>
+    c.data.current?.cards?.some(
+      (card: BoardCard) => card.id === activeCard?.id,
+    ),
+  );
+  const next = containers[(source < 0 ? initial : source) + direction];
+  const target = next && context.droppableRects.get(next.id);
+  const current = context.collisionRect;
+  if (target && current)
+    return {
+      x:
+        currentCoordinates.x +
+        target.left +
+        target.width / 2 -
+        (current.left + current.width / 2),
+      y:
+        currentCoordinates.y +
+        target.top +
+        Math.min(100, target.height / 2) -
+        (current.top + current.height / 2),
+    };
+};
+function BoardLane({
+  column,
+  cards,
+  disabled,
+  onCreate,
+  children,
+}: {
+  column: BoardColumn;
+  cards: BoardCard[];
+  disabled: boolean;
+  onCreate: () => void;
+  children: React.ReactNode;
+}) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: column.id,
+    disabled,
+    data: { cards, name: column.name },
+  });
+  return (
+    <section
+      ref={setNodeRef}
+      aria-label={`${column.name} column`}
+      className={`min-h-80 min-w-0 snap-start space-y-3 rounded-[1.5rem] border p-3 transition-colors ${isOver ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "border-border/70 bg-muted/30"}`}
+    >
+      <h2 className="flex min-h-11 items-center gap-2 px-1 text-sm font-semibold">
+        <ItemIcon icon={column.icon ?? "folder"} color={column.color} />
+        <span className="min-w-0 break-words">{column.name}</span>
+        <span className="ml-auto rounded-full bg-background px-2 py-1 text-xs tabular-nums text-muted-foreground">
+          {cards.length}
+        </span>
+      </h2>
+      <div className="min-h-32 space-y-3">
+        {children}
+        {!cards.length && (
+          <p className="rounded-xl border border-dashed p-5 text-center text-sm leading-6 text-muted-foreground">
+            Drop a card here or add something new.
+          </p>
+        )}
+      </div>
+      <Button
+        variant="ghost"
+        className="min-h-11 w-full justify-start rounded-xl"
+        disabled={disabled}
+        onClick={onCreate}
+      >
+        <Plus className="size-4" aria-hidden="true" />
+        Add card<span className="sr-only"> to {column.name}</span>
+      </Button>
+    </section>
+  );
+}
 export function BoardCards({
   data,
   view,
-  groupBy,
   busy,
   onEdit,
   onMove,
   onArchive,
   onDelete,
-}: {
+  onCreate,
+}: CardActions & {
   data: BoardData;
   view: "board" | "list";
-  groupBy: "status" | "group";
   busy: boolean;
-  onEdit: (card: BoardCard) => void;
-  onMove: (card: BoardCard, status: string, group: string | null) => void;
-  onArchive: (card: BoardCard) => void;
-  onDelete: (card: BoardCard) => void;
+  onCreate: (status?: string) => void;
 }) {
   const [file, setFile] = useState<DirectoryListingItem | null>(null);
-  const columns =
-    groupBy === "status"
-      ? data.statuses
-      : [
-          { id: "", name: "Ungrouped", color: "sage", icon: "folder" },
-          ...data.groups,
-        ];
-  function renderCard(card: BoardCard) {
-    return (
-      <article
-        key={card.id}
-        className="min-w-0 space-y-3 rounded-xl border bg-background p-4 shadow-sm"
-      >
-        <button
-          className="min-h-11 w-full break-words text-left font-medium"
-          onClick={() => onEdit(card)}
-        >
-          {card.title}
-        </button>
-        {card.content && (
-          <p
-            className={`whitespace-pre-wrap break-words text-sm text-muted-foreground ${card.entry_type === "code" ? "font-mono" : ""}`}
-          >
-            {card.content.slice(0, 260)}
-            {card.content.length > 260 && "…"}
-          </p>
-        )}
-        {data.links
-          .filter((l) => l.entry_id === card.id)
-          .map((l) => (
-            <a
-              key={l.url}
-              href={l.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block min-h-11 break-all text-sm underline underline-offset-4"
-            >
-              {l.url}
-            </a>
-          ))}
-        {data.attachments
-          .filter((a) => a.entry_id === card.id)
-          .map((a) =>
-            a.file ? (
-              <Button
-                key={a.file_id}
-                variant="outline"
-                className="h-auto min-h-11 max-w-full whitespace-normal break-all"
-                onClick={() => setFile(a.file)}
-              >
-                {a.file.display_name ?? a.file.file_name}
-              </Button>
-            ) : (
-              <p key={a.file_id} className="text-xs text-muted-foreground">
-                Attached file is unavailable. Restore it in File Manager.
-              </p>
-            ),
-          )}
-        <div className="grid gap-2 sm:grid-cols-2">
-          <select
-            aria-label={`Status for ${card.title}`}
-            className="min-h-11 min-w-0 rounded border bg-background p-2 text-sm"
-            value={card.status_id}
-            disabled={busy}
-            onChange={(e) => onMove(card, e.target.value, card.group_id)}
-          >
-            {data.statuses.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={`Group for ${card.title}`}
-            className="min-h-11 min-w-0 rounded border bg-background p-2 text-sm"
-            value={card.group_id ?? ""}
-            disabled={busy}
-            onChange={(e) =>
-              onMove(card, card.status_id, e.target.value || null)
-            }
-          >
-            <option value="">Ungrouped</option>
-            {data.groups.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-wrap gap-1">
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => onEdit(card)}
-          >
-            Edit
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => onArchive(card)}
-          >
-            {card.archived ? "Unarchive" : "Archive"}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => onDelete(card)}
-          >
-            Delete
-          </Button>
-        </div>
-      </article>
-    );
-  }
+  const [active, setActive] = useState<BoardCard | null>(null);
+  const columns = data.statuses;
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 180, tolerance: 8 },
+    }),
+    useSensor(KeyboardSensor, { coordinateGetter: columnKeyboardCoordinates }),
+  );
+  const cardTile = (card: BoardCard) => (
+    <CardTile
+      key={card.id}
+      card={card}
+      data={data}
+      draggable={view === "board"}
+      busy={busy}
+      onEdit={onEdit}
+      onMove={onMove}
+      onArchive={onArchive}
+      onDelete={onDelete}
+      onFile={setFile}
+    />
+  );
   return (
     <>
-      <div
-        className={
-          view === "board"
-            ? "grid gap-4 md:grid-cols-2 xl:grid-cols-3"
-            : "space-y-3"
+      <DndContext
+        sensors={sensors}
+        collisionDetection={(args) =>
+          args.pointerCoordinates ? pointerWithin(args) : closestCenter(args)
         }
+        accessibility={{
+          screenReaderInstructions: {
+            draggable:
+              "Press Space to pick up a card. Use arrow keys to choose a column, Space to drop, or Escape to cancel.",
+          },
+          announcements: {
+            onDragStart: ({ active }) =>
+              `Picked up ${data.cards.find((c) => c.id === active.id)?.title ?? "card"}.`,
+            onDragOver: ({ over }) =>
+              over
+                ? `Over ${over.data.current?.name} column.`
+                : "Outside the board.",
+            onDragEnd: ({ over }) =>
+              over
+                ? `Dropped in ${over.data.current?.name}. Saving change.`
+                : "Move cancelled.",
+            onDragCancel: () => "Move cancelled.",
+          },
+        }}
+        onDragStart={({ active }) =>
+          setActive(data.cards.find((c) => c.id === active.id) ?? null)
+        }
+        onDragCancel={() => setActive(null)}
+        onDragEnd={({ over }) => {
+          const card = active;
+          setActive(null);
+          if (!card || !over || busy) return;
+          const destination = columns.find((c) => c.id === over.id);
+          if (!destination) return;
+          if (destination.id !== card.status_id) onMove(card, destination.id);
+        }}
       >
-        {view === "board"
-          ? columns.map((column) => {
-              const cards = data.cards.filter(
-                (c) =>
-                  (groupBy === "status" ? c.status_id : (c.group_id ?? "")) ===
-                  column.id,
-              );
-              return (
-                <section
-                  key={column.id}
-                  className="min-w-0 space-y-3 rounded-2xl border bg-muted/30 p-3"
-                >
-                  <h2 className="flex items-center gap-2 p-1 font-medium">
-                    <ItemIcon
-                      icon={
-                        ("icon" in column ? column.icon : undefined) ?? "folder"
-                      }
-                      color={column.color}
-                    />
-                    {column.name}
-                    <span className="ml-auto text-sm text-muted-foreground">
-                      {cards.length}
-                    </span>
-                  </h2>
-                  {cards.map(renderCard)}
-                  {!cards.length && (
-                    <p className="p-4 text-sm text-muted-foreground">
-                      No cards on this page.
-                    </p>
-                  )}
-                </section>
-              );
-            })
-          : data.cards.map(renderCard)}
-      </div>
+        {view === "board" ? (
+          <div
+            role="region"
+            aria-label="Kanban board, scroll horizontally for more columns"
+            tabIndex={0}
+            className="relative min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-2xl pb-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <div className="grid min-h-96 auto-cols-[minmax(280px,1fr)] grid-flow-col items-start gap-4 snap-x snap-proximity">
+              {columns.map((column) => {
+                const cards = data.cards.filter(
+                  (c) => c.status_id === column.id,
+                );
+                return (
+                  <BoardLane
+                    key={column.id}
+                    column={column}
+                    cards={cards}
+                    disabled={busy}
+                    onCreate={() => onCreate(column.id)}
+                  >
+                    {cards.map(cardTile)}
+                  </BoardLane>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+            {data.cards.map(cardTile)}
+            {!data.cards.length && (
+              <p className="rounded-2xl border border-dashed p-8 text-muted-foreground">
+                No cards match this view.
+              </p>
+            )}
+          </div>
+        )}
+        <DragOverlay dropAnimation={null}>
+          {active && (
+            <div className="rounded-2xl border border-primary/40 bg-card p-5 font-semibold shadow-xl">
+              {active.title}
+            </div>
+          )}
+        </DragOverlay>
+      </DndContext>
       <FileViewer
         file={file}
         files={data.attachments.flatMap((a) => (a.file ? [a.file] : []))}

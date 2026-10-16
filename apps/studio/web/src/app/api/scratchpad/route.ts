@@ -25,7 +25,7 @@ function failure(error: unknown) {
           : status === 403
             ? "This action is not assigned to your account."
             : e.code === "23503"
-              ? "Move cards out of this status or group before deleting it."
+              ? "The selected status, tag or file is unavailable, or the status still contains cards."
               : e.code === "23505"
                 ? "This item already exists."
                 : status === 400

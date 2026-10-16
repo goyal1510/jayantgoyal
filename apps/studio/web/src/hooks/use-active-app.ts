@@ -10,11 +10,17 @@ const ROUTE_MAP: {
   { prefix: "/products", appId: "studio-products" },
   { prefix: "/games", appId: "game-hub" },
   { prefix: "/tools", appId: "tech-tools" },
-  { prefix: "/scratchpad", appId: "scratchpad" },
+  {
+    prefix: "/scratchpad",
+    appId: "scratchpad",
+    navResolver: (pathname) =>
+      pathname === "/scratchpad" ? "board" : pathname.split("/")[2],
+  },
   {
     prefix: "/expenses",
     appId: "expense-tracker",
-    navResolver: () => "records",
+    navResolver: (pathname) =>
+      pathname === "/expenses" ? "entry" : pathname.split("/")[2],
   },
   { prefix: "/files", appId: "file-manager" },
   { prefix: "/about", appId: "portfolio", navResolver: () => "about" },
