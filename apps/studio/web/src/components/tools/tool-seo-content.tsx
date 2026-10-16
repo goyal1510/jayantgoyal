@@ -1,3 +1,7 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 import {
   Card,
   CardContent,
@@ -9,11 +13,11 @@ import { getToolByPath } from "@/lib/tools/tools";
 import { toolSeoContentByPath } from "@/lib/tools/seo-content";
 
 type ToolSeoContentProps = {
-  pathname: string;
   baseUrl: string;
 };
 
-export function ToolSeoContent({ pathname, baseUrl }: ToolSeoContentProps) {
+export function ToolSeoContent({ baseUrl }: ToolSeoContentProps) {
+  const pathname = usePathname();
   const tool = getToolByPath(pathname);
   const content = toolSeoContentByPath[pathname];
 

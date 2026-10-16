@@ -23,6 +23,9 @@ All tool pages live below `/tools`, are public/indexable, and keep their
 implementation in Studio. Signed-in users can favorite tools and record recent
 usage through `/api/tools/usage`.
 
+Each tool's reference section, including its usage warning and FAQs, follows
+the active tool during navigation without requiring a page refresh.
+
 ### Calculators (4)
 
 - `/tools/calculators/chronometer`
