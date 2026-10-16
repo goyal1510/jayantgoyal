@@ -591,10 +591,13 @@ CREATE TABLE IF NOT EXISTS "studio"."scratchpad_entries" (
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "board_id" "uuid" NOT NULL,
     "status_id" "uuid" NOT NULL,
-    "group_id" "uuid",
     "title" "text" DEFAULT 'Untitled'::"text" NOT NULL,
     "position" integer DEFAULT 0 NOT NULL,
     "archived" boolean DEFAULT false NOT NULL,
+    "due_date" "date",
+    "due_time" time(0) without time zone,
+    "due_timezone" "text",
+    CONSTRAINT "scratchpad_due_fields_check" CHECK (((("due_time" IS NULL) AND ("due_timezone" IS NULL)) OR (("due_time" IS NOT NULL) AND ("due_date" IS NOT NULL) AND ("due_timezone" IS NOT NULL) AND (("length"("due_timezone") >= 1) AND ("length"("due_timezone") <= 100))))),
     CONSTRAINT "scratchpad_entries_title_check" CHECK ((("length"("btrim"("title")) >= 1) AND ("length"("btrim"("title")) <= 140))),
     CONSTRAINT "scratchpad_entries_type_check" CHECK (("entry_type" = ANY (ARRAY['text'::"text", 'code'::"text"])))
 );
@@ -605,40 +608,44 @@ ALTER TABLE ONLY "studio"."scratchpad_entries" REPLICA IDENTITY FULL;
 ALTER TABLE "studio"."scratchpad_entries" OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_group_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[]) RETURNS "studio"."scratchpad_entries"
+CREATE OR REPLACE FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[], "p_tags" "uuid"[], "p_due_date" "date", "p_due_time" time without time zone, "p_due_timezone" "text") RETURNS "studio"."scratchpad_entries"
     LANGUAGE "plpgsql"
     SET "search_path" TO ''
     AS $$
 declare result studio.scratchpad_entries; existing studio.scratchpad_entries; link text;
 begin
  if auth.uid() is null then raise exception using errcode='42501',message='Authentication required';end if;
- if length(p_title)>140 or length(p_content)>100000 or p_entry_type not in('text','code') or length(coalesce(p_language,''))>40 then raise exception using errcode='22023',message='Invalid card fields';end if;
- if p_links is null or jsonb_typeof(p_links)<>'array' or jsonb_array_length(p_links)>20 or coalesce(array_length(p_files,1),0)>20 then raise exception using errcode='22023',message='Use up to 20 links and attachments';end if;
+ if length(p_title)>140 or length(p_content)>100000 or p_entry_type not in('text','code') or length(coalesce(p_language,''))>40 or p_position<0 then raise exception using errcode='22023',message='Invalid card fields';end if;
+ if p_links is null or jsonb_typeof(p_links)<>'array' or jsonb_array_length(p_links)>20 or coalesce(array_length(p_files,1),0)>20 or coalesce(array_length(p_tags,1),0)>20 then raise exception using errcode='22023',message='Use up to 20 links, files and tags';end if;
+ if p_due_time is not null and (p_due_date is null or p_due_timezone is null or not exists(select 1 from pg_catalog.pg_timezone_names where name=p_due_timezone)) then raise exception using errcode='22023',message='A due time needs a date and valid time zone';end if;
+ if exists(select 1 from unnest(p_tags) as requested(tag_id) where not exists(select 1 from studio.scratchpad_tags tag where tag.id=requested.tag_id and tag.board_id=p_board_id and tag.user_id=auth.uid())) then raise exception using errcode='22023',message='Tags must belong to this board';end if;
  if p_id is null or p_expected is null then
    if not iam_private.has_capability('studio.scratchpad.create') then raise exception using errcode='42501',message='Card creation is not assigned';end if;
-   insert into studio.scratchpad_entries(id,user_id,board_id,status_id,group_id,title,content,entry_type,language,position)
-   values(coalesce(p_id,foundation.uuid_v7()),auth.uid(),p_board_id,p_status_id,p_group_id,p_title,p_content,p_entry_type,case when p_entry_type='code' then p_language else null end,p_position) returning * into result;
+   insert into studio.scratchpad_entries(id,user_id,board_id,status_id,title,content,entry_type,language,position,due_date,due_time,due_timezone)
+   values(coalesce(p_id,foundation.uuid_v7()),auth.uid(),p_board_id,p_status_id,p_title,p_content,p_entry_type,case when p_entry_type='code' then p_language else null end,p_position,p_due_date,p_due_time,case when p_due_time is not null then p_due_timezone else null end) returning * into result;
  else
    if not iam_private.has_capability('studio.scratchpad.update') then raise exception using errcode='42501',message='Card updates are not assigned';end if;
    select * into existing from studio.scratchpad_entries where id=p_id and user_id=auth.uid() for update;
    if not found then raise exception using errcode='P0002',message='Card not found';end if;
    if existing.updated_at is distinct from p_expected then raise exception using errcode='40001',message='This card changed on another device. Reload before saving';end if;
-   update studio.scratchpad_entries set board_id=p_board_id,status_id=p_status_id,group_id=p_group_id,title=p_title,content=p_content,entry_type=p_entry_type,
-   language=case when p_entry_type='code' then p_language else null end,position=p_position,updated_at=now()
+   update studio.scratchpad_entries set board_id=p_board_id,status_id=p_status_id,title=p_title,content=p_content,entry_type=p_entry_type,
+   language=case when p_entry_type='code' then p_language else null end,position=p_position,updated_at=now(),due_date=p_due_date,due_time=p_due_time,due_timezone=case when p_due_time is not null then p_due_timezone else null end
    where id=p_id and user_id=auth.uid() returning * into result;
  end if;
- if exists(select 1 from unnest(p_files) id where not exists(select 1 from studio.file_entries file where file.id=id and file.user_id=auth.uid() and not file.is_deleted and not file.is_directory)) then raise exception using errcode='22023',message='Attachments must be active files owned by you';end if;
+ if exists(select 1 from unnest(p_files) as requested(file_id) where not exists(select 1 from studio.file_entries file where file.id=requested.file_id and file.user_id=auth.uid() and not file.is_deleted and not file.is_directory)) then raise exception using errcode='22023',message='Attachments must be active files owned by you';end if;
  delete from studio.scratchpad_links where entry_id=result.id and user_id=auth.uid();
  for link in select jsonb_array_elements_text(p_links) loop
    insert into studio.scratchpad_links(user_id,entry_id,url) values(auth.uid(),result.id,link);
  end loop;
  delete from studio.scratchpad_attachments where entry_id=result.id and user_id=auth.uid();
  insert into studio.scratchpad_attachments(user_id,entry_id,file_id) select auth.uid(),result.id,id from(select distinct unnest(p_files) id) files;
+ delete from studio.scratchpad_card_tags where entry_id=result.id and user_id=auth.uid();
+ insert into studio.scratchpad_card_tags(user_id,board_id,entry_id,tag_id) select auth.uid(),result.board_id,result.id,id from(select distinct unnest(p_tags) id) tags;
  return result;
 end $$;
 
 
-ALTER FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_group_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[]) OWNER TO "postgres";
+ALTER FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[], "p_tags" "uuid"[], "p_due_date" "date", "p_due_time" time without time zone, "p_due_timezone" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "studio"."soft_delete_file"("p_file_id" "uuid", "p_user_id" "uuid") RETURNS boolean
@@ -998,21 +1005,17 @@ CREATE TABLE IF NOT EXISTS "studio"."scratchpad_boards" (
 ALTER TABLE "studio"."scratchpad_boards" OWNER TO "postgres";
 
 
-CREATE TABLE IF NOT EXISTS "studio"."scratchpad_groups" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+CREATE TABLE IF NOT EXISTS "studio"."scratchpad_card_tags" (
     "user_id" "uuid" NOT NULL,
     "board_id" "uuid" NOT NULL,
-    "name" "text" NOT NULL,
-    "icon" "text" DEFAULT 'folder'::"text" NOT NULL,
-    "color" "text" DEFAULT 'sage'::"text" NOT NULL,
-    "position" integer DEFAULT 0 NOT NULL,
-    CONSTRAINT "scratchpad_groups_name_check" CHECK ((("length"("btrim"("name")) >= 1) AND ("length"("btrim"("name")) <= 120)))
+    "entry_id" "uuid" NOT NULL,
+    "tag_id" "uuid" NOT NULL
 );
 
-ALTER TABLE ONLY "studio"."scratchpad_groups" REPLICA IDENTITY FULL;
+ALTER TABLE ONLY "studio"."scratchpad_card_tags" REPLICA IDENTITY FULL;
 
 
-ALTER TABLE "studio"."scratchpad_groups" OWNER TO "postgres";
+ALTER TABLE "studio"."scratchpad_card_tags" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."scratchpad_links" (
@@ -1041,6 +1044,23 @@ ALTER TABLE ONLY "studio"."scratchpad_statuses" REPLICA IDENTITY FULL;
 
 
 ALTER TABLE "studio"."scratchpad_statuses" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "studio"."scratchpad_tags" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "board_id" "uuid" NOT NULL,
+    "name" "text" NOT NULL,
+    "icon" "text" DEFAULT 'folder'::"text" NOT NULL,
+    "color" "text" DEFAULT 'sage'::"text" NOT NULL,
+    "position" integer DEFAULT 0 NOT NULL,
+    CONSTRAINT "scratchpad_tags_name_check" CHECK ((("length"("btrim"("name")) >= 1) AND ("length"("btrim"("name")) <= 120)))
+);
+
+ALTER TABLE ONLY "studio"."scratchpad_tags" REPLICA IDENTITY FULL;
+
+
+ALTER TABLE "studio"."scratchpad_tags" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."tool_favorites" (
@@ -1203,6 +1223,16 @@ ALTER TABLE ONLY "studio"."scratchpad_boards"
 
 
 
+ALTER TABLE ONLY "studio"."scratchpad_card_tags"
+    ADD CONSTRAINT "scratchpad_card_tags_pkey" PRIMARY KEY ("entry_id", "tag_id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_entries"
+    ADD CONSTRAINT "scratchpad_entries_board_owner_key" UNIQUE ("id", "board_id", "user_id");
+
+
+
 ALTER TABLE ONLY "studio"."scratchpad_entries"
     ADD CONSTRAINT "scratchpad_entries_owner_key" UNIQUE ("id", "user_id");
 
@@ -1210,16 +1240,6 @@ ALTER TABLE ONLY "studio"."scratchpad_entries"
 
 ALTER TABLE ONLY "studio"."scratchpad_entries"
     ADD CONSTRAINT "scratchpad_entries_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "studio"."scratchpad_groups"
-    ADD CONSTRAINT "scratchpad_groups_id_board_id_user_id_key" UNIQUE ("id", "board_id", "user_id");
-
-
-
-ALTER TABLE ONLY "studio"."scratchpad_groups"
-    ADD CONSTRAINT "scratchpad_groups_pkey" PRIMARY KEY ("id");
 
 
 
@@ -1240,6 +1260,16 @@ ALTER TABLE ONLY "studio"."scratchpad_statuses"
 
 ALTER TABLE ONLY "studio"."scratchpad_statuses"
     ADD CONSTRAINT "scratchpad_statuses_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_tags"
+    ADD CONSTRAINT "scratchpad_tags_id_board_id_user_id_key" UNIQUE ("id", "board_id", "user_id");
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_tags"
+    ADD CONSTRAINT "scratchpad_tags_pkey" PRIMARY KEY ("id");
 
 
 
@@ -1433,11 +1463,15 @@ CREATE INDEX "scratchpad_board_owner_order" ON "studio"."scratchpad_boards" USIN
 
 
 
+CREATE INDEX "scratchpad_card_tag_owner" ON "studio"."scratchpad_card_tags" USING "btree" ("user_id", "board_id", "entry_id");
+
+
+
+CREATE INDEX "scratchpad_card_tag_reference" ON "studio"."scratchpad_card_tags" USING "btree" ("tag_id", "board_id", "user_id");
+
+
+
 CREATE UNIQUE INDEX "scratchpad_default_board" ON "studio"."scratchpad_boards" USING "btree" ("user_id") WHERE "is_default";
-
-
-
-CREATE INDEX "scratchpad_group_order" ON "studio"."scratchpad_groups" USING "btree" ("user_id", "board_id", "position");
 
 
 
@@ -1446,6 +1480,10 @@ CREATE INDEX "scratchpad_link_owner" ON "studio"."scratchpad_links" USING "btree
 
 
 CREATE INDEX "scratchpad_status_order" ON "studio"."scratchpad_statuses" USING "btree" ("user_id", "board_id", "position");
+
+
+
+CREATE INDEX "scratchpad_tag_order" ON "studio"."scratchpad_tags" USING "btree" ("user_id", "board_id", "position");
 
 
 
@@ -1631,13 +1669,18 @@ ALTER TABLE ONLY "studio"."scratchpad_boards"
 
 
 
+ALTER TABLE ONLY "studio"."scratchpad_card_tags"
+    ADD CONSTRAINT "scratchpad_card_tags_entry_id_board_id_user_id_fkey" FOREIGN KEY ("entry_id", "board_id", "user_id") REFERENCES "studio"."scratchpad_entries"("id", "board_id", "user_id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_card_tags"
+    ADD CONSTRAINT "scratchpad_card_tags_tag_id_board_id_user_id_fkey" FOREIGN KEY ("tag_id", "board_id", "user_id") REFERENCES "studio"."scratchpad_tags"("id", "board_id", "user_id") ON DELETE CASCADE;
+
+
+
 ALTER TABLE ONLY "studio"."scratchpad_entries"
     ADD CONSTRAINT "scratchpad_entries_board_id_user_id_fkey" FOREIGN KEY ("board_id", "user_id") REFERENCES "studio"."scratchpad_boards"("id", "user_id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "studio"."scratchpad_entries"
-    ADD CONSTRAINT "scratchpad_entries_group_id_board_id_user_id_fkey" FOREIGN KEY ("group_id", "board_id", "user_id") REFERENCES "studio"."scratchpad_groups"("id", "board_id", "user_id");
 
 
 
@@ -1651,11 +1694,6 @@ ALTER TABLE ONLY "studio"."scratchpad_entries"
 
 
 
-ALTER TABLE ONLY "studio"."scratchpad_groups"
-    ADD CONSTRAINT "scratchpad_groups_board_id_user_id_fkey" FOREIGN KEY ("board_id", "user_id") REFERENCES "studio"."scratchpad_boards"("id", "user_id") ON DELETE CASCADE;
-
-
-
 ALTER TABLE ONLY "studio"."scratchpad_links"
     ADD CONSTRAINT "scratchpad_links_entry_id_user_id_fkey" FOREIGN KEY ("entry_id", "user_id") REFERENCES "studio"."scratchpad_entries"("id", "user_id") ON DELETE CASCADE;
 
@@ -1663,6 +1701,11 @@ ALTER TABLE ONLY "studio"."scratchpad_links"
 
 ALTER TABLE ONLY "studio"."scratchpad_statuses"
     ADD CONSTRAINT "scratchpad_statuses_board_id_user_id_fkey" FOREIGN KEY ("board_id", "user_id") REFERENCES "studio"."scratchpad_boards"("id", "user_id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "studio"."scratchpad_tags"
+    ADD CONSTRAINT "scratchpad_tags_board_id_user_id_fkey" FOREIGN KEY ("board_id", "user_id") REFERENCES "studio"."scratchpad_boards"("id", "user_id") ON DELETE CASCADE;
 
 
 
@@ -1844,6 +1887,9 @@ ALTER TABLE "studio"."scratchpad_attachments" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "studio"."scratchpad_boards" ENABLE ROW LEVEL SECURITY;
 
 
+ALTER TABLE "studio"."scratchpad_card_tags" ENABLE ROW LEVEL SECURITY;
+
+
 CREATE POLICY "scratchpad_child_delete_owned" ON "studio"."scratchpad_attachments" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability"))));
 
 
@@ -1864,11 +1910,11 @@ CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_boards" FOR INSE
 
 
 
-CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_groups" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability")));
-
-
-
 CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_statuses" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_tags" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability")));
 
 
 
@@ -1880,18 +1926,15 @@ CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_entries" FOR DEL
 
 
 
-CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_groups" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability")));
-
-
-
 CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_statuses" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability")));
 
 
 
+CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_tags" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability")));
+
+
+
 ALTER TABLE "studio"."scratchpad_entries" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "studio"."scratchpad_groups" ENABLE ROW LEVEL SECURITY;
 
 
 CREATE POLICY "scratchpad_insert_owned" ON "studio"."scratchpad_entries" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability")));
@@ -1909,10 +1952,6 @@ CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_boards" FOR SELECT
 
 
 
-CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_groups" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
-
-
-
 CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_links" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
 
 
@@ -1921,11 +1960,30 @@ CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_statuses" FOR SELE
 
 
 
+CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_tags" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+
+
+
 CREATE POLICY "scratchpad_select_owned" ON "studio"."scratchpad_entries" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
 
 
 
 ALTER TABLE "studio"."scratchpad_statuses" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "scratchpad_tag_delete_owned" ON "studio"."scratchpad_card_tags" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability"))));
+
+
+
+CREATE POLICY "scratchpad_tag_insert_owned" ON "studio"."scratchpad_card_tags" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))));
+
+
+
+CREATE POLICY "scratchpad_tag_read_owned" ON "studio"."scratchpad_card_tags" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+
+
+
+ALTER TABLE "studio"."scratchpad_tags" ENABLE ROW LEVEL SECURITY;
 
 
 CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_attachments" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
@@ -1940,15 +1998,15 @@ CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_entries" FOR UPD
 
 
 
-CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_groups" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
-
-
-
 CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_links" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
 
 
 
 CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_statuses" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_tags" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
 
 
 
@@ -2092,9 +2150,9 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_entries" TO "aut
 
 
 
-REVOKE ALL ON FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_group_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[]) FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_group_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[]) TO "authenticated";
-GRANT ALL ON FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_group_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[]) TO "service_role";
+REVOKE ALL ON FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[], "p_tags" "uuid"[], "p_due_date" "date", "p_due_time" time without time zone, "p_due_timezone" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[], "p_tags" "uuid"[], "p_due_date" "date", "p_due_time" time without time zone, "p_due_timezone" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[], "p_tags" "uuid"[], "p_due_date" "date", "p_due_time" time without time zone, "p_due_timezone" "text") TO "service_role";
 
 
 
@@ -2186,8 +2244,8 @@ GRANT ALL ON TABLE "studio"."scratchpad_boards" TO "service_role";
 
 
 
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_groups" TO "authenticated";
-GRANT ALL ON TABLE "studio"."scratchpad_groups" TO "service_role";
+GRANT SELECT,INSERT,DELETE ON TABLE "studio"."scratchpad_card_tags" TO "authenticated";
+GRANT ALL ON TABLE "studio"."scratchpad_card_tags" TO "service_role";
 
 
 
@@ -2198,6 +2256,11 @@ GRANT ALL ON TABLE "studio"."scratchpad_links" TO "service_role";
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_statuses" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_statuses" TO "service_role";
+
+
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_tags" TO "authenticated";
+GRANT ALL ON TABLE "studio"."scratchpad_tags" TO "service_role";
 
 
 

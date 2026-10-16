@@ -6,13 +6,13 @@ files.
 
 ## Product inventory
 
-| Product card    | Access  | Status    | Owned implementation                                           |
-| --------------- | ------- | --------- | -------------------------------------------------------------- |
-| Tech Tools      | public  | available | 78 browser utility pages plus optional account usage history   |
-| Game Hub        | account | available | Nine local/computer games; eight online-room variants          |
-| Expense Tracker | account | available | Accounts, transfers, nested categories, budgets and settings   |
-| File Manager    | account | available | Private folders/files, upload, move, copy, rename, soft delete |
-| Sync Scratchpad | account | beta      | Private text/code entries with Realtime synchronization        |
+| Product card    | Access  | Status    | Owned implementation                                             |
+| --------------- | ------- | --------- | ---------------------------------------------------------------- |
+| Tech Tools      | public  | available | 78 browser utility pages plus optional account usage history     |
+| Game Hub        | account | available | Nine local/computer games; eight online-room variants            |
+| Expense Tracker | account | available | Accounts, transfers, nested categories, budgets and settings     |
+| File Manager    | account | available | Private folders/files, upload, move, copy, rename, soft delete   |
+| Sync Scratchpad | account | beta      | Personal Kanban boards with notes, links, files and live updates |
 
 Portfolio/Writing links in Studio navigation are external destinations owned by
 Portfolio, not Studio capabilities.
@@ -160,8 +160,14 @@ record the transition atomically.
 
 ### Expense Tracker
 
-`/expenses` has Records, Accounts, Categories, Budgets, Analysis and Settings
-views. Accounts have an exact opening balance and a balance derived from all
+`/expenses` opens directly to New record. Dashboard, Accounts, Categories,
+Budget Planning and Settings have separate sidebar destinations and route pages.
+Entry shows Income/Expense/Transfer first, followed by category/subcategory
+selection, notes and an amount calculator. Category selection supports any
+depth and can stop at a parent category. The calculator evaluates decimal
+arithmetic exactly and rounds only the final currency amount. Negative results
+become positive with an explicit warning; the record type determines money
+direction. Zero amounts, division by zero and invalid expressions cannot save. Accounts have an exact opening balance and a balance derived from all
 records. Transfers are one atomic record moving money between two different
 owned accounts; they never count toward income, expenses or budgets.
 
@@ -173,8 +179,8 @@ categories retain their existing records and cannot accept new ones.
 
 Amounts use integer minor units and exact decimal parsing. Currency lives in
 Settings and cannot be changed once accounts exist, preventing silent
-relabeling of balances. Settings also hold the default account, default view,
-date format and decimal display. JSON backup uses one consistent database snapshot of all owned records;
+relabeling of balances. Settings hold the default account, date format and decimal display. The entry
+page always remains the home destination. JSON backup uses one consistent database snapshot of all owned records;
 record-page export explicitly contains only the displayed page. Neither export
 is an import or an automated external backup. Icons use the existing Lucide
 pack with named, searchable choices and restrained color badges.
@@ -193,18 +199,37 @@ metadata operations where possible.
 
 ### Sync Scratchpad
 
-Personal boards have custom ordered statuses and groups. Cards contain a title,
-optional note or code content, up to 20 HTTP(S) links, and up to 20 active,
-owned File Manager documents. Link and attachment metadata save atomically
-with the card. Existing notes retain their content during board initialization.
-The default board and a board’s last status are protected from deletion.
+Personal boards have custom ordered status columns and board-owned tags. Every
+card has one status and can carry up to 20 tags, a title, optional note/code
+content, up to 20 HTTP(S) links and up to 20 owned File Manager documents.
+Content, tags, links and attachments save atomically. The default board and a
+board’s last status are protected from deletion. Removing a tag removes its
+card labels and keeps the cards.
 
-Board/list view, grouping and selected-board preferences are account-scoped.
-Status/group selects work on touch screens and with a keyboard. Archives,
-title search and 100-card pagination keep larger boards usable. User-scoped
-Realtime notifications trigger canonical reloads; stale edits return a
-conflict instead of overwriting another device’s saved content. Attached files
-continue to belong to File Manager; deleting a card does not delete its bytes.
+Cards stay in their status columns. The full-width board keeps those columns
+in a horizontally scrollable lane. Drag with a mouse or touch handle, or use
+Space, arrows and Space on a keyboard; Escape cancels. Card status selects and
+the editor provide alternatives. Add-card actions preselect the status.
+Archives, title search and 100-card pagination bound larger boards.
+
+A card can have an optional due date and an optional time after choosing a
+date. Timed deadlines retain their named time zone; date-only deadlines keep
+the selected calendar date. `/scratchpad/settings` manages boards, statuses,
+tags and the account’s default time zone for new deadlines. Board/list view
+and the selected board are also account-scoped. Settings reads omit card
+content and File Manager document lists.
+
+User-scoped Realtime notifications trigger canonical reloads; stale edits
+return a conflict instead of overwriting another device’s content. Attached
+files continue to belong to File Manager; deleting a card keeps its files.
+
+The card editor accepts direct uploads through the existing private signed
+upload/complete flow (25 MB per file, up to 20 attachments). New files appear in
+File Manager under `/Scratchpad/` immediately; saving the card attaches their
+identifiers. Name conflicts get a new filename rather than replacing another
+document. Cancelling the editor or removing an attachment keeps uploaded files
+in File Manager. Partial upload failures retain successful selections and show
+which files failed.
 
 ### Tool usage
 

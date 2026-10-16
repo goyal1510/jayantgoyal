@@ -13,6 +13,10 @@ import {
   Brain,
   LayoutDashboard,
   Wallet,
+  Plus,
+  Tags,
+  Target,
+  Settings2,
   Type,
   Puzzle,
   Crown,
@@ -232,9 +236,49 @@ const GAME_HUB_NAV: NavItem[] = [
 // Tech Tools - uses nested navigation from lib/tools/tools.ts
 // This is just a placeholder, actual navigation is rendered from toolCategories
 
-// Finance navigation enters the records workspace.
 const FINANCE_NAV: NavItem[] = [
- {id:"records",label:"Records",icon:Wallet,url:"/expenses",color:"text-emerald-600"},
+  {
+    id: "entry",
+    label: "New record",
+    icon: Plus,
+    url: "/expenses",
+    color: "text-emerald-600",
+  },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    url: "/expenses/dashboard",
+    color: "text-emerald-600",
+  },
+  {
+    id: "accounts",
+    label: "Accounts",
+    icon: Wallet,
+    url: "/expenses/accounts",
+    color: "text-emerald-600",
+  },
+  {
+    id: "categories",
+    label: "Categories",
+    icon: Tags,
+    url: "/expenses/categories",
+    color: "text-emerald-600",
+  },
+  {
+    id: "budgets",
+    label: "Budget planning",
+    icon: Target,
+    url: "/expenses/budgets",
+    color: "text-emerald-600",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    icon: Settings2,
+    url: "/expenses/settings",
+    color: "text-emerald-600",
+  },
 ];
 
 // All apps configuration
@@ -244,7 +288,22 @@ export const HUB_APPS: AppConfig[] = [
   createSurfaceApp("game-hub", GAME_HUB_NAV),
   createSurfaceApp("expense-tracker", FINANCE_NAV),
   createSurfaceApp("file-manager"),
-  createSurfaceApp("scratchpad"),
+  createSurfaceApp("scratchpad", [
+    {
+      id: "board",
+      label: "Board",
+      icon: LayoutDashboard,
+      url: "/scratchpad",
+      color: "text-blue-600",
+    },
+    {
+      id: "settings",
+      label: "Settings",
+      icon: Settings2,
+      url: "/scratchpad/settings",
+      color: "text-blue-600",
+    },
+  ]),
   // --- Public apps (dropdowns first) ---
   createSurfaceApp("portfolio", PORTFOLIO_NAV),
   createSurfaceApp("tech-tools"),

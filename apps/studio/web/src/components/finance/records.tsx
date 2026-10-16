@@ -37,7 +37,7 @@ export function FinanceRecords({
   onDelete: (record: FinanceRecord) => void;
 }) {
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 rounded-[1.75rem] border border-border/80 bg-card p-5 sm:p-6">
       <div className="flex flex-wrap gap-3">
         <Input
           aria-label="Search record notes"
@@ -158,7 +158,7 @@ export function FinanceRecords({
           first record.
         </p>
       )}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button
           variant="outline"
           disabled={page === 1 || loading}

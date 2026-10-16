@@ -45,17 +45,19 @@ export async function readBoard(
     return {
       ...base,
       statuses: [],
-      groups: [],
+      tags: [],
+      cardTags: [],
       cards: [],
       links: [],
       attachments: [],
       files: [],
       total: 0,
     };
+  const settingsOnly = q.get("settings") === "1";
   let cards = db
     .from("scratchpad_entries")
     .select(
-      "id,board_id,status_id,group_id,title,content,entry_type,language,position,archived,created_at,updated_at",
+      "id,board_id,status_id,due_date,due_time,due_timezone,title,content,entry_type,language,position,archived,created_at,updated_at",
       { count: "exact" },
     )
     .eq("user_id", userId)
@@ -66,7 +68,7 @@ export async function readBoard(
     if (search.length > 120) throw new Error("Search is too long.");
     cards = cards.ilike("title", `%${search.replace(/[\\%_]/g, "\\$&")}%`);
   }
-  const [statuses, groups, list, files] = await Promise.all([
+  const [statuses, tags, list, files] = await Promise.all([
     db
       .from("scratchpad_statuses")
       .select("id,board_id,name,color,position")
@@ -75,35 +77,40 @@ export async function readBoard(
       .order("position")
       .order("id"),
     db
-      .from("scratchpad_groups")
+      .from("scratchpad_tags")
       .select("id,board_id,name,color,icon,position")
       .eq("user_id", userId)
       .eq("board_id", boardId)
       .order("position")
       .order("id"),
-    cards
-      .order("position")
-      .order("created_at", { ascending: false })
-      .order("id")
-      .range((page - 1) * 100, page * 100 - 1),
-    db
-      .from("file_entries")
-      .select(
-        "id,file_path,file_name,display_name,mime_type,size_bytes,file_type,is_directory,child_count,created_at,updated_at",
-      )
-      .eq("user_id", userId)
-      .eq("is_deleted", false)
-      .eq("is_directory", false)
-      .order("created_at", { ascending: false })
-      .limit(200),
+    settingsOnly
+      ? Promise.resolve({ data: [], count: 0, error: null })
+      : cards
+          .order("position")
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range((page - 1) * 100, page * 100 - 1),
+    settingsOnly
+      ? Promise.resolve({ data: [], error: null })
+      : db
+          .from("file_entries")
+          .select(
+            "id,file_path,file_name,display_name,mime_type,size_bytes,file_type,is_directory,child_count,created_at,updated_at",
+          )
+          .eq("user_id", userId)
+          .eq("is_deleted", false)
+          .eq("is_directory", false)
+          .order("created_at", { ascending: false })
+          .limit(200),
   ]);
-  for (const result of [statuses, groups, list, files])
+  for (const result of [statuses, tags, list, files])
     if (result.error) throw result.error;
   const ids = list.data!.map((c) => c.id);
   let links: unknown[] = [],
-    attachments: unknown[] = [];
+    attachments: unknown[] = [],
+    cardTags: unknown[] = [];
   if (ids.length) {
-    const [l, a] = await Promise.all([
+    const [l, a, t] = await Promise.all([
       db
         .from("scratchpad_links")
         .select("entry_id,url")
@@ -116,8 +123,14 @@ export async function readBoard(
         )
         .eq("user_id", userId)
         .in("entry_id", ids),
+      db
+        .from("scratchpad_card_tags")
+        .select("entry_id,tag_id")
+        .eq("user_id", userId)
+        .in("entry_id", ids),
     ]);
-    if (l.error || a.error) throw l.error ?? a.error;
+    if (l.error || a.error || t.error) throw l.error ?? a.error ?? t.error;
+    cardTags = t.data ?? [];
     links = l.data ?? [];
     attachments = (a.data ?? []).map((item) => ({
       ...item,
@@ -131,7 +144,8 @@ export async function readBoard(
   return {
     ...base,
     statuses: statuses.data,
-    groups: groups.data,
+    tags: tags.data,
+    cardTags,
     cards: list.data,
     links,
     attachments,

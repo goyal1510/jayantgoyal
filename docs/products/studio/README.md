@@ -75,8 +75,8 @@ RLS:
 - Expense Tracker: exact account balances, income/expenses/transfers, nested categories,
   monthly budgets, account preferences, and a full JSON backup;
 - File Manager: metadata/RPCs plus private Storage objects and signed uploads;
-- Sync Scratchpad: private Kanban boards, custom statuses/groups, note/code cards,
-  links, File Manager attachments, preferences, and Realtime updates;
+- Sync Scratchpad: private Kanban boards, custom status columns and multiple tags, note/code cards,
+  links, direct uploads shared with File Manager, drag-and-drop, preferences, and Realtime updates;
 - Game Hub: sessions, participants, ordered moves, results, and typing scores;
 - Tool usage: favorites and bounded recent history.
 
@@ -113,7 +113,7 @@ API authorization, data catalog, failure behavior, and operational signals.
 
 Expense Tracker owns accounts, transactions, categories, monthly budgets and
 settings in the `studio` schema. IAM grants the exact finance CRUD capabilities.
-Scratchpad owns boards, statuses, groups, cards, links and relationships to
+Scratchpad owns boards, statuses, tags, cards, links and relationships to
 owned File Manager documents. File trash/restore is atomic and directory rows
 use the `inode/directory` reference category.
 

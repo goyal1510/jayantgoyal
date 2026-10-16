@@ -12,6 +12,7 @@ const card = {
   position: 0,
   links: [],
   files: [],
+  tags: [],
 };
 function client() {
   const rpc = vi.fn().mockResolvedValue({ data: { id }, error: null });
@@ -22,6 +23,10 @@ it("atomically sends card and owned attachment identifiers to the invoker RPC", 
   await mutateBoard(db, "owner", {
     ...card,
     files: [id, id],
+    tags: [id, id],
+    due_date: "2026-10-20",
+    due_time: "09:30",
+    due_timezone: "Asia/Kolkata",
     links: ["https://example.com", "https://example.com/"],
   });
   expect(rpc).toHaveBeenCalledWith(
@@ -30,6 +35,10 @@ it("atomically sends card and owned attachment identifiers to the invoker RPC", 
       p_id: null,
       p_board_id: id,
       p_files: [id],
+      p_tags: [id],
+      p_due_date: "2026-10-20",
+      p_due_time: "09:30",
+      p_due_timezone: "Asia/Kolkata",
       p_links: ["https://example.com/"],
       p_content: "",
     }),
@@ -60,6 +69,8 @@ it("bounds card content and child collections", async () => {
     { content: "x".repeat(100001) },
     { links: Array(21).fill("https://example.com") },
     { files: Array(21).fill(id) },
+    { tags: Array(21).fill(id) },
+    { due_time: "12:00" },
   ]) {
     const { rpc, db } = client();
     await expect(

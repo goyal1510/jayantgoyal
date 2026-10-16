@@ -1,3 +1,4 @@
+import { dueFields } from "./due";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { choice, optionalUuid, text, uuid } from "@/lib/workspaces/validation";
 
@@ -31,14 +32,17 @@ export async function mutateBoard(
     return db.rpc("create_scratchpad_board", { p_name: text(body.name) });
   if (action === "card.save") {
     const links = body.links,
-      files = body.files;
+      files = body.files,
+      tags = body.tags;
     if (
       !Array.isArray(links) ||
       links.length > 20 ||
       !Array.isArray(files) ||
-      files.length > 20
+      files.length > 20 ||
+      !Array.isArray(tags) ||
+      tags.length > 20
     )
-      throw new Error("Use up to 20 links and attachments.");
+      throw new Error("Use up to 20 links, files and tags.");
     const urls = [
       ...new Set(
         links.map((value) => {
@@ -58,11 +62,15 @@ export async function mutateBoard(
     if (typeof body.content !== "string" || body.content.length > 100000)
       throw new Error("Content must fit within 100,000 characters.");
     const id = optionalUuid(body.id);
+    const due = dueFields(body);
     return db.rpc("save_scratchpad_card", {
       p_id: id ?? optionalUuid(body.client_id),
       p_board_id: uuid(body.board_id),
       p_status_id: uuid(body.status_id),
-      p_group_id: optionalUuid(body.group_id),
+      p_tags: [...new Set(tags.map(uuid))],
+      p_due_date: due.date,
+      p_due_time: due.time,
+      p_due_timezone: due.timeZone,
       p_title: text(body.title, 140),
       p_content: body.content,
       p_entry_type: choice(body.entry_type, ["text", "code"]),
@@ -78,7 +86,6 @@ export async function mutateBoard(
       action === "card.move"
         ? {
             status_id: uuid(body.status_id),
-            group_id: optionalUuid(body.group_id),
           }
         : { archived: body.archived === true };
     return db
@@ -102,7 +109,7 @@ export async function mutateBoard(
   const [entity, operation] =
     typeof action === "string" ? action.split(".") : [];
   if (
-    !["board", "status", "group"].includes(entity ?? "") ||
+    !["board", "status", "tag"].includes(entity ?? "") ||
     !["save", "delete"].includes(operation ?? "")
   )
     throw new Error("Unsupported board action.");
@@ -111,7 +118,7 @@ export async function mutateBoard(
       ? "scratchpad_boards"
       : entity === "status"
         ? "scratchpad_statuses"
-        : "scratchpad_groups";
+        : "scratchpad_tags";
   const id = optionalUuid(body.id);
   if (operation === "delete")
     return db
@@ -132,7 +139,7 @@ export async function mutateBoard(
       "amber",
     ]);
     values.position = position(body.position ?? 0);
-    if (entity === "group") values.icon = text(body.icon ?? "folder", 40);
+    if (entity === "tag") values.icon = text(body.icon ?? "folder", 40);
   }
   if (id)
     return db

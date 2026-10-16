@@ -17,7 +17,7 @@ The project contains five application schemas:
 | `foundation`    |      0 | Private reusable UUID, timestamp, and validation helpers            |
 | `iam`           |     13 | Profiles, access, workforce, roles, capabilities, policy, and audit |
 | `iam_private`   |      0 | Private authorization, provisioning, and RLS predicates             |
-| `studio`        |     21 | Studio workspaces, games, personalization, and file metadata        |
+| `studio`        |     22 | Studio workspaces, games, personalization, and file metadata        |
 | `portfolio`     |     14 | Portfolio, Writing, LinkedIn planning, and contact-abuse state      |
 
 The predecessor `jg_account` and `jg_app` schemas no longer exist.
@@ -214,8 +214,8 @@ The current buckets are `studio-files`, `portfolio-assets`, and
   product capability. A service-role upload has no automatic user owner and
   therefore needs explicit application ownership validation.
 
-`studio.scratchpad_entries`, `scratchpad_statuses`, `scratchpad_groups`,
-`scratchpad_links`, and `scratchpad_attachments` are explicitly included in
+`studio.scratchpad_entries`, `scratchpad_statuses`, `scratchpad_tags`,
+`scratchpad_card_tags`, `scratchpad_links`, and `scratchpad_attachments` are explicitly included in
 `supabase_realtime`.
 Historical Messenger tables remain removed. Retained client subscriptions use
 the `studio` schema name.
