@@ -1,6 +1,6 @@
-import { Input } from "@jayantgoyal/web-ui/input";
+import { SearchField } from "@/components/workspace/search-field";
 import Link from "next/link";
-import { ArrowRight, Compass, Search } from "lucide-react";
+import { ArrowRight, Compass } from "lucide-react";
 
 import { APP_BRANDS } from "@jayantgoyal/web-brand";
 import { Button } from "@jayantgoyal/web-ui/button";
@@ -131,16 +131,13 @@ export function StudioInventory() {
             <label htmlFor="studio-tool-search" className="sr-only">
               Search tools
             </label>
-            <div className="flex h-16 items-center gap-3 rounded-lg border border-[#211512]/10 bg-[#fffaf2] px-5 focus-within:ring-2 focus-within:ring-[#211512]/60 lg:h-14 2xl:h-16">
-              <Search className="size-5 shrink-0" aria-hidden="true" />
-              <Input
-                id="studio-tool-search"
-                name="q"
-                type="search"
-                placeholder="Search tools..."
-                className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#5d514c]"
-              />
-            </div>
+            <SearchField
+              id="studio-tool-search"
+              name="q"
+              placeholder="Search tools..."
+              className="h-16 gap-3 rounded-lg border-[#211512]/10 bg-[#fffaf2] px-5 text-[#211512] focus-within:ring-[#211512]/60 lg:h-14 2xl:h-16"
+              inputClassName="text-base placeholder:text-[#5d514c]"
+            />
           </form>
         </article>
       </section>

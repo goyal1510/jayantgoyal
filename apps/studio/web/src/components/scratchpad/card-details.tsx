@@ -3,6 +3,7 @@
 import { DateField } from "@jayantgoyal/web-ui/date-field";
 import { Checkbox } from "@jayantgoyal/web-ui/checkbox";
 import { useState } from "react";
+import { SearchField } from "@/components/workspace/search-field";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { ItemIcon } from "@/components/workspace/appearance-picker";
@@ -36,7 +37,7 @@ export function CardDetails({
         {data.tags.length > 0 && (
           <div className="space-y-2">
             <Label htmlFor="card-tag-search">Search tags</Label>
-            <Input
+            <SearchField
               id="card-tag-search"
               value={tagSearch}
               onChange={(event) => setTagSearch(event.target.value)}

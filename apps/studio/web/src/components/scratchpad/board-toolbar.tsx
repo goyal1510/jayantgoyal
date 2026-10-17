@@ -2,16 +2,9 @@
 
 import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import Link from "next/link";
-import {
-  Archive,
-  Columns3,
-  List,
-  RefreshCw,
-  Search,
-  Settings2,
-} from "lucide-react";
+import { Archive, Columns3, List, RefreshCw, Settings2 } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { Input } from "@jayantgoyal/web-ui/input";
+import { SearchField } from "@/components/workspace/search-field";
 import { Label } from "@jayantgoyal/web-ui/label";
 import type { BoardData, BoardPreferences } from "@/lib/scratchpad/types";
 export function BoardToolbar({
@@ -59,17 +52,13 @@ export function BoardToolbar({
           </SelectField>
         </div>
         <div className="relative min-w-0 flex-1 basis-64">
-          <Search
-            className="pointer-events-none absolute left-3 top-4 size-4 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
+          <SearchField
             aria-label="Search card titles"
             placeholder="Search card titles…"
             maxLength={120}
             value={query}
             onChange={(e) => onQuery(e.target.value)}
-            className="h-12 rounded-xl pl-10"
+            className="h-12"
           />
         </div>
         <Button asChild variant="outline" className="h-12 rounded-xl">

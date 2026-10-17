@@ -64,7 +64,15 @@
   --sidebar-ring: hsl(76 30% 70%);
 }
 
-.application-surface :where(button, a, input, textarea, select):focus-visible {
+/* Composite fields provide one focus indicator around their whole surface. */
+.application-surface
+  :where(
+    button,
+    a,
+    input:not([data-variant="embedded"]),
+    textarea,
+    select
+  ):focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }

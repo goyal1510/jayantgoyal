@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchField } from "@/components/workspace/search-field";
 import { Checkbox } from "@jayantgoyal/web-ui/checkbox";
 import { useState } from "react";
 import Link from "next/link";
@@ -147,7 +148,7 @@ export function CardAttachments({
       )}
       <div className="space-y-2">
         <Label htmlFor="card-file-search">Or select existing files</Label>
-        <Input
+        <SearchField
           id="card-file-search"
           value={search}
           disabled={disabled || uploading}
