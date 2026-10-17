@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@jayantgoyal/web-ui/card";
-import { Input } from "@jayantgoyal/web-ui/input";
+import { SearchField } from "@/components/workspace/search-field";
 
 const statusCodes = [
   { code: 200, name: "OK", category: "Success" },
@@ -47,7 +47,8 @@ export default function HTTPStatusCodesClient() {
           <CardDescription>Search HTTP status codes</CardDescription>
         </CardHeader>
         <CardContent>
-          <Input
+          <SearchField
+            aria-label="Search HTTP status codes"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by code, name, or category..."

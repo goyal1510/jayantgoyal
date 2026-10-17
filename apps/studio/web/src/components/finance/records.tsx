@@ -3,7 +3,7 @@
 import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { ArrowRightLeft, Download } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { Input } from "@jayantgoyal/web-ui/input";
+import { SearchField } from "@/components/workspace/search-field";
 import { ItemIcon } from "@/components/workspace/appearance-picker";
 import { categoryPath } from "@/lib/finance/categories";
 import type { FinanceData, FinanceRecord } from "@/lib/finance/types";
@@ -41,7 +41,7 @@ export function FinanceRecords({
   return (
     <section className="space-y-4 rounded-[1.75rem] border border-border/80 bg-card p-5 sm:p-6">
       <div className="flex flex-wrap gap-3">
-        <Input
+        <SearchField
           aria-label="Search record notes"
           placeholder="Search notes"
           value={query}

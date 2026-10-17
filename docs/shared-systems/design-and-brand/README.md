@@ -65,6 +65,12 @@ Combobox while retaining native form submission, required validation and empty
 values. Use searchable selection for long account/category lists and timezones.
 Hidden native fields are transport/validation controls, not a second visible UI.
 
+Studio’s local `SearchField` owns the search icon, background, border and focus ring as one
+surface. Its embedded Input has no separate border or background. Command
+palette and Combobox search rows follow the same focus ownership, with space
+reserved for the palette close button. The application-wide focus rule excludes
+these inner inputs; standalone inputs retain their own focus indicator.
+
 `DateField` combines an editable date or local-datetime input with a Calendar in
 a Popover. Date-only values remain `YYYY-MM-DD`; local datetimes retain the
 existing local time and the owning product performs timezone conversion.

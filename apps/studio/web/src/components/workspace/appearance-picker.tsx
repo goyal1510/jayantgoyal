@@ -27,7 +27,7 @@ import {
   Folder,
   type LucideIcon,
 } from "lucide-react";
-import { Input } from "@jayantgoyal/web-ui/input";
+import { SearchField } from "@/components/workspace/search-field";
 import { Label } from "@jayantgoyal/web-ui/label";
 
 const icons: Record<string, LucideIcon> = {
@@ -100,7 +100,7 @@ export function AppearancePicker({
           <Label htmlFor="icon-search" className="sr-only">
             Search icons
           </Label>
-          <Input
+          <SearchField
             id="icon-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

@@ -6,7 +6,7 @@ import { ArrowUpRight, Search, Star } from "lucide-react";
 
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Card } from "@jayantgoyal/web-ui/card";
-import { Input } from "@jayantgoyal/web-ui/input";
+import { SearchField } from "@/components/workspace/search-field";
 import { cn } from "@jayantgoyal/web-ui/lib/utils";
 
 import { ToolFavoriteButton } from "@/components/tools/tool-favorite-button";
@@ -138,7 +138,7 @@ export default function ToolsClient({
   const [selectedFilter, setSelectedFilter] = React.useState(initialCategory);
   const hasHydrated = useToolsUsageHydration();
   const favoriteToolIds = useToolsUsageStore((state) => state.favoriteToolIds);
-  const favoritesError = useToolsUsageStore(state => state.error);
+  const favoritesError = useToolsUsageStore((state) => state.error);
   const normalizedQuery = query.trim().toLowerCase();
 
   const filteredTools = React.useMemo(() => {
@@ -211,22 +211,27 @@ export default function ToolsClient({
           <label htmlFor="tool-catalog-search" className="sr-only">
             Search tools
           </label>
-          <Search
-            className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
+          <SearchField
             id="tool-catalog-search"
-            type="search"
             value={query}
             onChange={(event) => updateQuery(event.target.value)}
             placeholder="Search tools..."
-            className="h-11 rounded-full pl-11 pr-4 shadow-none"
+            className="rounded-full px-4"
           />
         </div>
       </header>
 
-      {favoritesError && <div role="status" className="flex flex-wrap items-center gap-3 text-sm"><p>{favoritesError}</p><Button variant="outline" onClick={() => void reloadToolFavorites()}>Retry favorites</Button></div>}
+      {favoritesError && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-3 text-sm"
+        >
+          <p>{favoritesError}</p>
+          <Button variant="outline" onClick={() => void reloadToolFavorites()}>
+            Retry favorites
+          </Button>
+        </div>
+      )}
       <section className="space-y-4" aria-labelledby="tool-results">
         <div className="flex flex-col gap-3 border-b border-border/80 pb-4 xl:flex-row xl:items-end xl:justify-between">
           <div
