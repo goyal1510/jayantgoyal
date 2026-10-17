@@ -143,6 +143,7 @@ export async function fetchGitHubContributionCalendar({
 }) {
   const response = await fetcher("https://api.github.com/graphql", {
     method: "POST",
+    signal: AbortSignal.timeout(8_000),
     headers: {
       Accept: "application/vnd.github+json",
       Authorization: `Bearer ${token}`,

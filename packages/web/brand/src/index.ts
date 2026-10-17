@@ -46,10 +46,10 @@ const SOCIAL_PREVIEW_VERSION = "20260816";
 
 export const APP_SOCIAL_PREVIEW_IMAGES = {
   portfolio: {
-    url: `${PRODUCT_IDENTITIES.portfolio.canonicalOrigin}/images/social/portfolio-preview.jpg?v=${SOCIAL_PREVIEW_VERSION}`,
+    url: `${PRODUCT_IDENTITIES.portfolio.canonicalOrigin}/opengraph-image?v=20261017`,
     width: 1200,
     height: 630,
-    type: "image/jpeg",
+    type: "image/png",
     alt: `${PERSON_IDENTITY.name}'s Software Engineer portfolio`,
   },
   studio: {

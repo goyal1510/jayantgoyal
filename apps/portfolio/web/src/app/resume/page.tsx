@@ -40,14 +40,14 @@ export default async function ResumePage() {
             <p>{content.description}</p>
             <div className="editorial-resume__actions">
               <a
-                href={resumeHref}
-                download="Jayant - Software Engineer.pdf"
+                href="/Jayant-Goyal-Software-Engineer.pdf"
+                download="Jayant-Goyal-Software-Engineer.pdf"
                 data-analytics-event="file_download"
                 data-analytics-source="resume_page"
                 data-analytics-content-type="resume_pdf"
                 data-analytics-item-name={`${PERSON_BRAND.name} resume`}
               >
-                Download PDF <ArrowDownToLine aria-hidden="true" />
+                Download résumé <ArrowDownToLine aria-hidden="true" />
               </a>
               <Link href="/about#experience">
                 View experience <ArrowUpRight aria-hidden="true" />

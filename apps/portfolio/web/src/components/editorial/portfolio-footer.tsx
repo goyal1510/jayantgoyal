@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { HydratedEmailLink } from "@/components/editorial/hydrated-email-link";
+import { EmailLink } from "@/components/editorial/email-link";
 import type { PortfolioSocialLink } from "@/lib/portfolio/editorial-data";
 import { getPortfolioShellData } from "@/lib/portfolio/editorial-server";
 
@@ -35,9 +35,6 @@ function SocialIcon({ social }: { social: PortfolioSocialLink }) {
 /** Loads the canonical CMS contact details for the footer shared by all pages. */
 export async function PortfolioFooter() {
   const { profile } = await getPortfolioShellData();
-  const emailCodePoints = Array.from(profile.email, (character) =>
-    character.codePointAt(0),
-  ).filter((codePoint): codePoint is number => codePoint !== undefined);
 
   return (
     <footer className="portfolio-footer" aria-label="Portfolio footer">
@@ -61,7 +58,7 @@ export async function PortfolioFooter() {
               <SocialIcon social={social} />
             </a>
           ))}
-          <HydratedEmailLink emailCodePoints={emailCodePoints} variant="icon" />
+          <EmailLink email={profile.email} variant="icon" />
         </nav>
       </div>
     </footer>

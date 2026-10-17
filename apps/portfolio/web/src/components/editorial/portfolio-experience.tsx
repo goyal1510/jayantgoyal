@@ -3,6 +3,8 @@ import { PERSON_BRAND } from "@jayantgoyal/web-brand";
 import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import Link from "next/link";
 
+import { ProfessionalWork } from "./professional-work";
+import { SkillsSection } from "./skills-section";
 import { CursorOrbit } from "@/components/editorial/cursor-orbit";
 import { EditorialCtaBand } from "@/components/editorial/editorial-cta-band";
 import { EditorialReveal } from "@/components/editorial/editorial-reveal";
@@ -18,26 +20,12 @@ import type {
 import { getProductProofPoints } from "@/lib/portfolio/product-proof";
 import { getCompactSectionHeading } from "@/lib/portfolio/section-heading";
 
-function HeroHeadline({ headline }: { headline: string }) {
-  const accentPhrase = "ambitious";
-  const accentStart = headline.toLowerCase().indexOf(accentPhrase);
-
-  if (accentStart === -1) return headline;
-
-  const accentEnd = accentStart + accentPhrase.length;
-
-  return (
-    <>
-      {headline.slice(0, accentStart)}
-      <em>{headline.slice(accentStart, accentEnd)}</em>
-      {headline.slice(accentEnd)}
-    </>
-  );
-}
-
 function ProductProofStrip({ content }: { content: PortfolioSectionContent }) {
   return (
-    <section className="product-proof" aria-label="Product engineering proof">
+    <section
+      className="product-proof"
+      aria-label="Selected professional results"
+    >
       <div className="shell">
         <dl className="product-proof__grid">
           {getProductProofPoints(content).map((point) => (
@@ -107,8 +95,7 @@ function WritingSection({
                 </div>
                 <p className="writing-entry__excerpt">{post.excerpt}</p>
                 <span className="writing-entry__action">
-                  {readArticleLabel}{" "}
-                  <ArrowUpRight aria-hidden="true" />
+                  {readArticleLabel} <ArrowUpRight aria-hidden="true" />
                 </span>
               </EditorialReveal>
             ))}
@@ -163,7 +150,13 @@ function AboutPreview({
   );
 }
 
-function ContactPrompt({ content }: { content: PortfolioSectionContent }) {
+function ContactPrompt({
+  content,
+  email,
+}: {
+  content: PortfolioSectionContent;
+  email: string;
+}) {
   const heading = getCompactSectionHeading(content.eyebrow, content.headline);
 
   return (
@@ -172,8 +165,8 @@ function ContactPrompt({ content }: { content: PortfolioSectionContent }) {
       eyebrow={heading.label}
       title={heading.title}
       description={content.description}
-      href="/contact"
-      actionLabel={content.supportingText}
+      href={`mailto:${email}`}
+      actionLabel="Email me"
     />
   );
 }
@@ -217,10 +210,9 @@ export function PortfolioExperience({
             contact={sectionContent.contact}
           />
           {sectionContent.contact.isVisible ? (
-            <Link className="header-contact" href="/contact">
-              Start a conversation{" "}
-              <ArrowDown aria-hidden="true" />
-            </Link>
+            <a className="header-contact" href={`mailto:${profile.email}`}>
+              Email me <ArrowDown aria-hidden="true" />
+            </a>
           ) : null}
         </div>
       </header>
@@ -232,28 +224,30 @@ export function PortfolioExperience({
               <span className="section-index">
                 {sectionContent.hero.eyebrow}
               </span>
-              <h1>
-                <HeroHeadline headline={profile.headline} />
-              </h1>
+              <h1>{profile.headline}</h1>
               <p>{profile.introduction}</p>
               <div className="hero-actions">
-                <Link href="/work" className="text-link" data-cursor="Explore">
-                  {sectionContent.home.accent || "Explore Work"}{" "}
-                  <ArrowDown aria-hidden="true" />
-                </Link>
-                <Link href="/resume" className="text-link">
-                  {sectionContent.hero.accent ||
-                    sectionContent.resume.eyebrow ||
-                    "Resume"}{" "}
-                  <FileText aria-hidden="true" />
-                </Link>
-                {sectionContent.contact.isVisible ? (
-                  <Link href="/contact" className="text-link">
-                    {sectionContent.contact.accent ||
-                      sectionContent.contact.supportingText}{" "}
-                    <Mail aria-hidden="true" />
-                  </Link>
-                ) : null}
+                <a
+                  href="/Jayant-Goyal-Software-Engineer.pdf"
+                  download
+                  className="text-link"
+                >
+                  Download résumé <FileText aria-hidden="true" />
+                </a>
+                <a href={`mailto:${profile.email}`} className="text-link">
+                  Email me <Mail aria-hidden="true" />
+                </a>
+                {profile.socials.map((social) => (
+                  <a
+                    key={social.href}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-link"
+                  >
+                    {social.label} <ArrowUpRight aria-hidden="true" />
+                  </a>
+                ))}
               </div>
             </div>
 
@@ -283,13 +277,17 @@ export function PortfolioExperience({
 
       <ProductProofStrip content={sectionContent.engineering} />
 
+      {sectionContent.experience.isVisible ? (
+        <ProfessionalWork data={data} />
+      ) : null}
+
       {sectionContent.work.isVisible ? (
         <FeaturedWork work={work} content={sectionContent.work} />
       ) : null}
-      {sectionContent.github_activity.isVisible ? (
-        <GithubActivity
-          profile={profile}
-          content={sectionContent.github_activity}
+      {sectionContent.skills.isVisible ? (
+        <SkillsSection
+          groups={data.skillGroups}
+          content={sectionContent.skills}
         />
       ) : null}
       {sectionContent.writing.isVisible ? (
@@ -306,8 +304,23 @@ export function PortfolioExperience({
           workCta={`About ${PERSON_BRAND.name}`}
         />
       ) : null}
+      {sectionContent.github_activity.isVisible ? (
+        <GithubActivity
+          profile={profile}
+          content={sectionContent.github_activity}
+        />
+      ) : null}
+      <section
+        className="shell profile-actions"
+        aria-label="Résumé and availability"
+      >
+        <a href="/Jayant-Goyal-Software-Engineer.pdf" download>
+          Download résumé <FileText aria-hidden="true" />
+        </a>
+        <span>{profile.availability}</span>
+      </section>
       {sectionContent.contact.isVisible ? (
-        <ContactPrompt content={sectionContent.contact} />
+        <ContactPrompt content={sectionContent.contact} email={profile.email} />
       ) : null}
     </main>
   );

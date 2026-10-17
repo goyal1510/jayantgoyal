@@ -28,21 +28,25 @@ describe("web branding", () => {
     expect(formatAppPageTitle("studio", "UUID Generator")).toBe(
       "UUID Generator | Jayant Goyal",
     );
-    expect(formatAppPageTitle("admin", "Users")).toBe(
-      "Users | Jayant Goyal",
-    );
+    expect(formatAppPageTitle("admin", "Users")).toBe("Users | Jayant Goyal");
     expect(formatAppPageTitle("auth", "Sign in")).toBe(
       "Sign in | Jayant Goyal",
     );
   });
 
-  it("uses canonical screenshot crops for web link previews", () => {
+  it("uses canonical image routes or screenshots for web link previews", () => {
     for (const [appId, preview] of Object.entries(APP_SOCIAL_PREVIEW_IMAGES)) {
-      expect(preview.url).toContain(`${appId}-preview.jpg?v=`);
+      expect(preview.url).toContain(
+        appId === "portfolio"
+          ? "/opengraph-image?v="
+          : `${appId}-preview.jpg?v=`,
+      );
       expect(preview.url).toMatch(/^https:\/\/(?:[a-z]+\.)?jayantgoyal\.com\//);
       expect(preview.width).toBe(1200);
       expect(preview.height).toBe(630);
-      expect(preview.type).toBe("image/jpeg");
+      expect(preview.type).toBe(
+        appId === "portfolio" ? "image/png" : "image/jpeg",
+      );
     }
   });
 });

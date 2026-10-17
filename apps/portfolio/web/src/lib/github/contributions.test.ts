@@ -109,4 +109,32 @@ describe("Portfolio GitHub contributions", () => {
       level: 2,
     });
   });
+  it("bounds a stalled provider request", async () => {
+    // A short injected native timeout exercises rejection without an 8-second test.
+    const timeout = vi
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValue(
+        AbortSignal.abort(new DOMException("Timed out", "TimeoutError")),
+      );
+    const fetcher = vi.fn<typeof fetch>(async (_url, init) => {
+      init?.signal?.throwIfAborted();
+      throw new Error("Expected an aborted request");
+    });
+    try {
+      await expect(
+        fetchGitHubContributionCalendar({
+          fetcher,
+          from: now,
+          to: now,
+          period: "last",
+          periodLabel: "in the last year",
+          token: "test-token",
+          username: "goyal1510",
+        }),
+      ).rejects.toMatchObject({ name: "TimeoutError" });
+      expect(timeout).toHaveBeenCalledWith(8_000);
+    } finally {
+      timeout.mockRestore();
+    }
+  });
 });

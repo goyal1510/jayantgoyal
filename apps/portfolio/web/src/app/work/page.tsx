@@ -12,11 +12,10 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { sectionContent } = await getEditorialPortfolioData();
-  const content = sectionContent.work;
 
   return buildPublicPageMetadata({
     title: "Work",
-    description: content.description,
+    description: sectionContent["case-studies"].description,
     pathname: "/work",
   });
 }
@@ -25,7 +24,11 @@ export default async function WorkPage() {
   const portfolio = await getEditorialPortfolioData();
   const content = portfolio.sectionContent.work;
   if (!content.isVisible) notFound();
-  const countNoun = getSectionLabel(content.labels, "countNoun", "public systems");
+  const countNoun = getSectionLabel(
+    content.labels,
+    "countNoun",
+    "case studies",
+  );
 
   return (
     <main className="editorial-page editorial-work-page">
@@ -36,13 +39,15 @@ export default async function WorkPage() {
       />
       <section className="shell editorial-page-hero editorial-work-hero">
         <div>
-          <h1>{content.headline}</h1>
-          <p>{content.description}</p>
+          <h1>Professional work and personal projects</h1>
+          <p>{portfolio.sectionContent["case-studies"].description}</p>
           <div className="editorial-work-hero__meta">
             <span>
               {String(portfolio.work.length).padStart(2, "0")} {countNoun}
             </span>
-            <Link href="#work-archive">{content.accent || "Browse the archive"}</Link>
+            <Link href="#work-archive">
+              {content.accent || "Browse the archive"}
+            </Link>
           </div>
         </div>
       </section>

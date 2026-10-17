@@ -14,7 +14,9 @@ See the [naming contract](naming-contract.md) for the complete rules.
 - `@jayantgoyal/web-seo` owns complete root/page/article metadata and manifest
   builders.
 - `assets/brand/web` is the canonical web favicon source.
-- `assets/brand/social` is the canonical product social-preview source.
+- `assets/brand/social` is the canonical Studio/Admin/Auth social-preview source.
+  Portfolio generates its preview in `src/app/opengraph-image.tsx` using shared
+  identity and CMS role/availability.
 - `@jayantgoyal/web-ui` owns reusable application-surface components used by Studio,
   Admin, and Auth.
 - Portfolio owns its public editorial component and stylesheet system.

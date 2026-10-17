@@ -102,7 +102,11 @@ export function FeaturedWork({
   const heading = getCompactSectionHeading(content.eyebrow, content.headline);
 
   return (
-    <section id="work" className="project-desk project-desk--featured">
+    <section
+      id="work"
+      className="project-desk project-desk--featured"
+      aria-label="Personal projects"
+    >
       <div className="shell">
         <div className="section-heading section-heading--light">
           <span className="section-index">{heading.label}</span>
@@ -113,23 +117,24 @@ export function FeaturedWork({
         </div>
 
         <div className="featured-project-grid">
-          {featuredWork.map((project, index) => (
+          {featuredWork.map((project) => (
             <article
               key={project.id}
               className={`featured-project project-story--${project.tone}`}
             >
               <WorkArtwork
                 project={project}
-                eager={index < 2}
+                eager={false}
                 className="featured-project__artwork"
               />
               <div className="featured-project__copy">
                 <div className="featured-project__meta">
-                  <span>{project.eyebrow}</span>
+                  <span>Personal project</span>
                   <span>{project.year}</span>
                 </div>
                 <h3>{project.title}</h3>
                 <p>{project.summary}</p>
+                <p>{project.role}</p>
                 <div className="featured-project__footer">
                   <ul aria-label="Technologies">
                     {project.tags.slice(0, 3).map((tag) => (

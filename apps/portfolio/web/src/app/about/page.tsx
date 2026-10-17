@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, FileText, Mail } from "lucide-react";
 
+import { SkillsSection } from "@/components/editorial/skills-section";
 import { CertificateDeck } from "@/components/editorial/certificate-deck";
 import { EditorialCtaBand } from "@/components/editorial/editorial-cta-band";
 import { EditorialSubpageHeader } from "@/components/editorial/subpage-header";
@@ -90,7 +91,10 @@ export default async function AboutPage() {
           </div>
           <div className="technology-stack__groups">
             {portfolio.principles.map((principle, index) => (
-              <article className="technology-stack__group" key={principle.title}>
+              <article
+                className="technology-stack__group"
+                key={principle.title}
+              >
                 <span className="technology-stack__index" aria-hidden="true">
                   {String(index + 1).padStart(2, "0")}
                 </span>
@@ -104,43 +108,11 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      {sectionContent.skills.isVisible && technologyGroups.length > 0 ? (
-        <section
-          className="shell technology-stack"
-          id="technology-stack"
-          aria-labelledby="technology-stack-title"
-        >
-          <div className="section-heading">
-            <span className="section-index">
-              {sectionContent.skills.eyebrow}
-            </span>
-            <div>
-              <h2 id="technology-stack-title">
-                {sectionContent.skills.headline}
-              </h2>
-              <p>{sectionContent.skills.description}</p>
-            </div>
-          </div>
-
-          <div className="technology-stack__groups">
-            {technologyGroups.map((group, index) => (
-              <article className="technology-stack__group" key={group.title}>
-                <span className="technology-stack__index" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div className="technology-stack__copy">
-                  <h3>{group.title}</h3>
-                  <p>{group.description}</p>
-                </div>
-                <ul aria-label={`${group.title} technologies`}>
-                  {group.items.map((technology) => (
-                    <li key={technology.name}>{technology.name}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </section>
+      {sectionContent.skills.isVisible ? (
+        <SkillsSection
+          groups={technologyGroups}
+          content={sectionContent.skills}
+        />
       ) : null}
 
       <section className="experience-desk" id="experience">

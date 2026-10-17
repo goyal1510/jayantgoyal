@@ -103,6 +103,14 @@ const nextConfig: NextConfig = {
     ],
   },
   poweredByHeader: false,
+  async rewrites() {
+    return [
+      {
+        source: "/Jayant-Goyal-Software-Engineer.pdf",
+        destination: "/api/resume?download=1",
+      },
+    ];
+  },
   async redirects() {
     return [
       ...portfolioSectionRedirects.map(([source, destination]) => ({

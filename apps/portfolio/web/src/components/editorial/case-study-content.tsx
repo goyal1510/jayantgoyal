@@ -28,31 +28,31 @@ type CaseStudySection = {
 function buildSections(caseStudy: CaseStudyContent): CaseStudySection[] {
   return [
     {
-      id: "problem",
-      label: "Product tension",
-      eyebrow: "Problem",
-      title: "The product tension",
-      content: caseStudy.problem,
-    },
-    {
       id: "solution",
-      label: "What I built",
-      eyebrow: "Solution",
-      title: "What I built",
+      label: "My contribution",
+      eyebrow: "Contribution",
+      title: "My contribution",
       content: caseStudy.solution,
     },
     {
+      id: "problem",
+      label: "Problem",
+      eyebrow: "Problem",
+      title: "Problem",
+      content: caseStudy.problem,
+    },
+    {
       id: "architecture",
-      label: "System shape",
-      eyebrow: "Architecture",
-      title: "How the system fits together",
+      label: "Approach",
+      eyebrow: "Approach",
+      title: "Technical approach",
       content: caseStudy.architecture,
     },
     {
       id: "decisions",
-      label: "Engineering decisions",
-      eyebrow: "Decisions",
-      title: "The calls that shaped the build",
+      label: "Implementation examples",
+      eyebrow: "Examples",
+      title: "Implementation examples",
       content: "",
     },
     {
@@ -63,27 +63,31 @@ function buildSections(caseStudy: CaseStudyContent): CaseStudySection[] {
       content: caseStudy.security,
     },
     {
-      id: "tradeoffs",
-      label: "Tradeoffs",
-      eyebrow: "Tradeoffs",
-      title: "What I chose—and accepted",
-      content: caseStudy.tradeoffs,
-    },
-    {
       id: "outcome",
       label: "Outcome",
       eyebrow: "Outcome",
-      title: "Why the work matters",
+      title: "Observed results",
       content: caseStudy.outcome,
     },
     {
+      id: "tradeoffs",
+      label: "Tradeoffs",
+      eyebrow: "Tradeoffs",
+      title: "Limits and tradeoffs",
+      content: caseStudy.tradeoffs,
+    },
+    {
       id: "next",
-      label: "Next iteration",
+      label: "What I would improve",
       eyebrow: "Next",
       title: "What I would improve next",
       content: caseStudy.nextImprovement,
     },
-  ];
+  ].filter((section) =>
+    section.id === "decisions"
+      ? caseStudy.decisions.length > 0
+      : section.content.trim().length > 0,
+  );
 }
 
 export function CaseStudyContent({
@@ -162,10 +166,11 @@ export function CaseStudyContent({
           <div className="editorial-article__headline">
             <h1>{project.title}</h1>
             <div className="editorial-article__summary">
+              <span className="section-index">Context</span>
               <p>{project.summary}</p>
               <div className="editorial-article__reading-meta">
                 <span>{project.role}</span>
-                <span>End-to-end case study</span>
+                <span>Contribution and results</span>
               </div>
               <ul aria-label="Technologies">
                 {project.tags.map((tag) => (
@@ -273,7 +278,7 @@ export function CaseStudyContent({
                     data-analytics-item-id={project.id}
                     data-analytics-item-name={project.title}
                   >
-                    {project.id === "admin" ? "Private app" : "Open product"}{" "}
+                    {project.id === "admin" ? "Private app" : "Public website"}{" "}
                     <ArrowUpRight aria-hidden="true" />
                   </a>
                 ) : null}

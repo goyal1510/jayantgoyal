@@ -15,7 +15,9 @@ const files = [
 ];
 
 async function digest(path) {
-  return createHash("sha256").update(await readFile(path)).digest("hex");
+  return createHash("sha256")
+    .update(await readFile(path))
+    .digest("hex");
 }
 
 const canonicalDirectory = resolve(root, "assets", "brand", "web");
@@ -61,8 +63,22 @@ for (const app of apps) {
     );
   }
 
+  if (app === "portfolio") {
+    // Portfolio renders current identity and CMS copy instead of a screenshot.
+    await readFile(
+      resolve(root, "apps/portfolio/web/src/app/opengraph-image.tsx"),
+    );
+    continue;
+  }
+
   const socialFile = `${app}-preview.jpg`;
-  const canonicalSocial = resolve(root, "assets", "brand", "social", socialFile);
+  const canonicalSocial = resolve(
+    root,
+    "assets",
+    "brand",
+    "social",
+    socialFile,
+  );
   const appSocial = resolve(
     root,
     "apps",
@@ -81,5 +97,5 @@ for (const app of apps) {
 }
 
 console.log(
-  `Brand icons and social previews match their canonical sources across ${apps.length} web clients.`,
+  `Brand icons, generated preview routes, and social screenshots match their canonical sources across ${apps.length} web clients.`,
 );

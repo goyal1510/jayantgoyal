@@ -35,6 +35,7 @@ export function ContactForm({
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
+        signal: AbortSignal.timeout(12_000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -62,9 +63,11 @@ export function ContactForm({
       setStatus({
         type: "error",
         message:
-          error instanceof Error
-            ? error.message
-            : "Unable to send your message.",
+          error instanceof DOMException && error.name === "TimeoutError"
+            ? "Sending took too long. Please email me directly or try again."
+            : error instanceof Error
+              ? error.message
+              : "Unable to send your message.",
       });
     } finally {
       setPending(false);

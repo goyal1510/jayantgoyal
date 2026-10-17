@@ -2,7 +2,7 @@ import { MapPin, Phone } from "lucide-react";
 
 import { ContactForm } from "@/components/editorial/contact-form";
 import { EditorialReveal } from "@/components/editorial/editorial-reveal";
-import { HydratedEmailLink } from "@/components/editorial/hydrated-email-link";
+import { EmailLink } from "@/components/editorial/email-link";
 import type { ContactContext } from "@/lib/contact/context";
 import type {
   PortfolioProfile,
@@ -31,9 +31,6 @@ export function ContactSection({
       </div>
     </>
   );
-  const emailCodePoints = Array.from(profile.email, (character) =>
-    character.codePointAt(0),
-  ).filter((codePoint): codePoint is number => codePoint !== undefined);
 
   return (
     <section id="contact" className="contact-section">
@@ -57,10 +54,7 @@ export function ContactSection({
           </EditorialReveal>
           <EditorialReveal className="contact-section__links">
             <div className="contact-details">
-              <HydratedEmailLink
-                emailCodePoints={emailCodePoints}
-                variant="detail"
-              />
+              <EmailLink email={profile.email} variant="detail" />
               <a
                 href={`tel:${profile.phone.replaceAll(" ", "")}`}
                 data-analytics-event="contact_intent"

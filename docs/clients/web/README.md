@@ -80,6 +80,7 @@ packages into a lowest-common-denominator abstraction.
 
 `assets/brand/web` is the canonical icon source and `assets/brand/social` owns
 social previews. Each client serves synchronized assets below
-`public/assets/brand` and `public/images/social`; its special
+`public/assets/brand` and, for screenshot previews, `public/images/social`;
+Portfolio uses a generated Open Graph image instead. Each client’s special
 `src/app/favicon.ico` also matches the canonical icon. Run
 `pnpm check:brand-assets` after changing a source or copy.

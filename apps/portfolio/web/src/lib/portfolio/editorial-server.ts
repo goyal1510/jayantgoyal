@@ -26,7 +26,6 @@ import {
 import { PERSON_BRAND } from "@jayantgoyal/web-brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-import { echoHeadlineInBody } from "./headline-language";
 import {
   type PortfolioAbout,
   type PortfolioCredential,
@@ -150,7 +149,7 @@ function mapProfile(hero: HeroRow, contact: ContactRow): PortfolioProfile {
     name: PERSON_BRAND.name,
     role: hero.role,
     headline: hero.headline,
-    introduction: echoHeadlineInBody(hero.headline, hero.blurb),
+    introduction: hero.blurb,
     focus: hero.tagline,
     currentRole: hero.current_title,
     availability: hero.availability,

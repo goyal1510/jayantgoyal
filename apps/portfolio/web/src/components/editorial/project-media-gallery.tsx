@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export function ProjectMediaGallery({
   images,
@@ -16,16 +16,6 @@ export function ProjectMediaGallery({
   const sources =
     images.length > 0 ? images : ["/images/portfolio-light-desktop.png"];
   const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    if (sources.length < 2) return;
-
-    const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % sources.length);
-    }, 5200);
-
-    return () => window.clearInterval(timer);
-  }, [sources.length]);
 
   return (
     <div className="project-media-gallery" aria-label={`${alt} screenshots`}>
@@ -42,7 +32,8 @@ export function ProjectMediaGallery({
               : alt
           }
           aria-hidden={index === activeIndex ? undefined : true}
-          loading={eager || index === 0 ? "eager" : "lazy"}
+          loading={eager && index === 0 ? "eager" : "lazy"}
+          decoding="async"
         />
       ))}
 

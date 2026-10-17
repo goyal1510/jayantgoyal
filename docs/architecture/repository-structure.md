@@ -76,7 +76,8 @@ workspace exception.
 
 `assets/brand/web` is the canonical favicon source and `assets/brand/social`
 owns product social previews. Each web client serves synchronized copies from
-stable `/assets/brand` and `/images/social` paths. `pnpm check:brand-assets`
+stable `/assets/brand` and `/images/social` paths. Portfolio instead generates
+its social preview from current identity and CMS copy at `/opengraph-image`. `pnpm check:brand-assets`
 prevents divergence, including special `src/app/favicon.ico` files.
 
 `docs/` is the only maintained detailed documentation tree. Product information

@@ -12,7 +12,7 @@ the Portfolio sitemap/robots rules.
 | `/about`          | Detailed profile, experience, skill, and credential narrative    | Editorial data                           |
 | `/contact`        | Public enquiry interface                                         | Shell/contact CMS data                   |
 | `/resume`         | Resume presentation and PDF entry                                | Shell data and `/api/resume`             |
-| `/analytics`      | Aggregate traffic, geography, caching, and real-user performance | CMS `analytics` section plus Cloudflare |
+| `/analytics`      | Aggregate traffic, geography, caching, and real-user performance | CMS `analytics` section plus Cloudflare  |
 | `/work`           | Visible work catalog                                             | Editorial work records                   |
 | `/work/[slug]`    | Published case study                                             | Work slug and publication guard          |
 | `/writing`        | Published Writing index                                          | `portfolio.writing_posts`                |
@@ -43,26 +43,26 @@ footer on other pages.
 
 ## Route handlers
 
-| Method and route                | Input and authorization                  | Operation                                                                               | Failure/degradation                       |
-| ------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `POST /api/contact`             | Public JSON; hashed client IP rate limit | Validate enquiry, load CMS recipient, send with Resend                                  | `400`, `429`, `500`, or fail-closed `503` |
-| `GET /api/github-contributions` | Valid GitHub username and period         | Fetch contribution calendar with server token and bounded cache                         | Non-sensitive unavailable payload         |
-| `GET /api/github-loc`           | Valid GitHub username                    | Fetch language/code statistics through `@jayantgoyal/github`                            | `404` or `503`, no provider details       |
-| `GET /api/resume`               | Public request                           | Export Google document as PDF                                                           | Checked-in PDF, CMS URL, then safe error  |
-| `GET /llms.txt`                 | Public request; `Accept: text/markdown` uses markdown type | Generate current Portfolio discovery text from shared identity and URL contracts | Markdown or plain-text response           |
-| `GET /auth.md`                  | Public request                           | Explain that this origin is public and Auth owns human sign-in                  | Markdown response                         |
-| `GET /.well-known/api-catalog`  | Public request                           | RFC 9727 linkset of public Portfolio handlers                                   | `application/linkset+json`                |
-| `GET /.well-known/ai-catalog.json` | Public request                         | ARD capability catalog for llms.txt, API catalog, and auth.md                   | JSON with CORS `*`                        |
-| `GET /.well-known/oauth-protected-resource` | Public request              | RFC 9728 metadata; `authorization_servers` is this origin                             | JSON with CORS `*`                        |
-| `GET /.well-known/oauth-authorization-server` | Public request            | RFC 8414 metadata plus Auth.md `agent_auth` for anonymous public access               | JSON with CORS `*`                        |
-| `GET /.well-known/openid-configuration` | Public request                  | OIDC discovery fields for the same issuer                                             | JSON with CORS `*`                        |
-| `GET /.well-known/mcp/server-card.json` | Public request                   | MCP Server Card pointing at public `llms.txt` resources                               | JSON with CORS `*`                        |
-| `GET /.well-known/agent-card.json` | Public request                      | A2A Agent Card for public Portfolio discovery skills                                  | JSON with CORS `*`                        |
-| `GET /.well-known/agent-skills/index.json` | Public request                | Agent Skills discovery index                                                          | JSON with CORS `*`                        |
-| `GET /.well-known/agent-skills/portfolio-discovery/SKILL.md` | Public request | Portfolio discovery skill                                                             | Markdown response                         |
-| `GET/POST /agent/identity`      | Public JSON                          | Anonymous registration reply: no credential is issued                                 | `public_resource` JSON                    |
-| `GET/POST /agent/identity/claim` | Public JSON                         | Claim ceremony is not enabled on this public origin                                   | `404 claim_not_enabled`                   |
-| `GET /robots.txt`               | Public request                           | Indexing rules, Content Signals, and Agentmap                                   | Plain-text response                       |
+| Method and route                                             | Input and authorization                                    | Operation                                                                        | Failure/degradation                       |
+| ------------------------------------------------------------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------- |
+| `POST /api/contact`                                          | Public JSON; hashed client IP rate limit                   | Validate enquiry, load CMS recipient, send with Resend                           | `400`, `429`, `500`, or fail-closed `503` |
+| `GET /api/github-contributions`                              | Valid GitHub username and period                           | Fetch contribution calendar with server token and bounded cache                  | Non-sensitive unavailable payload         |
+| `GET /api/github-loc`                                        | Valid GitHub username                                      | Fetch language/code statistics through `@jayantgoyal/github`                     | `404` or `503`, no provider details       |
+| `GET /api/resume`                                            | Public request                                             | Export Google document as PDF                                                    | Checked-in PDF, CMS URL, then safe error  |
+| `GET /llms.txt`                                              | Public request; `Accept: text/markdown` uses markdown type | Generate current Portfolio discovery text from shared identity and URL contracts | Markdown or plain-text response           |
+| `GET /auth.md`                                               | Public request                                             | Explain that this origin is public and Auth owns human sign-in                   | Markdown response                         |
+| `GET /.well-known/api-catalog`                               | Public request                                             | RFC 9727 linkset of public Portfolio handlers                                    | `application/linkset+json`                |
+| `GET /.well-known/ai-catalog.json`                           | Public request                                             | ARD capability catalog for llms.txt, API catalog, and auth.md                    | JSON with CORS `*`                        |
+| `GET /.well-known/oauth-protected-resource`                  | Public request                                             | RFC 9728 metadata; `authorization_servers` is this origin                        | JSON with CORS `*`                        |
+| `GET /.well-known/oauth-authorization-server`                | Public request                                             | RFC 8414 metadata plus Auth.md `agent_auth` for anonymous public access          | JSON with CORS `*`                        |
+| `GET /.well-known/openid-configuration`                      | Public request                                             | OIDC discovery fields for the same issuer                                        | JSON with CORS `*`                        |
+| `GET /.well-known/mcp/server-card.json`                      | Public request                                             | MCP Server Card pointing at public `llms.txt` resources                          | JSON with CORS `*`                        |
+| `GET /.well-known/agent-card.json`                           | Public request                                             | A2A Agent Card for public Portfolio discovery skills                             | JSON with CORS `*`                        |
+| `GET /.well-known/agent-skills/index.json`                   | Public request                                             | Agent Skills discovery index                                                     | JSON with CORS `*`                        |
+| `GET /.well-known/agent-skills/portfolio-discovery/SKILL.md` | Public request                                             | Portfolio discovery skill                                                        | Markdown response                         |
+| `GET/POST /agent/identity`                                   | Public JSON                                                | Anonymous registration reply: no credential is issued                            | `public_resource` JSON                    |
+| `GET/POST /agent/identity/claim`                             | Public JSON                                                | Claim ceremony is not enabled on this public origin                              | `404 claim_not_enabled`                   |
+| `GET /robots.txt`                                            | Public request                                             | Indexing rules, Content Signals, and Agentmap                                    | Plain-text response                       |
 
 ## Editorial read flow
 
@@ -116,10 +116,12 @@ must not include secrets or unnecessary enquiry contents.
 When all Google service-account variables exist, the Node.js route creates a
 short-lived signed OAuth assertion, obtains a Drive read-only token, and
 exports the configured document as PDF. The response is cached at the edge for
-five minutes with stale revalidation.
+five minutes with stale revalidation. Each Google request has a ten-second
+deadline. `/Jayant-Goyal-Software-Engineer.pdf` rewrites to the same handler
+with attachment disposition; `/api/resume` remains the inline preview.
 
 If provider configuration or export fails, the route serves
-`public/documents/Jayant - Software Engineer.pdf`. If that file is unavailable,
+`public/documents/Jayant-Goyal-Software-Engineer.pdf`. If that file is unavailable,
 it follows a different CMS-configured resume location. It returns a safe
 unavailable error instead of redirecting back to itself.
 
@@ -127,7 +129,10 @@ unavailable error instead of redirecting back to itself.
 
 Both GitHub handlers validate the public username before provider access. The
 in-process response cache has a one-hour TTL and a 25-entry bound; public edge
-cache headers allow stale revalidation. `GITHUB_TOKEN` stays server-only.
+cache headers allow stale revalidation. `GITHUB_TOKEN` stays server-only. Contribution provider requests time out after
+eight seconds; the browser request has a ten-second deadline. Unavailable or
+malformed contribution data shows a retry action and retains the public
+GitHub profile link. Changing the period cancels the previous request.
 
 ## Cloudflare analytics flow
 

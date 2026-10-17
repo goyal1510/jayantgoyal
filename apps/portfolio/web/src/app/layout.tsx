@@ -94,11 +94,20 @@ export default function RootLayout({
       <body
         className={`portfolio-site ${sans.variable} ${serif.variable} ${wordmark.variable}`}
       >
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
         <PortfolioAnalytics />
         <PortfolioWebMcp />
         <PageScrollProgress />
         <ScrollToTop />
-        <div className="portfolio-site__content">{children}</div>
+        <div
+          id="main-content"
+          tabIndex={-1}
+          className="portfolio-site__content"
+        >
+          {children}
+        </div>
         <Suspense fallback={null}>
           <PortfolioFooter />
         </Suspense>

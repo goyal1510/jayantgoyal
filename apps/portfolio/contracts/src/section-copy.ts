@@ -107,34 +107,34 @@ const COPY_HINT_OVERRIDES: Partial<
   },
   contact: {
     accent: {
-      label: "Discuss action",
-      help: "Mail and discuss-a-product label.",
+      label: "Contact action",
+      help: "Contact action label used across public pages.",
     },
     supporting_text: {
       label: "Get in touch",
-      help: "Home contact-band action. The header uses a separate conversation label.",
+      help: "Home contact-band action. The homepage also provides direct email and résumé links.",
     },
   },
   engineering: {
     eyebrow: {
-      label: "Ownership label",
+      label: "First result label",
       help: "First proof-strip heading.",
     },
     headline: {
-      label: "Ownership value",
+      label: "First result value",
       help: "First proof-strip value.",
     },
     accent: {
-      label: "Depth label",
-      help: "Third proof-strip heading.",
+      label: "Second result label",
+      help: "Second proof-strip heading.",
     },
     description: {
-      label: "Depth value",
-      help: "Third proof-strip value.",
+      label: "Second result value",
+      help: "Second proof-strip value.",
     },
     supporting_text: {
       label: "Unused supporting text",
-      help: "Leave empty. Delivery proof uses the named labels below.",
+      help: "Leave empty. The third result uses the named labels below.",
     },
   },
 };
@@ -176,13 +176,13 @@ export const PORTFOLIO_SECTION_LABEL_FIELDS: Partial<
   engineering: [
     {
       key: "deliveryLabel",
-      label: "Delivery label",
-      help: "Fourth proof-strip heading.",
+      label: "Third result label",
+      help: "Third proof-strip heading.",
     },
     {
       key: "deliveryValue",
-      label: "Delivery value",
-      help: "Fourth proof-strip value.",
+      label: "Third result value",
+      help: "Third proof-strip value.",
     },
   ],
 };

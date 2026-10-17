@@ -1,5 +1,9 @@
-const FEATURED_WORK_LIMIT = 4;
+const PERSONAL_PROJECT_IDS = ["studio", "admin", "auth"] as const;
 
-export function getFeaturedWork<T>(work: T[]): T[] {
-  return work.slice(0, FEATURED_WORK_LIMIT);
+/** Keep the three personal projects visible independently of CMS ordering. */
+export function getFeaturedWork<T extends { id: string }>(work: T[]): T[] {
+  return PERSONAL_PROJECT_IDS.flatMap((id) => {
+    const project = work.find((item) => item.id === id);
+    return project ? [project] : [];
+  });
 }

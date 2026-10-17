@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
-
 import { getFeaturedWork } from "../../lib/portfolio/featured-work";
 
-describe("featured work selection", () => {
-  it("keeps the homepage focused on four canonical systems", () => {
-    expect(getFeaturedWork(["one", "two", "three", "four"])).toEqual([
-      "one",
-      "two",
-      "three",
-      "four",
+describe("featured personal projects", () => {
+  it("keeps Studio, Admin and Auth visible when employment and the portfolio come first", () => {
+    const projects = ["codesync", "portfolio", "studio", "admin", "auth"].map(
+      (id) => ({ id }),
+    );
+    expect(getFeaturedWork(projects).map((project) => project.id)).toEqual([
+      "studio",
+      "admin",
+      "auth",
+    ]);
+  });
+  it("does not substitute another project for an unpublished personal project", () => {
+    expect(getFeaturedWork([{ id: "portfolio" }, { id: "studio" }])).toEqual([
+      { id: "studio" },
     ]);
   });
 });

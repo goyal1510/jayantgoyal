@@ -41,6 +41,18 @@ function isContributionResponse(value: unknown): value is ContributionResponse {
   return (
     candidate.available === true &&
     Array.isArray(candidate.activities) &&
+    candidate.activities.length > 0 &&
+    candidate.activities.every(
+      (day) =>
+        day &&
+        typeof day.date === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(day.date) &&
+        Number.isInteger(day.count) &&
+        day.count >= 0 &&
+        Number.isInteger(day.level) &&
+        day.level >= 0 &&
+        day.level <= 4,
+    ) &&
     typeof candidate.totalContributions === "number" &&
     typeof candidate.periodLabel === "string"
   );
@@ -63,6 +75,7 @@ export function GithubContributions({
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable">(
     "loading",
   );
+  const [attempt, setAttempt] = useState(0);
   const [colorScheme, setColorScheme] = useState<CalendarColorScheme>("light");
   const years = useMemo<ContributionPeriod[]>(
     () => [
@@ -86,6 +99,8 @@ export function GithubContributions({
 
   useEffect(() => {
     const controller = new AbortController();
+    const timeout = AbortSignal.timeout(10_000);
+    const signal = AbortSignal.any([controller.signal, timeout]);
 
     async function load() {
       setStatus("loading");
@@ -93,9 +108,10 @@ export function GithubContributions({
       try {
         const response = await fetch(
           `/api/github-contributions?username=${encodeURIComponent(username)}&period=${selectedYear}`,
-          { signal: controller.signal },
+          { signal },
         );
         const data: unknown = await response.json();
+        if (controller.signal.aborted) return;
 
         if (!response.ok || !isContributionResponse(data)) {
           throw new Error("Invalid GitHub contribution response");
@@ -109,8 +125,8 @@ export function GithubContributions({
 
         setCalendar(data);
         setStatus("ready");
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") {
+      } catch {
+        if (controller.signal.aborted) {
           return;
         }
         setCalendar(null);
@@ -120,7 +136,7 @@ export function GithubContributions({
 
     void load();
     return () => controller.abort();
-  }, [selectedYear, username]);
+  }, [selectedYear, username, attempt]);
 
   return (
     <div className="github-contributions">
@@ -154,7 +170,15 @@ export function GithubContributions({
         ) : null}
         {status === "unavailable" ? (
           <div className="github-contributions__loading" aria-live="polite">
-            Contribution history is temporarily unavailable.
+            Contribution history is temporarily unavailable. View it on the
+            GitHub profile above.
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => setAttempt((value) => value + 1)}
+            >
+              Try again
+            </button>
           </div>
         ) : null}
         {status === "ready" && calendar ? (

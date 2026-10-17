@@ -1,36 +1,31 @@
 import { describe, expect, it } from "vitest";
-
 import { getProductProofPoints } from "./product-proof";
 
 const cmsCopy = {
-  eyebrow: "Product ownership",
-  headline: "Brief to production",
-  accent: "Backend depth",
-  description: "Auth · PostgreSQL · Storage · Realtime",
+  eyebrow: "Insurance AR page-load time",
+  headline: "15s → 2s",
+  accent: "Manual claim checks",
+  description: "70% fewer",
   supportingText: "",
   labels: {
-    deliveryLabel: "Delivery system",
-    deliveryValue: "CMS · CI · independent deploys",
+    deliveryLabel: "Feature-development time",
+    deliveryValue: "30% less through shared components",
   },
   isVisible: true,
 };
 
-describe("portfolio product proof", () => {
-  it("keeps the proof strip tied to the canonical application registry", () => {
-    const points = getProductProofPoints(cmsCopy);
-    expect(points).toHaveLength(4);
-    expect(points[1]).toEqual({
-      label: "Platform architecture",
-      value: "4 purpose-built applications",
-    });
-  });
-
-  it("reads ownership and depth copy from CMS fields", () => {
-    expect(getProductProofPoints(cmsCopy).map((point) => point.label)).toEqual([
-      "Product ownership",
-      "Platform architecture",
-      "Backend depth",
-      "Delivery system",
+describe("professional proof", () => {
+  it("shows only CMS outcomes without inserting an application count", () => {
+    expect(getProductProofPoints(cmsCopy)).toEqual([
+      { label: cmsCopy.eyebrow, value: cmsCopy.headline },
+      { label: cmsCopy.accent, value: cmsCopy.description },
+      {
+        label: cmsCopy.labels.deliveryLabel,
+        value: cmsCopy.labels.deliveryValue,
+      },
     ]);
+  });
+  it("omits an incomplete proof point rather than inventing one", () => {
+    expect(getProductProofPoints({ ...cmsCopy, labels: {} })).toHaveLength(2);
   });
 });

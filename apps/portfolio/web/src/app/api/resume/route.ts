@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const DRIVE_EXPORT_MIME_TYPE = "application/pdf";
 const DRIVE_READONLY_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
-const RESUME_FILE_NAME = "Jayant - Software Engineer.pdf";
+const RESUME_FILE_NAME = "Jayant-Goyal-Software-Engineer.pdf";
 const STATIC_RESUME_PATH = join(
   process.cwd(),
   "public",
@@ -72,6 +72,7 @@ async function getAccessToken(
       assertion,
     }),
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
   });
 
   if (!response.ok) {
@@ -102,6 +103,7 @@ async function exportResumePdf(
       Authorization: `Bearer ${accessToken}`,
     },
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
   });
 
   if (!response.ok) {
@@ -117,31 +119,42 @@ async function readStaticResume(): Promise<Buffer> {
   return readFile(STATIC_RESUME_PATH);
 }
 
-function resumeResponse(pdf: Buffer | ArrayBuffer): NextResponse {
+function resumeResponse(
+  pdf: Buffer | ArrayBuffer,
+  download: boolean,
+): NextResponse {
   const bytes = pdf instanceof ArrayBuffer ? new Uint8Array(pdf) : pdf;
 
   return new NextResponse(bytes as unknown as BodyInit, {
     headers: {
       "Content-Type": DRIVE_EXPORT_MIME_TYPE,
-      "Content-Disposition": "inline; filename=\"" + RESUME_FILE_NAME + "\"",
+      "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${RESUME_FILE_NAME}"`,
       "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
     },
   });
 }
 
 export async function GET(request: Request) {
-  const { profile } = await getPortfolioShellData();
+  const url = new URL(request.url);
+  const download =
+    url.pathname === "/Jayant-Goyal-Software-Engineer.pdf" ||
+    url.searchParams.get("download") === "1";
   const documentId = process.env.GOOGLE_RESUME_DOCUMENT_ID;
   const serviceAccountEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
   const privateKey = getPrivateKey();
 
   if (!documentId || !serviceAccountEmail || !privateKey) {
     try {
-      return resumeResponse(await readStaticResume());
+      return resumeResponse(await readStaticResume(), download);
     } catch (error) {
       console.error("Static resume fallback failed", error);
+      const { profile } = await getPortfolioShellData();
       const configuredResume = new URL(profile.resume, request.url);
-      if (configuredResume.pathname !== "/api/resume") {
+      if (
+        !["/api/resume", "/Jayant-Goyal-Software-Engineer.pdf"].includes(
+          configuredResume.pathname,
+        )
+      ) {
         return NextResponse.redirect(configuredResume, 307);
       }
 
@@ -156,12 +169,12 @@ export async function GET(request: Request) {
     const accessToken = await getAccessToken(serviceAccountEmail, privateKey);
     const pdf = await exportResumePdf(documentId, accessToken);
 
-    return resumeResponse(pdf);
+    return resumeResponse(pdf, download);
   } catch (error) {
     console.error("Resume export failed", error);
 
     try {
-      return resumeResponse(await readStaticResume());
+      return resumeResponse(await readStaticResume(), download);
     } catch (fallbackError) {
       console.error("Static resume fallback failed", fallbackError);
       return NextResponse.json(
