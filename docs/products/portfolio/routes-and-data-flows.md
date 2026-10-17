@@ -103,8 +103,8 @@ Writing paths.
 2. Hash it with `CONTACT_RATE_LIMIT_SECRET`; raw IP is not stored as the key.
 3. Call `portfolio.consume_contact_rate_limit`.
 4. Fail closed if configuration or the database limiter is unavailable.
-5. Normalize length-bounded fields and validate stage/timeline options and
-   email shape.
+5. Require name, email and message, trim whitespace, reject oversized fields
+   without truncation (120/320/3,000 characters), and validate email shape.
 6. Load the canonical recipient from Portfolio contact data.
 7. Escape HTML and send text plus HTML through Resend.
 

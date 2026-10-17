@@ -8,7 +8,7 @@ const work = [
 ];
 
 describe("contact context", () => {
-  it("prefills a qualified message from a known Work case study", () => {
+  it("prefills a message from a known Work case study", () => {
     expect(
       resolveContactContext(
         { source: "work-case-study", project: "studio" },
@@ -16,7 +16,7 @@ describe("contact context", () => {
       ),
     ).toEqual({
       leadSource: "work_case_study",
-      initialProject:
+      initialMessage:
         "I’d like to discuss a product after reading the Studio case study.",
     });
   });

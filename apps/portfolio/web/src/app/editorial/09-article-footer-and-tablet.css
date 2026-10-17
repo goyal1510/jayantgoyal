@@ -220,34 +220,6 @@
     gap: 44px;
   }
 
-  .contact-section__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .contact-section__copy h2 {
-    max-width: 12ch;
-  }
-
-  .contact-details {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-bottom: 1px solid rgba(255, 255, 255, 0.42);
-  }
-
-  .contact-details a {
-    align-items: flex-start;
-    border-right: 1px solid rgba(255, 255, 255, 0.42);
-    border-bottom: 0;
-    padding-right: 18px;
-  }
-
-  .contact-details a + a {
-    padding-left: 18px;
-  }
-
-  .contact-details a:last-child {
-    border-right: 0;
-  }
-
   .writing-entry {
     height: 250px;
     grid-template-columns: 84px minmax(190px, 1.1fr) minmax(190px, 0.9fr) 96px;

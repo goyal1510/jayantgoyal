@@ -9,7 +9,7 @@ type ContactWorkReference = {
 };
 
 export type ContactContext = {
-  initialProject?: string;
+  initialMessage?: string;
   leadSource: string;
 };
 
@@ -33,6 +33,6 @@ export function resolveContactContext(
 
   return {
     leadSource: "work_case_study",
-    initialProject: `I’d like to discuss a product after reading the ${project.title} case study.`,
+    initialMessage: `I’d like to discuss a product after reading the ${project.title} case study.`,
   };
 }

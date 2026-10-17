@@ -28,7 +28,6 @@ export function ContactSection({
       <span className="section-index">{heading.label}</span>
       <div>
         <Heading>{heading.title}</Heading>
-        <p>{content.description}</p>
       </div>
     </>
   );
@@ -38,7 +37,7 @@ export function ContactSection({
 
   return (
     <section id="contact" className="contact-section">
-      <div className="shell">
+      <div className="shell contact-section__inner">
         {headingLevel === "h1" ? (
           <div className="section-heading section-heading--contact">
             {headingContent}
@@ -49,8 +48,14 @@ export function ContactSection({
           </EditorialReveal>
         )}
 
-        <div className="contact-section__grid">
-          <EditorialReveal className="contact-section__copy">
+        <div className="contact-section__stack">
+          <EditorialReveal className="contact-form-panel">
+            <ContactForm
+              initialMessage={contactContext.initialMessage}
+              leadSource={contactContext.leadSource}
+            />
+          </EditorialReveal>
+          <EditorialReveal className="contact-section__links">
             <div className="contact-details">
               <HydratedEmailLink
                 emailCodePoints={emailCodePoints}
@@ -80,17 +85,6 @@ export function ContactSection({
                 </span>
               </a>
             </div>
-          </EditorialReveal>
-
-          <EditorialReveal className="contact-form-paper">
-            <div className="contact-form-paper__heading">
-              <span>New message</span>
-              <p>{content.supportingText}</p>
-            </div>
-            <ContactForm
-              initialProject={contactContext.initialProject}
-              leadSource={contactContext.leadSource}
-            />
           </EditorialReveal>
         </div>
       </div>

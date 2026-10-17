@@ -1,57 +1,14 @@
 import { Resend } from "resend";
 
-import {
-  CONTACT_STAGE_OPTIONS,
-  CONTACT_TIMELINE_OPTIONS,
-  getContactOptionLabel,
-} from "./options";
+import { CONTACT_LIMITS } from "./limits";
 import { getPortfolioContactEmail } from "../portfolio/editorial-server";
-
-const MAX_NAME_LENGTH = 120;
-const MAX_EMAIL_LENGTH = 320;
-const MAX_PROJECT_LENGTH = 600;
-const MAX_OUTCOME_LENGTH = 1_200;
-const MAX_CONTEXT_LENGTH = 3_000;
-
-type ContactSubmission = {
-  name: string;
-  email: string;
-  project: string;
-  stage: string;
-  stageLabel: string;
-  timeline: string;
-  timelineLabel: string;
-  outcome: string;
-  context: string;
-};
 
 export type ContactDeliveryResult =
   | { success: true; messageId?: string }
   | { success: false; error: string; status: 400 | 500 };
 
-function normalizeField(value: unknown, maxLength: number) {
-  if (typeof value !== "string") return "";
-  return value.trim().slice(0, maxLength);
-}
-
-function normalizeSubmission(
-  input: Record<string, unknown>,
-): ContactSubmission {
-  const stage = normalizeField(input.stage, 60);
-  const timeline = normalizeField(input.timeline, 60);
-
-  return {
-    name: normalizeField(input.name, MAX_NAME_LENGTH),
-    email: normalizeField(input.email, MAX_EMAIL_LENGTH),
-    project: normalizeField(input.project, MAX_PROJECT_LENGTH),
-    stage,
-    stageLabel: getContactOptionLabel(CONTACT_STAGE_OPTIONS, stage) ?? "",
-    timeline,
-    timelineLabel:
-      getContactOptionLabel(CONTACT_TIMELINE_OPTIONS, timeline) ?? "",
-    outcome: normalizeField(input.outcome, MAX_OUTCOME_LENGTH),
-    context: normalizeField(input.context, MAX_CONTEXT_LENGTH),
-  };
+function normalizeField(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
 }
 
 function escapeHtml(value: string) {
@@ -67,22 +24,30 @@ function escapeHtml(value: string) {
   });
 }
 
+/** Validates the three contact fields, loads the CMS recipient, and delivers escaped HTML plus plain text through Resend. */
 export async function deliverContactSubmission(
   input: Record<string, unknown>,
 ): Promise<ContactDeliveryResult> {
-  const submission = normalizeSubmission(input);
-  const { name, email, project, stageLabel, timelineLabel, outcome, context } =
-    submission;
+  const name = normalizeField(input.name);
+  const email = normalizeField(input.email);
+  const message = normalizeField(input.message);
 
-  if (
-    !name ||
-    !email ||
-    !project ||
-    !stageLabel ||
-    !timelineLabel ||
-    !outcome
-  ) {
-    return { success: false, error: "All fields are required", status: 400 };
+  if (!name || !email || !message) {
+    return {
+      success: false,
+      error: "Name, email and message are required.",
+      status: 400,
+    };
+  }
+  for (const field of ["name", "email", "message"] as const) {
+    if (normalizeField(input[field]).length > CONTACT_LIMITS[field]) {
+      const label = field.charAt(0).toUpperCase() + field.slice(1);
+      return {
+        success: false,
+        error: `${label} must be ${CONTACT_LIMITS[field].toLocaleString("en-US")} characters or fewer.`,
+        status: 400,
+      };
+    }
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -108,48 +73,22 @@ export async function deliverContactSubmission(
     const { data, error } = await resend.emails.send({
       from,
       to: [recipient],
-      replyTo: `${name} <${email}>`,
-      subject: `Portfolio enquiry: ${stageLabel} · ${timelineLabel}`,
+      replyTo: email,
+      subject: "New Portfolio message",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px;">
-            New Contact Form Submission
-          </h2>
-          <div style="margin-top: 20px;">
-            <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-            <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-            <p><strong>Stage:</strong> ${escapeHtml(stageLabel)}</p>
-            <p><strong>Timeline:</strong> ${escapeHtml(timelineLabel)}</p>
-          </div>
-          <div style="margin-top: 20px; padding: 15px; background-color: #f5f5f5; border-radius: 5px;">
-            <strong>What they are building:</strong>
-            <p style="margin-top: 10px; white-space: pre-wrap;">${escapeHtml(project)}</p>
-            <strong>Outcome needed:</strong>
-            <p style="margin-top: 10px; white-space: pre-wrap;">${escapeHtml(outcome)}</p>
-            ${
-              context
-                ? `<strong>Additional context:</strong>
-            <p style="margin-top: 10px; white-space: pre-wrap;">${escapeHtml(context)}</p>`
-                : ""
-            }
-          </div>
+          <h2>New Portfolio message</h2>
+          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+          <p style="white-space: pre-wrap;">${escapeHtml(message)}</p>
         </div>
       `,
-      text: `New Portfolio Enquiry
+      text: `New Portfolio message
 
 Name: ${name}
 Email: ${email}
-Stage: ${stageLabel}
-Timeline: ${timelineLabel}
 
-What they are building:
-${project}
-
-Outcome needed:
-${outcome}
-
-Additional context:
-${context || "None provided"}`,
+${message}`,
     });
 
     if (error) {
