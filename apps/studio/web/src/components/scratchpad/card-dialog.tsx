@@ -1,4 +1,6 @@
 "use client";
+
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useState } from "react";
 import {
   Dialog,
@@ -114,7 +116,7 @@ export function CardDialog({
             <div className="grid gap-4">
               <div className="space-y-2">
                 <Label htmlFor="card-status">Status</Label>
-                <select
+                <SelectField
                   id="card-status"
                   name="status"
                   defaultValue={
@@ -128,7 +130,7 @@ export function CardDialog({
                       {s.name}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </div>
             </div>
             <CardDetails data={data} card={card} timeZone={timeZone} />

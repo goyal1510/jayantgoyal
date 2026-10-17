@@ -1,4 +1,6 @@
 "use client";
+
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useState } from "react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Label } from "@jayantgoyal/web-ui/label";
@@ -43,12 +45,12 @@ export function BoardSettings({
       <section className="grid gap-5 rounded-[1.75rem] border border-border/80 bg-card p-5 sm:p-6 lg:grid-cols-2">
         <div className="min-w-0 space-y-2">
           <Label htmlFor="settings-board">Board to manage</Label>
-          <select
+          <SelectField
             id="settings-board"
             value={data.boardId ?? ""}
             disabled={busy}
             className="h-12 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm"
-            onChange={(e) => onPreference({ selected_board: e.target.value })}
+            onValueChange={(value) => onPreference({ selected_board: value })}
           >
             {!data.boards.length && <option value="">No boards yet</option>}
             {data.boards.map((b) => (
@@ -56,20 +58,21 @@ export function BoardSettings({
                 {b.name}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
         <div className="min-w-0 space-y-2">
           <Label htmlFor="settings-timezone">
             Default time zone for due times
           </Label>
-          <select
+          <SelectField
+            searchable
             id="settings-timezone"
             disabled={busy}
             value={
               prefs.time_zone ??
               Intl.DateTimeFormat().resolvedOptions().timeZone
             }
-            onChange={(e) => onPreference({ time_zone: e.target.value })}
+            onValueChange={(value) => onPreference({ time_zone: value })}
             className="h-12 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm"
           >
             {zones.map((zone) => (
@@ -77,7 +80,7 @@ export function BoardSettings({
                 {zone}
               </option>
             ))}
-          </select>
+          </SelectField>
           <p className="text-xs leading-5 text-muted-foreground">
             Saved to your account for new deadlines. Existing cards keep their
             time zone.

@@ -1,4 +1,7 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
+
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -108,16 +111,16 @@ export default function RSAKeyGeneratorClient() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="modulus">Modulus Length (bits)</Label>
-            <select
+            <SelectField
               id="modulus"
               value={modulusLength}
-              onChange={(e) => setModulusLength(parseInt(e.target.value))}
+              onValueChange={(value) => setModulusLength(parseInt(value))}
               className="w-full h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm"
             >
               <option value={1024}>1024 bits</option>
               <option value={2048}>2048 bits (Recommended)</option>
               <option value={4096}>4096 bits</option>
-            </select>
+            </SelectField>
           </div>
 
           <Button
@@ -161,7 +164,7 @@ export default function RSAKeyGeneratorClient() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <textarea
+              <Textarea
                 readOnly
                 value={privateKey}
                 className="w-full h-48 font-mono text-xs p-3 rounded border bg-muted"
@@ -193,7 +196,7 @@ export default function RSAKeyGeneratorClient() {
               <CardDescription>Share this key publicly</CardDescription>
             </CardHeader>
             <CardContent>
-              <textarea
+              <Textarea
                 readOnly
                 value={publicKey}
                 className="w-full h-48 font-mono text-xs p-3 rounded border bg-muted"

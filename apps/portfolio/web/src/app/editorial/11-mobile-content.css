@@ -262,7 +262,7 @@
     white-space: nowrap;
   }
 
-  .github-contributions__controls select {
+  .github-contributions__controls .editorial-select__trigger {
     min-width: 88px;
     font-size: 1.35rem;
   }

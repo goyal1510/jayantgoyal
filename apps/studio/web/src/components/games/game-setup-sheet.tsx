@@ -1,8 +1,8 @@
 "use client";
+import { RadioGroup, RadioGroupCard } from "@jayantgoyal/web-ui/radio-group";
 
 import type { ReactNode } from "react";
 
-import { Button } from "@jayantgoyal/web-ui/button";
 import { cn } from "@jayantgoyal/web-ui/lib/utils";
 import {
   Sheet,
@@ -78,14 +78,16 @@ export function GameSetupPathPicker({
   }>;
 }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-3" aria-label="Choose how to play">
+    <RadioGroup
+      value={value}
+      onValueChange={(next) => onValueChange(next as GameSetupPath)}
+      className="grid gap-2 sm:grid-cols-3"
+      aria-label="Choose how to play"
+    >
       {options.map((option) => (
-        <Button
+        <RadioGroupCard
           key={option.value}
-          type="button"
-          variant={value === option.value ? "secondary" : "outline"}
-          aria-pressed={value === option.value}
-          onClick={() => onValueChange(option.value)}
+          value={option.value}
           className="h-auto min-h-24 flex-col items-start justify-start gap-2 rounded-xl p-3 text-left whitespace-normal"
         >
           <span className="flex items-center gap-2 font-semibold">
@@ -95,8 +97,8 @@ export function GameSetupPathPicker({
           <span className="text-xs font-normal leading-5 text-muted-foreground">
             {option.description}
           </span>
-        </Button>
+        </RadioGroupCard>
       ))}
-    </div>
+    </RadioGroup>
   );
 }

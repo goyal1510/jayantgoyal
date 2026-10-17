@@ -1,4 +1,7 @@
 "use client";
+
+import { ConfirmDialog } from "@jayantgoyal/web-ui/confirm-dialog";
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useState } from "react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
@@ -21,6 +24,7 @@ export function Budgets({
   const [editing, setEditing] = useState<FinanceBudget | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -46,13 +50,15 @@ export function Budgets({
     }
   }
   async function remove(id: string) {
-    if (!confirm("Remove this budget? Transactions will remain.")) return;
     setBusy(true);
     try {
       await saveFinance("budget.delete", { id });
+      if (editing?.id === id) setEditing(null);
       onSaved();
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to remove.");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -71,20 +77,21 @@ export function Budgets({
       >
         <div className="space-y-2">
           <Label htmlFor="budget-kind">Plan type</Label>
-          <select
+          <SelectField
             id="budget-kind"
             value={kind}
             className="min-h-11 w-full rounded border bg-background p-2"
-            onChange={(e) => {
-              setKind(e.target.value as typeof kind);
+            onValueChange={(value) => {
+              setKind(value as typeof kind);
               setEditing(null);
             }}
           >
             <option value="expense">Spending limit</option>
             <option value="income">Income target</option>
-          </select>
+          </SelectField>
           <Label htmlFor="budget-category">Scope</Label>
-          <select
+          <SelectField
+            searchable
             id="budget-category"
             name="category"
             className="min-h-11 w-full rounded border bg-background p-2"
@@ -100,7 +107,7 @@ export function Budgets({
                   {categoryPath(c.id, data.categories)}
                 </option>
               ))}
-          </select>
+          </SelectField>
         </div>
         <div className="space-y-2">
           <Label htmlFor="budget-amount">
@@ -174,7 +181,7 @@ export function Budgets({
                     variant="ghost"
                     size="sm"
                     disabled={busy}
-                    onClick={() => void remove(b.id)}
+                    onClick={() => setDeleting(b.id)}
                   >
                     Remove
                   </Button>
@@ -215,6 +222,15 @@ export function Budgets({
           );
         })}
       </ul>
+      {deleting && (
+        <ConfirmDialog
+          title="Remove budget?"
+          description="Transactions will remain. This removes the planned limit or target for this month."
+          actionLabel="Remove budget"
+          onConfirm={() => remove(deleting)}
+          onClose={() => setDeleting(null)}
+        />
+      )}
       {!data.budgets.length && (
         <p className="text-muted-foreground">No budgets set for this month.</p>
       )}

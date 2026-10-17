@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -112,7 +113,7 @@ export default function OpenGraphGeneratorClient() {
             </div>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={html}
               readOnly
               className="w-full min-h-[300px] rounded-md border border-input bg-transparent px-3 py-2 text-sm font-mono"

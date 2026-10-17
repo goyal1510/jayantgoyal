@@ -3,6 +3,7 @@
 import { Loader2, Plus } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Label } from "@jayantgoyal/web-ui/label";
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import {
   Dialog,
   DialogContent,
@@ -75,22 +76,20 @@ export function AddUserDialog({
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="user">Select User</Label>
-              <Select
+              <SelectField
+                id="user"
+                searchable
                 value={selectedUserId}
                 onValueChange={setSelectedUserId}
                 disabled={adding}
               >
-                <SelectTrigger id="user">
-                  <SelectValue placeholder="Select a user..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableUsers.map((user) => (
-                    <SelectItem key={user.id} value={user.id}>
-                      {user.email}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <option value="">Select a user...</option>
+                {availableUsers.map((user) => (
+                  <option key={user.id} value={user.id}>
+                    {user.email}
+                  </option>
+                ))}
+              </SelectField>
             </div>
             <div className="space-y-2">
               <Label htmlFor="role">Role</Label>

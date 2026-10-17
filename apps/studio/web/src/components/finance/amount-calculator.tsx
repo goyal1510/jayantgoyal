@@ -3,6 +3,8 @@ import { Calculator, Delete } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
+import { Field, FieldDescription } from "@jayantgoyal/web-ui/field";
+import { InputGroup } from "@jayantgoyal/web-ui/input-group";
 import { calculateRecordAmount } from "@/lib/finance/amount-expression";
 import { amountInput, money } from "@/lib/finance/money";
 export function AmountCalculator({
@@ -36,22 +38,32 @@ export function AmountCalculator({
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_240px]">
         <div className="min-w-0 space-y-3">
-          <Input
-            id="record-expression"
-            value={expression}
-            maxLength={200}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="e.g. (250 + 100) / 2"
-            onChange={(e) => onChange(e.target.value)}
-            disabled={disabled}
-            className="h-14 rounded-xl font-mono text-lg"
-            aria-invalid={!!error}
-            aria-describedby="amount-help amount-result"
-          />
-          <p id="amount-help" className="text-sm text-muted-foreground">
-            Type an amount or calculate with +, −, ×, ÷ and parentheses.
-          </p>
+          <Field>
+            <InputGroup>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 text-xs font-medium text-muted-foreground"
+              >
+                {currency}
+              </span>
+              <Input
+                id="record-expression"
+                value={expression}
+                maxLength={200}
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="e.g. (250 + 100) / 2"
+                onChange={(e) => onChange(e.target.value)}
+                disabled={disabled}
+                className="h-14 rounded-xl pl-14 font-mono text-lg"
+                aria-invalid={!!error}
+                aria-describedby="amount-help amount-result"
+              />
+            </InputGroup>
+            <FieldDescription id="amount-help">
+              Type an amount or calculate with +, −, ×, ÷ and parentheses.
+            </FieldDescription>
+          </Field>
           <div
             id="amount-result"
             aria-live="polite"

@@ -1,4 +1,4 @@
-.github-contributions__controls select:focus-visible {
+.github-contributions__controls .editorial-select__trigger:focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 4px;
 }
@@ -270,11 +270,13 @@
 }
 
 .contact-form label,
-.contact-form label > span {
+.contact-form label > span,
+.contact-form__field > label {
   display: block;
 }
 
-.contact-form label > span {
+.contact-form label > span,
+.contact-form__field > label {
   margin-bottom: 8px;
   color: var(--folio-muted);
   font-size: 0.65rem;

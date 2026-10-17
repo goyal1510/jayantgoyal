@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@jayantgoyal/web-ui/date-field";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@jayantgoyal/web-ui/button";
@@ -159,14 +160,14 @@ export function CertificateDialog({
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="issued_at">Issued Date</Label>
-                <Input
+                <DateField
                   id="issued_at"
                   type="date"
                   value={formData.issued_at ?? ""}
-                  onChange={(event) =>
+                  onValueChange={(value) =>
                     setFormData({
                       ...formData,
-                      issued_at: event.target.value || null,
+                      issued_at: value || null,
                     })
                   }
                 />

@@ -1,4 +1,6 @@
 "use client";
+
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useState } from "react";
 import {
   Dialog,
@@ -91,11 +93,11 @@ export function StructureDialog({
             autoFocus
           />
           <Label htmlFor="structure-kind">Type</Label>
-          <select
+          <SelectField
             id="structure-kind"
             className="min-h-11 w-full rounded border bg-background p-2"
             value={kind}
-            onChange={(e) => setKind(e.target.value as typeof kind)}
+            onValueChange={(value) => setKind(value as typeof kind)}
           >
             {(type === "account"
               ? ["bank", "cash", "wallet", "savings", "credit"]
@@ -103,7 +105,7 @@ export function StructureDialog({
             ).map((k) => (
               <option key={k}>{k}</option>
             ))}
-          </select>
+          </SelectField>
           {type === "account" ? (
             <>
               <Label htmlFor="structure-opening">
@@ -128,7 +130,7 @@ export function StructureDialog({
           ) : (
             <>
               <Label htmlFor="structure-parent">Parent group</Label>
-              <select
+              <SelectField
                 key={kind}
                 id="structure-parent"
                 name="parent"
@@ -150,7 +152,7 @@ export function StructureDialog({
                       {categoryPath(c.id, data.categories)}
                     </option>
                   ))}
-              </select>
+              </SelectField>
             </>
           )}
           <AppearancePicker

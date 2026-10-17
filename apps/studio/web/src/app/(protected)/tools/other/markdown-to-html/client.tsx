@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -51,7 +52,7 @@ export default function MarkdownToHTMLClient() {
             <CardDescription>Enter Markdown text</CardDescription>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="# Heading\n**Bold** text"
@@ -72,7 +73,7 @@ export default function MarkdownToHTMLClient() {
             </div>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={html}
               readOnly
               placeholder="HTML will appear here..."

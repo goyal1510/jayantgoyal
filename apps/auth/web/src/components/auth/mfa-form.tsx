@@ -6,7 +6,7 @@ import { verifyMfaAction } from "@/app/actions/mfa";
 import { ActionMessage } from "@/components/auth/action-message";
 import { SubmitButton } from "@/components/auth/submit-button";
 import { AuthCard } from "@jayantgoyal/web-ui/auth-presentation";
-import { Input } from "@jayantgoyal/web-ui/input";
+import { VerificationCodeInput } from "@/components/auth/verification-code-input";
 import { Label } from "@jayantgoyal/web-ui/label";
 
 const initialState = {};
@@ -25,13 +25,11 @@ export function MfaForm({ returnTo }: { returnTo: string }) {
         </div>
         <div className="grid gap-2">
           <Label htmlFor="code">Verification code</Label>
-          <Input
+          <VerificationCodeInput
             id="code"
             name="code"
             inputMode="numeric"
             autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
             required
           />
         </div>

@@ -1,4 +1,7 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
+
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -107,10 +110,10 @@ export default function HMACGeneratorClient() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="algorithm">Hash Algorithm</Label>
-              <select
+              <SelectField
                 id="algorithm"
                 value={algorithm}
-                onChange={(e) => setAlgorithm(e.target.value)}
+                onValueChange={(value) => setAlgorithm(value)}
                 className="w-full h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm"
               >
                 {algorithms.map((alg) => (
@@ -118,12 +121,12 @@ export default function HMACGeneratorClient() {
                     {alg.label}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="message">Message</Label>
-              <textarea
+              <Textarea
                 id="message"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}

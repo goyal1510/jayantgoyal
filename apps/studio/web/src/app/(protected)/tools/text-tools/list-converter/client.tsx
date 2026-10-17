@@ -1,4 +1,8 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
+
+import { Checkbox } from "@jayantgoyal/web-ui/checkbox";
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -73,7 +77,7 @@ export default function ListConverterClient() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="input">List (one item per line)</Label>
-              <textarea
+              <Textarea
                 id="input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -105,26 +109,25 @@ export default function ListConverterClient() {
 
             <div className="space-y-2">
               <Label htmlFor="sort">Sort Order</Label>
-              <select
+              <SelectField
                 id="sort"
                 value={sortOrder}
-                onChange={(e) =>
-                  setSortOrder(e.target.value as "none" | "asc" | "desc")
+                onValueChange={(value) =>
+                  setSortOrder(value as "none" | "asc" | "desc")
                 }
                 className="w-full h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm"
               >
                 <option value="none">None</option>
                 <option value="asc">Ascending</option>
                 <option value="desc">Descending</option>
-              </select>
+              </SelectField>
             </div>
 
             <div className="flex items-center space-x-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 id="lowercase"
                 checked={toLowerCase}
-                onChange={(e) => setToLowerCase(e.target.checked)}
+                onCheckedChange={(checked) => setToLowerCase(checked === true)}
                 className="h-4 w-4 rounded border-gray-300"
               />
               <Label htmlFor="lowercase" className="cursor-pointer">
@@ -133,11 +136,10 @@ export default function ListConverterClient() {
             </div>
 
             <div className="flex items-center space-x-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 id="reverse"
                 checked={reverse}
-                onChange={(e) => setReverse(e.target.checked)}
+                onCheckedChange={(checked) => setReverse(checked === true)}
                 className="h-4 w-4 rounded border-gray-300"
               />
               <Label htmlFor="reverse" className="cursor-pointer">
@@ -162,7 +164,7 @@ export default function ListConverterClient() {
             </div>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={output}
               readOnly
               placeholder="Processed list will appear here..."

@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -105,7 +106,7 @@ export default function CaseConverterClient() {
           <CardDescription>Enter text to convert</CardDescription>
         </CardHeader>
         <CardContent>
-          <textarea
+          <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Enter text..."

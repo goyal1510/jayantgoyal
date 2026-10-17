@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@jayantgoyal/web-ui/date-field";
 import { useState } from "react";
 import { Loader2, X, Wand2 } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
@@ -247,17 +248,15 @@ export function WritingDialog({
 
             <div className="space-y-2">
               <Label htmlFor="published_at">Published At</Label>
-              <Input
+              <DateField
                 id="published_at"
                 type="datetime-local"
                 value={toDatetimeLocalValue(formData.published_at)}
                 required={formData.is_published}
-                onChange={(e) =>
+                onValueChange={(value) =>
                   setFormData({
                     ...formData,
-                    published_at: e.target.value
-                      ? new Date(e.target.value).toISOString()
-                      : "",
+                    published_at: value ? new Date(value).toISOString() : "",
                   })
                 }
               />

@@ -1,11 +1,12 @@
 "use client";
+import { ConfirmDialog } from "@jayantgoyal/web-ui/confirm-dialog";
 import Link from "next/link";
 import { useState } from "react";
 import { Columns3, Plus, Settings2, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { WorkspaceHeader } from "@jayantgoyal/web-ui/workspace-header";
-import type { BoardCard } from "@/lib/scratchpad/types";
+import type { Board, BoardColumn, BoardCard } from "@/lib/scratchpad/types";
 import { BoardCards } from "./board-cards";
 import { BoardToolbar } from "./board-toolbar";
 import { CardDialog } from "./card-dialog";
@@ -42,6 +43,11 @@ export function ScratchpadPage({
     card?: BoardCard;
     status?: string;
   } | null>(null);
+  const [deleting, setDeleting] = useState<
+    | { type: "card"; item: BoardCard }
+    | { type: "board" | "status" | "tag"; item: Board | BoardColumn }
+    | null
+  >(null);
   const [structure, setStructure] = useState<StructureSelection | null>(null);
   return (
     <div className="min-w-0 w-full space-y-6">
@@ -113,7 +119,7 @@ export function ScratchpadPage({
               prefs={prefs}
               busy={busy || loading}
               onEdit={setStructure}
-              onDelete={remove}
+              onDelete={(type, item) => setDeleting({ type, item })}
               onPreference={(next) => void preference(next)}
             />
           ) : (
@@ -193,13 +199,9 @@ export function ScratchpadPage({
                         archived: !card.archived,
                       })
                     }
-                    onDelete={(card) => {
-                      if (confirm("Delete this card? This cannot be undone."))
-                        void mutate("card.delete", {
-                          id: card.id,
-                          expected: card.updated_at,
-                        });
-                    }}
+                    onDelete={(card) =>
+                      setDeleting({ type: "card", item: card })
+                    }
                   />
                   <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card p-4">
                     <p className="text-sm text-muted-foreground">
@@ -229,6 +231,29 @@ export function ScratchpadPage({
             </>
           )}
         </>
+      )}
+      {deleting && (
+        <ConfirmDialog
+          title={`Delete ${deleting.type}?`}
+          description={
+            deleting.type === "card"
+              ? "This permanently deletes the card. Attached files remain in File Manager."
+              : deleting.type === "board"
+                ? `Delete ${deleting.item.name} and every card in it? This cannot be undone.`
+                : deleting.type === "tag"
+                  ? `Delete ${deleting.item.name} and remove this tag from all cards? Your cards will remain.`
+                  : `Delete ${deleting.item.name}? Move cards to another status first.`
+          }
+          onConfirm={() =>
+            deleting.type === "card"
+              ? mutate("card.delete", {
+                  id: deleting.item.id,
+                  expected: deleting.item.updated_at,
+                })
+              : remove(deleting.type, deleting.item)
+          }
+          onClose={() => setDeleting(null)}
+        />
       )}
       {dialog && data && (
         <CardDialog

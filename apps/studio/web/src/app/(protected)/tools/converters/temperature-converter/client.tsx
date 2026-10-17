@@ -1,4 +1,6 @@
 "use client";
+
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -123,10 +125,10 @@ export default function TemperatureConverterClient() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="from-unit">From Unit</Label>
-            <select
+            <SelectField
               id="from-unit"
               value={fromUnit}
-              onChange={(e) => setFromUnit(e.target.value)}
+              onValueChange={(value) => setFromUnit(value)}
               className="w-full h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm"
             >
               {units.map((unit) => (
@@ -142,7 +144,7 @@ export default function TemperatureConverterClient() {
                   )
                 </option>
               ))}
-            </select>
+            </SelectField>
           </div>
 
           <div className="space-y-2">

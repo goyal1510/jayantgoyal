@@ -342,6 +342,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
+  flex-wrap: wrap;
   margin-bottom: clamp(44px, 4.8vw, 68px);
 }
 
@@ -351,16 +352,6 @@
   align-items: center;
   gap: 10px;
   font-size: 0.9rem;
-}
-
-.github-contributions__controls label > span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  clip-path: inset(50%);
 }
 
 .github-contributions__controls a {
@@ -373,9 +364,9 @@
   height: 22px;
 }
 
-.github-contributions__controls select {
+.github-contributions__controls .editorial-select__trigger {
   min-width: 106px;
-  padding: 0 28px 7px 6px;
+  padding: 6px;
   border: 0;
   border-bottom: 2px solid var(--ink);
   border-radius: 0;

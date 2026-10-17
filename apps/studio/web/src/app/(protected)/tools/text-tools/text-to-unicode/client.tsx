@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { textToUnicode, unicodeToText } from "@/lib/tools/text-encoding";
 import { copyToolText } from "@/lib/tools/clipboard";
 
@@ -84,7 +85,7 @@ export default function TextToUnicodeClient() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={
@@ -114,7 +115,7 @@ export default function TextToUnicodeClient() {
             </div>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={output}
               readOnly
               placeholder="Result will appear here..."

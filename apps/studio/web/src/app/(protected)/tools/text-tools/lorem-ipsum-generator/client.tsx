@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -192,7 +193,7 @@ export default function LoremIpsumGeneratorClient() {
             </div>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={text}
               readOnly
               className="w-full min-h-[400px] rounded-md border border-input bg-transparent px-3 py-2 text-sm"

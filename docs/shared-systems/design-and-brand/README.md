@@ -57,6 +57,36 @@ adapt their domain configuration into the shared presentation contract.
 
 ## Accessibility and interaction
 
+### Application form controls
+
+Studio, Admin and Auth use the shared shadcn/Radix component family in
+`packages/web/ui`. `SelectField` provides short-list selection or a searchable
+Combobox while retaining native form submission, required validation and empty
+values. Use searchable selection for long account/category lists and timezones.
+Hidden native fields are transport/validation controls, not a second visible UI.
+
+`DateField` combines an editable date or local-datetime input with a Calendar in
+a Popover. Date-only values remain `YYYY-MM-DD`; local datetimes retain the
+existing local time and the owning product performs timezone conversion.
+`MonthField` selects `YYYY-MM` without manufacturing a calendar day. Optional
+Scratchpad times remain styled native time inputs and retain their saved IANA
+timezone. Free-form parsing tools keep text inputs rather than constraining
+their accepted formats to calendar selections.
+
+Radio-group cards provide mutually exclusive record-type and game-mode choices.
+Checkboxes and switches use the existing shared primitives. Auth verification
+codes use Input OTP with six numeric slots, paste and one-time-code autofill.
+Field layout and input adornments are shared; product labels, rules and error
+messages remain owned by each form. Portfolio retains its editorial controls
+and stylesheet rather than importing the application surface. Its GitHub period
+and contact selections use local Radix Select controls with the same form-value,
+required-validation and reset guarantees.
+
+Scratchpad tags and attachments support search while keeping selected items
+visible. Expense record/budget deletion and Scratchpad card/board/status/tag
+deletion use shared confirmation dialogs: Cancel receives initial focus, saves
+cannot be repeated or dismissed while pending, and failed saves stay open.
+
 Reusable components preserve keyboard operation, focus management, semantic
 labels, reduced-motion behavior where applicable, contrast, and responsive
 touch targets. Icons do not replace accessible text without a label. Loading,

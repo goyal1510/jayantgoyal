@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@jayantgoyal/web-ui/date-field";
 import * as React from "react";
 import {
   Card,
@@ -97,11 +98,11 @@ export default function ETACalculatorClient() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="start">Start Time</Label>
-            <Input
+            <DateField
               id="start"
               type="datetime-local"
               value={startTime.toISOString().slice(0, 16)}
-              onChange={(e) => setStartTime(new Date(e.target.value))}
+              onValueChange={(value) => setStartTime(new Date(value))}
             />
           </div>
         </CardContent>
