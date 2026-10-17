@@ -4,6 +4,8 @@ import { Github } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 
+import { EditorialSelect } from "./form-controls";
+
 import type { ContributionCalendarData } from "@/lib/github/contributions";
 
 const ActivityCalendar = dynamic(
@@ -127,26 +129,22 @@ export function GithubContributions({
           <Github aria-hidden="true" />
           <span>{profileLabel}</span>
         </a>
-        <label>
-          <span>Period</span>
-          <select
-            aria-label="Contribution period"
-            value={selectedYear}
-            onChange={(event) => {
-              setSelectedYear(
-                event.target.value === "last"
-                  ? "last"
-                  : Number(event.target.value),
-              );
-            }}
-          >
-            {years.map((year) => (
-              <option key={year} value={year}>
-                {year === "last" ? currentYear : year}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="github-contributions__period">
+          <label htmlFor="github-contribution-period" className="sr-only">
+            Contribution period
+          </label>
+          <EditorialSelect
+            id="github-contribution-period"
+            value={String(selectedYear)}
+            onValueChange={(value) =>
+              setSelectedYear(value === "last" ? "last" : Number(value))
+            }
+            options={years.map((year) => ({
+              value: String(year),
+              label: year === "last" ? "Last 12 months" : String(year),
+            }))}
+          />
+        </div>
       </div>
       <div className="github-contributions__viewport">
         {status === "loading" ? (

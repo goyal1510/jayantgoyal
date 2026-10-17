@@ -1,4 +1,6 @@
 "use client";
+
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -117,10 +119,10 @@ export default function DateTimeConverterClient() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="input-format">Input Format</Label>
-              <select
+              <SelectField
                 id="input-format"
                 value={inputFormat}
-                onChange={(e) => setInputFormat(e.target.value)}
+                onValueChange={(value) => setInputFormat(value)}
                 className="w-full h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm"
               >
                 {formats.map((fmt) => (
@@ -128,7 +130,7 @@ export default function DateTimeConverterClient() {
                     {fmt}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </div>
 
             <div className="space-y-2">
@@ -160,10 +162,10 @@ export default function DateTimeConverterClient() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="output-format">Output Format</Label>
-              <select
+              <SelectField
                 id="output-format"
                 value={outputFormat}
-                onChange={(e) => setOutputFormat(e.target.value)}
+                onValueChange={(value) => setOutputFormat(value)}
                 className="w-full h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm"
               >
                 {formats.map((fmt) => (
@@ -171,7 +173,7 @@ export default function DateTimeConverterClient() {
                     {fmt}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </div>
 
             <div className="space-y-2">

@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -133,7 +134,7 @@ export default function Base64FileConverterClient() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label>Base64 String</Label>
-              <textarea
+              <Textarea
                 value={base64}
                 onChange={handleBase64Input}
                 placeholder="Paste Base64 string here or upload a file..."

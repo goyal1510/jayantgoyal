@@ -9,6 +9,7 @@ import { Github } from "lucide-react";
 import { Button } from "./button";
 import { Card, CardContent } from "./card";
 import { Input } from "./input";
+import { InputGroup } from "./input-group";
 import { Label } from "./label";
 import { cn } from "../lib/utils";
 
@@ -84,7 +85,7 @@ export function PasswordField({
           </Link>
         )}
       </div>
-      <div className="relative">
+      <InputGroup>
         <Input
           {...props}
           id={id}
@@ -99,7 +100,7 @@ export function PasswordField({
         >
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </button>
-      </div>
+      </InputGroup>
     </div>
   );
 }

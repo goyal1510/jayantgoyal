@@ -1,4 +1,7 @@
 "use client";
+
+import { Checkbox } from "@jayantgoyal/web-ui/checkbox";
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Button } from "@jayantgoyal/web-ui/button";
@@ -111,16 +114,16 @@ export function QrWorkbench({
                 autoComplete="off"
               />
               <Label htmlFor="qr-security">Security</Label>
-              <select
+              <SelectField
                 id="qr-security"
                 value={security}
-                onChange={(e) => setSecurity(e.target.value as typeof security)}
+                onValueChange={(value) => setSecurity(value as typeof security)}
                 className="min-h-11 w-full rounded-md border bg-background p-2"
               >
                 <option value="WPA">WPA / WPA2</option>
                 <option value="WEP">WEP</option>
                 <option value="nopass">No password</option>
-              </select>
+              </SelectField>
               {security !== "nopass" && (
                 <>
                   <Label htmlFor="qr-password">Network password</Label>
@@ -135,10 +138,9 @@ export function QrWorkbench({
                 </>
               )}
               <label className="flex min-h-11 items-center gap-2">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={hidden}
-                  onChange={(e) => setHidden(e.target.checked)}
+                  onCheckedChange={(checked) => setHidden(checked === true)}
                 />
                 Hidden network
               </label>

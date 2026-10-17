@@ -1,4 +1,6 @@
 "use client";
+
+import { Checkbox } from "@jayantgoyal/web-ui/checkbox";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -111,11 +113,10 @@ export default function MACGeneratorClient() {
             </div>
 
             <div className="flex items-center space-x-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 id="uppercase"
                 checked={uppercase}
-                onChange={(e) => setUppercase(e.target.checked)}
+                onCheckedChange={(checked) => setUppercase(checked === true)}
                 className="h-4 w-4 rounded border-gray-300"
               />
               <Label htmlFor="uppercase" className="cursor-pointer">

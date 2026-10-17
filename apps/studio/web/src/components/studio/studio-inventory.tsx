@@ -1,3 +1,4 @@
+import { Input } from "@jayantgoyal/web-ui/input";
 import Link from "next/link";
 import { ArrowRight, Compass, Search } from "lucide-react";
 
@@ -132,7 +133,7 @@ export function StudioInventory() {
             </label>
             <div className="flex h-16 items-center gap-3 rounded-lg border border-[#211512]/10 bg-[#fffaf2] px-5 focus-within:ring-2 focus-within:ring-[#211512]/60 lg:h-14 2xl:h-16">
               <Search className="size-5 shrink-0" aria-hidden="true" />
-              <input
+              <Input
                 id="studio-tool-search"
                 name="q"
                 type="search"

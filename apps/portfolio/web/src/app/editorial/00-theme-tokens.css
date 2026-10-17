@@ -9,6 +9,8 @@
   --line-light: rgba(243, 240, 232, 0.22);
   --signal: #f04d2e;
   --signal-soft: #ffc6b8;
+  --field-error: #b92e17;
+  --field-success: #347044;
   --electric: #d9ef54;
   --sky: #dce9f3;
   --header-background: rgba(243, 240, 232, 0.88);
@@ -34,6 +36,8 @@
   --line-light: rgba(242, 239, 231, 0.18);
   --signal: #ff7256;
   --signal-soft: #6b3025;
+  --field-error: #ff9b86;
+  --field-success: #91d596;
   --electric: #b9cd43;
   --sky: #223038;
   --header-background: rgba(20, 22, 22, 0.9);

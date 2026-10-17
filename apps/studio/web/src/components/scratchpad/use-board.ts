@@ -145,22 +145,13 @@ export function useBoard(settings = false) {
     }
   }
   function remove(type: "board" | "status" | "tag", item: Board | BoardColumn) {
-    if (
-      confirm(
-        type === "board"
-          ? `Delete ${item.name} and every card in it? This cannot be undone.`
-          : type === "tag"
-            ? `Delete ${item.name} and remove this tag from all cards? Your cards will remain.`
-            : `Delete ${item.name}?`,
-      )
-    ) {
-      void mutate(`${type}.delete`, { id: item.id }).then((saved) => {
-        if (saved && type === "board") {
-          setBoard("");
-          setPage(1);
-        }
-      });
-    }
+    return mutate(`${type}.delete`, { id: item.id }).then((saved) => {
+      if (saved && type === "board") {
+        setBoard("");
+        setPage(1);
+      }
+      return saved;
+    });
   }
   return {
     data,

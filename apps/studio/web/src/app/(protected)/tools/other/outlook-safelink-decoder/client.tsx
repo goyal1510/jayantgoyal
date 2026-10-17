@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -50,7 +51,7 @@ export default function OutlookSafeLinkDecoderClient() {
             <CardDescription>Enter Outlook SafeLink URL</CardDescription>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="https://nam01.safelinks.protection.outlook.com/..."
@@ -71,7 +72,7 @@ export default function OutlookSafeLinkDecoderClient() {
             </div>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={decoded}
               readOnly
               placeholder="Decoded URL will appear here..."

@@ -1,4 +1,7 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
+
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -192,10 +195,10 @@ export default function EncryptDecryptClient() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="algorithm">Algorithm</Label>
-            <select
+            <SelectField
               id="algorithm"
               value={algorithm}
-              onChange={(e) => setAlgorithm(e.target.value)}
+              onValueChange={(value) => setAlgorithm(value)}
               className="w-full h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm"
             >
               {algorithms.map((alg) => (
@@ -203,7 +206,7 @@ export default function EncryptDecryptClient() {
                   {alg.label}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </div>
 
           <div className="space-y-2">
@@ -232,7 +235,7 @@ export default function EncryptDecryptClient() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={
@@ -262,7 +265,7 @@ export default function EncryptDecryptClient() {
             </div>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={output}
               readOnly
               placeholder="Result will appear here..."

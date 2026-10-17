@@ -1,4 +1,6 @@
 "use client";
+
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { ArrowRightLeft, Download } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
@@ -50,12 +52,13 @@ export function FinanceRecords({
           }}
           className="max-w-xs"
         />
-        <select
+        <SelectField
+          searchable
           aria-label="Filter account"
           className="min-h-11 rounded border bg-background p-2"
           value={account}
-          onChange={(e) => {
-            setAccount(e.target.value);
+          onValueChange={(value) => {
+            setAccount(value);
             setPage(1);
           }}
         >
@@ -65,13 +68,14 @@ export function FinanceRecords({
               {a.name}
             </option>
           ))}
-        </select>
-        <select
+        </SelectField>
+        <SelectField
+          searchable
           aria-label="Filter category"
           className="min-h-11 max-w-full rounded border bg-background p-2"
           value={category}
-          onChange={(e) => {
-            setCategory(e.target.value);
+          onValueChange={(value) => {
+            setCategory(value);
             setPage(1);
           }}
         >
@@ -81,7 +85,7 @@ export function FinanceRecords({
               {categoryPath(c.id, data.categories)}
             </option>
           ))}
-        </select>
+        </SelectField>
         <Button variant="outline" onClick={exportData}>
           <Download aria-hidden="true" />
           Export this page

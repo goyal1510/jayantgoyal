@@ -1,4 +1,6 @@
 "use client";
+
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import Link from "next/link";
 import {
   Archive,
@@ -41,12 +43,12 @@ export function BoardToolbar({
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1 basis-56 space-y-2">
           <Label htmlFor="selected-board">Your board</Label>
-          <select
+          <SelectField
             id="selected-board"
             value={data.boardId ?? ""}
             disabled={busy}
             className="h-12 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm font-medium"
-            onChange={(e) => onPreference({ selected_board: e.target.value })}
+            onValueChange={(value) => onPreference({ selected_board: value })}
           >
             {!data.boards.length && <option value="">No boards yet</option>}
             {data.boards.map((b) => (
@@ -54,7 +56,7 @@ export function BoardToolbar({
                 {b.name}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
         <div className="relative min-w-0 flex-1 basis-64">
           <Search

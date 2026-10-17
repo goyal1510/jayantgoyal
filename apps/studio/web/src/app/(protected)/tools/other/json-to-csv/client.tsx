@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -71,7 +72,7 @@ export default function JSONToCSVClient() {
             <CardDescription>Enter JSON array</CardDescription>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder='[{"name": "John", "age": 30}]'
@@ -93,7 +94,7 @@ export default function JSONToCSVClient() {
             </div>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={csv}
               readOnly
               placeholder="CSV will appear here..."

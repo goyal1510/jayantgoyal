@@ -1,4 +1,6 @@
 "use client";
+
+import { Checkbox } from "@jayantgoyal/web-ui/checkbox";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -115,33 +117,30 @@ export default function ChmodCalculatorClient() {
                 <Label className="font-semibold">Owner</Label>
                 <div className="flex gap-4 mt-2">
                   <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={read.owner}
-                      onChange={(e) =>
-                        setRead({ ...read, owner: e.target.checked })
+                      onCheckedChange={(checked) =>
+                        setRead({ ...read, owner: checked === true })
                       }
                       className="h-4 w-4"
                     />
                     <span>Read</span>
                   </label>
                   <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={write.owner}
-                      onChange={(e) =>
-                        setWrite({ ...write, owner: e.target.checked })
+                      onCheckedChange={(checked) =>
+                        setWrite({ ...write, owner: checked === true })
                       }
                       className="h-4 w-4"
                     />
                     <span>Write</span>
                   </label>
                   <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={execute.owner}
-                      onChange={(e) =>
-                        setExecute({ ...execute, owner: e.target.checked })
+                      onCheckedChange={(checked) =>
+                        setExecute({ ...execute, owner: checked === true })
                       }
                       className="h-4 w-4"
                     />
@@ -154,33 +153,30 @@ export default function ChmodCalculatorClient() {
                 <Label className="font-semibold">Group</Label>
                 <div className="flex gap-4 mt-2">
                   <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={read.group}
-                      onChange={(e) =>
-                        setRead({ ...read, group: e.target.checked })
+                      onCheckedChange={(checked) =>
+                        setRead({ ...read, group: checked === true })
                       }
                       className="h-4 w-4"
                     />
                     <span>Read</span>
                   </label>
                   <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={write.group}
-                      onChange={(e) =>
-                        setWrite({ ...write, group: e.target.checked })
+                      onCheckedChange={(checked) =>
+                        setWrite({ ...write, group: checked === true })
                       }
                       className="h-4 w-4"
                     />
                     <span>Write</span>
                   </label>
                   <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={execute.group}
-                      onChange={(e) =>
-                        setExecute({ ...execute, group: e.target.checked })
+                      onCheckedChange={(checked) =>
+                        setExecute({ ...execute, group: checked === true })
                       }
                       className="h-4 w-4"
                     />
@@ -193,33 +189,30 @@ export default function ChmodCalculatorClient() {
                 <Label className="font-semibold">Others</Label>
                 <div className="flex gap-4 mt-2">
                   <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={read.others}
-                      onChange={(e) =>
-                        setRead({ ...read, others: e.target.checked })
+                      onCheckedChange={(checked) =>
+                        setRead({ ...read, others: checked === true })
                       }
                       className="h-4 w-4"
                     />
                     <span>Read</span>
                   </label>
                   <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={write.others}
-                      onChange={(e) =>
-                        setWrite({ ...write, others: e.target.checked })
+                      onCheckedChange={(checked) =>
+                        setWrite({ ...write, others: checked === true })
                       }
                       className="h-4 w-4"
                     />
                     <span>Write</span>
                   </label>
                   <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={execute.others}
-                      onChange={(e) =>
-                        setExecute({ ...execute, others: e.target.checked })
+                      onCheckedChange={(checked) =>
+                        setExecute({ ...execute, others: checked === true })
                       }
                       className="h-4 w-4"
                     />

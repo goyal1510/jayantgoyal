@@ -1,4 +1,6 @@
 "use client";
+
+import { Checkbox } from "@jayantgoyal/web-ui/checkbox";
 import { useState } from "react";
 import Link from "next/link";
 import { Upload, Paperclip } from "lucide-react";
@@ -158,17 +160,16 @@ export function CardAttachments({
               key={f.id}
               className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm hover:bg-muted/50"
             >
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={selected.includes(f.id)}
                 disabled={
                   disabled ||
                   uploading ||
                   (!selected.includes(f.id) && selected.length >= 20)
                 }
-                onChange={(e) =>
+                onCheckedChange={(checked) =>
                   onChange(
-                    e.target.checked
+                    checked === true
                       ? [...selected, f.id]
                       : selected.filter((id) => id !== f.id),
                   )

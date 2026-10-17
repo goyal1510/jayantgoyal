@@ -10,7 +10,7 @@ import {
 } from "@/app/actions/mfa";
 import type { MfaEnrollmentResult } from "@/lib/auth/action-support";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { Input } from "@jayantgoyal/web-ui/input";
+import { VerificationCodeInput } from "@/components/auth/verification-code-input";
 import { Label } from "@jayantgoyal/web-ui/label";
 
 type Enrollment = NonNullable<MfaEnrollmentResult["enrollment"]>;
@@ -110,13 +110,12 @@ export function MfaManager({
         </p>
         <div className="grid gap-2">
           <Label htmlFor="enrollment-code">Verification code</Label>
-          <Input
+          <VerificationCodeInput
             id="enrollment-code"
             inputMode="numeric"
             autoComplete="one-time-code"
             value={code}
-            onChange={(event) => setCode(event.target.value)}
-            maxLength={6}
+            onChange={setCode}
           />
         </div>
         {resultMessage}
@@ -154,13 +153,12 @@ export function MfaManager({
       <p className="text-sm">An authenticator is enabled.</p>
       <div className="grid gap-2">
         <Label htmlFor="disable-code">Code required to disable</Label>
-        <Input
+        <VerificationCodeInput
           id="disable-code"
           inputMode="numeric"
           autoComplete="one-time-code"
           value={code}
-          onChange={(event) => setCode(event.target.value)}
-          maxLength={6}
+          onChange={setCode}
         />
       </div>
       {resultMessage}

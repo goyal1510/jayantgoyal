@@ -1,4 +1,7 @@
 "use client";
+
+import { DateField } from "@jayantgoyal/web-ui/date-field";
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -9,8 +12,8 @@ import {
   Info,
 } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
+import { RadioGroup, RadioGroupCard } from "@jayantgoyal/web-ui/radio-group";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import type {
   FinanceData,
@@ -140,23 +143,21 @@ export function RecordForm({
     <form onSubmit={submit} className="space-y-5">
       <fieldset disabled={busy} className="min-w-0 space-y-5">
         <legend className="sr-only">Record type</legend>
-        <div
+        <RadioGroup
           className="grid grid-cols-3 gap-2 sm:gap-3"
-          role="group"
           aria-label="Record type"
+          value={kind}
+          onValueChange={(value) => {
+            setKind(value as FinanceKind);
+            setCategory("");
+            setError("");
+            setSuccess("");
+          }}
         >
           {kinds.map((type) => (
-            <Button
+            <RadioGroupCard
               key={type.id}
-              type="button"
-              variant={kind === type.id ? "default" : "outline"}
-              aria-pressed={kind === type.id}
-              onClick={() => {
-                setKind(type.id);
-                setCategory("");
-                setError("");
-                setSuccess("");
-              }}
+              value={type.id}
               className="h-auto min-h-16 flex-col gap-1 rounded-2xl px-2 py-3 shadow-none sm:flex-row sm:gap-3 sm:py-4"
             >
               <type.icon className="size-5 shrink-0" aria-hidden="true" />
@@ -168,9 +169,9 @@ export function RecordForm({
                   {type.description}
                 </span>
               </span>
-            </Button>
+            </RadioGroupCard>
           ))}
-        </div>
+        </RadioGroup>
         <div
           className={`grid items-start gap-5 ${compact ? "" : "xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]"}`}
         >
@@ -245,14 +246,15 @@ export function RecordForm({
               <Label htmlFor="record-account">
                 {kind === "transfer" ? "From account" : "Account"}
               </Label>
-              <select
+              <SelectField
+                searchable
                 id="record-account"
                 required
                 className="h-12 w-full rounded-xl border border-input bg-background px-3 text-sm"
                 value={account}
-                onChange={(e) => {
-                  setAccount(e.target.value);
-                  if (e.target.value === destination) setDestination("");
+                onValueChange={(value) => {
+                  setAccount(value);
+                  if (value === destination) setDestination("");
                 }}
               >
                 {!accounts.length && (
@@ -263,18 +265,19 @@ export function RecordForm({
                     {a.name}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </div>
             {kind === "transfer" && (
               <div className="space-y-2">
                 <Label htmlFor="record-destination">To account</Label>
-                <select
+                <SelectField
+                  searchable
                   id="record-destination"
                   required
                   className="h-12 w-full rounded-xl border border-input bg-background px-3 text-sm"
                   value={destination}
-                  onChange={(e) => {
-                    setDestination(e.target.value);
+                  onValueChange={(value) => {
+                    setDestination(value);
                     setSuccess("");
                   }}
                 >
@@ -286,18 +289,18 @@ export function RecordForm({
                         {a.name}
                       </option>
                     ))}
-                </select>
+                </SelectField>
               </div>
             )}
             <div className="space-y-2">
               <Label htmlFor="record-date">Date</Label>
-              <Input
+              <DateField
                 id="record-date"
                 type="date"
                 required
                 value={date}
-                onChange={(e) => {
-                  setDate(e.target.value);
+                onValueChange={(value) => {
+                  setDate(value);
                   setSuccess("");
                 }}
                 className="h-12 rounded-xl"

@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { Loader2 } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { FormMessage } from "@jayantgoyal/web-ui/form-message";
@@ -77,14 +78,14 @@ export function SkillDialog({
             </div>
             <div className="space-y-2">
               <Label htmlFor="skill-proficiency">Editorial Proficiency</Label>
-              <select
+              <SelectField
                 id="skill-proficiency"
                 className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 value={formData.proficiency}
-                onChange={(e) =>
+                onValueChange={(value) =>
                   setFormData({
                     ...formData,
-                    proficiency: e.target.value as SkillFormData["proficiency"],
+                    proficiency: value as SkillFormData["proficiency"],
                   })
                 }
               >
@@ -92,7 +93,7 @@ export function SkillDialog({
                 <option value="strong">Strong</option>
                 <option value="working">Working</option>
                 <option value="exploring">Exploring</option>
-              </select>
+              </SelectField>
               <p className="text-xs text-muted-foreground">
                 The Portfolio uses these honest labels instead of progress bars.
               </p>

@@ -29,16 +29,16 @@ The client has nine public pages plus public API and agent-discovery route
 handlers. The complete route behavior and request flows are in [routes and data
 flows](routes-and-data-flows.md).
 
-| Area           | Routes                                         | Source of content                            |
-| -------------- | ---------------------------------------------- | -------------------------------------------- |
-| Editorial home | `/`                                            | Full Portfolio editorial loader              |
-| About          | `/about`                                       | CMS profile, experience, skills, credentials |
-| Work           | `/work`, `/work/[slug]`                        | Visible work and published case studies      |
-| Writing        | `/writing`, `/writing/[slug]`                  | Published `portfolio.writing_posts`          |
-| Resume         | `/resume`, `/api/resume`                       | CMS shell plus Google/static PDF delivery    |
-| Contact        | `/contact`, `/api/contact`                     | CMS contact data plus Resend delivery        |
-| Analytics      | `/analytics`                                   | Aggregate Cloudflare edge and Web Analytics  |
-| GitHub         | `/api/github-contributions`, `/api/github-loc` | GitHub provider APIs with caching            |
+| Area           | Routes                                         | Source of content                                    |
+| -------------- | ---------------------------------------------- | ---------------------------------------------------- |
+| Editorial home | `/`                                            | Full Portfolio editorial loader                      |
+| About          | `/about`                                       | CMS profile, experience, skills, credentials         |
+| Work           | `/work`, `/work/[slug]`                        | Visible work and published case studies              |
+| Writing        | `/writing`, `/writing/[slug]`                  | Published `portfolio.writing_posts`                  |
+| Resume         | `/resume`, `/api/resume`                       | CMS shell plus Google/static PDF delivery            |
+| Contact        | `/contact`, `/api/contact`                     | CMS contact data plus Resend delivery                |
+| Analytics      | `/analytics`                                   | Aggregate Cloudflare edge and Web Analytics          |
+| GitHub         | `/api/github-contributions`, `/api/github-loc` | GitHub provider APIs with caching                    |
 | Discovery      | `/llms.txt`, `/auth.md`, `/.well-known/*`      | Agent catalogs, markdown negotiation, robots signals |
 
 ## Internal architecture
@@ -70,7 +70,11 @@ URLs, metadata helpers, and genuinely shared providers remain packages.
 The editorial shell supplies Home navigation, a persisted light/dark color
 theme control, dark-adapted project and résumé previews, and a scroll-to-top
 pill across every public page. The GitHub activity calendar follows the active
-theme with distinct contribution palettes. Analytics owns light and dark chart,
+theme with distinct contribution palettes. Its period selector and the contact
+form's stage/timeline selectors use Portfolio-owned Radix controls, with
+keyboard navigation, theme-aware popup menus and native form validation/reset.
+The rolling GitHub period is labelled “Last 12 months”. Contact text fields
+share editorial input/textarea primitives with visible keyboard focus. Analytics owns light and dark chart,
 map, inspector, tooltip, rating, and dashboard palettes.
 The responsive navigation uses dedicated light and dark menu palettes so its
 hamburger, overlay, dividers, metadata, and links follow the active theme and

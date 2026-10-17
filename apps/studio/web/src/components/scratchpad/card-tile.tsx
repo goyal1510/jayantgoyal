@@ -1,4 +1,6 @@
 "use client";
+
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useDraggable } from "@dnd-kit/core";
 import {
   GripVertical,
@@ -203,19 +205,19 @@ export function CardTile({
           )}
         </div>
       )}
-      <select
+      <SelectField
         aria-label={`Status for ${card.title}`}
         value={card.status_id}
         disabled={busy}
         className="min-h-11 w-full min-w-0 rounded-xl border border-border/70 bg-background px-3 text-sm"
-        onChange={(e) => onMove(card, e.target.value)}
+        onValueChange={(value) => onMove(card, value)}
       >
         {data.statuses.map((s) => (
           <option key={s.id} value={s.id}>
             {s.name}
           </option>
         ))}
-      </select>
+      </SelectField>
     </article>
   );
 }

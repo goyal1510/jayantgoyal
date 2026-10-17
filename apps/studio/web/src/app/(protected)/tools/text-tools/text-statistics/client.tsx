@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
 
 import * as React from "react";
 import {
@@ -43,7 +44,7 @@ export default function TextStatisticsClient() {
             <CardDescription>Enter or paste text to analyze</CardDescription>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Enter text..."

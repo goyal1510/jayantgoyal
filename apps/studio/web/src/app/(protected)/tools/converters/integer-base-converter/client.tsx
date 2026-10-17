@@ -1,4 +1,6 @@
 "use client";
+
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useState } from "react";
 import { TextWorkbench } from "@/components/tools/text-workbench";
 import { convertBase } from "@/lib/tools/integer-base";
@@ -14,12 +16,12 @@ export default function IntegerConverter() {
             <Label htmlFor={`base-${side}`}>
               {side === "from" ? "Input base" : "Output base"}
             </Label>
-            <select
+            <SelectField
               id={`base-${side}`}
               className="ml-2 min-h-11 rounded border bg-background p-2"
               value={side === "from" ? from : to}
-              onChange={(e) =>
-                (side === "from" ? setFrom : setTo)(Number(e.target.value))
+              onValueChange={(value) =>
+                (side === "from" ? setFrom : setTo)(Number(value))
               }
             >
               {[2, 8, 10, 16].map((n) => (
@@ -27,7 +29,7 @@ export default function IntegerConverter() {
                   {n}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </div>
         ))}
       </div>

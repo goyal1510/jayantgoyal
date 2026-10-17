@@ -1,4 +1,7 @@
 "use client";
+
+import { DateField } from "@jayantgoyal/web-ui/date-field";
+import { Checkbox } from "@jayantgoyal/web-ui/checkbox";
 import { useState } from "react";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
@@ -13,6 +16,7 @@ export function CardDetails({
   card?: BoardCard;
   timeZone?: string;
 }) {
+  const [tagSearch, setTagSearch] = useState("");
   const [date, setDate] = useState(card?.due_date ?? "");
   const [time, setTime] = useState(card?.due_time?.slice(0, 5) ?? "");
   const [zone] = useState(
@@ -29,21 +33,38 @@ export function CardDetails({
         <legend className="px-1 text-sm font-medium">
           Tags (optional, up to 20)
         </legend>
-        <div className="flex flex-wrap gap-2">
+        {data.tags.length > 0 && (
+          <div className="space-y-2">
+            <Label htmlFor="card-tag-search">Search tags</Label>
+            <Input
+              id="card-tag-search"
+              value={tagSearch}
+              onChange={(event) => setTagSearch(event.target.value)}
+              placeholder="Find a tag"
+            />
+            <p className="text-xs text-muted-foreground">
+              {tags.length} / 20 selected. Selected tags stay visible.
+            </p>
+          </div>
+        )}
+        <div className="flex max-h-48 flex-wrap gap-2 overflow-y-auto">
           {data.tags.map((tag) => (
             <label
               key={tag.id}
-              className="flex min-h-11 min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-xl border bg-background px-3 py-2 text-sm"
+              hidden={
+                !tags.includes(tag.id) &&
+                !tag.name.toLowerCase().includes(tagSearch.toLowerCase())
+              }
+              className={`${!tags.includes(tag.id) && !tag.name.toLowerCase().includes(tagSearch.toLowerCase()) ? "hidden" : "flex"} min-h-11 min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-xl border bg-background px-3 py-2 text-sm`}
             >
-              <input
+              <Checkbox
                 name="tags"
                 value={tag.id}
-                type="checkbox"
                 checked={tags.includes(tag.id)}
                 disabled={!tags.includes(tag.id) && tags.length >= 20}
-                onChange={(e) =>
+                onCheckedChange={(checked) =>
                   setTags(
-                    e.target.checked
+                    checked === true
                       ? [...tags, tag.id]
                       : tags.filter((id) => id !== tag.id),
                   )
@@ -55,6 +76,16 @@ export function CardDetails({
             </label>
           ))}
         </div>
+        {data.tags.length > 0 &&
+          !data.tags.some(
+            (tag) =>
+              tags.includes(tag.id) ||
+              tag.name.toLowerCase().includes(tagSearch.toLowerCase()),
+          ) && (
+            <p role="status" className="text-sm text-muted-foreground">
+              No matching tags.
+            </p>
+          )}
         {!data.tags.length && (
           <p className="text-sm text-muted-foreground">
             Create tags in Scratchpad Settings to label your cards.
@@ -66,14 +97,14 @@ export function CardDetails({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="min-w-0 space-y-2">
             <Label htmlFor="card-due-date">Due date</Label>
-            <Input
+            <DateField
               id="card-due-date"
               name="due_date"
               type="date"
               value={date}
-              onChange={(e) => {
-                setDate(e.target.value);
-                if (!e.target.value) setTime("");
+              onValueChange={(value) => {
+                setDate(value);
+                if (!value) setTime("");
               }}
               className="min-w-0"
             />

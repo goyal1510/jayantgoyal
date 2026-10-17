@@ -1,4 +1,7 @@
 "use client";
+
+import { Checkbox } from "@jayantgoyal/web-ui/checkbox";
+import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useState } from "react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Label } from "@jayantgoyal/web-ui/label";
@@ -48,7 +51,7 @@ export function FinanceSettings({
         <legend className="sr-only">Finance preferences</legend>
         <div className="space-y-2">
           <Label htmlFor="finance-currency">Currency</Label>
-          <select
+          <SelectField
             id="finance-currency"
             name="currency"
             className={selectClass}
@@ -57,7 +60,7 @@ export function FinanceSettings({
             {CURRENCIES.map((c) => (
               <option key={c}>{c}</option>
             ))}
-          </select>
+          </SelectField>
           <p className="text-sm leading-6 text-muted-foreground">
             Choose before creating accounts. Currency is fixed once accounts
             exist so balances cannot be silently relabeled.
@@ -65,7 +68,7 @@ export function FinanceSettings({
         </div>
         <div className="space-y-2">
           <Label htmlFor="finance-default-account">Default account</Label>
-          <select
+          <SelectField
             id="finance-default-account"
             name="account"
             className={selectClass}
@@ -79,14 +82,14 @@ export function FinanceSettings({
                   {a.name}
                 </option>
               ))}
-          </select>
+          </SelectField>
           <p className="text-sm leading-6 text-muted-foreground">
             Preselect this account when you open New record.
           </p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="finance-date-format">Date format</Label>
-          <select
+          <SelectField
             id="finance-date-format"
             name="date_format"
             className={selectClass}
@@ -94,11 +97,10 @@ export function FinanceSettings({
           >
             <option>dd/mm/yyyy</option>
             <option>yyyy-mm-dd</option>
-          </select>
+          </SelectField>
         </div>
         <label className="flex min-h-12 items-center gap-3 self-end rounded-xl border p-3 text-sm">
-          <input
-            type="checkbox"
+          <Checkbox
             name="decimals"
             defaultChecked={data.settings.show_decimals}
           />

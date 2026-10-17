@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
 
 import * as React from "react";
 import {
@@ -108,7 +109,7 @@ export default function RegexTesterClient() {
             <CardDescription>Text to test against</CardDescription>
           </CardHeader>
           <CardContent>
-            <textarea
+            <Textarea
               aria-label="Test text"
               value={testText}
               onChange={(e) => setTestText(e.target.value)}

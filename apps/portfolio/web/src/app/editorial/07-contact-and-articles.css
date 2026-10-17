@@ -1,6 +1,5 @@
-.contact-form input,
-.contact-form select,
-.contact-form textarea {
+.editorial-input,
+.editorial-textarea {
   width: 100%;
   border: 0;
   border-bottom: 1px solid var(--line);
@@ -12,32 +11,21 @@
   transition: border-color 180ms ease;
 }
 
-.contact-form input,
-.contact-form select {
-  height: 42px;
+.editorial-input,
+.editorial-select__trigger {
+  min-height: 44px;
 }
 
-.contact-form select {
-  appearance: none;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
-    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
-  background-position:
-    calc(100% - 14px) 18px,
-    calc(100% - 9px) 18px;
-  background-repeat: no-repeat;
-  background-size: 5px 5px;
-}
-
-.contact-form textarea {
-  height: 110px;
+.editorial-textarea {
   min-height: 110px;
   resize: vertical;
 }
 
-.contact-form input:focus,
-.contact-form textarea:focus {
+.editorial-input:focus-visible,
+.editorial-textarea:focus-visible {
   border-color: var(--signal);
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
 }
 
 .contact-form__submit {
@@ -79,11 +67,11 @@
 }
 
 .contact-form__submit p.is-success {
-  color: #347044;
+  color: var(--field-success);
 }
 
 .contact-form__submit p.is-error {
-  color: #b92e17;
+  color: var(--field-error);
 }
 
 .editorial-page {

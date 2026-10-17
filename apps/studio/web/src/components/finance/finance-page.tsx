@@ -1,4 +1,7 @@
 "use client";
+
+import { ConfirmDialog } from "@jayantgoyal/web-ui/confirm-dialog";
+import { MonthField } from "@jayantgoyal/web-ui/month-field";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -11,7 +14,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { loadFinance, saveFinance } from "@/lib/finance/client";
 import { money } from "@/lib/finance/money";
@@ -75,6 +77,7 @@ export function FinancePage({
   const [data, setData] = useState<FinanceData | null>(null),
     [error, setError] = useState("");
   const detail = pageDetails[view];
+  const [deleting, setDeleting] = useState<FinanceRecord | null>(null);
   const [period, setPeriod] = useState(() =>
     new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Kolkata",
@@ -141,17 +144,13 @@ export function FinancePage({
     }
   }
   async function removeRecord(record: FinanceRecord) {
-    if (
-      !confirm(
-        "Delete this record? Account balances and budgets will be recalculated.",
-      )
-    )
-      return;
     try {
       await saveFinance("record.delete", { id: record.id });
       reload();
+      return true;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Unable to delete.");
+      return false;
     }
   }
   function exportData() {
@@ -226,13 +225,12 @@ export function FinancePage({
           <Label htmlFor="finance-month">
             {view === "budgets" ? "Plan for" : "Viewing month"}
           </Label>
-          <Input
+          <MonthField
             id="finance-month"
             className="h-11 w-auto rounded-xl"
-            type="month"
             value={period}
-            onChange={(e) => {
-              setPeriod(e.target.value);
+            onValueChange={(value) => {
+              setPeriod(value);
               setPage(1);
             }}
           />
@@ -298,7 +296,7 @@ export function FinancePage({
               loading={loading}
               exportData={exportData}
               onEdit={(record) => setDialog({ type: "record", item: record })}
-              onDelete={(record) => void removeRecord(record)}
+              onDelete={setDeleting}
             />
           )}
           <FinanceStructureLists
@@ -356,6 +354,14 @@ export function FinancePage({
             </section>
           )}
         </>
+      )}
+      {deleting && (
+        <ConfirmDialog
+          title="Delete record?"
+          description="This cannot be undone. Account balances and budgets will be recalculated."
+          onConfirm={() => removeRecord(deleting)}
+          onClose={() => setDeleting(null)}
+        />
       )}
       {dialog &&
         data &&

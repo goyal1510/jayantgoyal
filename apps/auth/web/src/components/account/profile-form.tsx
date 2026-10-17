@@ -7,6 +7,7 @@ import { ActionMessage } from "@/components/auth/action-message";
 import { SubmitButton } from "@/components/auth/submit-button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
+import { Field } from "@jayantgoyal/web-ui/field";
 
 const initialState = {};
 
@@ -22,7 +23,7 @@ export function ProfileForm({
   return (
     <form action={action} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
+        <Field>
           <Label htmlFor="first-name">First name</Label>
           <Input
             id="first-name"
@@ -31,8 +32,8 @@ export function ProfileForm({
             autoComplete="given-name"
             maxLength={80}
           />
-        </div>
-        <div className="grid gap-2">
+        </Field>
+        <Field>
           <Label htmlFor="last-name">Last name</Label>
           <Input
             id="last-name"
@@ -41,7 +42,7 @@ export function ProfileForm({
             autoComplete="family-name"
             maxLength={80}
           />
-        </div>
+        </Field>
       </div>
       <ActionMessage state={state} />
       <SubmitButton idleLabel="Save profile" pendingLabel="Saving..." />

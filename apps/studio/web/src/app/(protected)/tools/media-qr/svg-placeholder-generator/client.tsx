@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { copyToolText } from "@/lib/tools/clipboard";
 
 import * as React from "react";
@@ -117,7 +118,7 @@ export default function SVGPlaceholderGeneratorClient() {
               className="max-w-full"
             />
           </div>
-          <textarea
+          <Textarea
             value={svg}
             readOnly
             className="w-full min-h-[150px] rounded-md border border-input bg-transparent px-3 py-2 text-xs font-mono"
