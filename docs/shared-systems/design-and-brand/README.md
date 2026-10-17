@@ -101,6 +101,14 @@ optional page decoration.
 
 ## Asset change workflow
 
+Product social previews use reviewed captures of the current application UI,
+exported as 1200 × 630 JPEGs. Portfolio case-study screenshots live in its
+`public/images` directory. Refresh captures after visible content or interface
+changes; these files do not update automatically from the CMS. Increment the
+social-preview version in `packages/web/brand/src/index.ts` when replacing them
+so metadata points to a fresh image URL. Capture protected screens only with an
+authorized account, and review them for private data before publication.
+
 1. Update the relevant source in `assets/brand/web` or `assets/brand/social`.
 2. Update each owning web client's deployable public copy and any special
    `src/app/favicon.ico` file.

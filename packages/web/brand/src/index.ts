@@ -42,7 +42,7 @@ export const APP_BRANDS = {
   },
 } as const satisfies Record<ProductId, object>;
 
-const SOCIAL_PREVIEW_VERSION = "20260816";
+const SOCIAL_PREVIEW_VERSION = "20261017";
 
 export const APP_SOCIAL_PREVIEW_IMAGES = {
   portfolio: {

@@ -27,7 +27,7 @@ describe("shared SEO helpers", () => {
     ]);
     expect(metadata.openGraph?.siteName).toBe("Studio");
     expect(metadata.twitter?.images).toEqual([
-      "https://studio.jayantgoyal.com/images/social/studio-preview.jpg?v=20260816",
+      "https://studio.jayantgoyal.com/images/social/studio-preview.jpg?v=20261017",
     ]);
     expect(manifest.name).toBe("Studio");
     expect(manifest.short_name).toBe("Studio");
