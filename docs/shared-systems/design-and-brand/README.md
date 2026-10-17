@@ -85,8 +85,8 @@ codes use Input OTP with six numeric slots, paste and one-time-code autofill.
 Field layout and input adornments are shared; product labels, rules and error
 messages remain owned by each form. Portfolio retains its editorial controls
 and stylesheet rather than importing the application surface. Its GitHub period
-and contact selections use local Radix Select controls with the same form-value,
-required-validation and reset guarantees.
+selector uses a local Radix Select control. Contact uses editorial text fields
+in a compact single-column form.
 
 Scratchpad tags and attachments support search while keeping selected items
 visible. Expense record/budget deletion and Scratchpad card/board/status/tag

@@ -70,12 +70,14 @@ URLs, metadata helpers, and genuinely shared providers remain packages.
 The editorial shell supplies Home navigation, a persisted light/dark color
 theme control, dark-adapted project and résumé previews, and a scroll-to-top
 pill across every public page. The GitHub activity calendar follows the active
-theme with distinct contribution palettes. Its period selector and the contact
-form's stage/timeline selectors use Portfolio-owned Radix controls, with
-keyboard navigation, theme-aware popup menus and native form validation/reset.
-The rolling GitHub period is labelled “Last 12 months”. Contact text fields
-share editorial input/textarea primitives with visible keyboard focus. Analytics owns light and dark chart,
-map, inspector, tooltip, rating, and dashboard palettes.
+theme with distinct contribution palettes. Its period selector uses a
+Portfolio-owned Radix control with keyboard navigation and theme-aware menus;
+the rolling period is labelled “Last 12 months”. Contact uses a compact,
+single-column form with name, email and message, followed by direct contact
+links. Text fields share editorial input/textarea primitives with visible
+keyboard focus. The same three-field contract drives server validation and
+HTML/plain-text email delivery. Analytics owns light and dark chart, map,
+inspector, tooltip, rating, and dashboard palettes.
 The responsive navigation uses dedicated light and dark menu palettes so its
 hamburger, overlay, dividers, metadata, and links follow the active theme and
 remain legible in both modes.

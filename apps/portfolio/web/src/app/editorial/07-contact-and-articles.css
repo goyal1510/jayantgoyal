@@ -30,9 +30,9 @@
 
 .contact-form__submit {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 12px;
   margin-top: 4px;
 }
 
@@ -59,11 +59,11 @@
 }
 
 .contact-form__submit p {
-  max-width: 34ch;
+  max-width: none;
   margin: 0;
   color: var(--folio-muted);
   font-size: 0.7rem;
-  text-align: right;
+  text-align: left;
 }
 
 .contact-form__submit p.is-success {

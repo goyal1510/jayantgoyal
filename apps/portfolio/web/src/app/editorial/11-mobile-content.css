@@ -316,38 +316,4 @@
   .writing-entry__action {
     justify-content: flex-start;
   }
-
-  .contact-details {
-    grid-template-columns: 1fr;
-    border-bottom: 0;
-  }
-
-  .contact-details a,
-  .contact-details a + a {
-    padding-inline: 0;
-    border-right: 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.42);
-  }
-
-  .contact-form-paper {
-    padding: 32px 24px 36px;
-  }
-
-  .contact-form-paper__heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .contact-form-paper__heading p {
-    text-align: left;
-  }
-
-  .contact-form__row {
-    grid-template-columns: 1fr;
-  }
-
-  .contact-form__submit {
-    align-items: flex-start;
-    flex-direction: column;
-  }
 }

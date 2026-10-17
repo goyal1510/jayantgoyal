@@ -3,15 +3,8 @@
 import { Send } from "lucide-react";
 import { useRef, useState } from "react";
 
-import {
-  CONTACT_STAGE_OPTIONS,
-  CONTACT_TIMELINE_OPTIONS,
-} from "@/lib/contact/options";
-import {
-  EditorialInput,
-  EditorialSelect,
-  EditorialTextarea,
-} from "./form-controls";
+import { CONTACT_LIMITS } from "@/lib/contact/limits";
+import { EditorialInput, EditorialTextarea } from "./form-controls";
 import { trackPortfolioEvent } from "@/lib/analytics/events";
 import type { FormEvent } from "react";
 
@@ -21,10 +14,10 @@ type FormStatus =
   | { type: "error"; message: string };
 
 export function ContactForm({
-  initialProject,
+  initialMessage,
   leadSource = "direct",
 }: {
-  initialProject?: string;
+  initialMessage?: string;
   leadSource?: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -55,8 +48,8 @@ export function ContactForm({
       }
 
       formRef.current?.reset();
-      const projectField = formRef.current?.elements.namedItem("project");
-      if (projectField instanceof HTMLTextAreaElement) projectField.value = "";
+      const messageField = formRef.current?.elements.namedItem("message");
+      if (messageField instanceof HTMLTextAreaElement) messageField.value = "";
       trackPortfolioEvent("generate_lead", {
         form_name: "portfolio_contact",
         lead_source: leadSource,
@@ -85,66 +78,35 @@ export function ContactForm({
       onSubmit={submit}
       aria-busy={pending}
     >
-      <div className="contact-form__row">
-        <label>
-          <span>Name</span>
-          <EditorialInput
-            name="name"
-            required
-            maxLength={120}
-            autoComplete="name"
-          />
-        </label>
-        <label>
-          <span>Email</span>
-          <EditorialInput
-            name="email"
-            type="email"
-            required
-            maxLength={320}
-            autoComplete="email"
-          />
-        </label>
-      </div>
       <label>
-        <span>What are you building?</span>
-        <EditorialTextarea
-          name="project"
+        <span>Name</span>
+        <EditorialInput
+          name="name"
           required
-          maxLength={600}
-          rows={3}
-          defaultValue={initialProject}
+          maxLength={CONTACT_LIMITS.name}
+          autoComplete="name"
         />
       </label>
-      <div className="contact-form__row">
-        <div className="contact-form__field">
-          <label htmlFor="contact-stage">Current stage</label>
-          <EditorialSelect
-            id="contact-stage"
-            name="stage"
-            required
-            placeholder="Select stage"
-            options={CONTACT_STAGE_OPTIONS}
-          />
-        </div>
-        <div className="contact-form__field">
-          <label htmlFor="contact-timeline">Target timeline</label>
-          <EditorialSelect
-            id="contact-timeline"
-            name="timeline"
-            required
-            placeholder="Select timeline"
-            options={CONTACT_TIMELINE_OPTIONS}
-          />
-        </div>
-      </div>
       <label>
-        <span>What outcome do you need?</span>
-        <EditorialTextarea name="outcome" required maxLength={1_200} rows={3} />
+        <span>Email</span>
+        <EditorialInput
+          name="email"
+          type="email"
+          required
+          maxLength={CONTACT_LIMITS.email}
+          autoComplete="email"
+        />
       </label>
       <label>
-        <span>Anything else that would help?</span>
-        <EditorialTextarea name="context" maxLength={3_000} rows={4} />
+        <span>Message</span>
+        <EditorialTextarea
+          name="message"
+          required
+          maxLength={CONTACT_LIMITS.message}
+          rows={4}
+          defaultValue={initialMessage}
+          placeholder="What would you like to talk about?"
+        />
       </label>
       <div className="contact-form__submit">
         <button type="submit" disabled={pending}>
@@ -162,7 +124,7 @@ export function ContactForm({
           aria-live="polite"
         >
           {status.type === "idle"
-            ? "A short brief is enough. I normally reply within one business day."
+            ? "I normally reply within one business day."
             : status.message}
         </p>
       </div>
