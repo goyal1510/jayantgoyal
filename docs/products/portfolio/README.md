@@ -67,8 +67,11 @@ Portfolio owns an editorial component and CSS system under
 `src/components/editorial` and `src/app/editorial`. This is intentionally not
 the same application shell used by Studio, Admin, and Auth. Shared identity,
 URLs, metadata helpers, and genuinely shared providers remain packages.
+Home introduces the work, previews three CMS-owned working principles in About,
+and links to the detailed background and timeline. Section headings occupy a full
+row, and Writing detail pages use compact header spacing.
 The editorial shell supplies Home navigation, a persisted light/dark color
-theme control, dark-adapted project and résumé previews, and a scroll-to-top
+theme control, manually selectable project screenshots and dark-adapted résumé previews, and a scroll-to-top
 pill across every public page. The GitHub activity calendar follows the active
 theme with distinct contribution palettes. Its period selector uses a
 Portfolio-owned Radix control with keyboard navigation and theme-aware menus;
@@ -115,6 +118,17 @@ writes to the same contract and public `portfolio-assets` bucket.
 `portfolio.contact_rate_limits` is an operational table used only through its
 database function.
 
+Career entries store exact start/end dates and an independent
+`count_in_experience` flag. `portfolio.experience_total()` exposes only completed
+months across included intervals, including entries hidden from the timeline.
+It merges overlaps, excludes gaps and future work, includes an ended role's
+last day, and accrues ongoing roles through the current UTC date. Accumulated
+days are expressed as completed calendar months from the first included start.
+The public reader formats the result as years/months under its existing
+one-minute cache; no scheduled counter or redeployment is needed. Undated
+historical entries retain their display period and cannot be counted until an
+exact start date is supplied. Profile facts do not store a duplicate total.
+
 The detailed table inventory and policies are in the [schema
 catalog](../../shared-systems/data/schema-catalog.md).
 
@@ -145,6 +159,7 @@ provider credentials remain in server-only modules.
   resume URL, before returning unavailable.
 - GitHub endpoints bound cache size and return unavailable responses when the
   provider fails.
+- Valid empty Cloudflare arrays render a zero-traffic state, while missing or malformed data remains unavailable.
 - Cloudflare traffic uses a zone-scoped read token, exposes only aggregate
   metrics, and degrades without returning provider details.
 

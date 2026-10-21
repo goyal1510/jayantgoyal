@@ -67,9 +67,7 @@ function WorkLinks({
           data-analytics-item-id={project.id}
           data-analytics-item-name={project.title}
         >
-          {project.id === "admin"
-            ? `${project.title} app`
-            : `${project.title} live`}{" "}
+          {project.id === "admin" ? "Private app" : `${project.title} live`}{" "}
           <ArrowUpRight aria-hidden="true" />
         </a>
       ) : null}

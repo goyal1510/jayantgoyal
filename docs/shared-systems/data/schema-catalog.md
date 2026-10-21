@@ -155,6 +155,21 @@ Public policies expose only the intended visible data. Admin reads use
 `portfolio.content.read`; create, update, and delete are independent
 capabilities. The same operation split protects `portfolio-assets` mutations.
 
+`portfolio.experience` stores nullable `start_date`/`end_date` dates and a
+non-null `count_in_experience` boolean (default false). Included intervals
+require a finite start date; end dates are inclusive and cannot precede the
+start. Null starts are retained only for unconfirmed historical periods.
+`portfolio.experience_total()` is a deliberately public read-only RPC: its only
+output is `total_months`. The stable security-definer function has a fixed empty
+search path, no arguments, and explicit EXECUTE grants rather than PUBLIC
+execution. It aggregates
+all included intervals, even hidden career entries, without publishing those
+records. Overlaps count once, gaps and future days do not count, and ongoing
+work accrues through the UTC date. The function performs no mutations and returns no career records.
+Direct career reads retain visibility RLS; Admin mutations retain capability
+checks. The local SQL regression is `supabase/tests/portfolio-experience.sql`
+and must run only against a disposable local database.
+
 The LinkedIn ledger has no anonymous grants or public-read policy. Authenticated
 operators use the existing Portfolio read/create/update capabilities. Rows are
 retained across replacement and deletion so the publication record is durable;

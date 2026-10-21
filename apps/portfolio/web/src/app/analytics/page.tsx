@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { EditorialSubpageHeader } from "@/components/editorial/subpage-header";
 import { getCloudflareWebVitals } from "@/lib/analytics/cloudflare-rum-server";
@@ -46,6 +47,7 @@ export default async function AnalyticsPage({
         navigation={shell.navigation}
         contact={shell.sectionContent.contact}
       />
+      <div id="page-content" tabIndex={-1} />
 
       <section className={`shell ${styles.hero}`}>
         <div>
@@ -55,13 +57,22 @@ export default async function AnalyticsPage({
           <h1 id="traffic-heading">{analytics.accent || analytics.headline}</h1>
         </div>
         <div className={styles.heroNote}>
-          <span className={styles.liveIndicator}>Cloudflare / live</span>
+          <span className={styles.liveIndicator}>
+            {traffic.ok
+              ? "Cloudflare / latest snapshot"
+              : "Cloudflare / unavailable"}
+          </span>
           <p>{analytics.supportingText || analytics.description}</p>
         </div>
       </section>
 
       {traffic.ok ? (
         <>
+          {traffic.snapshot.points.length === 0 ? (
+            <p className="shell" role="status">
+              Cloudflare recorded no edge traffic for this period.
+            </p>
+          ) : null}
           <TrafficDashboard snapshot={traffic.snapshot} />
           <GeographyPanel
             countries={traffic.snapshot.countries}
@@ -76,7 +87,17 @@ export default async function AnalyticsPage({
           <span>Analytics temporarily unavailable</span>
           <h2>The live edge feed could not be loaded.</h2>
           <p>
-            Please check back soon. The rest of the portfolio is unaffected.
+            Traffic data could not be refreshed. You can retry or return to the
+            work.
+          </p>
+          <p>
+            <a className="text-link" href={`/analytics?range=${range}`}>
+              Retry analytics
+            </a>
+            {" · "}
+            <Link className="text-link" href="/work">
+              View work
+            </Link>
           </p>
         </section>
       )}

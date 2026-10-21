@@ -43,6 +43,9 @@ export const PORTFOLIO_WRITE_KEYS: Record<PortfolioTable, readonly string[]> = {
     "company_linkedin_url",
     "role",
     "period",
+    "start_date",
+    "end_date",
+    "count_in_experience",
     "location",
     "summary",
     "bullets",
@@ -121,7 +124,7 @@ export const PORTFOLIO_REQUIRED_CREATE_KEYS: Partial<
   ],
   about: ["summary", "headline", "objective"],
   education: ["school", "degree", "period"],
-  experience: ["company", "role", "period"],
+  experience: ["company", "role", "start_date"],
   skill_categories: ["title", "description"],
   skills: ["category_id", "name", "proficiency", "evidence"],
   work: [

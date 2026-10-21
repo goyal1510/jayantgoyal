@@ -1,4 +1,5 @@
 export * from "./writing";
+export * from "./experience-dates";
 export * from "./database";
 export * from "./guards";
 export * from "./portfolio";

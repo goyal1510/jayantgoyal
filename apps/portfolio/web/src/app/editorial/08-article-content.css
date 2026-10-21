@@ -102,7 +102,7 @@
 }
 
 .editorial-case-study-prose > section h2 {
-  max-width: 13ch;
+  max-width: none;
   margin: 20px 0 28px;
   font-size: clamp(2.6rem, 3.8vw, 4.15rem);
 }
@@ -274,6 +274,10 @@
   line-height: 1.78;
 }
 
+.editorial-prose > :first-child {
+  margin-top: 0;
+}
+
 .editorial-prose h1,
 .editorial-prose h2,
 .editorial-prose h3,
@@ -374,6 +378,7 @@
 
 .editorial-prose th,
 .editorial-prose td {
+  color: var(--ink-soft);
   padding: 12px;
   border: 1px solid var(--line);
   text-align: left;

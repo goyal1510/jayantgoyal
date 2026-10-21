@@ -92,7 +92,7 @@ export function GeographyPanel({
             aria-label="Interactive world map shaded by request volume"
             projection="geoNaturalEarth1"
             projectionConfig={{ scale: 148 }}
-            role="img"
+            role="group"
           >
             <Sphere
               fill="var(--paper-bright)"
@@ -103,16 +103,19 @@ export function GeographyPanel({
               {({ geographies }) =>
                 geographies.map((geography) => {
                   const country = byNumericCode.get(String(geography.id));
-                  const isSelected = country?.code === selected?.code;
+                  const isSelected = Boolean(
+                    country && selected && country.code === selected.code,
+                  );
                   return (
                     <Geography
                       key={geography.rsmKey}
                       aria-label={
                         country
                           ? `${country.name}, ${formatCompactNumber(country.requests)} requests. Select for details.`
-                          : "No published traffic data"
+                          : undefined
                       }
                       aria-pressed={country ? isSelected : undefined}
+                      aria-hidden={country ? undefined : true}
                       className={styles.mapCountry}
                       geography={geography}
                       fill={country ? "var(--signal)" : "var(--map-empty)"}

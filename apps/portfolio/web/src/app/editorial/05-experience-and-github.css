@@ -1,10 +1,10 @@
 .experience-stop h3 {
   margin: 0 0 10px;
   font-family: var(--font-serif), serif;
-  font-size: clamp(2.8rem, 3.6vw, 4.8rem);
+  font-size: clamp(2rem, 3vw, 3.4rem);
   font-weight: 400;
   letter-spacing: -0.055em;
-  line-height: 0.88;
+  line-height: 1.1;
 }
 
 .experience-stop__company-links {
@@ -13,10 +13,6 @@
   gap: 8px 18px;
   align-items: center;
   margin: 0 0 14px;
-}
-
-.experience-stop:nth-child(odd) .experience-stop__company-links {
-  justify-content: flex-end;
 }
 
 .experience-stop__company-links a {
@@ -70,8 +66,8 @@
 
 .experience-stop ul {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  padding-left: 20px;
+  list-style: disc;
 }
 
 .experience-stop li {
@@ -81,31 +77,8 @@
   font-size: 0.78rem;
 }
 
-.experience-stop:nth-child(odd) li {
-  padding-right: 18px;
-}
-
-.experience-stop:nth-child(even) li {
-  padding-left: 18px;
-}
-
-.experience-stop:nth-child(odd) li::after,
-.experience-stop:nth-child(even) li::before {
-  position: absolute;
-  top: 0.62em;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--signal);
-  content: "";
-}
-
-.experience-stop:nth-child(odd) li::after {
-  right: 0;
-}
-
-.experience-stop:nth-child(even) li::before {
-  left: 0;
+.experience-stop li::marker {
+  color: var(--signal);
 }
 
 .credential-gallery {
@@ -128,7 +101,7 @@
   font-size: clamp(2.4rem, 3.4vw, 4.2rem);
   font-weight: 400;
   letter-spacing: -0.055em;
-  line-height: 0.88;
+  line-height: 1.1;
 }
 
 .credential-gallery__heading p {
@@ -310,13 +283,13 @@
 }
 
 .github-activity__heading h2 {
-  max-width: 12ch;
-  font-size: clamp(4rem, 6.9vw, 7.4rem);
-  line-height: 0.86;
+  max-width: none;
+  font-size: clamp(2.8rem, 5vw, 5.2rem);
+  line-height: 1;
 }
 
 .github-activity__heading p {
-  max-width: 38ch;
+  max-width: 68ch;
   padding-bottom: 4px;
   color: var(--ink-soft);
   font-size: clamp(0.95rem, 1.2vw, 1.08rem);
@@ -324,6 +297,7 @@
 }
 
 .github-activity__analytics-link {
+  justify-self: start;
   margin-top: 18px;
   color: var(--github-accent);
 }

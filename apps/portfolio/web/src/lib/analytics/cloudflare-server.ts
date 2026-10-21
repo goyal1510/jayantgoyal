@@ -209,7 +209,23 @@ async function requestCloudflareTraffic(
 
     const payload = (await response.json()) as CloudflareResponse;
     const zone = payload.data?.viewer?.zones?.[0];
-    const total = zone?.totals?.[0];
+    // Cloudflare returns explicit empty arrays for a valid period with no traffic.
+    // Missing arrays still indicate a malformed response, rather than zero activity.
+    const empty =
+      zone &&
+      Array.isArray(zone.series) &&
+      zone.series.length === 0 &&
+      Array.isArray(zone.totals) &&
+      zone.totals.length === 0;
+    const total =
+      zone?.totals?.[0] ??
+      (empty
+        ? {
+            dimensions: {},
+            sum: { requests: 0, bytes: 0, cachedBytes: 0 },
+            uniq: { uniques: 0 },
+          }
+        : undefined);
 
     if (payload.errors?.length || !zone || !total) {
       console.error("Cloudflare analytics returned no usable zone data");

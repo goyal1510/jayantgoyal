@@ -125,113 +125,6 @@
     column-gap: 18px;
   }
 
-  .education-block {
-    gap: 52px;
-  }
-
-  .education-block__heading {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
-  .education-journey::before {
-    left: 8px;
-  }
-
-  .education-stop article {
-    min-height: 0;
-    grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 34px 0 34px 34px;
-  }
-
-  .education-stop article::before {
-    top: 46px;
-    left: 8px;
-  }
-
-  .education-stop:nth-child(n) .education-stop__period,
-  .education-stop:nth-child(n) .education-stop__story {
-    width: 100%;
-    max-width: none;
-    grid-column: 1;
-    justify-self: stretch;
-    padding: 0;
-    text-align: left;
-  }
-
-  .education-stop:nth-child(n) .education-stop__period {
-    grid-row: 1;
-    font-size: 3.2rem;
-  }
-
-  .education-stop:nth-child(n) .education-stop__story {
-    grid-row: 2;
-  }
-
-  .experience-journey::before {
-    left: 8px;
-  }
-
-  .experience-stop article {
-    min-height: 0;
-    grid-template-columns: 1fr;
-    gap: 22px;
-    padding: 40px 0 40px 34px;
-  }
-
-  .experience-stop article::before {
-    top: 54px;
-    left: 8px;
-  }
-
-  .experience-stop:nth-child(n) .experience-stop__period,
-  .experience-stop:nth-child(n) .experience-stop__story {
-    width: 100%;
-    max-width: none;
-    grid-column: 1;
-    justify-self: stretch;
-    padding: 0;
-    text-align: left;
-  }
-
-  .experience-stop:nth-child(n) .experience-stop__period {
-    grid-row: 1;
-    font-size: 3.2rem;
-  }
-
-  .experience-stop:nth-child(n) .experience-stop__story {
-    grid-row: 2;
-  }
-
-  .experience-stop h3 {
-    font-size: clamp(2.55rem, 11vw, 3.4rem);
-  }
-
-  .experience-stop:nth-child(n) .experience-stop__company-links {
-    justify-content: flex-start;
-  }
-
-  .experience-stop:nth-child(odd) li {
-    padding-right: 0;
-    padding-left: 18px;
-  }
-
-  .experience-stop:nth-child(odd) li::after {
-    display: none;
-  }
-
-  .experience-stop:nth-child(odd) li::before {
-    position: absolute;
-    top: 0.62em;
-    left: 0;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--signal);
-    content: "";
-  }
-
   .credential-gallery__heading {
     grid-template-columns: 1fr;
   }
@@ -241,7 +134,7 @@
   }
 
   .github-activity__heading h2 {
-    font-size: clamp(3.35rem, 15vw, 4.8rem);
+    font-size: clamp(2.8rem, 11vw, 3.8rem);
   }
 
   .github-activity__ledger {

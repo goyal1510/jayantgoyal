@@ -8,7 +8,7 @@
 }
 
 .hero-note dt {
-  color: var(--folio-muted);
+  color: var(--ink-soft);
 }
 
 .hero-note dd {
@@ -72,13 +72,13 @@
 
 .section-heading > div {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.55fr);
-  gap: clamp(42px, 7vw, 110px);
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
 }
 
 .section-heading h2 {
-  max-width: 15ch;
+  max-width: none;
   margin: 0;
   font-family: var(--font-serif), serif;
   font-size: clamp(2.7rem, 3.8vw, 4.4rem);
@@ -88,7 +88,7 @@
 }
 
 .section-heading p {
-  max-width: 48ch;
+  max-width: 68ch;
   margin: 0;
   color: var(--folio-muted);
   font-size: 0.9rem;
