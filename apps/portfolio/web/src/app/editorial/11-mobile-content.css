@@ -1,23 +1,24 @@
 @media (max-width: 760px) {
   .product-proof__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .product-proof__grid > div {
-    padding: 22px 18px;
-  }
-
-  .product-proof__grid > div:first-child,
-  .product-proof__grid > div:nth-child(3) {
-    padding-left: 0;
-  }
-
-  .product-proof__grid > div:nth-child(3) {
+  /* Match the desktop sibling rule's specificity when removing side borders. */
+  .product-proof__grid > div:nth-child(n) {
+    padding: 22px 0;
     border-left: 0;
   }
 
-  .product-proof__grid > div:nth-child(n + 3) {
+  .product-proof__grid > div + div {
     border-top: 1px solid var(--line);
+  }
+
+  .product-proof__grid dt {
+    line-height: 1.5;
+  }
+
+  .product-proof__grid dd {
+    line-height: 1.25;
   }
 
   .hero-note {

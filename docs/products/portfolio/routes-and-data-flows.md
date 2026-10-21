@@ -66,6 +66,15 @@ footer on other pages.
 
 ## Editorial read flow
 
+The home sections run in this order: Hero, Work, About, GitHub activity,
+Writing, and Contact, with the engineering proof strip directly after Hero.
+Work uses the original two-column desktop grid and manual horizontal scrolling
+on mobile. Writing uses the original article list.
+
+The home engineering proof strip uses four columns on desktop. At 760px and
+below, its metrics stack in one column with consistent horizontal dividers,
+aligned text, and no vertical borders.
+
 ```text
 Server page
   → cached editorial or shell loader
