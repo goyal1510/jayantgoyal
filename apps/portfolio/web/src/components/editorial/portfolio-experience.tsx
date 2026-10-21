@@ -3,9 +3,7 @@ import { PERSON_BRAND } from "@jayantgoyal/web-brand";
 import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import Link from "next/link";
 
-import { CompactDisc } from "@/components/editorial/compact-disc";
 import { CursorOrbit } from "@/components/editorial/cursor-orbit";
-import { EditorialCarousel } from "@/components/editorial/editorial-carousel";
 import { EditorialCtaBand } from "@/components/editorial/editorial-cta-band";
 import { EditorialReveal } from "@/components/editorial/editorial-reveal";
 import { GithubActivity } from "@/components/editorial/github-activity";
@@ -91,36 +89,29 @@ function WritingSection({
                 <p>{content.supportingText || "No published notes yet."}</p>
               </div>
             ) : null}
-            {writingPosts.length > 0 ? (
-              <EditorialCarousel label="articles" variant="writing">
-                {writingPosts.map((post, index) => (
-                  <EditorialReveal key={post.slug} className="writing-entry">
-                    <CompactDisc
-                      label={post.tags[0] || "Field notes"}
-                      index={index}
-                    />
-                    <div className="writing-entry__meta">
-                      <span>{post.date}</span>
-                      <span>Published note</span>
-                    </div>
-                    <div className="writing-entry__title">
-                      <h3>
-                        <Link href={`/writing/${post.slug}`}>{post.title}</Link>
-                      </h3>
-                      <ul aria-label="Topics">
-                        {post.tags.slice(0, 4).map((tag) => (
-                          <li key={tag}>{tag}</li>
-                        ))}
-                      </ul>
-                    </div>
-                    <p className="writing-entry__excerpt">{post.excerpt}</p>
-                    <span className="writing-entry__action">
-                      {readArticleLabel} <ArrowUpRight aria-hidden="true" />
-                    </span>
-                  </EditorialReveal>
-                ))}
-              </EditorialCarousel>
-            ) : null}
+            {writingPosts.map((post) => (
+              <EditorialReveal key={post.slug} className="writing-entry">
+                <div className="writing-entry__meta">
+                  <span>{post.date}</span>
+                  <span>Published note</span>
+                </div>
+                <div className="writing-entry__title">
+                  <h3>
+                    <Link href={`/writing/${post.slug}`}>{post.title}</Link>
+                  </h3>
+                  <ul aria-label="Topics">
+                    {post.tags.slice(0, 4).map((tag) => (
+                      <li key={tag}>{tag}</li>
+                    ))}
+                  </ul>
+                </div>
+                <p className="writing-entry__excerpt">{post.excerpt}</p>
+                <span className="writing-entry__action">
+                  {readArticleLabel}{" "}
+                  <ArrowUpRight aria-hidden="true" />
+                </span>
+              </EditorialReveal>
+            ))}
           </div>
         </div>
       </div>
@@ -140,7 +131,7 @@ function AboutPreview({
   const heading = getCompactSectionHeading(content.eyebrow, about.headline);
 
   return (
-    <section id="about" className="profile-section profile-section--preview">
+    <section className="profile-section profile-section--preview">
       <div className="shell">
         <EditorialReveal className="section-heading">
           <span className="section-index">{heading.label}</span>
@@ -227,7 +218,8 @@ export function PortfolioExperience({
           />
           {sectionContent.contact.isVisible ? (
             <Link className="header-contact" href="/contact">
-              Start a conversation <ArrowDown aria-hidden="true" />
+              Start a conversation{" "}
+              <ArrowDown aria-hidden="true" />
             </Link>
           ) : null}
         </div>

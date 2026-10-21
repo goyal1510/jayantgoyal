@@ -220,6 +220,13 @@
     gap: 44px;
   }
 
+  .writing-entry {
+    height: 250px;
+    grid-template-columns: 84px minmax(190px, 1.1fr) minmax(190px, 0.9fr) 96px;
+    gap: 16px;
+    padding-inline: 16px;
+  }
+
   .editorial-article__headline {
     grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
     gap: 44px;
