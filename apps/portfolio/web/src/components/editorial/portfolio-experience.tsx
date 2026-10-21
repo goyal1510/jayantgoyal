@@ -3,6 +3,7 @@ import { PERSON_BRAND } from "@jayantgoyal/web-brand";
 import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import Link from "next/link";
 
+import { CompactDisc } from "@/components/editorial/compact-disc";
 import { CursorOrbit } from "@/components/editorial/cursor-orbit";
 import { EditorialCarousel } from "@/components/editorial/editorial-carousel";
 import { EditorialCtaBand } from "@/components/editorial/editorial-cta-band";
@@ -92,8 +93,12 @@ function WritingSection({
             ) : null}
             {writingPosts.length > 0 ? (
               <EditorialCarousel label="articles" variant="writing">
-                {writingPosts.map((post) => (
+                {writingPosts.map((post, index) => (
                   <EditorialReveal key={post.slug} className="writing-entry">
+                    <CompactDisc
+                      label={post.tags[0] || "Field notes"}
+                      index={index}
+                    />
                     <div className="writing-entry__meta">
                       <span>{post.date}</span>
                       <span>Published note</span>

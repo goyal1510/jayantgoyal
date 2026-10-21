@@ -5,7 +5,7 @@ import AutoScroll from "embla-carousel-auto-scroll";
 import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
 import { Children, useEffect, type ReactNode } from "react";
 
-/** Moves cards along a wheel-like arc; dragging or scrolling takes over from autoplay. */
+/** Scrolls CD artwork with stable readable captions; manual input briefly pauses playback. */
 export function EditorialCarousel({
   children,
   label,
@@ -18,7 +18,13 @@ export function EditorialCarousel({
   const [viewportRef, api] = useEmblaCarousel(
     { loop: true, align: "center", dragFree: true },
     [
-      AutoScroll({ speed: 0.55, playOnInit: false, stopOnInteraction: true }),
+      AutoScroll({
+        speed: 0.85,
+        startDelay: 0,
+        playOnInit: false,
+        stopOnInteraction: true,
+        stopOnFocusIn: false,
+      }),
       WheelGesturesPlugin({ forceWheelAxis: "x" }),
     ],
   );
@@ -29,37 +35,21 @@ export function EditorialCarousel({
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const autoScroll = api.plugins().autoScroll;
     let visible = false;
-    let manual = false;
-    let frame = 0;
+    let dragging = false;
+    let resumeTimer = 0;
+    let coolingDown = false;
 
-    // Animate the inner card so Embla retains ownership of its slide transforms.
-    const draw = () => {
-      const bounds = viewport.getBoundingClientRect();
-      const center = bounds.left + bounds.width / 2;
-      api.slideNodes().forEach((slide) => {
-        const card = slide.firstElementChild as HTMLElement | null;
-        if (!card) return;
-        const rect = slide.getBoundingClientRect();
-        const distance = Math.max(
-          -1.5,
-          Math.min(1.5, (rect.left + rect.width / 2 - center) / bounds.width),
-        );
-        card.style.transform = motion.matches
-          ? "none"
-          : `translateY(${distance * distance * 34}px) rotate(${distance * 16}deg)`;
-      });
-    };
-    const scheduleDraw = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(draw);
-    };
     const syncPlayback = () => {
+      const focused = document.activeElement;
       const reading =
-        viewport.matches(":hover") || viewport.contains(document.activeElement);
+        focused instanceof HTMLElement &&
+        viewport.contains(focused) &&
+        focused.matches(":focus-visible");
       if (
         !motion.matches &&
         visible &&
-        !manual &&
+        !dragging &&
+        !coolingDown &&
         !document.hidden &&
         !reading
       ) {
@@ -67,14 +57,39 @@ export function EditorialCarousel({
       } else {
         autoScroll?.stop();
       }
-      scheduleDraw();
+      viewport.dataset.playing = String(autoScroll?.isPlaying() ?? false);
     };
-    const stopForInteraction = () => {
-      manual = true;
+    const pauseDuringDrag = () => {
+      dragging = true;
+      window.clearTimeout(resumeTimer);
       autoScroll?.stop();
+      viewport.dataset.playing = "false";
+    };
+    const resumeAfterInteraction = () => {
+      dragging = false;
+      coolingDown = true;
+      autoScroll?.stop();
+      viewport.dataset.playing = "false";
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        coolingDown = false;
+        syncPlayback();
+      }, 1800);
     };
     const onWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) stopForInteraction();
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY))
+        resumeAfterInteraction();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.target !== viewport ||
+        !["ArrowLeft", "ArrowRight"].includes(event.key)
+      )
+        return;
+      event.preventDefault();
+      if (event.key === "ArrowRight") api.scrollNext();
+      else api.scrollPrev();
+      resumeAfterInteraction();
     };
     const afterFocus = () => queueMicrotask(syncPlayback);
     const observer = new IntersectionObserver(
@@ -86,28 +101,25 @@ export function EditorialCarousel({
     );
     observer.observe(viewport);
     api
-      .on("scroll", scheduleDraw)
-      .on("reInit", scheduleDraw)
-      .on("pointerDown", stopForInteraction);
+      .on("reInit", syncPlayback)
+      .on("pointerDown", pauseDuringDrag)
+      .on("pointerUp", resumeAfterInteraction);
     motion.addEventListener("change", syncPlayback);
     document.addEventListener("visibilitychange", syncPlayback);
-    viewport.addEventListener("mouseenter", syncPlayback);
-    viewport.addEventListener("mouseleave", syncPlayback);
+    viewport.addEventListener("keydown", onKeyDown);
     viewport.addEventListener("focusin", syncPlayback);
     viewport.addEventListener("focusout", afterFocus);
     viewport.addEventListener("wheel", onWheel, { passive: true });
-    draw();
     return () => {
-      cancelAnimationFrame(frame);
+      window.clearTimeout(resumeTimer);
       observer.disconnect();
       api
-        .off("scroll", scheduleDraw)
-        .off("reInit", scheduleDraw)
-        .off("pointerDown", stopForInteraction);
+        .off("reInit", syncPlayback)
+        .off("pointerDown", pauseDuringDrag)
+        .off("pointerUp", resumeAfterInteraction);
       motion.removeEventListener("change", syncPlayback);
       document.removeEventListener("visibilitychange", syncPlayback);
-      viewport.removeEventListener("mouseenter", syncPlayback);
-      viewport.removeEventListener("mouseleave", syncPlayback);
+      viewport.removeEventListener("keydown", onKeyDown);
       viewport.removeEventListener("focusin", syncPlayback);
       viewport.removeEventListener("focusout", afterFocus);
       viewport.removeEventListener("wheel", onWheel);
@@ -127,15 +139,6 @@ export function EditorialCarousel({
         className="editorial-carousel__viewport"
         tabIndex={0}
         aria-label={`${label}: swipe, drag, or scroll to explore`}
-        onKeyDown={(event) => {
-          if (event.target !== event.currentTarget || !api) return;
-          if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-            event.preventDefault();
-            api.plugins().autoScroll?.stop();
-            if (event.key === "ArrowRight") api.scrollNext();
-            else api.scrollPrev();
-          }
-        }}
       >
         <div className="editorial-carousel__track">
           {Children.map(children, (child, index) => (

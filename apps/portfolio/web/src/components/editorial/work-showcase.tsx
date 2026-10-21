@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
 import Link from "next/link";
 
+import { CompactDisc } from "@/components/editorial/compact-disc";
 import { EditorialCarousel } from "@/components/editorial/editorial-carousel";
 import { ProjectMediaGallery } from "@/components/editorial/project-media-gallery";
 import type {
@@ -119,10 +120,10 @@ export function FeaturedWork({
               key={project.id}
               className={`featured-project project-story--${project.tone}`}
             >
-              <WorkArtwork
-                project={project}
-                eager={index < 2}
-                className="featured-project__artwork"
+              <CompactDisc
+                label={project.title}
+                artwork={project.images[0]}
+                index={index}
               />
               <div className="featured-project__copy">
                 <div className="featured-project__meta">
