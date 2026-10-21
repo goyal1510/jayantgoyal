@@ -286,6 +286,13 @@ export function PortfolioExperience({
       {sectionContent.work.isVisible ? (
         <FeaturedWork work={work} content={sectionContent.work} />
       ) : null}
+      {sectionContent.about.isVisible ? (
+        <AboutPreview
+          about={about}
+          content={sectionContent.about}
+          workCta={`About ${PERSON_BRAND.name}`}
+        />
+      ) : null}
       {sectionContent.github_activity.isVisible ? (
         <GithubActivity
           profile={profile}
@@ -299,13 +306,6 @@ export function PortfolioExperience({
         />
       ) : null}
 
-      {sectionContent.about.isVisible ? (
-        <AboutPreview
-          about={about}
-          content={sectionContent.about}
-          workCta={`About ${PERSON_BRAND.name}`}
-        />
-      ) : null}
       {sectionContent.contact.isVisible ? (
         <ContactPrompt content={sectionContent.contact} />
       ) : null}
