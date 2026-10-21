@@ -46,26 +46,23 @@
 
 .writing-index {
   margin-top: 24px;
-  border-top: 1px solid rgba(20, 21, 21, 0.26);
 }
 
 .writing-entry {
   position: relative;
   display: grid;
-  height: 230px;
-  grid-template-columns: 116px minmax(260px, 1.15fr) minmax(260px, 0.85fr) 108px;
-  gap: clamp(24px, 3vw, 52px);
-  align-items: center;
-  padding: 28px 20px;
-  border-bottom: 1px solid rgba(20, 21, 21, 0.26);
-  transition:
-    background 220ms ease,
-    padding 220ms ease;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  gap: 24px;
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 50%, transparent);
+  transition: background 220ms ease;
 }
 
 .writing-entry:hover {
   background: var(--paper-bright);
-  padding-inline: 30px 10px;
 }
 
 .writing-entry:focus-within {
@@ -75,7 +72,7 @@
 
 .writing-entry__meta {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
   gap: 10px;
   color: var(--folio-muted);
   font-size: 0.66rem;
@@ -129,7 +126,7 @@
 .writing-entry__action {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 7px;
   font-size: 0.74rem;
   white-space: nowrap;

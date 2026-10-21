@@ -66,6 +66,18 @@ footer on other pages.
 
 ## Editorial read flow
 
+The home sections run in this order: Hero, Work, About, GitHub activity,
+Writing, and Contact, with the engineering proof strip directly after Hero.
+Work and Writing use Embla carousels with continuous automatic scrolling and
+cards that turn along a shallow circular arc. Visitors can swipe, drag, use
+horizontal trackpad scrolling, or focus the carousel and use keyboard arrows.
+There are no navigation buttons or playback controls. Manual interaction stops
+automatic scrolling; hover and keyboard focus pause it while reading. Motion
+stops offscreen and in background tabs. Reduced-motion preferences disable
+automatic movement and card rotation. Mobile shows one compact card with a small
+peek at its neighbors. Work retains four featured projects; Writing retains the
+three latest published previews.
+
 The home engineering proof strip uses four columns on desktop. At 760px and
 below, its metrics stack in one column with consistent horizontal dividers,
 aligned text, and no vertical borders.

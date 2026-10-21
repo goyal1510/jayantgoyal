@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
 import Link from "next/link";
 
+import { EditorialCarousel } from "@/components/editorial/editorial-carousel";
 import { ProjectMediaGallery } from "@/components/editorial/project-media-gallery";
 import type {
   PortfolioWork,
@@ -112,7 +113,7 @@ export function FeaturedWork({
           </div>
         </div>
 
-        <div className="featured-project-grid">
+        <EditorialCarousel label="projects" variant="work">
           {featuredWork.map((project, index) => (
             <article
               key={project.id}
@@ -144,7 +145,7 @@ export function FeaturedWork({
               </div>
             </article>
           ))}
-        </div>
+        </EditorialCarousel>
 
         <div className="featured-projects__archive-link">
           <span>{content.supportingText}</span>

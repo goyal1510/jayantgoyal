@@ -67,29 +67,6 @@
     font-size: clamp(3rem, 13vw, 4.6rem);
   }
 
-  .featured-project-grid {
-    display: flex;
-    width: calc(100vw - 16px);
-    gap: 18px;
-    margin-right: calc(50% - 50vw);
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    padding-right: 24px;
-    padding-bottom: 18px;
-    scroll-snap-type: inline mandatory;
-    scrollbar-color: var(--signal) rgba(243, 240, 232, 0.2);
-    scrollbar-width: thin;
-  }
-
-  .featured-project {
-    flex: 0 0 min(84vw, 340px);
-    scroll-snap-align: start;
-  }
-
-  .featured-project__copy h3 {
-    font-size: clamp(3rem, 12vw, 4.2rem);
-  }
-
   .featured-project__footer,
   .featured-projects__archive-link,
   .editorial-work-hero__meta {
@@ -293,28 +270,4 @@
     height: 40px;
   }
 
-  .writing-entry {
-    height: auto;
-    min-height: 0;
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 22px 0 26px;
-  }
-
-  .writing-entry:hover {
-    padding-inline: 12px;
-  }
-
-  .writing-entry__meta {
-    flex-direction: row;
-    justify-content: space-between;
-  }
-
-  .writing-entry__title h3 {
-    font-size: 2.7rem;
-  }
-
-  .writing-entry__action {
-    justify-content: flex-start;
-  }
 }
