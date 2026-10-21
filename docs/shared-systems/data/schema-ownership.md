@@ -201,6 +201,14 @@ Supabase documents the distinction between Data API grants and RLS in
 recommends keeping security-definer helpers outside exposed schemas in [Row
 Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
+Portfolio intentionally publishes `portfolio.experience_total()` as a read-only
+security-definer RPC. It has no arguments, a fixed empty search path, explicit
+EXECUTE grants to the Data API roles, and revoked PUBLIC execution. Its only
+output is the combined month count; it includes counted intervals independently
+of timeline visibility and never returns hidden career records. This is an
+explicit public aggregate boundary, not a general privileged query endpoint.
+Direct `portfolio.experience` access retains RLS and capability-authorized writes.
+
 ## Storage and Realtime
 
 The current buckets are `studio-files`, `portfolio-assets`, and

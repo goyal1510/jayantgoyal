@@ -83,7 +83,9 @@ export function MermaidDiagram({
           setState({
             status: "error",
             message:
-              error instanceof Error ? error.message : "Unable to render diagram",
+              error instanceof Error
+                ? error.message
+                : "Unable to render diagram",
           });
         }
       }
@@ -117,6 +119,7 @@ export function MermaidDiagram({
     <div
       className={`editorial-prose__diagram${compact ? " editorial-prose__diagram--compact" : ""}`}
       role="img"
+      tabIndex={0}
       aria-label={label}
       dangerouslySetInnerHTML={{ __html: state.svg }}
     />

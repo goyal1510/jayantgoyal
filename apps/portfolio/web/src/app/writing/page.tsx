@@ -38,6 +38,7 @@ export default async function WritingPage() {
         navigation={shell.navigation}
         contact={shell.sectionContent.contact}
       />
+      <div id="page-content" tabIndex={-1} />
       <section className="shell editorial-page-hero">
         <div>
           <h1>{content.headline}</h1>

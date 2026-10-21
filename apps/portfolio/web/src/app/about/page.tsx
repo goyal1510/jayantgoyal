@@ -33,11 +33,12 @@ export default async function AboutPage() {
         navigation={portfolio.navigation}
         contact={portfolio.sectionContent.contact}
       />
+      <div id="page-content" tabIndex={-1} />
 
       <section className="shell editorial-page-hero editorial-about-hero">
         <div>
           <h1>{about.headline}</h1>
-          <p>{about.objective}</p>
+          <p>{sectionContent.about.description}</p>
         </div>
       </section>
 
@@ -90,7 +91,10 @@ export default async function AboutPage() {
           </div>
           <div className="technology-stack__groups">
             {portfolio.principles.map((principle, index) => (
-              <article className="technology-stack__group" key={principle.title}>
+              <article
+                className="technology-stack__group"
+                key={principle.title}
+              >
                 <span className="technology-stack__index" aria-hidden="true">
                   {String(index + 1).padStart(2, "0")}
                 </span>
@@ -231,7 +235,7 @@ export default async function AboutPage() {
               <article>
                 <span className="education-stop__period">{item.period}</span>
                 <div className="education-stop__story">
-                  <h4>{item.school}</h4>
+                  <h3>{item.school}</h3>
                   <p className="education-stop__degree">{item.degree}</p>
                   <p className="education-stop__meta">
                     {item.location} · <strong>{item.detail}</strong>
@@ -255,7 +259,7 @@ export default async function AboutPage() {
       <EditorialCtaBand
         eyebrow={sectionContent.work.eyebrow.split("/")[0]?.trim() || "Work"}
         title={sectionContent.work.headline}
-        description={sectionContent.work.description}
+        description={sectionContent["case-studies"].supportingText}
         href="/work"
         actionLabel={sectionContent.work.accent || "Browse the archive"}
       />

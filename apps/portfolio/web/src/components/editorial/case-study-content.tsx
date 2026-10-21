@@ -151,6 +151,7 @@ export function CaseStudyContent({
         navigation={navigation}
         contact={contactContent}
       />
+      <div id="page-content" tabIndex={-1} />
 
       <article className="shell editorial-article editorial-work-article">
         <header className="editorial-article__header">
@@ -164,7 +165,6 @@ export function CaseStudyContent({
             <div className="editorial-article__summary">
               <p>{project.summary}</p>
               <div className="editorial-article__reading-meta">
-                <span>{project.role}</span>
                 <span>End-to-end case study</span>
               </div>
               <ul aria-label="Technologies">
@@ -186,9 +186,6 @@ export function CaseStudyContent({
           </div>
           <figcaption>
             <span>{project.impact}</span>
-            <span>
-              {project.year} · {project.role}
-            </span>
           </figcaption>
         </figure>
 
@@ -300,9 +297,7 @@ export function CaseStudyContent({
           <div className="editorial-article__signoff">
             <span className="section-index">{studyHeading.label}</span>
             <h2>{studyContent.accent}</h2>
-            <p>
-              {project.impact} {studyContent.supportingText}
-            </p>
+            <p>{studyContent.supportingText}</p>
             <div className="editorial-article__signoff-actions">
               <Link
                 href={`/contact?source=work-case-study&project=${encodeURIComponent(project.id)}`}

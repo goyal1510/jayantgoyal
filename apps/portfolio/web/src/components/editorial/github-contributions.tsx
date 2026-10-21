@@ -146,7 +146,12 @@ export function GithubContributions({
           />
         </div>
       </div>
-      <div className="github-contributions__viewport">
+      <div
+        className="github-contributions__viewport"
+        role="region"
+        aria-label="GitHub contribution calendar"
+        tabIndex={0}
+      >
         {status === "loading" ? (
           <div className="github-contributions__loading" aria-live="polite">
             Loading contribution history…

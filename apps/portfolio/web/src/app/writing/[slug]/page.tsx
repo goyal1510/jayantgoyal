@@ -86,7 +86,6 @@ export default async function WritingPostPage({
         brandLabel={shell.brandLabel}
         navigation={shell.navigation}
         profileName={shell.profile.name}
-        profileRole={shell.profile.role}
         articleContent={shell.sectionContent.article}
         contactCta={
           shell.sectionContent.contact.supportingText ||

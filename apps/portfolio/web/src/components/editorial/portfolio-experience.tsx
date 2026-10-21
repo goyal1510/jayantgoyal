@@ -107,8 +107,7 @@ function WritingSection({
                 </div>
                 <p className="writing-entry__excerpt">{post.excerpt}</p>
                 <span className="writing-entry__action">
-                  {readArticleLabel}{" "}
-                  <ArrowUpRight aria-hidden="true" />
+                  {readArticleLabel} <ArrowUpRight aria-hidden="true" />
                 </span>
               </EditorialReveal>
             ))}
@@ -123,12 +122,15 @@ function AboutPreview({
   about,
   content,
   workCta,
+  principles,
 }: {
   about: PortfolioEditorialData["about"];
   content: PortfolioSectionContent;
   workCta: string;
+  principles: PortfolioEditorialData["principles"];
 }) {
   const heading = getCompactSectionHeading(content.eyebrow, about.headline);
+  const experience = about.facts.find((fact) => fact.label === "Experience");
 
   return (
     <section className="profile-section profile-section--preview">
@@ -140,24 +142,22 @@ function AboutPreview({
             <p>{about.objective}</p>
           </div>
         </EditorialReveal>
-        <div className="profile-grid">
-          <EditorialReveal className="profile-story">
-            <p className="profile-story__lead">{about.lead}</p>
-            <Link href="/about" className="text-link">
-              {workCta} <ArrowUpRight aria-hidden="true" />
-            </Link>
-          </EditorialReveal>
-          <div className="profile-facts">
-            {about.facts.slice(0, 3).map((fact) => (
-              <EditorialReveal key={fact.label}>
-                <article>
-                  <span>{fact.label}</span>
-                  <strong>{fact.value}</strong>
-                </article>
-              </EditorialReveal>
-            ))}
-          </div>
+        <div className="profile-preview-principles">
+          {principles.slice(0, 3).map((principle) => (
+            <article key={principle.title}>
+              <h3>{principle.title}</h3>
+              <p>{principle.copy}</p>
+            </article>
+          ))}
         </div>
+        {experience ? (
+          <p className="profile-preview-experience">
+            <strong>{experience.value}</strong> experience
+          </p>
+        ) : null}
+        <Link href="/about" className="text-link profile-preview-link">
+          {workCta} <ArrowUpRight aria-hidden="true" />
+        </Link>
       </div>
     </section>
   );
@@ -218,12 +218,12 @@ export function PortfolioExperience({
           />
           {sectionContent.contact.isVisible ? (
             <Link className="header-contact" href="/contact">
-              Start a conversation{" "}
-              <ArrowDown aria-hidden="true" />
+              Start a conversation <ArrowDown aria-hidden="true" />
             </Link>
           ) : null}
         </div>
       </header>
+      <div id="page-content" tabIndex={-1} />
 
       {sectionContent.hero.isVisible ? (
         <section id="top" className="hero">
@@ -289,6 +289,7 @@ export function PortfolioExperience({
       {sectionContent.about.isVisible ? (
         <AboutPreview
           about={about}
+          principles={data.principles}
           content={sectionContent.about}
           workCta={`About ${PERSON_BRAND.name}`}
         />

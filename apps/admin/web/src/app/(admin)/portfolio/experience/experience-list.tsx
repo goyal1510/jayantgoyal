@@ -28,6 +28,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@jayantgoyal/web-ui/card";
+import { formatExperiencePeriod } from "@jayantgoyal/portfolio-contracts";
 import type { Experience } from "@/lib/types";
 import {
   ExperienceDialog,
@@ -74,6 +75,9 @@ export function ExperienceList({ initialData }: ExperienceListProps) {
       company_linkedin_url: item.company_linkedin_url,
       role: item.role,
       period: item.period,
+      start_date: item.start_date,
+      end_date: item.end_date,
+      count_in_experience: item.count_in_experience,
       location: item.location ?? "",
       summary: item.summary ?? "",
       bullets: item.bullets ?? [],
@@ -186,7 +190,11 @@ export function ExperienceList({ initialData }: ExperienceListProps) {
                       <VisibilityBadge visible={item.is_visible} />
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {item.company} • {item.period}
+                      {item.company} • {formatExperiencePeriod(item)}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Counts toward experience:{" "}
+                      {item.count_in_experience ? "Yes" : "No"}
                     </p>
                     {item.location && (
                       <p className="text-sm text-muted-foreground">

@@ -2,15 +2,10 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
 import {
-  isSkillProficiency,
-  readPersonalInfo,
-  readWorkCaseStudy,
+  formatExperiencePeriod,
   readPrinciples,
-  readSocialLinks,
   readStringArray,
   PORTFOLIO_SELECT_COLUMNS,
-  PORTFOLIO_SECTION_KEYS,
-  normalizeSectionLabels,
   type PortfolioAboutPublicRow,
   type PortfolioCertificatePublicRow,
   type PortfolioContactPublicRow,
@@ -23,22 +18,18 @@ import {
   type PortfolioSkillCategoryPublicRow,
   type PortfolioSkillPublicRow,
 } from "@jayantgoyal/portfolio-contracts";
-import { PERSON_BRAND } from "@jayantgoyal/web-brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-import { echoHeadlineInBody } from "./headline-language";
+import type { PortfolioEditorialData } from "./editorial-data";
 import {
-  type PortfolioAbout,
-  type PortfolioCredential,
-  type PortfolioEditorialData,
-  type PortfolioNavigationItem,
-  type PortfolioProfile,
-  type PortfolioWork,
-  type PortfolioSectionContentMap,
-  type PortfolioSocialLink,
-  type WorkTone,
-  type SkillProficiency,
-} from "./editorial-data";
+  mapAbout,
+  mapCredential,
+  mapProfile,
+  mapNavigation,
+  mapSectionContent,
+  mapWork,
+  mapProficiency,
+} from "./editorial-mappers";
 
 type HeroRow = PortfolioHeroPublicRow;
 type AboutRow = PortfolioAboutPublicRow;
@@ -52,162 +43,8 @@ type ContactRow = PortfolioContactPublicRow;
 type NavigationRow = PortfolioNavigationPublicRow;
 type SectionContentRow = PortfolioSectionContentPublicRow;
 
-const DEPLOYED_WORK_IMAGE_GALLERIES: Record<string, string[]> = {
-  portfolio: ["/images/portfolio-light-desktop.png"],
-  studio: [
-    "/images/studio-home-light-desktop.png",
-    "/images/studio-products-light-desktop.png",
-  ],
-  admin: ["/images/admin-light-desktop.png"],
-  auth: [
-    "/images/auth-security-light-desktop.png",
-    "/images/auth-providers-light-desktop.png",
-  ],
-  "identity-sso": [
-    "/images/auth-security-light-desktop.png",
-    "/images/auth-providers-light-desktop.png",
-  ],
-};
-
 function castData<T>(value: unknown): T {
   return value as T;
-}
-
-function mapSocials(value: unknown): PortfolioSocialLink[] {
-  return readSocialLinks(value).map((row) => ({
-    label: row.label,
-    href: row.href,
-    iconKey: row.icon_key,
-  }));
-}
-
-function mapProficiency(value: string): SkillProficiency {
-  if (isSkillProficiency(value)) return value;
-
-  throw new Error(`Unsupported skill proficiency: ${value}`);
-}
-
-function mapWork(row: WorkRow, index: number): PortfolioWork {
-  const tones: WorkTone[] = ["paper", "ink", "signal"];
-  const caseStudy = row.case_study_published
-    ? readWorkCaseStudy(row.case_study)
-    : null;
-  const images = DEPLOYED_WORK_IMAGE_GALLERIES[row.slug] ?? [row.image_url];
-
-  return {
-    id: row.slug,
-    title: row.name,
-    eyebrow: row.eyebrow,
-    summary: row.short_description,
-    impact: row.impact,
-    role: row.contribution,
-    year: row.year_label,
-    image: images[0] ?? row.image_url,
-    images,
-    imageAlt: (row.image_alt ?? "").trim() || `${row.name} product screenshot`,
-    href: row.live_link,
-    github: row.github_link,
-    tags: readStringArray(row.tags),
-    tone: tones[index % tones.length] ?? "paper",
-    caseStudy: caseStudy
-      ? {
-          problem: caseStudy.problem,
-          solution: caseStudy.solution,
-          architecture: caseStudy.architecture,
-          decisions: caseStudy.decisions,
-          security: caseStudy.security,
-          tradeoffs: caseStudy.tradeoffs,
-          outcome: caseStudy.outcome,
-          nextImprovement: caseStudy.next_improvement,
-        }
-      : null,
-  };
-}
-
-function mapCredential(row: CertificateRow): PortfolioCredential {
-  return {
-    name: row.name,
-    issuer: row.issuer,
-    category: row.category,
-    description: row.description,
-    issuedAt: row.issued_at,
-    credentialId: row.credential_id,
-    credentialUrl: row.credential_url,
-    href: row.document_url,
-    image: row.preview_url,
-    imageAlt: (row.image_alt ?? "").trim() || `${row.name} credential`,
-  };
-}
-
-function mapProfile(hero: HeroRow, contact: ContactRow): PortfolioProfile {
-  const socials = mapSocials(contact.socials);
-  const github =
-    socials.find((social) =>
-      `${social.label} ${social.iconKey}`.toLowerCase().includes("github"),
-    )?.href ?? `https://github.com/${hero.github_username}`;
-
-  return {
-    name: PERSON_BRAND.name,
-    role: hero.role,
-    headline: hero.headline,
-    introduction: echoHeadlineInBody(hero.headline, hero.blurb),
-    focus: hero.tagline,
-    currentRole: hero.current_title,
-    availability: hero.availability,
-    resume: hero.resume_url,
-    githubUsername: hero.github_username,
-    github,
-    seoTitle: `${PERSON_BRAND.name} | ${hero.role}`,
-    seoDescription: hero.seo_description,
-    location: contact.location,
-    email: contact.email,
-    phone: contact.phone,
-    socials,
-  };
-}
-
-function mapAbout(row: AboutRow): PortfolioAbout {
-  return {
-    headline: row.headline,
-    objective: row.objective,
-    lead: row.summary,
-    story: readStringArray(row.story),
-    facts: readPersonalInfo(row.personal),
-  };
-}
-
-function mapNavigation(rows: NavigationRow[]): PortfolioNavigationItem[] {
-  return rows.map((row) => ({
-    key: row.section_id,
-    label: row.label,
-    note: row.note ?? row.label,
-  }));
-}
-
-function mapSectionContent(
-  rows: SectionContentRow[],
-): PortfolioSectionContentMap {
-  const rowsByKey = new Map(rows.map((row) => [row.section_key, row]));
-
-  return Object.fromEntries(
-    PORTFOLIO_SECTION_KEYS.map((key) => {
-      const row = rowsByKey.get(key);
-      if (!row) throw new Error(`Missing CMS section copy: ${key}`);
-
-      return [
-        key,
-        {
-          eyebrow: row.eyebrow,
-          headline: row.headline ?? "",
-          accent: row.accent ?? "",
-          description: row.description ?? "",
-          supportingText: row.supporting_text ?? "",
-          labels: normalizeSectionLabels(row.labels) ?? {},
-          isVisible: row.is_visible,
-        },
-      ];
-    }),
-  ) as PortfolioSectionContentMap;
 }
 
 function throwQueryErrors(
@@ -227,6 +64,7 @@ const loadEditorialPortfolioData =
       aboutResult,
       educationResult,
       experienceResult,
+      experienceTotalResult,
       categoriesResult,
       skillsResult,
       workResult,
@@ -257,6 +95,7 @@ const loadEditorialPortfolioData =
         .select(PORTFOLIO_SELECT_COLUMNS.experience)
         .eq("is_visible", true)
         .order("sort_order"),
+      supabase.schema("portfolio").rpc("experience_total").single(),
       supabase
         .schema("portfolio")
         .from("skill_categories")
@@ -303,6 +142,7 @@ const loadEditorialPortfolioData =
       aboutResult,
       educationResult,
       experienceResult,
+      experienceTotalResult,
       categoriesResult,
       skillsResult,
       workResult,
@@ -326,7 +166,11 @@ const loadEditorialPortfolioData =
 
     return {
       profile: mapProfile(hero, contact),
-      about: mapAbout(about),
+      about: mapAbout(
+        about,
+        castData<{ total_months: number }>(experienceTotalResult.data)
+          .total_months,
+      ),
       navigation: mapNavigation(
         castData<NavigationRow[]>(navigationResult.data ?? []),
       ),
@@ -348,7 +192,7 @@ const loadEditorialPortfolioData =
           companyUrl: row.company_url,
           companyLinkedInUrl: row.company_linkedin_url,
           role: row.role,
-          period: row.period,
+          period: formatExperiencePeriod(row),
           location: row.location ?? "",
           summary: row.summary ?? "",
           outcomes: readStringArray(row.bullets),

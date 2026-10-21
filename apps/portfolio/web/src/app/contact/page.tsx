@@ -38,6 +38,7 @@ export default async function ContactPage({
         navigation={portfolio.navigation}
         contact={portfolio.sectionContent.contact}
       />
+      <div id="page-content" tabIndex={-1} />
       <ContactSection
         profile={portfolio.profile}
         content={portfolio.sectionContent.contact}

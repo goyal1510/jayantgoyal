@@ -4,8 +4,15 @@
   padding: clamp(18px, 4vw, 42px);
   border: 1px solid var(--line);
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--line) 32%, transparent) 1px, transparent 1px),
-    linear-gradient(color-mix(in srgb, var(--line) 32%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--line) 32%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      color-mix(in srgb, var(--line) 32%, transparent) 1px,
+      transparent 1px
+    ),
     var(--paper);
   background-size: 24px 24px;
 }
@@ -85,4 +92,18 @@
 .editorial-prose__diagram svg .edgeLabel rect,
 .editorial-prose__diagram svg .labelBkg {
   fill: var(--paper-bright) !important;
+}
+
+.editorial-prose__diagram svg .edgeLabel,
+.editorial-prose__diagram svg .edgeLabel p,
+.editorial-prose__diagram svg .labelBkg {
+  background-color: var(--paper-bright) !important;
+}
+
+.editorial-prose__diagram:focus-visible,
+.editorial-prose__table:focus-visible,
+.editorial-prose pre:focus-visible,
+.github-contributions__viewport:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 4px;
 }

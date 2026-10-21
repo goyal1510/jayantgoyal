@@ -42,11 +42,11 @@ callback compatibility path are the only public destinations.
 
 ## Current workspaces
 
-| Domain     | Active workspace                                                            | Viewer                     | Full access                        |
-| ---------- | --------------------------------------------------------------------------- | -------------------------- | ---------------------------------- |
-| Portfolio  | Overview, Home, About, Skills, Experience, Activity, Work, Writing, Contact | Read unpublished content   | Read and mutate canonical CMS data |
-| Operations | Users                                                                      | Read users                 | Manage access                      |
-| Studio     | None                                                                        | No implemented workspace   | No implemented workspace           |
+| Domain     | Active workspace                                                            | Viewer                   | Full access                        |
+| ---------- | --------------------------------------------------------------------------- | ------------------------ | ---------------------------------- |
+| Portfolio  | Overview, Home, About, Skills, Experience, Activity, Work, Writing, Contact | Read unpublished content | Read and mutate canonical CMS data |
+| Operations | Users                                                                       | Read users               | Manage access                      |
+| Studio     | None                                                                        | No implemented workspace | No implemented workspace           |
 
 Several older granular URLs redirect to the current section-owned workspaces;
 they are compatibility paths, not additional features. See [routes and
@@ -69,6 +69,15 @@ The Portfolio hero editor treats public person identity as read-only shared
 configuration. It edits mutable positioning and SEO-description content, then
 derives the preview title from the shared person name and the selected role.
 
+The Experience workspace edits separate career entries with start date,
+optional inclusive end date (empty for ongoing work), and a “Count toward
+experience” switch. New entries require a start date; existing undated history
+can retain its period label while excluded. Timeline visibility is independent
+of inclusion in the calculated total. Invalid date order and counted entries
+without a start date are rejected by the database as well as editor validation.
+The About editor owns narrative and manual facts; its experience duration is
+derived from the career entries rather than entered as a second fact.
+
 ## Internal architecture
 
 - `src/proxy.ts` owns request admission, MFA redirect, and access-level headers.
@@ -78,10 +87,10 @@ derives the preview title from the shared person name and the selected role.
 - `src/app/api/portfolio/[table]/helpers.ts` owns Portfolio allowlists,
   validation, authorization, and revalidation.
 - `src/app/api/writing/[table]/helpers.ts` owns Writing allowlists and validation.
-Admin uses `@jayantgoyal/identity`, `@jayantgoyal/web-auth`,
-`@jayantgoyal/web-brand`, `@jayantgoyal/web-urls`, `@jayantgoyal/web-seo`,
-`@jayantgoyal/web-ui`, and shared tooling/style packages. It does not export a
-reusable application API.
+  Admin uses `@jayantgoyal/identity`, `@jayantgoyal/web-auth`,
+  `@jayantgoyal/web-brand`, `@jayantgoyal/web-urls`, `@jayantgoyal/web-seo`,
+  `@jayantgoyal/web-ui`, and shared tooling/style packages. It does not export a
+  reusable application API.
 
 ## Environment and security
 

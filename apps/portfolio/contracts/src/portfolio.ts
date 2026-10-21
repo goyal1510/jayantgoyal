@@ -102,6 +102,9 @@ export interface PortfolioExperienceRecord {
   company_linkedin_url: string | null;
   role: string;
   period: string;
+  start_date: string | null;
+  end_date: string | null;
+  count_in_experience: boolean;
   location: string | null;
   summary: string | null;
   bullets: string[];
@@ -118,6 +121,8 @@ export type PortfolioExperiencePublicRow = Pick<
   | "company_linkedin_url"
   | "role"
   | "period"
+  | "start_date"
+  | "end_date"
   | "location"
   | "summary"
   | "bullets"
@@ -350,7 +355,7 @@ export const PORTFOLIO_SELECT_COLUMNS: Record<PortfolioTable, string> = {
   about: "headline, objective, summary, story, personal, principles",
   education: "school, degree, period, location, detail",
   experience:
-    "company, company_url, company_linkedin_url, role, period, location, summary, bullets",
+    "company, company_url, company_linkedin_url, role, period, start_date, end_date, location, summary, bullets",
   skill_categories: "id, title, description, sort_order",
   skills: "category_id, name, proficiency, evidence, sort_order",
   work: "name, slug, eyebrow, short_description, impact, contribution, year_label, image_url, image_alt, case_study, case_study_published, tags, github_link, live_link",
@@ -370,7 +375,7 @@ export const PORTFOLIO_ADMIN_SELECT_COLUMNS: Record<PortfolioTable, string> = {
   education:
     "id, school, degree, period, location, detail, sort_order, is_visible, created_at, updated_at",
   experience:
-    "id, company, company_url, company_linkedin_url, role, period, location, summary, bullets, sort_order, is_visible, created_at, updated_at",
+    "id, company, company_url, company_linkedin_url, role, period, start_date, end_date, count_in_experience, location, summary, bullets, sort_order, is_visible, created_at, updated_at",
   skill_categories:
     "id, title, description, sort_order, is_visible, created_at, updated_at",
   skills:

@@ -66,6 +66,42 @@ $_$;
 ALTER FUNCTION "portfolio"."consume_contact_rate_limit"("p_key_hash" "text") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "portfolio"."experience_total"() RETURNS TABLE("total_months" integer)
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+WITH included AS (
+  SELECT daterange(
+    start_date,
+    least(coalesce(end_date + 1, (now() AT TIME ZONE 'UTC')::date), (now() AT TIME ZONE 'UTC')::date),
+    '[)'
+  ) AS working_days
+  FROM portfolio.experience
+  WHERE count_in_experience
+    AND start_date < (now() AT TIME ZONE 'UTC')::date
+), merged AS (
+  SELECT unnest(range_agg(working_days)) AS working_days FROM included
+), elapsed AS (
+  SELECT min(lower(working_days)) AS first_day,
+    coalesce(sum(upper(working_days) - lower(working_days)), 0)::integer AS days
+  FROM merged
+)
+SELECT coalesce(
+  extract(year FROM age((first_day + days)::timestamp, first_day::timestamp))::integer * 12 +
+  extract(month FROM age((first_day + days)::timestamp, first_day::timestamp))::integer,
+  0
+) AS total_months
+FROM elapsed;
+$$;
+
+
+ALTER FUNCTION "portfolio"."experience_total"() OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "portfolio"."experience_total"() IS 'Intentional public read-only career duration aggregate. Includes count_in_experience intervals independently of timeline visibility, merges overlaps, excludes gaps/future days, includes closed end dates and accrues ongoing work through UTC today. Converts accumulated days to completed calendar months from the first included start. Returns only total_months and never hidden records. No caller authorization is required for this public aggregate; underlying records retain their own RLS.';
+
+
+
 CREATE OR REPLACE FUNCTION "portfolio"."is_complete_work_case_study"("value" "jsonb") RETURNS boolean
     LANGUAGE "sql" IMMUTABLE
     SET "search_path" TO ''
@@ -365,7 +401,7 @@ CREATE TABLE IF NOT EXISTS "portfolio"."experience" (
     "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
     "company" "text" NOT NULL,
     "role" "text" NOT NULL,
-    "period" "text" NOT NULL,
+    "period" "text" DEFAULT ''::"text" NOT NULL,
     "location" "text",
     "summary" "text",
     "sort_order" integer DEFAULT 0 NOT NULL,
@@ -375,10 +411,15 @@ CREATE TABLE IF NOT EXISTS "portfolio"."experience" (
     "bullets" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
     "company_url" "text",
     "company_linkedin_url" "text",
+    "start_date" "date",
+    "end_date" "date",
+    "count_in_experience" boolean DEFAULT false NOT NULL,
     CONSTRAINT "experience_bullets_items_check" CHECK ("foundation"."is_nonblank_text_array"("bullets")),
     CONSTRAINT "experience_company_linkedin_url_check" CHECK ((("company_linkedin_url" IS NULL) OR (("company_linkedin_url" = "btrim"("company_linkedin_url")) AND ("company_linkedin_url" ~* '^https://([[:alnum:]-]+\.)?linkedin\.com/(company|in)/[^[:space:]]+/?$'::"text")))),
     CONSTRAINT "experience_company_url_public_check" CHECK ((("company_url" IS NULL) OR (("company_url" = "btrim"("company_url")) AND ("company_url" ~* '^https?://[^[:space:]]+$'::"text")))),
-    CONSTRAINT "experience_required_fields_nonblank_check" CHECK ((("btrim"("company") <> ''::"text") AND ("btrim"("role") <> ''::"text") AND ("btrim"("period") <> ''::"text"))),
+    CONSTRAINT "experience_count_requires_start_check" CHECK (((NOT "count_in_experience") OR ("start_date" IS NOT NULL))),
+    CONSTRAINT "experience_dates_check" CHECK (((("start_date" IS NULL) OR "isfinite"("start_date")) AND (("end_date" IS NULL) OR (("start_date" IS NOT NULL) AND "isfinite"("end_date") AND ("end_date" >= "start_date"))))),
+    CONSTRAINT "experience_required_fields_nonblank_check" CHECK ((("btrim"("company") <> ''::"text") AND ("btrim"("role") <> ''::"text") AND (("start_date" IS NOT NULL) OR ("btrim"("period") <> ''::"text")))),
     CONSTRAINT "experience_sort_order_nonnegative_check" CHECK (("sort_order" >= 0))
 );
 
@@ -386,11 +427,27 @@ CREATE TABLE IF NOT EXISTS "portfolio"."experience" (
 ALTER TABLE "portfolio"."experience" OWNER TO "postgres";
 
 
+COMMENT ON COLUMN "portfolio"."experience"."period" IS 'Legacy display label used only when exact dates have not been confirmed.';
+
+
+
 COMMENT ON COLUMN "portfolio"."experience"."company_url" IS 'Public website for the employer or the customer-facing product associated with the role.';
 
 
 
 COMMENT ON COLUMN "portfolio"."experience"."company_linkedin_url" IS 'LinkedIn company page or organization profile associated with the experience.';
+
+
+
+COMMENT ON COLUMN "portfolio"."experience"."start_date" IS 'Exact first working date. Null only for historical entries with unconfirmed dates.';
+
+
+
+COMMENT ON COLUMN "portfolio"."experience"."end_date" IS 'Inclusive last working date; null means ongoing when start_date is known.';
+
+
+
+COMMENT ON COLUMN "portfolio"."experience"."count_in_experience" IS 'Whether this interval contributes to the public total; independent of timeline visibility.';
 
 
 
@@ -1114,6 +1171,13 @@ REVOKE ALL ON FUNCTION "portfolio"."consume_contact_rate_limit"("p_key_hash" "te
 GRANT ALL ON FUNCTION "portfolio"."consume_contact_rate_limit"("p_key_hash" "text") TO "anon";
 GRANT ALL ON FUNCTION "portfolio"."consume_contact_rate_limit"("p_key_hash" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "portfolio"."consume_contact_rate_limit"("p_key_hash" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "portfolio"."experience_total"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "portfolio"."experience_total"() TO "anon";
+GRANT ALL ON FUNCTION "portfolio"."experience_total"() TO "authenticated";
+GRANT ALL ON FUNCTION "portfolio"."experience_total"() TO "service_role";
 
 
 
