@@ -30,6 +30,9 @@ export const emptyExperienceForm: ExperienceFormData = {
   company_linkedin_url: null,
   role: "",
   period: "",
+  start_date: null,
+  end_date: null,
+  count_in_experience: false,
   location: "",
   summary: "",
   bullets: [],
@@ -153,17 +156,77 @@ export function ExperienceDialog({
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="period">Period</Label>
+                <Label htmlFor="start_date">Start date</Label>
+                <Input
+                  id="start_date"
+                  type="date"
+                  value={formData.start_date ?? ""}
+                  required={!editing || formData.count_in_experience}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      start_date: e.target.value || null,
+                    })
+                  }
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="end_date">End date</Label>
+                <Input
+                  id="end_date"
+                  type="date"
+                  value={formData.end_date ?? ""}
+                  min={formData.start_date ?? undefined}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      end_date: e.target.value || null,
+                    })
+                  }
+                />
+                <p className="text-sm text-muted-foreground">
+                  Leave empty for an ongoing role.
+                </p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="count_in_experience"
+                  checked={formData.count_in_experience}
+                  onCheckedChange={(checked) =>
+                    setFormData({ ...formData, count_in_experience: checked })
+                  }
+                />
+                <Label htmlFor="count_in_experience">
+                  Count toward experience
+                </Label>
+                <span className="text-sm text-muted-foreground">
+                  {formData.count_in_experience ? "Yes" : "No"}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Only included dates contribute to the total. Gaps are excluded
+                and overlapping dates count once, even for hidden entries.
+              </p>
+            </div>
+            {!formData.start_date && editing ? (
+              <div className="space-y-2">
+                <Label htmlFor="period">Historical period</Label>
                 <Input
                   id="period"
                   value={formData.period}
+                  required
                   onChange={(e) =>
                     setFormData({ ...formData, period: e.target.value })
                   }
-                  placeholder="Jan 2020 - Present"
-                  required
                 />
+                <p className="text-sm text-muted-foreground">
+                  Keep the existing label until exact dates are confirmed.
+                </p>
               </div>
+            ) : null}
+            <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="location">Location</Label>
                 <Input

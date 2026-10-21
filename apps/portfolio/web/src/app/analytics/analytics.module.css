@@ -21,6 +21,7 @@
 }
 
 :global(.dark) .page {
+  --analytics-on-accent: #211512;
   --analytics-secondary: #79b8cc;
   --analytics-secondary-soft: #263c43;
   --analytics-tooltip: #202424;
@@ -35,11 +36,10 @@
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
-  gap: clamp(32px, 6vw, 96px);
-  min-height: clamp(430px, 58svh, 650px);
-  align-items: center;
-  padding-block: clamp(76px, 9vw, 132px) clamp(64px, 8vw, 112px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding-block: clamp(40px, 6vw, 88px) clamp(40px, 5vw, 72px);
 }
 
 .eyebrow {
@@ -52,23 +52,21 @@
 }
 
 .hero h1 {
-  max-width: 8.5ch;
+  max-width: none;
   margin: 0;
   font-family: var(--font-serif), serif;
-  font-size: clamp(3.7rem, 7vw, 7.4rem);
+  font-size: clamp(3rem, 6vw, 6rem);
   font-weight: 400;
   letter-spacing: -0.065em;
-  line-height: 0.86;
+  line-height: 1;
 }
 
 .heroNote {
-  align-self: end;
-  padding: 26px 0 4px 28px;
-  border-left: 1px solid var(--ink);
+  max-width: 68ch;
 }
 
 .heroNote p {
-  max-width: 36rem;
+  max-width: 68ch;
   margin: 18px 0 0;
   color: var(--ink-soft);
   font-size: clamp(1rem, 1.35vw, 1.22rem);

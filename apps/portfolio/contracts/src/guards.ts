@@ -7,6 +7,7 @@ import type {
   SkillProficiency,
 } from "./portfolio";
 import { PORTFOLIO_TABLES } from "./portfolio";
+import { isExperienceDate } from "./experience-dates";
 import { PORTFOLIO_SECTION_KEYS, type PortfolioSectionKey } from "./sections";
 import {
   PORTFOLIO_GENERATED_KEYS,
@@ -113,6 +114,31 @@ export function validatePortfolioWriteInput(
   }
 
   if (portfolioTable === "experience") {
+    for (const key of ["start_date", "end_date"] as const) {
+      if (
+        value[key] !== undefined &&
+        value[key] !== null &&
+        !isExperienceDate(value[key])
+      ) {
+        errors.push(`${key} must be a valid YYYY-MM-DD date or null`);
+      }
+    }
+    if (
+      value.count_in_experience !== undefined &&
+      typeof value.count_in_experience !== "boolean"
+    ) {
+      errors.push("count_in_experience must be a boolean");
+    }
+    if (value.count_in_experience === true && value.start_date === null) {
+      errors.push("Counted experience requires a start_date");
+    }
+    if (
+      isExperienceDate(value.start_date) &&
+      isExperienceDate(value.end_date) &&
+      value.end_date < value.start_date
+    ) {
+      errors.push("end_date must be on or after start_date");
+    }
     const linkedInUrl = value.company_linkedin_url;
     if (
       linkedInUrl !== undefined &&

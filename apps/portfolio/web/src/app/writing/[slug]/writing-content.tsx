@@ -131,12 +131,17 @@ const markdownComponents: Components = {
     if (mermaidSource !== null)
       return <MermaidDiagram source={mermaidSource} />;
 
-    return <pre>{children}</pre>;
+    return <pre tabIndex={0}>{children}</pre>;
   },
   hr: () => <hr />,
   img: ({ src, alt }) => <img src={src} alt={alt ?? ""} />,
   table: ({ children }) => (
-    <div className="editorial-prose__table">
+    <div
+      className="editorial-prose__table"
+      tabIndex={0}
+      role="region"
+      aria-label="Article table"
+    >
       <table>{children}</table>
     </div>
   ),
@@ -150,7 +155,6 @@ export function WritingContent({
   brandLabel,
   navigation,
   profileName,
-  profileRole,
   articleContent,
   contactCta,
   contactContent,
@@ -160,7 +164,6 @@ export function WritingContent({
   brandLabel: string;
   navigation: PortfolioNavigationItem[];
   profileName: string;
-  profileRole: string;
   articleContent: PortfolioSectionContent;
   contactCta: string;
   contactContent: PortfolioSectionContent;
@@ -206,6 +209,7 @@ export function WritingContent({
         navigation={navigation}
         contact={contactContent}
       />
+      <div id="page-content" tabIndex={-1} />
 
       <article className="shell editorial-article">
         <header className="editorial-article__header">
@@ -296,9 +300,6 @@ export function WritingContent({
                   </div>
                 ) : null}
               </dl>
-              <Link href="/contact">
-                {contactCta} <ArrowUpRight aria-hidden="true" />
-              </Link>
             </div>
           </aside>
         </div>
@@ -309,10 +310,7 @@ export function WritingContent({
               {articleContent.supportingText}
             </span>
             <h2>{articleContent.headline}</h2>
-            <p>
-              {articleContent.description} Written by {profileName},{" "}
-              {profileRole}.
-            </p>
+            <p>{articleContent.description}</p>
             <Link href="/contact">
               {contactCta} <ArrowUpRight aria-hidden="true" />
             </Link>

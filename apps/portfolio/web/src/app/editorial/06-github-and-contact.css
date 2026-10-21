@@ -147,7 +147,7 @@
 
 .contact-section {
   padding: clamp(40px, 5vw, 64px) 0;
-  background: var(--signal);
+  background: var(--signal-fill);
   color: #211512;
 }
 

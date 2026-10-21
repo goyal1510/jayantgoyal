@@ -20,7 +20,12 @@ export function HydratedEmailLink({
 
   if (variant === "icon") {
     return (
-      <a href={href} aria-label="Email">
+      <a
+        href={href}
+        role={href ? undefined : "link"}
+        aria-disabled={href ? undefined : true}
+        aria-label="Email"
+      >
         <Mail aria-hidden="true" />
       </a>
     );
@@ -29,6 +34,8 @@ export function HydratedEmailLink({
   return (
     <a
       href={href}
+      role={href ? undefined : "link"}
+      aria-disabled={href ? undefined : true}
       aria-label="Email"
       data-analytics-event="contact_intent"
       data-analytics-source="contact_page"

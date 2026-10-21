@@ -33,6 +33,7 @@ export default async function ResumePage() {
         navigation={shell.navigation}
         contact={shell.sectionContent.contact}
       />
+      <div id="page-content" tabIndex={-1} />
       <section className="shell editorial-page-hero editorial-resume-hero">
         <div>
           <h1>{content.headline}</h1>

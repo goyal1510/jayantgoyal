@@ -86,6 +86,25 @@ applied through the migration workflow, every affected schema snapshot is
 refreshed and reviewed, generated pooler data is removed, application
 contracts/tests pass, and the schema catalog and ownership page are updated.
 
+## Data API settings and custom grants
+
+The exposed schema list is `public`, `graphql_public`, `iam`, `studio`, and
+`portfolio`; `foundation` and `iam_private` stay private. Schema exposure is a
+separate setting from table privileges and RLS. A `PGRST106` response naming
+only the two default schemas indicates configuration drift, not missing table
+policies. Restore the intended list without pushing unrelated Auth settings.
+
+Application tables deliberately use custom grants: public Portfolio content
+is read-only for anonymous callers; IAM and Studio do not grant anonymous table
+access. The Dashboard's custom-grants warning is not a request to apply
+standard grants. The Dashboard counter counts only its standard state where
+`anon`, `authenticated` and `service_role` each have SELECT/INSERT/UPDATE/DELETE;
+it does not count selective custom access. A zero counter therefore does not
+establish that API reads are unavailable. Do not select every table to clear
+that warning or enable
+blanket automatic exposure. Verify the actual role privileges, RLS and Data API
+responses instead. Custom grants remain owned by reviewed migrations.
+
 ## Local parity
 
 The local and hosted Data API configuration exposes `public`,

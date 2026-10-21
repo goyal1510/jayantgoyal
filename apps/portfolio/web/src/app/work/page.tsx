@@ -34,6 +34,7 @@ export default async function WorkPage() {
         navigation={portfolio.navigation}
         contact={portfolio.sectionContent.contact}
       />
+      <div id="page-content" tabIndex={-1} />
       <section className="shell editorial-page-hero editorial-work-hero">
         <div>
           <h1>{content.headline}</h1>

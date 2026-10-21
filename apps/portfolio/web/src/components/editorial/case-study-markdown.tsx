@@ -35,7 +35,7 @@ const markdownComponents: Components = {
       return <MermaidDiagram source={mermaidSource} />;
     }
 
-    return <pre>{children}</pre>;
+    return <pre tabIndex={0}>{children}</pre>;
   },
 };
 

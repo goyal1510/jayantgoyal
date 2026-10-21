@@ -37,8 +37,8 @@
   right: 14px;
   bottom: 12px;
   display: flex;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: 4px;
+  padding: 4px;
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 999px;
   background: rgba(20, 21, 21, 0.68);
@@ -46,18 +46,33 @@
 }
 
 .project-media-gallery__controls button {
-  width: 7px;
-  height: 7px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.48);
+  background: transparent;
   cursor: pointer;
 }
 
-.project-media-gallery__controls button[aria-pressed="true"] {
-  background: var(--signal);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+.project-media-gallery__controls button::after {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.65);
+  content: "";
+}
+
+.project-media-gallery__controls button[aria-pressed="true"]::after {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--signal);
+}
+
+.project-media-gallery__controls button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
 }
 
 .project-artwork .project-media-gallery__image,

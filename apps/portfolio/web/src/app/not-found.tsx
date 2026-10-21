@@ -1,23 +1,33 @@
 import { EditorialButton } from "@/components/editorial/editorial-button";
+import { EditorialSubpageHeader } from "@/components/editorial/subpage-header";
 import { getPortfolioShellData } from "@/lib/portfolio/editorial-server";
 
 export default async function NotFound() {
-  const { sectionContent } = await getPortfolioShellData();
-  const content = sectionContent.studio;
+  const shell = await getPortfolioShellData();
+  const content = shell.sectionContent.studio;
 
   return (
-    <div className="mx-auto flex min-h-[65vh] max-w-2xl flex-col items-center justify-center px-4 text-center">
-      <p className="text-sm font-semibold tracking-[0.2em] text-primary uppercase">
-        {content.eyebrow || "404"}
-      </p>
-      <h1 className="mt-3 text-3xl font-bold">{content.headline}</h1>
-      <p className="mt-3 text-muted-foreground">{content.description}</p>
-      <div className="mt-7 flex flex-wrap justify-center gap-3">
-        <EditorialButton href="/">{content.accent}</EditorialButton>
-        <EditorialButton href="/writing">
-          {content.supportingText}
-        </EditorialButton>
-      </div>
-    </div>
+    <main className="editorial-page">
+      <EditorialSubpageHeader
+        brandLabel={shell.brandLabel}
+        navigation={shell.navigation}
+        contact={shell.sectionContent.contact}
+      />
+      <section
+        className="shell editorial-not-found"
+        id="page-content"
+        tabIndex={-1}
+      >
+        <span className="section-index">{content.eyebrow || "404"}</span>
+        <h1>{content.headline}</h1>
+        <p>{content.description}</p>
+        <div className="editorial-not-found__actions">
+          <EditorialButton href="/">{content.accent}</EditorialButton>
+          <EditorialButton href="/writing">
+            {content.supportingText}
+          </EditorialButton>
+        </div>
+      </section>
+    </main>
   );
 }

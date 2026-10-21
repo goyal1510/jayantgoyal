@@ -254,7 +254,7 @@
   }
 
   .editorial-article__header {
-    margin-top: 70px;
+    margin-top: 0;
   }
 
   .editorial-article__meta {
@@ -266,7 +266,7 @@
   .editorial-article__headline {
     grid-template-columns: 1fr;
     gap: 34px;
-    margin-top: 42px;
+    margin-top: 24px;
   }
 
   .editorial-article__summary > p {

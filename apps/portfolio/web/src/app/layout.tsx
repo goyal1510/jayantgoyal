@@ -94,6 +94,9 @@ export default function RootLayout({
       <body
         className={`portfolio-site ${sans.variable} ${serif.variable} ${wordmark.variable}`}
       >
+        <a className="portfolio-skip-link" href="#page-content">
+          Skip to content
+        </a>
         <PortfolioAnalytics />
         <PortfolioWebMcp />
         <PageScrollProgress />

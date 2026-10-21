@@ -179,7 +179,7 @@ export function AboutForm({ initialData }: AboutFormProps) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="objective">Career Objective</Label>
+            <Label htmlFor="objective">Home About preview</Label>
             <Textarea
               id="objective"
               value={formData.objective}
@@ -191,14 +191,14 @@ export function AboutForm({ initialData }: AboutFormProps) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="summary">About Summary</Label>
+            <Label htmlFor="summary">Working principles heading</Label>
             <Textarea
               id="summary"
               value={formData.summary}
               onChange={(e) =>
                 setFormData({ ...formData, summary: e.target.value })
               }
-              placeholder="Write a brief summary about yourself..."
+              placeholder="How I approach the work."
               rows={6}
             />
           </div>
@@ -209,7 +209,9 @@ export function AboutForm({ initialData }: AboutFormProps) {
         <CardHeader>
           <CardTitle>Story</CardTitle>
           <CardDescription>
-            The longer narrative shown beside the profile facts.
+            The longer narrative on the dedicated About page. Experience is
+            calculated from included career entries, not entered as a profile
+            fact.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
