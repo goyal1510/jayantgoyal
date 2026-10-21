@@ -66,6 +66,10 @@ footer on other pages.
 
 ## Editorial read flow
 
+The home engineering proof strip uses four columns on desktop. At 760px and
+below, its metrics stack in one column with consistent horizontal dividers,
+aligned text, and no vertical borders.
+
 ```text
 Server page
   → cached editorial or shell loader

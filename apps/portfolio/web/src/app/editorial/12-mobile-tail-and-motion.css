@@ -18,22 +18,6 @@
     gap: 4px;
   }
 
-  .product-proof__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .product-proof__grid > div,
-  .product-proof__grid > div:first-child,
-  .product-proof__grid > div:nth-child(3) {
-    padding: 18px 0;
-    border-top: 1px solid var(--line);
-    border-left: 0;
-  }
-
-  .product-proof__grid > div:first-child {
-    border-top: 0;
-  }
-
   .writing-block__heading {
     gap: 12px;
   }
