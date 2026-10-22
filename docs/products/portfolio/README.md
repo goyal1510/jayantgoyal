@@ -7,6 +7,10 @@ port 3000.
 
 ## Product boundary
 
+Portfolio presents Jayant as a Full-Stack Software Engineer. Its professional
+role and hero headline are canonical CMS content; shared metadata defaults use
+the same title.
+
 Portfolio owns the professional narrative presented to public visitors:
 
 - home and section-based editorial presentation;

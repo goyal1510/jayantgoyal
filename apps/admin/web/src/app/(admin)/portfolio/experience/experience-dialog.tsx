@@ -117,7 +117,7 @@ export function ExperienceDialog({
                   onChange={(e) =>
                     setFormData({ ...formData, role: e.target.value })
                   }
-                  placeholder="Senior Software Engineer"
+                  placeholder="Senior Full-Stack Software Engineer"
                   required
                 />
               </div>
