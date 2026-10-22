@@ -39,7 +39,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: start;
-  padding-block: clamp(40px, 6vw, 88px) clamp(40px, 5vw, 72px);
+  padding-block: var(--folio-page-space);
 }
 
 .eyebrow {
@@ -85,7 +85,7 @@
 
 .dashboard {
   width: 100%;
-  padding: clamp(38px, 5vw, 72px) clamp(24px, 4vw, 64px) 48px;
+  padding: var(--folio-section-space) clamp(24px, 4vw, 64px);
   border-top: 1px solid var(--ink);
   background: var(--sky);
 }
@@ -392,7 +392,6 @@
 
   .hero {
     width: calc(100% - 32px);
-    padding-top: 48px;
   }
 
   .hero h1 {

@@ -1,6 +1,6 @@
 .section {
   --map-empty: rgba(20, 21, 21, 0.1);
-  padding: clamp(68px, 8vw, 118px) clamp(24px, 4vw, 64px);
+  padding: var(--folio-section-space) clamp(24px, 4vw, 64px);
   border-top: 1px solid var(--ink);
   background: var(--paper);
 }
@@ -19,7 +19,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(280px, 0.62fr);
   gap: clamp(28px, 6vw, 100px);
   align-items: end;
-  margin: 0 auto clamp(38px, 5vw, 72px);
+  margin: 0 auto var(--folio-content-space);
 }
 
 .kicker {

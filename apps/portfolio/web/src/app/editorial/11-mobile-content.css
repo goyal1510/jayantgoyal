@@ -44,10 +44,6 @@
     padding-bottom: 42px;
   }
 
-  .project-story {
-    padding: 48px 0;
-  }
-
   .project-story article,
   .project-story:nth-child(even) article {
     grid-template-columns: 1fr;
@@ -129,20 +125,8 @@
     grid-template-columns: 1fr;
   }
 
-  .github-activity {
-    padding-top: 64px;
-  }
-
   .github-activity__heading h2 {
     font-size: clamp(2.8rem, 11vw, 3.8rem);
-  }
-
-  .github-activity__ledger {
-    margin-top: 30px;
-  }
-
-  .github-contributions__controls {
-    margin-bottom: 38px;
   }
 
   .github-contributions__controls a {

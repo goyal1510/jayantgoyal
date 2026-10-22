@@ -226,7 +226,6 @@
   .editorial-page-hero {
     grid-template-columns: 1fr;
     gap: 28px;
-    padding: 52px 0 44px;
   }
 
   .editorial-page-hero h1,
@@ -275,7 +274,6 @@
 
   .editorial-work-article__cover {
     width: 100%;
-    margin-top: 52px;
   }
 
   .editorial-work-article__cover figcaption {
@@ -291,7 +289,6 @@
   .editorial-reading-layout {
     max-width: none;
     grid-template-columns: 1fr;
-    margin-top: 64px;
   }
 
   .editorial-article__toc,
@@ -317,12 +314,11 @@
 
   .editorial-article__footer {
     grid-template-columns: 1fr;
-    margin-top: 84px;
   }
 
   .editorial-article__signoff,
   .editorial-article__next {
-    padding: 48px 0;
+    padding: var(--folio-page-space) 0;
   }
 
   .editorial-article__next {
@@ -350,8 +346,7 @@
   }
 
   .hero {
-    min-height: auto;
-    padding: 96px 0 56px;
+    padding: calc(66px + var(--folio-page-space)) 0 var(--folio-section-space);
   }
 
   .hero__grid {
@@ -372,10 +367,6 @@
 
   .section-heading > div {
     display: block;
-  }
-
-  .hero__grid {
-    min-height: 0;
   }
 
   .hero__type h1 {

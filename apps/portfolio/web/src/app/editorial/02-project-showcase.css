@@ -104,7 +104,7 @@
 }
 
 .project-desk {
-  padding: clamp(72px, 7vw, 104px) 0;
+  padding: var(--folio-section-space) 0;
   background: var(--ink);
   color: var(--paper);
 }
@@ -199,12 +199,12 @@
 }
 
 .project-stories {
-  margin-top: clamp(70px, 8vw, 120px);
+  margin-top: var(--folio-section-space);
   border-top: 1px solid var(--line-light);
 }
 
 .project-story {
-  padding: clamp(42px, 5vw, 78px) 0;
+  padding: var(--folio-page-space) 0;
   border-bottom: 1px solid var(--line-light);
 }
 
