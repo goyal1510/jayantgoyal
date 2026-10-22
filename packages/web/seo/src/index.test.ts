@@ -27,7 +27,7 @@ describe("shared SEO helpers", () => {
     ]);
     expect(metadata.openGraph?.siteName).toBe("Studio");
     expect(metadata.twitter?.images).toEqual([
-      "https://studio.jayantgoyal.com/images/social/studio-preview.jpg?v=20261017",
+      "https://studio.jayantgoyal.com/images/social/studio-preview.jpg?v=20261022",
     ]);
     expect(manifest.name).toBe("Studio");
     expect(manifest.short_name).toBe("Studio");
@@ -78,7 +78,7 @@ describe("shared SEO helpers", () => {
     });
 
     expect(metadata.description).toBe(
-      "The portfolio of Jayant Goyal, a software engineer shaping clear, dependable digital products from idea through delivery.",
+      "The portfolio of Jayant Goyal, a full-stack software engineer shaping clear, dependable digital products from idea through delivery.",
     );
     expect(metadata.openGraph?.description).toBe(metadata.description);
     expect(metadata.twitter?.description).toBe(metadata.description);

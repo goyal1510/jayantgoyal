@@ -133,7 +133,9 @@ describe("Portfolio CMS workspace loaders", () => {
   it("loads Home from hero and resume presentation rows without fallback data", async () => {
     const supabase = makeSupabaseMock({
       rows: {
-        "portfolio.hero": [{ id: "hero-1", role: "Software Engineer" }],
+        "portfolio.hero": [
+          { id: "hero-1", role: "Full-Stack Software Engineer" },
+        ],
         "portfolio.section_content": editorialRows,
         "portfolio.nav_items": [],
       },
@@ -143,7 +145,7 @@ describe("Portfolio CMS workspace loaders", () => {
 
     expect(result.hero).toEqual({
       id: "hero-1",
-      role: "Software Engineer",
+      role: "Full-Stack Software Engineer",
     });
     expect(result.editorial.sectionContent?.section_key).toBe("hero");
     expect(result.editorialBySection.resume?.sectionContent?.section_key).toBe(
@@ -223,7 +225,11 @@ describe("Portfolio CMS workspace loaders", () => {
             eyebrow: "Credentials",
             is_visible: true,
           },
-          { section_key: "github_activity", eyebrow: "GitHub", is_visible: true },
+          {
+            section_key: "github_activity",
+            eyebrow: "GitHub",
+            is_visible: true,
+          },
           { section_key: "contact", eyebrow: "Contact", is_visible: true },
         ],
         "portfolio.nav_items": [],

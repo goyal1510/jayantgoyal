@@ -15,9 +15,9 @@ export const APP_BRANDS = {
   portfolio: {
     ...PRODUCT_IDENTITIES.portfolio,
     canonicalUrl: PRODUCT_IDENTITIES.portfolio.canonicalOrigin,
-    defaultTitle: `${PERSON_IDENTITY.name} | Software Engineer`,
+    defaultTitle: `${PERSON_IDENTITY.name} | Full-Stack Software Engineer`,
     titleTemplate: `%s | ${PERSON_IDENTITY.name}`,
-    description: `The portfolio of ${PERSON_IDENTITY.name}, a software engineer shaping clear, dependable digital products from idea through delivery.`,
+    description: `The portfolio of ${PERSON_IDENTITY.name}, a full-stack software engineer shaping clear, dependable digital products from idea through delivery.`,
   },
   studio: {
     ...PRODUCT_IDENTITIES.studio,
@@ -42,7 +42,7 @@ export const APP_BRANDS = {
   },
 } as const satisfies Record<ProductId, object>;
 
-const SOCIAL_PREVIEW_VERSION = "20261017";
+const SOCIAL_PREVIEW_VERSION = "20261022";
 
 export const APP_SOCIAL_PREVIEW_IMAGES = {
   portfolio: {
@@ -50,7 +50,7 @@ export const APP_SOCIAL_PREVIEW_IMAGES = {
     width: 1200,
     height: 630,
     type: "image/jpeg",
-    alt: `${PERSON_IDENTITY.name}'s Software Engineer portfolio`,
+    alt: `${PERSON_IDENTITY.name}'s Full-Stack Software Engineer portfolio`,
   },
   studio: {
     url: `${PRODUCT_IDENTITIES.studio.canonicalOrigin}/images/social/studio-preview.jpg?v=${SOCIAL_PREVIEW_VERSION}`,

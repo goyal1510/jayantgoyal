@@ -6,8 +6,8 @@ describe("editorial content ownership", () => {
   it("does not prepend the headline to a distinct introduction", () => {
     const profile = mapProfile(
       {
-        headline: "Software Engineer",
-        role: "Software Engineer",
+        headline: "Full-Stack Software Engineer",
+        role: "Full-Stack Software Engineer",
         blurb: "I build dependable applications.",
         tagline: "Full-time roles",
         current_title: "Product Engineer",

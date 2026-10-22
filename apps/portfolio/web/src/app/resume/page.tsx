@@ -42,7 +42,7 @@ export default async function ResumePage() {
             <div className="editorial-resume__actions">
               <a
                 href={resumeHref}
-                download="Jayant - Software Engineer.pdf"
+                download="Jayant_Goyal_Full_Stack_Software_Engineer.pdf"
                 data-analytics-event="file_download"
                 data-analytics-source="resume_page"
                 data-analytics-content-type="resume_pdf"

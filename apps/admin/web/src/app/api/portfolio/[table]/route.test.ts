@@ -230,11 +230,11 @@ describe("Admin Portfolio table route contract", () => {
     const client = makeClient({ operations });
     authorizeAndGetClientMock.mockResolvedValue({ client });
     const payload = {
-      role: "Software Engineer",
+      role: "Full-Stack Software Engineer",
       tagline: "Reliable product systems",
       blurb: "I build dependable software.",
       headline: "Clear products from idea through delivery.",
-      current_title: "Software Engineer",
+      current_title: "Full-Stack Software Engineer",
       availability: "Open to thoughtful collaborations.",
       resume_url: "/resume.pdf",
       github_username: "goyal1510",

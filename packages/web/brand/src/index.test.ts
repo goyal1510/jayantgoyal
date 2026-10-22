@@ -10,7 +10,7 @@ import {
 describe("web branding", () => {
   it("keeps root titles aligned with the public naming contract", () => {
     expect(APP_BRANDS.portfolio.defaultTitle).toBe(
-      "Jayant Goyal | Software Engineer",
+      "Jayant Goyal | Full-Stack Software Engineer",
     );
     expect(APP_BRANDS.studio.defaultTitle).toBe("Studio | Jayant Goyal");
     expect(APP_BRANDS.admin.defaultTitle).toBe("Admin | Jayant Goyal");
@@ -28,9 +28,7 @@ describe("web branding", () => {
     expect(formatAppPageTitle("studio", "UUID Generator")).toBe(
       "UUID Generator | Jayant Goyal",
     );
-    expect(formatAppPageTitle("admin", "Users")).toBe(
-      "Users | Jayant Goyal",
-    );
+    expect(formatAppPageTitle("admin", "Users")).toBe("Users | Jayant Goyal");
     expect(formatAppPageTitle("auth", "Sign in")).toBe(
       "Sign in | Jayant Goyal",
     );

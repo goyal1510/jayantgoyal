@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const DRIVE_EXPORT_MIME_TYPE = "application/pdf";
 const DRIVE_READONLY_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
-const RESUME_FILE_NAME = "Jayant - Software Engineer.pdf";
+const RESUME_FILE_NAME = "Jayant_Goyal_Full_Stack_Software_Engineer.pdf";
 const STATIC_RESUME_PATH = join(
   process.cwd(),
   "public",
@@ -123,7 +123,7 @@ function resumeResponse(pdf: Buffer | ArrayBuffer): NextResponse {
   return new NextResponse(bytes as unknown as BodyInit, {
     headers: {
       "Content-Type": DRIVE_EXPORT_MIME_TYPE,
-      "Content-Disposition": "inline; filename=\"" + RESUME_FILE_NAME + "\"",
+      "Content-Disposition": 'inline; filename="' + RESUME_FILE_NAME + '"',
       "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
     },
   });

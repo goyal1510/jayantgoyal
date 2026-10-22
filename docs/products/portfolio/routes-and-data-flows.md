@@ -138,7 +138,7 @@ exports the configured document as PDF. The response is cached at the edge for
 five minutes with stale revalidation.
 
 If provider configuration or export fails, the route serves
-`public/documents/Jayant - Software Engineer.pdf`. If that file is unavailable,
+`public/documents/Jayant_Goyal_Full_Stack_Software_Engineer.pdf`. If that file is unavailable,
 it follows a different CMS-configured resume location. It returns a safe
 unavailable error instead of redirecting back to itself.
 

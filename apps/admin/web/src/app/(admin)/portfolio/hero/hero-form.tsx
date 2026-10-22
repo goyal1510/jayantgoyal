@@ -104,9 +104,7 @@ export function HeroForm({ initialData }: HeroFormProps) {
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Public identity
             </p>
-            <p className="mt-1 text-lg font-semibold">
-              {PERSON_BRAND.name}
-            </p>
+            <p className="mt-1 text-lg font-semibold">{PERSON_BRAND.name}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Fixed by the shared identity registry; it is not editable CMS
               content.
@@ -122,7 +120,7 @@ export function HeroForm({ initialData }: HeroFormProps) {
                 onChange={(e) =>
                   setFormData({ ...formData, role: e.target.value })
                 }
-                placeholder="Software Engineer"
+                placeholder="Full-Stack Software Engineer"
                 required
               />
             </div>
@@ -206,7 +204,7 @@ export function HeroForm({ initialData }: HeroFormProps) {
               onChange={(e) =>
                 setFormData({ ...formData, blurb: e.target.value })
               }
-              placeholder="I'm Jayant, a software engineer..."
+              placeholder="I'm Jayant, a full-stack software engineer..."
               rows={4}
               required
             />
@@ -240,7 +238,7 @@ export function HeroForm({ initialData }: HeroFormProps) {
             <Label>Derived Search & Social Title</Label>
             <p className="text-sm font-medium">
               {PERSON_BRAND.name} |{" "}
-              {formData.role || "Software Engineer"}
+              {formData.role || "Full-Stack Software Engineer"}
             </p>
             <p className="text-xs text-muted-foreground">
               Generated from the fixed public identity and the professional role
