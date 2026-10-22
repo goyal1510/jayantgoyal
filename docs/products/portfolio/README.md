@@ -69,7 +69,12 @@ the same application shell used by Studio, Admin, and Auth. Shared identity,
 URLs, metadata helpers, and genuinely shared providers remain packages.
 Home introduces the work, previews three CMS-owned working principles in About,
 and links to the detailed background and timeline. Section headings occupy a full
-row, and Writing detail pages use compact header spacing.
+row, and Writing detail pages use compact header spacing. Portfolio-owned spacing
+tokens keep section padding at 40–64px on larger screens and 32–40px on mobile,
+with 24–32px heading-to-content gaps and 32–48px page-introduction padding.
+The Home hero sizes to its content with explicit fixed-navigation clearance
+rather than a viewport-height minimum; detail pages use the same section scale
+for covers, reading areas, and closing links.
 The editorial shell supplies Home navigation, a persisted light/dark color
 theme control, manually selectable project screenshots and dark-adapted résumé previews, and a scroll-to-top
 pill across every public page. The GitHub activity calendar follows the active

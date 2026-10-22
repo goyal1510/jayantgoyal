@@ -2,14 +2,14 @@
   display: grid;
   max-width: 1160px;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  margin: clamp(100px, 10vw, 150px) auto 0;
+  margin: var(--folio-section-space) auto 0;
   border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--ink);
 }
 
 .editorial-article__signoff,
 .editorial-article__next {
-  padding: clamp(46px, 6vw, 78px);
+  padding: var(--folio-page-space);
 }
 
 .editorial-article__signoff {
@@ -106,7 +106,7 @@
 }
 
 .editorial-resume__viewer {
-  padding-bottom: clamp(72px, 8vw, 120px);
+  padding-bottom: var(--folio-section-space);
 }
 
 .editorial-resume__viewer-heading {
@@ -139,15 +139,10 @@
   filter: invert(0.9) hue-rotate(180deg) brightness(0.88) contrast(0.96);
 }
 
-.profile-section--preview {
-  padding-top: clamp(56px, 6vw, 88px);
-}
-
 .home-contact-prompt {
   display: grid;
   gap: 18px;
-  padding-top: clamp(56px, 7vw, 100px);
-  padding-bottom: clamp(72px, 8vw, 120px);
+  padding-block: var(--folio-section-space);
   border-top: 1px solid var(--line);
 }
 
@@ -183,8 +178,7 @@
 }
 
 .credential-list {
-  padding-top: clamp(64px, 7vw, 104px);
-  padding-bottom: clamp(72px, 8vw, 120px);
+  padding-block: var(--folio-section-space);
 }
 
 .credential-list .credential-gallery {

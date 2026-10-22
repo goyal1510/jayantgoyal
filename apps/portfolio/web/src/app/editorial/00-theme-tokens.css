@@ -1,4 +1,7 @@
 :root {
+  --folio-section-space: clamp(40px, 4vw, 64px);
+  --folio-content-space: clamp(24px, 2.5vw, 32px);
+  --folio-page-space: clamp(32px, 3vw, 48px);
   --paper: #f3f0e8;
   --paper-bright: #fffdf7;
   --paper-deep: #e7e0d4;
@@ -50,4 +53,12 @@
   --mobile-menu-subtle: rgba(242, 239, 231, 0.46);
   --mobile-menu-line: rgba(242, 239, 231, 0.24);
   --mobile-menu-border: rgba(242, 239, 231, 0.14);
+}
+
+@media (max-width: 760px) {
+  :root {
+    --folio-section-space: clamp(32px, 5vw, 40px);
+    --folio-content-space: 24px;
+    --folio-page-space: 32px;
+  }
 }

@@ -1,5 +1,5 @@
 .project-archive__back {
-  margin-top: clamp(64px, 8vw, 110px);
+  margin-top: var(--folio-content-space);
 }
 
 .project-archive__back:hover svg {
@@ -7,7 +7,7 @@
 }
 
 .profile-section {
-  padding: clamp(52px, 5vw, 80px) 0;
+  padding: var(--folio-section-space) 0;
 }
 
 .profile-section--about .profile-grid {
@@ -18,7 +18,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
   gap: clamp(48px, 8vw, 130px);
-  margin-top: clamp(48px, 5vw, 72px);
+  margin-top: var(--folio-content-space);
 }
 
 .profile-story__lead {
@@ -72,12 +72,11 @@
 }
 
 .technology-stack {
-  padding-top: clamp(64px, 7vw, 104px);
-  padding-bottom: clamp(72px, 8vw, 120px);
+  padding-block: var(--folio-section-space);
 }
 
 .technology-stack__groups {
-  margin-top: clamp(44px, 5vw, 72px);
+  margin-top: var(--folio-content-space);
   border-top: 1px solid var(--line);
 }
 
@@ -160,7 +159,7 @@
 }
 
 .education-block {
-  margin-top: clamp(48px, 6vw, 80px);
+  margin-top: var(--folio-section-space);
   padding-top: 24px;
   border-top: 1px solid var(--line);
 }
@@ -185,13 +184,13 @@
 }
 
 .experience-desk {
-  padding: clamp(52px, 6vw, 80px) 0;
+  padding: var(--folio-section-space) 0;
   border-block: 1px solid var(--line);
 }
 
 .experience-journey,
 .education-journey {
-  margin-top: 36px;
+  margin-top: var(--folio-content-space);
 }
 
 .experience-stop article,

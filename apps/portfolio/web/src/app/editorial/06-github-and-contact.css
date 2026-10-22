@@ -25,7 +25,7 @@
 }
 
 .writing-section {
-  padding: clamp(72px, 7vw, 104px) 0;
+  padding: var(--folio-section-space) 0;
   background: var(--sky);
 }
 
@@ -146,7 +146,7 @@
 }
 
 .contact-section {
-  padding: clamp(40px, 5vw, 64px) 0;
+  padding: var(--folio-page-space) 0;
   background: var(--signal-fill);
   color: #211512;
 }

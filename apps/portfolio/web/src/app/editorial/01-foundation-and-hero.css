@@ -245,8 +245,7 @@ main footer[id] {
 }
 
 .hero {
-  min-height: 88svh;
-  padding: 126px 0 64px;
+  padding: calc(76px + var(--folio-page-space)) 0 var(--folio-section-space);
 }
 
 .hero__grid {
@@ -254,7 +253,6 @@ main footer[id] {
   grid-template-columns: minmax(0, 1.35fr) minmax(330px, 0.65fr);
   gap: clamp(60px, 9vw, 150px);
   align-items: center;
-  min-height: calc(88svh - 190px);
 }
 
 .hero__type {
