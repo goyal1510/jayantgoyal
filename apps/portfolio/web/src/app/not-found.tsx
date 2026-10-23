@@ -23,7 +23,7 @@ export default async function NotFound() {
         <p>{content.description}</p>
         <div className="editorial-not-found__actions">
           <EditorialButton href="/">{content.accent}</EditorialButton>
-          <EditorialButton href="/writing">
+          <EditorialButton href="/blog">
             {content.supportingText}
           </EditorialButton>
         </div>

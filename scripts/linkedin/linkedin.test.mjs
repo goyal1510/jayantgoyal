@@ -7,11 +7,11 @@ import { localPostLedgerPayload, publishedLedgerPatch } from "./lib/ledger.mjs";
 import { deleteFromLinkedIn, publishToLinkedIn } from "./lib/linkedin-api.mjs";
 
 describe("LinkedIn command parsing", () => {
-  it("parses a saved Writing announcement plan", () => {
+  it("parses a saved Blog announcement plan", () => {
     expect(
       parseContentOptions([
         "A useful lesson",
-        "--writing",
+        "--blog",
         "one-app-to-four-surfaces",
         "--topic",
         "Build in public",
@@ -20,8 +20,8 @@ describe("LinkedIn command parsing", () => {
       ]),
     ).toEqual({
       content: "A useful lesson",
-      articleUrl: "https://jayantgoyal.com/writing/one-app-to-four-surfaces",
-      writingSlug: "one-app-to-four-surfaces",
+      articleUrl: "https://jayantgoyal.com/blog/one-app-to-four-surfaces",
+      blogSlug: "one-app-to-four-surfaces",
       topic: "Build in public",
       scheduledFor: "2026-08-24T10:00:00+05:30",
     });
@@ -31,7 +31,7 @@ describe("LinkedIn command parsing", () => {
     expect(parsePostArguments(["--record", "record-id"])).toEqual({
       content: "",
       articleUrl: "",
-      writingSlug: "",
+      blogSlug: "",
       recordId: "record-id",
     });
   });
@@ -41,8 +41,8 @@ describe("LinkedIn ledger mapping", () => {
   const legacyPost = {
     id: "urn:li:share:12345",
     text: "Original post",
-    url: "https://jayantgoyal.com/writing/example",
-    writingSlug: "example",
+    url: "https://jayantgoyal.com/blog/example",
+    blogSlug: "example",
     createdAt: "2026-08-20T04:00:00.000Z",
   };
 
@@ -51,8 +51,8 @@ describe("LinkedIn ledger mapping", () => {
       status: "published",
       topic: null,
       content: "Original post",
-      article_url: "https://jayantgoyal.com/writing/example",
-      writing_slug: "example",
+      article_url: "https://jayantgoyal.com/blog/example",
+      blog_slug: "example",
       linkedin_post_urn: "urn:li:share:12345",
       linkedin_post_url:
         "https://www.linkedin.com/feed/update/urn:li:share:12345/",
@@ -104,7 +104,7 @@ describe("LinkedIn API boundaries", () => {
           accessToken: "token",
           personId: "person",
           content: "Hello",
-          articleUrl: "https://jayantgoyal.com/writing/example",
+          articleUrl: "https://jayantgoyal.com/blog/example",
         },
         fetchImplementation,
       ),
@@ -115,7 +115,7 @@ describe("LinkedIn API boundaries", () => {
     expect(
       body.specificContent["com.linkedin.ugc.ShareContent"].media[0]
         .originalUrl,
-    ).toBe("https://jayantgoyal.com/writing/example");
+    ).toBe("https://jayantgoyal.com/blog/example");
   });
 
   it("treats an already-absent post as a successful deletion", async () => {

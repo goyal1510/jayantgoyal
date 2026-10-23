@@ -26,7 +26,7 @@ Root `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `vitest.config.ts`,
 
 | Product   | Workspace                    | Path                 | Pages | Route handlers | Data/provider focus                              |
 | --------- | ---------------------------- | -------------------- | ----: | -------------: | ------------------------------------------------ |
-| Portfolio | `@jayantgoyal/portfolio-web` | `apps/portfolio/web` |     9 |             18 | Public CMS/Writing, contact, Resume, GitHub      |
+| Portfolio | `@jayantgoyal/portfolio-web` | `apps/portfolio/web` |     9 |             18 | Public CMS/Blog, contact, Resume, GitHub      |
 | Studio    | `@jayantgoyal/studio-web`    | `apps/studio/web`    |   115 |             35 | Public utilities plus account workspaces/games   |
 | Admin     | `@jayantgoyal/admin-web`     | `apps/admin/web`     |    25 |              7 | CMS and roles                                    |
 | Auth      | `@jayantgoyal/auth-web`      | `apps/auth/web`      |    15 |              3 | Entry, recovery, MFA, profile, providers, logout |
@@ -39,7 +39,7 @@ and compatibility behavior.
 
 `@jayantgoyal/portfolio-contracts` at `apps/portfolio/contracts` is owned by
 Portfolio and consumed by Portfolio web and Admin web. It exports root,
-Writing, guards, Portfolio rows/select columns, presentation, and section
+Blog, guards, Portfolio rows/select columns, presentation, and section
 contracts. It has no Next.js/React runtime dependency.
 
 ## Shared package groups

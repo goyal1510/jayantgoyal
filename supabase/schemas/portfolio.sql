@@ -325,6 +325,30 @@ CREATE TABLE IF NOT EXISTS "portfolio"."about" (
 ALTER TABLE "portfolio"."about" OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "portfolio"."blog_posts" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "title" "text" NOT NULL,
+    "slug" "text" NOT NULL,
+    "excerpt" "text",
+    "content" "text" DEFAULT ''::"text" NOT NULL,
+    "cover_image" "text",
+    "tags" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
+    "is_visible" boolean DEFAULT true NOT NULL,
+    "is_published" boolean DEFAULT false NOT NULL,
+    "published_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "blog_posts_published_at_check" CHECK (((NOT "is_published") OR ("published_at" IS NOT NULL))),
+    CONSTRAINT "blog_posts_published_content_check" CHECK (((NOT "is_published") OR ("btrim"("content") <> ''::"text"))),
+    CONSTRAINT "blog_posts_required_fields_nonblank_check" CHECK ((("btrim"("title") <> ''::"text") AND ("btrim"("slug") <> ''::"text"))),
+    CONSTRAINT "blog_posts_slug_format_check" CHECK (("slug" ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'::"text")),
+    CONSTRAINT "blog_posts_tags_items_check" CHECK ("foundation"."is_nonblank_text_array"("tags"))
+);
+
+
+ALTER TABLE "portfolio"."blog_posts" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "portfolio"."certificates" (
     "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
     "name" "text" NOT NULL,
@@ -477,7 +501,7 @@ CREATE TABLE IF NOT EXISTS "portfolio"."linkedin_posts" (
     "topic" "text",
     "content" "text" NOT NULL,
     "article_url" "text",
-    "writing_slug" "text",
+    "blog_slug" "text",
     "linkedin_post_urn" "text",
     "linkedin_post_url" "text",
     "scheduled_for" timestamp with time zone,
@@ -488,6 +512,7 @@ CREATE TABLE IF NOT EXISTS "portfolio"."linkedin_posts" (
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     CONSTRAINT "linkedin_posts_article_url_check" CHECK ((("article_url" IS NULL) OR ("article_url" ~ '^https://'::"text"))),
+    CONSTRAINT "linkedin_posts_blog_slug_check" CHECK ((("blog_slug" IS NULL) OR ("blog_slug" ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'::"text"))),
     CONSTRAINT "linkedin_posts_content_check" CHECK ((("char_length"("btrim"("content")) >= 1) AND ("char_length"("btrim"("content")) <= 3000))),
     CONSTRAINT "linkedin_posts_error_check" CHECK ((("publication_error" IS NULL) OR ("char_length"("publication_error") <= 2000))),
     CONSTRAINT "linkedin_posts_publication_check" CHECK ((("status" <> ALL (ARRAY['published'::"text", 'replaced'::"text", 'deleted'::"text"])) OR (("linkedin_post_urn" IS NOT NULL) AND ("linkedin_post_url" IS NOT NULL) AND ("published_at" IS NOT NULL)))),
@@ -497,8 +522,7 @@ CREATE TABLE IF NOT EXISTS "portfolio"."linkedin_posts" (
     CONSTRAINT "linkedin_posts_status_check" CHECK (("status" = ANY (ARRAY['planned'::"text", 'scheduled'::"text", 'publishing'::"text", 'published'::"text", 'replaced'::"text", 'deleted'::"text", 'failed'::"text"]))),
     CONSTRAINT "linkedin_posts_topic_check" CHECK ((("topic" IS NULL) OR (("char_length"("btrim"("topic")) >= 1) AND ("char_length"("btrim"("topic")) <= 160)))),
     CONSTRAINT "linkedin_posts_url_check" CHECK ((("linkedin_post_url" IS NULL) OR ("linkedin_post_url" ~ '^https://www[.]linkedin[.]com/feed/update/urn:li:(share|ugcPost):[0-9]+/?$'::"text"))),
-    CONSTRAINT "linkedin_posts_urn_check" CHECK ((("linkedin_post_urn" IS NULL) OR ("linkedin_post_urn" ~ '^urn:li:(share|ugcPost):[0-9]+$'::"text"))),
-    CONSTRAINT "linkedin_posts_writing_slug_check" CHECK ((("writing_slug" IS NULL) OR ("writing_slug" ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'::"text")))
+    CONSTRAINT "linkedin_posts_urn_check" CHECK ((("linkedin_post_urn" IS NULL) OR ("linkedin_post_urn" ~ '^urn:li:(share|ugcPost):[0-9]+$'::"text")))
 );
 
 
@@ -515,7 +539,7 @@ CREATE TABLE IF NOT EXISTS "portfolio"."nav_items" (
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "note" "text",
     CONSTRAINT "nav_items_required_fields_nonblank_check" CHECK ((("btrim"("section_id") <> ''::"text") AND ("btrim"("label") <> ''::"text"))),
-    CONSTRAINT "nav_items_section_id_check" CHECK (("section_id" = ANY (ARRAY['hero'::"text", 'home'::"text", 'about'::"text", 'skills'::"text", 'education'::"text", 'experience'::"text", 'credentials'::"text", 'github_activity'::"text", 'analytics'::"text", 'work'::"text", 'contact'::"text", 'writing'::"text", 'article'::"text", 'resume'::"text", 'studio'::"text", 'case-studies'::"text", 'engineering'::"text"]))),
+    CONSTRAINT "nav_items_section_id_check" CHECK (("section_id" = ANY (ARRAY['hero'::"text", 'home'::"text", 'about'::"text", 'skills'::"text", 'education'::"text", 'experience'::"text", 'credentials'::"text", 'github_activity'::"text", 'analytics'::"text", 'work'::"text", 'contact'::"text", 'blog'::"text", 'writing'::"text", 'article'::"text", 'resume'::"text", 'studio'::"text", 'case-studies'::"text", 'engineering'::"text"]))),
     CONSTRAINT "nav_items_sort_order_nonnegative_check" CHECK (("sort_order" >= 0))
 );
 
@@ -537,7 +561,7 @@ CREATE TABLE IF NOT EXISTS "portfolio"."section_content" (
     "labels" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
     CONSTRAINT "section_content_labels_object_check" CHECK (("jsonb_typeof"("labels") = 'object'::"text")),
     CONSTRAINT "section_content_required_fields_nonblank_check" CHECK ((("btrim"("section_key") <> ''::"text") AND ("btrim"("eyebrow") <> ''::"text"))),
-    CONSTRAINT "section_content_section_key_check" CHECK (("section_key" = ANY (ARRAY['hero'::"text", 'home'::"text", 'about'::"text", 'skills'::"text", 'education'::"text", 'experience'::"text", 'credentials'::"text", 'github_activity'::"text", 'analytics'::"text", 'work'::"text", 'contact'::"text", 'writing'::"text", 'article'::"text", 'resume'::"text", 'studio'::"text", 'case-studies'::"text", 'engineering'::"text"])))
+    CONSTRAINT "section_content_section_key_check" CHECK (("section_key" = ANY (ARRAY['hero'::"text", 'home'::"text", 'about'::"text", 'skills'::"text", 'education'::"text", 'experience'::"text", 'credentials'::"text", 'github_activity'::"text", 'analytics'::"text", 'work'::"text", 'contact'::"text", 'blog'::"text", 'writing'::"text", 'article'::"text", 'resume'::"text", 'studio'::"text", 'case-studies'::"text", 'engineering'::"text"])))
 );
 
 
@@ -611,32 +635,37 @@ CREATE TABLE IF NOT EXISTS "portfolio"."work" (
 ALTER TABLE "portfolio"."work" OWNER TO "postgres";
 
 
-CREATE TABLE IF NOT EXISTS "portfolio"."writing_posts" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
-    "title" "text" NOT NULL,
-    "slug" "text" NOT NULL,
-    "excerpt" "text",
-    "content" "text" DEFAULT ''::"text" NOT NULL,
-    "cover_image" "text",
-    "tags" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
-    "is_visible" boolean DEFAULT true NOT NULL,
-    "is_published" boolean DEFAULT false NOT NULL,
-    "published_at" timestamp with time zone,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "writing_posts_published_at_check" CHECK (((NOT "is_published") OR ("published_at" IS NOT NULL))),
-    CONSTRAINT "writing_posts_published_content_check" CHECK (((NOT "is_published") OR ("btrim"("content") <> ''::"text"))),
-    CONSTRAINT "writing_posts_required_fields_nonblank_check" CHECK ((("btrim"("title") <> ''::"text") AND ("btrim"("slug") <> ''::"text"))),
-    CONSTRAINT "writing_posts_slug_format_check" CHECK (("slug" ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'::"text")),
-    CONSTRAINT "writing_posts_tags_items_check" CHECK ("foundation"."is_nonblank_text_array"("tags"))
-);
+CREATE OR REPLACE VIEW "portfolio"."writing_posts" WITH ("security_invoker"='true') AS
+ SELECT "id",
+    "title",
+    "slug",
+    "excerpt",
+    "content",
+    "cover_image",
+    "tags",
+    "is_visible",
+    "is_published",
+    "published_at",
+    "created_at",
+    "updated_at"
+   FROM "portfolio"."blog_posts";
 
 
-ALTER TABLE "portfolio"."writing_posts" OWNER TO "postgres";
+ALTER VIEW "portfolio"."writing_posts" OWNER TO "postgres";
 
 
 ALTER TABLE ONLY "portfolio"."about"
     ADD CONSTRAINT "about_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "portfolio"."blog_posts"
+    ADD CONSTRAINT "blog_posts_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "portfolio"."blog_posts"
+    ADD CONSTRAINT "blog_posts_slug_key" UNIQUE ("slug");
 
 
 
@@ -710,17 +739,11 @@ ALTER TABLE ONLY "portfolio"."work"
 
 
 
-ALTER TABLE ONLY "portfolio"."writing_posts"
-    ADD CONSTRAINT "writing_posts_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "portfolio"."writing_posts"
-    ADD CONSTRAINT "writing_posts_slug_key" UNIQUE ("slug");
-
-
-
 CREATE INDEX "contact_rate_limits_reset_at_idx" ON "portfolio"."contact_rate_limits" USING "btree" ("reset_at");
+
+
+
+CREATE INDEX "idx_blog_published" ON "portfolio"."blog_posts" USING "btree" ("is_published", "is_visible", "published_at" DESC);
 
 
 
@@ -749,10 +772,6 @@ CREATE INDEX "idx_skills_sort_order" ON "portfolio"."skills" USING "btree" ("sor
 
 
 CREATE INDEX "idx_work_sort_order" ON "portfolio"."work" USING "btree" ("sort_order");
-
-
-
-CREATE INDEX "idx_writing_published" ON "portfolio"."writing_posts" USING "btree" ("is_published", "is_visible", "published_at" DESC);
 
 
 
@@ -840,7 +859,7 @@ CREATE OR REPLACE TRIGGER "skills_updated_at" BEFORE UPDATE ON "portfolio"."skil
 
 
 
-CREATE OR REPLACE TRIGGER "update_writing_posts_updated_at" BEFORE UPDATE ON "portfolio"."writing_posts" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
+CREATE OR REPLACE TRIGGER "update_blog_posts_updated_at" BEFORE UPDATE ON "portfolio"."blog_posts" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
 
 
 
@@ -872,6 +891,22 @@ CREATE POLICY "Admin LinkedIn read" ON "portfolio"."linkedin_posts" FOR SELECT T
 
 
 CREATE POLICY "Admin LinkedIn update" ON "portfolio"."linkedin_posts" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "Admin blog create" ON "portfolio"."blog_posts" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "Admin blog delete" ON "portfolio"."blog_posts" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "Admin blog read" ON "portfolio"."blog_posts" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "Admin blog update" ON "portfolio"."blog_posts" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
 
 
 
@@ -1051,23 +1086,7 @@ CREATE POLICY "Admin content update" ON "portfolio"."work" FOR UPDATE TO "authen
 
 
 
-CREATE POLICY "Admin writing create" ON "portfolio"."writing_posts" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
-
-
-
-CREATE POLICY "Admin writing delete" ON "portfolio"."writing_posts" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
-
-
-
-CREATE POLICY "Admin writing read" ON "portfolio"."writing_posts" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
-
-
-
-CREATE POLICY "Admin writing update" ON "portfolio"."writing_posts" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
-
-
-
-CREATE POLICY "Anyone can read published writing" ON "portfolio"."writing_posts" FOR SELECT USING ((("is_published" = true) AND ("is_visible" = true)));
+CREATE POLICY "Anyone can read published blog" ON "portfolio"."blog_posts" FOR SELECT USING ((("is_published" = true) AND ("is_visible" = true)));
 
 
 
@@ -1122,6 +1141,9 @@ CREATE POLICY "Public work access" ON "portfolio"."work" FOR SELECT USING (("is_
 ALTER TABLE "portfolio"."about" ENABLE ROW LEVEL SECURITY;
 
 
+ALTER TABLE "portfolio"."blog_posts" ENABLE ROW LEVEL SECURITY;
+
+
 ALTER TABLE "portfolio"."certificates" ENABLE ROW LEVEL SECURITY;
 
 
@@ -1156,9 +1178,6 @@ ALTER TABLE "portfolio"."skills" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "portfolio"."work" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "portfolio"."writing_posts" ENABLE ROW LEVEL SECURITY;
 
 
 GRANT USAGE ON SCHEMA "portfolio" TO "anon";
@@ -1207,6 +1226,12 @@ GRANT ALL ON FUNCTION "portfolio"."update_updated_at_column"() TO "authenticated
 GRANT SELECT ON TABLE "portfolio"."about" TO "anon";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "portfolio"."about" TO "authenticated";
 GRANT ALL ON TABLE "portfolio"."about" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "portfolio"."blog_posts" TO "authenticated";
+GRANT ALL ON TABLE "portfolio"."blog_posts" TO "service_role";
+GRANT SELECT ON TABLE "portfolio"."blog_posts" TO "anon";
 
 
 
@@ -1279,9 +1304,9 @@ GRANT ALL ON TABLE "portfolio"."work" TO "service_role";
 
 
 
+GRANT SELECT ON TABLE "portfolio"."writing_posts" TO "anon";
 GRANT ALL ON TABLE "portfolio"."writing_posts" TO "authenticated";
 GRANT ALL ON TABLE "portfolio"."writing_posts" TO "service_role";
-GRANT SELECT ON TABLE "portfolio"."writing_posts" TO "anon";
 
 
 

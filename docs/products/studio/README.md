@@ -15,7 +15,7 @@ Studio owns four kinds of experience:
 - local/computer and realtime room-based games.
 
 It does not own credential entry, Portfolio editorial content, or access
-administration. Auth owns account entry/security. Portfolio owns Writing even
+administration. Auth owns account entry/security. Portfolio owns Blog even
 when Studio links to it. No commerce surface is currently implemented.
 
 ## Implemented surface

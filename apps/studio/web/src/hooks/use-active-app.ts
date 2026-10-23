@@ -24,9 +24,9 @@ const ROUTE_MAP: {
   },
   { prefix: "/files", appId: "file-manager" },
   { prefix: "/about", appId: "portfolio", navResolver: () => "about" },
-  { prefix: "/writing", appId: "writing" },
-  { prefix: "/blogs", appId: "writing" },
-  { prefix: "/blog", appId: "writing" },
+  { prefix: "/writing", appId: "blog" },
+  { prefix: "/blogs", appId: "blog" },
+  { prefix: "/blog", appId: "blog" },
 ];
 
 /**

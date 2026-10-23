@@ -148,7 +148,7 @@ participant attributes through RLS.
 | `portfolio.work`                                         | Work summaries, links, images, and case studies                                            |
 | `portfolio.nav_items`                                    | Ordered public section navigation                                                          |
 | `portfolio.section_content`                              | Presentation copy and named chrome labels for known sections, including Home and Analytics |
-| `portfolio.writing_posts`                                | Portfolio-owned Writing publication and editorial content                                  |
+| `portfolio.blog_posts`                                | Portfolio-owned Blog publication and editorial content                                  |
 | `portfolio.linkedin_posts`                               | Private LinkedIn queue and publication lifecycle ledger                                    |
 
 Public policies expose only the intended visible data. Admin reads use
@@ -190,7 +190,7 @@ the endpoint fails closed when it is unavailable.
 | Bucket             | Visibility               | Owner     | Current use                                        |
 | ------------------ | ------------------------ | --------- | -------------------------------------------------- |
 | `studio-files`     | Private                  | Studio    | User-owned File Manager objects                    |
-| `portfolio-assets` | Public read, Admin write | Portfolio | Work, credential, Writing cover, and Resume assets |
+| `portfolio-assets` | Public read, Admin write | Portfolio | Work, credential, Blog cover, and Resume assets |
 | `profile-avatars`  | Private                  | IAM/Auth  | User avatar uploads under user-ID prefixes         |
 
 Bucket policies and application validation are both required. A public bucket
@@ -204,3 +204,7 @@ also contain jobs, commerce, messaging, file sharing, custom calculator
 templates, and media conversion that were later removed. Do not revive those
 objects by assumption; future capabilities require current product design and
 new reviewed migrations.
+
+During the Blog rollout, `portfolio.writing_posts` is a temporary security-invoker
+view of `portfolio.blog_posts`; the `writing` section copy remains available to
+the previous deployment. Both are removed after the new deployment is verified.

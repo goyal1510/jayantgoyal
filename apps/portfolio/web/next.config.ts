@@ -112,12 +112,12 @@ const nextConfig: NextConfig = {
       })),
       {
         source: "/blogs",
-        destination: "/writing",
+        destination: "/blog",
         permanent: true,
       },
       {
-        source: "/blog",
-        destination: "/writing",
+        source: "/writing",
+        destination: "/blog",
         permanent: true,
       },
       ...[
@@ -127,18 +127,18 @@ const nextConfig: NextConfig = {
       ].flatMap((slug) => [
         {
           source: `/blog/${slug}`,
-          destination: "/writing",
+          destination: "/blog",
           permanent: true,
         },
         {
           source: `/writing/${slug}`,
-          destination: "/writing",
+          destination: "/blog",
           permanent: true,
         },
       ]),
       {
-        source: "/blog/:path*",
-        destination: "/writing/:path*",
+        source: "/writing/:path*",
+        destination: "/blog/:path*",
         permanent: true,
       },
       {

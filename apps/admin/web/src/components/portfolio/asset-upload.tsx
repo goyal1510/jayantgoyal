@@ -48,7 +48,7 @@ export function PortfolioAssetUpload({
   const isImage =
     kind.endsWith("image") ||
     kind.endsWith("preview") ||
-    kind === "writing-cover";
+    kind === "blog-cover";
   const resolvedValue = value ? resolveAssetUrl(value) : "";
 
   async function upload(file: File) {

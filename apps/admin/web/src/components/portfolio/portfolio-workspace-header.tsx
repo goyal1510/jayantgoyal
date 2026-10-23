@@ -82,8 +82,8 @@ const WORKSPACE_COPY: Record<
     tone: "coral",
     detail: "Work, full previews, links, and image context",
   },
-  writing: {
-    title: "Writing",
+  blog: {
+    title: "Blog",
     description:
       "Draft, preview, and publish the thinking behind the work with the same structure visitors will read on the public site.",
     icon: BookOpen,

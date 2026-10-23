@@ -48,7 +48,7 @@ export function buildPortfolioLlmsText() {
 - Home: ${portfolio.canonicalUrl}
 - About: ${applicationUrl("portfolio", "/about")}
 - Work: ${applicationUrl("portfolio", "/work")}
-- Writing: ${applicationUrl("portfolio", "/writing")}
+- Blog: ${applicationUrl("portfolio", "/blog")}
 - Resume: ${applicationUrl("portfolio", "/resume")}
 - Contact: ${applicationUrl("portfolio", "/contact")}
 - Analytics: ${applicationUrl("portfolio", "/analytics")}

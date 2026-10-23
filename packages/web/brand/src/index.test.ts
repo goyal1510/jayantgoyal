@@ -22,8 +22,8 @@ describe("web branding", () => {
   });
 
   it("formats client page titles consistently", () => {
-    expect(formatAppPageTitle("portfolio", "Writing")).toBe(
-      "Writing | Jayant Goyal",
+    expect(formatAppPageTitle("portfolio", "Blog")).toBe(
+      "Blog | Jayant Goyal",
     );
     expect(formatAppPageTitle("studio", "UUID Generator")).toBe(
       "UUID Generator | Jayant Goyal",

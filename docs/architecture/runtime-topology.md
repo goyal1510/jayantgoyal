@@ -38,7 +38,7 @@ source directory changed.
 Browser
   → Portfolio server component
   → anonymous Supabase server client
-  → portfolio tables, including portfolio.writing_posts
+  → portfolio tables, including portfolio.blog_posts
   → Portfolio contract validation and editorial mapping
   → server-rendered public page
 ```
@@ -120,7 +120,7 @@ Portfolio mutation operations.
 | Supabase identities and factors | Auth              | Supabase Auth APIs with user session          |
 | `iam.profiles` and access data  | Cross-product IAM | Self/read policies; trusted access mutations  |
 | `portfolio.*`                   | Portfolio         | Public reads; capability-authorized writes    |
-| `portfolio.writing_posts`       | Portfolio         | Published reads; capability-authorized writes |
+| `portfolio.blog_posts`       | Portfolio         | Published reads; capability-authorized writes |
 | `studio.*` tables               | Studio            | Capability- and owner-scoped RLS/APIs         |
 | `portfolio-assets`              | Portfolio         | Public reads; Admin-authorized writes         |
 | `studio-files`                  | Studio            | Private capability- and owner-scoped access   |

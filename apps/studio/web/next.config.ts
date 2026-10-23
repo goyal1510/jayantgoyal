@@ -20,7 +20,7 @@ const portfolioSectionRedirects = [
   ["/experience", "/about#experience"],
   ["/projects", "/work"],
   ["/work", "/work"],
-  ["/writing", "/writing"],
+  ["/writing", "/blog"],
   ["/activity", "/#activity"],
   ["/certificates", "/about#experience"],
   ["/contact", "/contact"],
@@ -57,13 +57,18 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
       {
+        source: "/writing/:path*",
+        destination: `${PORTFOLIO_URL}/blog/:path*`,
+        permanent: true,
+      },
+      {
         source: "/blogs",
-        destination: `${PORTFOLIO_URL}/writing`,
+        destination: `${PORTFOLIO_URL}/blog`,
         permanent: true,
       },
       {
         source: "/blog/:path*",
-        destination: `${PORTFOLIO_URL}/writing/:path*`,
+        destination: `${PORTFOLIO_URL}/blog/:path*`,
         permanent: true,
       },
       {

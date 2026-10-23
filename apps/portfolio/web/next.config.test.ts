@@ -13,6 +13,17 @@ async function configuredHeaders() {
 }
 
 describe("Portfolio compatibility redirects", () => {
+  it("preserves article slugs and never redirects the canonical Blog index", async () => {
+    const redirects = await configuredRedirects();
+    expect(redirects).toContainEqual({
+      source: "/writing/:path*",
+      destination: "/blog/:path*",
+      permanent: true,
+    });
+    expect(redirects.some(({ source }) => source === "/blog")).toBe(false);
+    expect(redirects.some(({ source, destination }) => source === destination)).toBe(false);
+  });
+
   it("consolidates public Studio pages with permanent redirects", async () => {
     const redirects = await configuredRedirects();
 
@@ -79,23 +90,23 @@ describe("Portfolio compatibility redirects", () => {
     });
   });
 
-  it("retires deleted Writing URLs without leaving soft 404s", async () => {
+  it("retires deleted Blog URLs without leaving soft 404s", async () => {
     const redirects = await configuredRedirects();
 
     expect(redirects).toContainEqual({
-      source: "/blog",
-      destination: "/writing",
+      source: "/writing",
+      destination: "/blog",
       permanent: true,
     });
     expect(redirects).toContainEqual({
       source:
         "/writing/how-i-built-a-live-resume-download-with-google-docs-next-js-and-vercel",
-      destination: "/writing",
+      destination: "/blog",
       permanent: true,
     });
     expect(redirects).toContainEqual({
       source: "/blog/fixing-google-indexing-seo",
-      destination: "/writing",
+      destination: "/blog",
       permanent: true,
     });
   });

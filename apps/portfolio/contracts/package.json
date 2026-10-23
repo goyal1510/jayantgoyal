@@ -5,7 +5,7 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./writing": "./src/writing.ts",
+    "./blog": "./src/blog.ts",
     "./guards": "./src/guards.ts",
     "./portfolio": "./src/portfolio.ts",
     "./presentation": "./src/presentation.ts",

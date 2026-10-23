@@ -52,8 +52,8 @@ const portfolioNavItems: NavItem[] = [
   },
   { label: "Work", href: PORTFOLIO_WORKSPACE_ROUTES.work, icon: FolderKanban },
   {
-    label: "Writing",
-    href: PORTFOLIO_WORKSPACE_ROUTES.writing,
+    label: "Blog",
+    href: PORTFOLIO_WORKSPACE_ROUTES.blog,
     icon: BookOpen,
   },
   { label: "Contact", href: PORTFOLIO_WORKSPACE_ROUTES.contact, icon: Mail },

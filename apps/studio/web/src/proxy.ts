@@ -57,7 +57,7 @@ const PUBLIC_PAGES = [
   "/tools",
   "/blogs",
   "/blog",
-  "/writing",
+  "/blog",
   "/terms-conditions",
   "/reset-password",
   "/auth/callback",

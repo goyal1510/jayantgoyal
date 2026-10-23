@@ -57,7 +57,7 @@ Save a draft-like planned record:
 
 ```bash
 node scripts/linkedin/manage.mjs plan "Post text" --topic "Build in public"
-node scripts/linkedin/manage.mjs plan "Post text" --writing example
+node scripts/linkedin/manage.mjs plan "Post text" --blog example
 ```
 
 Save an intended publication time as an ISO timestamp:
@@ -82,8 +82,8 @@ Publish reviewed ad hoc content:
 
 ```bash
 node scripts/linkedin/post.mjs "Post text"
-node scripts/linkedin/post.mjs "Post text" --url https://jayantgoyal.com/writing/example
-node scripts/linkedin/post.mjs --writing example
+node scripts/linkedin/post.mjs "Post text" --url https://jayantgoyal.com/blog/example
+node scripts/linkedin/post.mjs --blog example
 ```
 
 Publish an exact saved record from the queue:
@@ -123,7 +123,7 @@ Replace or delete a tracked post:
 
 ```bash
 node scripts/linkedin/manage.mjs edit <index> "Replacement text"
-node scripts/linkedin/manage.mjs edit <index> "Replacement text" --url https://jayantgoyal.com/writing/example
+node scripts/linkedin/manage.mjs edit <index> "Replacement text" --url https://jayantgoyal.com/blog/example
 node scripts/linkedin/manage.mjs delete <index>
 ```
 

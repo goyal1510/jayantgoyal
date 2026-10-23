@@ -19,7 +19,7 @@ export function parseContentOptions(args) {
   const parsed = {
     content: "",
     articleUrl: undefined,
-    writingSlug: "",
+    blogSlug: "",
     topic: null,
     scheduledFor: null,
   };
@@ -27,8 +27,8 @@ export function parseContentOptions(args) {
     const value = args[index];
     if (value === "--url" && args[index + 1]) {
       parsed.articleUrl = args[++index];
-    } else if (value === "--writing" && args[index + 1]) {
-      parsed.writingSlug = args[++index];
+    } else if (value === "--blog" && args[index + 1]) {
+      parsed.blogSlug = args[++index];
     } else if (value === "--topic" && args[index + 1]) {
       parsed.topic = args[++index];
     } else if (value === "--schedule" && args[index + 1]) {
@@ -37,8 +37,8 @@ export function parseContentOptions(args) {
       parsed.content = value;
     }
   }
-  if (parsed.writingSlug && parsed.articleUrl === undefined) {
-    parsed.articleUrl = `https://jayantgoyal.com/writing/${parsed.writingSlug}`;
+  if (parsed.blogSlug && parsed.articleUrl === undefined) {
+    parsed.articleUrl = `https://jayantgoyal.com/blog/${parsed.blogSlug}`;
   }
   return parsed;
 }
@@ -93,7 +93,7 @@ async function planPost(args) {
     status: input.scheduledFor ? "scheduled" : "planned",
     content: input.content,
     articleUrl: input.articleUrl ?? null,
-    writingSlug: input.writingSlug || null,
+    blogSlug: input.blogSlug || null,
     scheduledFor: input.scheduledFor
       ? new Date(input.scheduledFor).toISOString()
       : null,
@@ -164,13 +164,13 @@ async function editPost(rawIndex, args) {
     deleted_at: deletedAt,
   });
 
-  const writingSlug =
-    input.writingSlug || oldPost.writingSlug || oldPost.blogSlug || null;
+  const blogSlug =
+    input.blogSlug || oldPost.blogSlug || oldPost.writingSlug || null;
   const replacement = await createLedgerPost({
     status: "publishing",
     content,
     articleUrl: articleUrl ?? null,
-    writingSlug,
+    blogSlug,
     replacesId: oldPost.databaseId,
   });
   let newUrn;
@@ -194,7 +194,7 @@ async function editPost(rawIndex, args) {
     id: newUrn,
     text: content,
     url: articleUrl ?? null,
-    writingSlug,
+    blogSlug,
     createdAt: publishedAt,
     editedFrom: oldPost.id,
     databaseId: replacement.id,

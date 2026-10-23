@@ -18,7 +18,7 @@ describe("Studio Portfolio ownership redirects", () => {
     });
     expect(redirects).toContainEqual({
       source: "/blog/:path*",
-      destination: "https://jayantgoyal.com/writing/:path*",
+      destination: "https://jayantgoyal.com/blog/:path*",
       permanent: true,
     });
   });

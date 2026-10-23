@@ -1,5 +1,5 @@
 import { permanentRedirect } from "next/navigation";
 
-export default function LegacyWritingWorkspacePage() {
-  permanentRedirect("/portfolio/writing");
+export default function LegacyBlogWorkspacePage() {
+  permanentRedirect("/portfolio/blog");
 }

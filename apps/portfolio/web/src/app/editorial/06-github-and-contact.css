@@ -24,32 +24,32 @@
   font-size: 0.8rem;
 }
 
-.writing-section {
+.blog-section {
   padding: var(--folio-section-space) 0;
   background: var(--sky);
 }
 
-.writing-block {
+.blog-block {
   margin-top: 0;
 }
 
-.writing-block__heading {
+.blog-block__heading {
   padding-bottom: 24px;
   border-bottom: 1px solid var(--ink);
 }
 
-.writing-block__heading-meta {
+.blog-block__heading-meta {
   display: grid;
   gap: 18px;
   justify-items: start;
 }
 
-.writing-index {
+.blog-index {
   margin-top: 24px;
   border-top: 1px solid rgba(20, 21, 21, 0.26);
 }
 
-.writing-entry {
+.blog-entry {
   position: relative;
   display: grid;
   height: 230px;
@@ -63,17 +63,17 @@
     padding 220ms ease;
 }
 
-.writing-entry:hover {
+.blog-entry:hover {
   background: var(--paper-bright);
   padding-inline: 30px 10px;
 }
 
-.writing-entry:focus-within {
+.blog-entry:focus-within {
   outline: 2px solid var(--signal);
   outline-offset: -2px;
 }
 
-.writing-entry__meta {
+.blog-entry__meta {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -83,7 +83,7 @@
   text-transform: uppercase;
 }
 
-.writing-entry__title h3 {
+.blog-entry__title h3 {
   margin: 0;
   font-family: var(--font-serif), serif;
   font-size: clamp(2rem, 2.7vw, 3rem);
@@ -92,25 +92,25 @@
   line-height: 0.96;
 }
 
-.writing-entry__title h3 a {
+.blog-entry__title h3 a {
   color: inherit;
   text-decoration: none;
 }
 
-.writing-entry__title h3 a::after {
+.blog-entry__title h3 a::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 
-.writing-entry__excerpt {
+.blog-entry__excerpt {
   margin: 0;
   color: var(--folio-muted);
   font-size: 0.82rem;
   line-height: 1.55;
 }
 
-.writing-entry__title ul {
+.blog-entry__title ul {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -119,14 +119,14 @@
   list-style: none;
 }
 
-.writing-entry__title li {
+.blog-entry__title li {
   padding: 5px 8px;
   border: 1px solid var(--line);
   border-radius: 999px;
   font-size: 0.62rem;
 }
 
-.writing-entry__action {
+.blog-entry__action {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
@@ -135,13 +135,13 @@
   white-space: nowrap;
 }
 
-.writing-entry__action svg {
+.blog-entry__action svg {
   width: 15px;
   height: 15px;
   transition: transform 200ms ease;
 }
 
-.writing-entry:hover .writing-entry__action svg {
+.blog-entry:hover .blog-entry__action svg {
   transform: translate(3px, -3px);
 }
 

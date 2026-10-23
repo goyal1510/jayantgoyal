@@ -4,7 +4,7 @@
 
 import type {
   PortfolioAboutRecord,
-  PortfolioWritingPostRecord,
+  PortfolioBlogPostRecord,
   PortfolioCertificateRecord,
   PortfolioContactRecord,
   PortfolioEducationRecord,
@@ -74,7 +74,7 @@ export type NavItem = PortfolioNavigationRecord;
 export type SectionContent = PortfolioSectionContentRecord;
 
 /**
- * Writing Types
+ * Blog Types
  */
 
-export type WritingPost = PortfolioWritingPostRecord;
+export type BlogPost = PortfolioBlogPostRecord;

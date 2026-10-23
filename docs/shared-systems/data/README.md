@@ -12,7 +12,7 @@ canonical hosted project is `jayantgoyal` with reference
 | `iam`         | Profiles, product/workforce access, roles, capabilities, policy, audit |
 | `iam_private` | Private authorization predicates and provisioning helpers              |
 | `studio`      | Studio workspaces, games, personalization, and file metadata           |
-| `portfolio`   | Portfolio CMS, Writing, LinkedIn planning, and contact-abuse state     |
+| `portfolio`   | Portfolio CMS, Blog, LinkedIn planning, and contact-abuse state     |
 
 Canonical storage buckets are `studio-files`, `portfolio-assets`, and
 `profile-avatars`. Code must select the intended schema explicitly, handle

@@ -30,7 +30,7 @@ describe("Portfolio asset validation", () => {
       }),
     ).toMatch(/Unsupported file type/);
     expect(
-      validatePortfolioAssetMetadata("writing-cover", {
+      validatePortfolioAssetMetadata("blog-cover", {
         type: "image/png",
         size: 0,
       }),

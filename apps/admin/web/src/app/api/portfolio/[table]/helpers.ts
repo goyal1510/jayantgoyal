@@ -65,9 +65,9 @@ export function revalidatePortfolioPublicContent() {
   }
 
   // Dynamic article pages cannot be enumerated from the mutation payload. The
-  // pattern invalidates every public Writing detail page without exposing CMS
+  // pattern invalidates every public Blog detail page without exposing CMS
   // state to the client.
-  revalidatePath("/writing/[slug]", "page");
+  revalidatePath("/blog/[slug]", "page");
 }
 
 export async function authorizeAndGetClient(capability: CapabilityKey) {

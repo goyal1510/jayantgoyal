@@ -14,7 +14,7 @@ files.
 | File Manager    | account | available | Private folders/files, upload, move, copy, rename, soft delete   |
 | Sync Scratchpad | account | beta      | Personal Kanban boards with notes, links, files and live updates |
 
-Portfolio/Writing links in Studio navigation are external destinations owned by
+Portfolio/Blog links in Studio navigation are external destinations owned by
 Portfolio, not Studio capabilities.
 
 ## Tool categories
@@ -223,7 +223,7 @@ and the selected board are also account-scoped. Settings reads omit card
 content and File Manager document lists.
 
 User-scoped Realtime notifications trigger canonical reloads; stale edits
-return a conflict instead of overwriting another device’s content. Attached
+return a conflict instead of overblog another device’s content. Attached
 files continue to belong to File Manager; deleting a card keeps its files.
 
 The card editor accepts direct uploads through the existing private signed

@@ -16,7 +16,7 @@ const ASSET_KINDS = new Set<PortfolioAssetKind>([
   "work-image",
   "certificate-document",
   "certificate-preview",
-  "writing-cover",
+  "blog-cover",
   "resume",
 ]);
 

@@ -58,7 +58,7 @@ describe("shared SEO helpers", () => {
       siteUrl: "https://jayantgoyal.com",
       title: "A durable article",
       description: "A ".repeat(100),
-      pathname: "/writing/a-durable-article",
+      pathname: "/blog/a-durable-article",
       image: "https://jayantgoyal.com/images/social/portfolio-preview.jpg",
     });
 

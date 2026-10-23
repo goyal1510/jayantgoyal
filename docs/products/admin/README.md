@@ -14,7 +14,7 @@ Admin provides privileged operational interfaces; it does not take ownership
 of the domains it administers. Its current responsibilities are:
 
 - Portfolio editorial overview and section workspaces;
-- Portfolio Work, Writing, and public asset administration;
+- Portfolio Work, Blog, and public asset administration;
 - identity profile and Admin access administration.
 
 Portfolio owns its public content contract. Auth owns credentials, MFA, and
@@ -44,7 +44,7 @@ callback compatibility path are the only public destinations.
 
 | Domain     | Active workspace                                                            | Viewer                   | Full access                        |
 | ---------- | --------------------------------------------------------------------------- | ------------------------ | ---------------------------------- |
-| Portfolio  | Overview, Home, About, Skills, Experience, Activity, Work, Writing, Contact | Read unpublished content | Read and mutate canonical CMS data |
+| Portfolio  | Overview, Home, About, Skills, Experience, Activity, Work, Blog, Contact | Read unpublished content | Read and mutate canonical CMS data |
 | Operations | Users                                                                       | Read users               | Manage access                      |
 | Studio     | None                                                                        | No implemented workspace | No implemented workspace           |
 
@@ -55,9 +55,9 @@ operations](routes-and-operations.md) for the complete catalog.
 ## Data and provider access
 
 Admin consumes `@jayantgoyal/portfolio-contracts` to validate the same public
-columns, JSON shapes, Writing records, section presentation, and assets that
+columns, JSON shapes, Blog records, section presentation, and assets that
 Portfolio reads. Authorized APIs operate on `portfolio.*`, including
-`portfolio.writing_posts`, and the `portfolio-assets` bucket.
+`portfolio.blog_posts`, and the `portfolio-assets` bucket.
 
 Account administration combines `iam.profiles`, product memberships, and role
 assignments with Supabase Auth admin data so full-access operators can associate
@@ -86,7 +86,7 @@ derived from the career entries rather than entered as a second fact.
 - `src/lib/config/portfolio-route-map.ts` owns compatibility redirects.
 - `src/app/api/portfolio/[table]/helpers.ts` owns Portfolio allowlists,
   validation, authorization, and revalidation.
-- `src/app/api/writing/[table]/helpers.ts` owns Writing allowlists and validation.
+- `src/app/api/blog/[table]/helpers.ts` owns Blog allowlists and validation.
   Admin uses `@jayantgoyal/identity`, `@jayantgoyal/web-auth`,
   `@jayantgoyal/web-brand`, `@jayantgoyal/web-urls`, `@jayantgoyal/web-seo`,
   `@jayantgoyal/web-ui`, and shared tooling/style packages. It does not export a
