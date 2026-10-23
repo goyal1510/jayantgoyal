@@ -539,7 +539,7 @@ CREATE TABLE IF NOT EXISTS "portfolio"."nav_items" (
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "note" "text",
     CONSTRAINT "nav_items_required_fields_nonblank_check" CHECK ((("btrim"("section_id") <> ''::"text") AND ("btrim"("label") <> ''::"text"))),
-    CONSTRAINT "nav_items_section_id_check" CHECK (("section_id" = ANY (ARRAY['hero'::"text", 'home'::"text", 'about'::"text", 'skills'::"text", 'education'::"text", 'experience'::"text", 'credentials'::"text", 'github_activity'::"text", 'analytics'::"text", 'work'::"text", 'contact'::"text", 'blog'::"text", 'writing'::"text", 'article'::"text", 'resume'::"text", 'studio'::"text", 'case-studies'::"text", 'engineering'::"text"]))),
+    CONSTRAINT "nav_items_section_id_check" CHECK (("section_id" = ANY (ARRAY['hero'::"text", 'home'::"text", 'about'::"text", 'skills'::"text", 'education'::"text", 'experience'::"text", 'credentials'::"text", 'github_activity'::"text", 'analytics'::"text", 'work'::"text", 'contact'::"text", 'blog'::"text", 'article'::"text", 'resume'::"text", 'studio'::"text", 'case-studies'::"text", 'engineering'::"text"]))),
     CONSTRAINT "nav_items_sort_order_nonnegative_check" CHECK (("sort_order" >= 0))
 );
 
@@ -561,7 +561,7 @@ CREATE TABLE IF NOT EXISTS "portfolio"."section_content" (
     "labels" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
     CONSTRAINT "section_content_labels_object_check" CHECK (("jsonb_typeof"("labels") = 'object'::"text")),
     CONSTRAINT "section_content_required_fields_nonblank_check" CHECK ((("btrim"("section_key") <> ''::"text") AND ("btrim"("eyebrow") <> ''::"text"))),
-    CONSTRAINT "section_content_section_key_check" CHECK (("section_key" = ANY (ARRAY['hero'::"text", 'home'::"text", 'about'::"text", 'skills'::"text", 'education'::"text", 'experience'::"text", 'credentials'::"text", 'github_activity'::"text", 'analytics'::"text", 'work'::"text", 'contact'::"text", 'blog'::"text", 'writing'::"text", 'article'::"text", 'resume'::"text", 'studio'::"text", 'case-studies'::"text", 'engineering'::"text"])))
+    CONSTRAINT "section_content_section_key_check" CHECK (("section_key" = ANY (ARRAY['hero'::"text", 'home'::"text", 'about'::"text", 'skills'::"text", 'education'::"text", 'experience'::"text", 'credentials'::"text", 'github_activity'::"text", 'analytics'::"text", 'work'::"text", 'contact'::"text", 'blog'::"text", 'article'::"text", 'resume'::"text", 'studio'::"text", 'case-studies'::"text", 'engineering'::"text"])))
 );
 
 
@@ -633,25 +633,6 @@ CREATE TABLE IF NOT EXISTS "portfolio"."work" (
 
 
 ALTER TABLE "portfolio"."work" OWNER TO "postgres";
-
-
-CREATE OR REPLACE VIEW "portfolio"."writing_posts" WITH ("security_invoker"='true') AS
- SELECT "id",
-    "title",
-    "slug",
-    "excerpt",
-    "content",
-    "cover_image",
-    "tags",
-    "is_visible",
-    "is_published",
-    "published_at",
-    "created_at",
-    "updated_at"
-   FROM "portfolio"."blog_posts";
-
-
-ALTER VIEW "portfolio"."writing_posts" OWNER TO "postgres";
 
 
 ALTER TABLE ONLY "portfolio"."about"
@@ -1301,12 +1282,6 @@ GRANT ALL ON TABLE "portfolio"."skills" TO "service_role";
 GRANT SELECT ON TABLE "portfolio"."work" TO "anon";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "portfolio"."work" TO "authenticated";
 GRANT ALL ON TABLE "portfolio"."work" TO "service_role";
-
-
-
-GRANT SELECT ON TABLE "portfolio"."writing_posts" TO "anon";
-GRANT ALL ON TABLE "portfolio"."writing_posts" TO "authenticated";
-GRANT ALL ON TABLE "portfolio"."writing_posts" TO "service_role";
 
 
 

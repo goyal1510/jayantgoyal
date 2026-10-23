@@ -204,7 +204,3 @@ also contain jobs, commerce, messaging, file sharing, custom calculator
 templates, and media conversion that were later removed. Do not revive those
 objects by assumption; future capabilities require current product design and
 new reviewed migrations.
-
-During the Blog rollout, `portfolio.writing_posts` is a temporary security-invoker
-view of `portfolio.blog_posts`; the `writing` section copy remains available to
-the previous deployment. Both are removed after the new deployment is verified.
