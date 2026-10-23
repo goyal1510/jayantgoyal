@@ -29,11 +29,14 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Audit all dependencies
+        run: pnpm audit
 
       - name: Check architecture boundaries
         run: pnpm check:architecture

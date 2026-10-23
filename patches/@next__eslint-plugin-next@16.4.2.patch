@@ -1,0 +1,23 @@
+diff --git a/dist/utils/get-root-dirs.js b/dist/utils/get-root-dirs.js
+index 47108c943514a1d7e686c5eb18aad00a59963c83..dac78a1017c49f3aa4cfa73ce36725b5ee901116 100644
+--- a/dist/utils/get-root-dirs.js
++++ b/dist/utils/get-root-dirs.js
+@@ -8,12 +8,15 @@ Object.defineProperty(exports, "getRootDirs", {
+         return getRootDirs;
+     }
+ });
+-var _fastglob = require("fast-glob");
++var _tinyglobby = require("tinyglobby");
++var _path = require("node:path");
+ /**
+  * Process a Next.js root directory glob.
+  */ var processRootDir = function(rootDir) {
+-    return (0, _fastglob.globSync)(rootDir.replace(/\\/g, '/'), {
+-        onlyDirectories: true
++    var pattern = rootDir.replace(/\\/g, '/');
++    return (0, _tinyglobby.globSync)(pattern, {
++        onlyDirectories: true,
++        absolute: (0, _path.isAbsolute)(pattern)
+     });
+ };
+ var getRootDirs = function(context) {

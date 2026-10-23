@@ -57,6 +57,11 @@ source health, dead-code, documentation, lint, type, test, and complete build
 checks for pull requests and pushes to `main`. Direct solo development still
 requires the same gates before pushing.
 
+CI also runs `pnpm audit` after the frozen install, including development and
+operator dependencies. Security findings fail the job without an advisory
+allowlist. The installed Next ESLint plugin's root-directory discovery patch
+is covered by `scripts/tooling-security.test.mjs` in the normal test suite.
+
 `pnpm test:db:linked` is not an ordinary local quality gate: it mutates remote
 test records while validating RLS and schema invariants. Use it only with
 explicit remote-write authorization.

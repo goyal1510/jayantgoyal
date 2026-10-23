@@ -18,6 +18,31 @@ layers.
 | Public endpoint cost abuse     | Contact database limiter, input bounds, zero-cost allowlist, provider caching        | Owning product                   |
 | Secret/supply-chain exposure   | Client/server boundary, ignored local files, frozen lockfile, overrides, diff review | Repository                       |
 
+## Dependency and runtime maintenance
+
+Use `.nvmrc` for the development and CI Node release; Codespaces refresh
+installs that version even when its base image is older. Production runtime
+patching is managed separately by Vercel; follow the
+[deployment runtime checks](../deployment/vercel.md).
+
+Run both `pnpm audit --prod` and `pnpm audit` when updating dependencies.
+The first covers the application dependency graph; the second also covers
+operator and build tooling. Root `pnpm.overrides` keep security fixes in
+transitive dependencies whose parents still select affected releases.
+
+The optional Vercel CLI is excluded because it ships affected Undici and
+Busboy dependencies and bundles older Undici code that dependency overrides
+cannot replace. Use the dashboard and existing Git deployment integration.
+
+The Next.js ESLint plugin is pinned to 16.4.2 and patched in `patches/` to use
+`tinyglobby` for root-directory discovery. The matching package extension adds
+that dependency, and a scoped override removes `fast-glob`, eliminating the
+unpatched `braces` dependency. TypeScript ESLint also uses its current
+`tinyglobby` implementation. The root-directory regression tests exercise the
+installed plugin, including nested hostile patterns. When upgrading the Next
+plugin, review its upstream glob implementation and remove the patch, extension,
+and scoped override together once they are unnecessary.
+
 ## Credentials
 
 - `NEXT_PUBLIC_*` variables are browser-visible by design and must never contain
