@@ -3,16 +3,23 @@
 Each web client is an independent Vercel project connected to the same GitHub
 repository and deployed from `main`.
 
-| Product   | Vercel root directory | Production host            |
-| --------- | --------------------- | -------------------------- |
-| Portfolio | `apps/portfolio/web`  | `jayantgoyal.com`          |
-| Studio    | `apps/studio/web`     | `studio.jayantgoyal.com`   |
-| Admin     | `apps/admin/web`      | `admin.jayantgoyal.com`    |
-| Auth      | `apps/auth/web`       | `auth.jayantgoyal.com`     |
+| Product   | Vercel root directory | Production host          |
+| --------- | --------------------- | ------------------------ |
+| Portfolio | `apps/portfolio/web`  | `jayantgoyal.com`        |
+| Studio    | `apps/studio/web`     | `studio.jayantgoyal.com` |
+| Admin     | `apps/admin/web`      | `admin.jayantgoyal.com`  |
+| Auth      | `apps/auth/web`       | `auth.jayantgoyal.com`   |
 
 The install command uses the repository lockfile. The client build command is
 its normal workspace/Next.js build; application-specific environment values
 are configured only on projects that consume them.
+
+Use the Node.js 22 runtime for all four projects. The repository requires
+22.23.4 or a newer patch in that major, matching the minimum security baseline
+in the root manifest. Vercel manages runtime patch selection independently of
+the local `.nvmrc`; verify its deployed runtime has the security update and
+redeploy affected projects after runtime or dependency updates. A local Node
+upgrade does not patch an existing production deployment.
 
 ## Project contract
 

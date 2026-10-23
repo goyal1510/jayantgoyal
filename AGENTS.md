@@ -146,7 +146,7 @@ pnpm db:migrations:check
 ## GitHub Codespaces
 
 The repository has one Codespaces environment in `.devcontainer`. It uses
-Node.js 22, pnpm 10.32.1, a minimum 2-core/8-GB/32-GB machine, and private
+Node.js 22, pnpm 10.34.7, a minimum 2-core/8-GB/32-GB machine, and private
 forwarding for ports 3000-3003. `postCreateCommand` runs
 `bash .devcontainer/setup.sh`; `postStartCommand` runs
 `bash .devcontainer/refresh.sh` so a resumed Codespace or changed branch has a

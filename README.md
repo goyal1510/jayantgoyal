@@ -63,7 +63,7 @@ setup, or repository-level Git identity configuration is required. Use normal
 
 ## Run outside Codespaces (optional)
 
-Requirements: Node.js 22+ and pnpm 10.32.1.
+Requirements: Node.js 22.23.4 (see `.nvmrc`) and pnpm 10.34.7.
 
 ```bash
 pnpm install

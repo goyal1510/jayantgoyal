@@ -2,14 +2,15 @@
 
 ## Requirements
 
-- Node.js 22 or newer
-- pnpm 10.32.1, pinned by the root package manifest
+- Node.js 22.23.4 (the security-patched Node 22 release pinned in `.nvmrc`)
+- pnpm 10.34.7, pinned by the root package manifest
 - Supabase CLI for local or linked database tasks
-- Vercel CLI through the repository-local dependency for deployment linking
 
 Install once at the repository root:
 
 ```bash
+nvm install
+nvm use
 pnpm install
 ```
 
@@ -30,7 +31,9 @@ client's `turbo.json`.
 
 Create one Codespace for the repository from the `main` branch. The checked-in
 `.devcontainer/devcontainer.json` selects Node.js 22 and a minimum
-2-core/8-GB/32-GB machine. Setup installs pnpm 10.32.1, installs the frozen
+2-core/8-GB/32-GB machine. Setup and refresh select the patched Node version from
+`.nvmrc` through nvm, including in an existing Codespace whose base image has
+an older runtime. Setup installs pnpm 10.34.7, installs the frozen
 workspace graph, and generates Next.js route types. The resume/branch-change
 maintenance command repeats those idempotent operations from the cache; neither
 command runs a full build or test suite.
@@ -77,17 +80,17 @@ pnpm --filter @jayantgoyal/admin-web dev      # http://localhost:3002
 pnpm --filter @jayantgoyal/auth-web dev       # http://localhost:3003
 ```
 
-## Vercel environment pull (outside Codespaces)
+## Vercel environment configuration (outside Codespaces)
 
-Link the exact client project from its client directory before pulling local
-environment values:
+Use the Vercel dashboard for the owning client project to obtain its Development
+configuration, and populate only that client's ignored `.env.local` using its
+`.env.example` contract. Do not copy Production secrets into local development.
+In Codespaces, use Codespaces secrets and the application wrapper instead.
 
-```bash
-cd apps/portfolio/web && pnpm exec vercel link --yes --project jayantgoyal-portfolio && pnpm exec vercel env pull .env.local
-cd apps/studio/web && pnpm exec vercel link --yes --project jayantgoyal-studio && pnpm exec vercel env pull .env.local
-cd apps/admin/web && pnpm exec vercel link --yes --project jayantgoyal-admin && pnpm exec vercel env pull .env.local
-cd apps/auth/web && pnpm exec vercel link --yes --project jayantgoyal-auth && pnpm exec vercel env pull .env.local
-```
+The repository does not install the optional Vercel CLI because its dependency
+and bundled-code graph contains unresolved security advisories. Do not bypass
+that restriction with an unpinned `pnpm dlx vercel` invocation. Production
+continues to deploy through the existing Vercel Git integration.
 
 Do not commit `.vercel` or local environment files.
 

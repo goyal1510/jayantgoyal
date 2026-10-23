@@ -4,17 +4,22 @@ set -euo pipefail
 
 readonly DEVCONTAINER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly REPOSITORY_ROOT="$(cd "${DEVCONTAINER_DIR}/.." && pwd)"
-readonly REQUIRED_NODE_MAJOR=22
-readonly REQUIRED_PNPM_VERSION=10.32.1
+readonly REQUIRED_NODE_VERSION="$(tr -d '[:space:]' < "${REPOSITORY_ROOT}/.nvmrc")"
+readonly REQUIRED_PNPM_VERSION=10.34.7
 
 ensure_runtime() {
-  local node_major
-  node_major="$(node --version | sed -E 's/^v([0-9]+).*/\1/')"
-
-  if [[ ! "${node_major}" =~ ^[0-9]+$ ]] || ((node_major < REQUIRED_NODE_MAJOR)); then
-    printf 'Node.js %s or newer is required; found %s.\n' \
-      "${REQUIRED_NODE_MAJOR}" "$(node --version)" >&2
-    return 1
+  if [[ "$(node --version)" != "v${REQUIRED_NODE_VERSION}" ]]; then
+    # The base image can lag security releases; refresh existing Codespaces too.
+    local nvm_script="${NVM_DIR:-/usr/local/share/nvm}/nvm.sh"
+    if [[ ! -s "${nvm_script}" ]]; then
+      printf 'Install Node.js %s from .nvmrc before continuing.\n' \
+        "${REQUIRED_NODE_VERSION}" >&2
+      return 1
+    fi
+    source "${nvm_script}" --no-use
+    nvm install "${REQUIRED_NODE_VERSION}"
+    nvm use "${REQUIRED_NODE_VERSION}"
+    nvm alias default "${REQUIRED_NODE_VERSION}"
   fi
 
   local pnpm_version
