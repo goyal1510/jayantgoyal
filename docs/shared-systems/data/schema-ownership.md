@@ -18,7 +18,7 @@ The project contains five application schemas:
 | `iam`           |     13 | Profiles, access, workforce, roles, capabilities, policy, and audit |
 | `iam_private`   |      0 | Private authorization, provisioning, and RLS predicates             |
 | `studio`        |     22 | Studio workspaces, games, personalization, and file metadata        |
-| `portfolio`     |     14 | Portfolio, Writing, LinkedIn planning, and contact-abuse state      |
+| `portfolio`     |     14 | Portfolio, Blog, LinkedIn planning, and contact-abuse state      |
 
 The predecessor `jg_account` and `jg_app` schemas no longer exist.
 
@@ -30,7 +30,7 @@ The predecessor `jg_account` and `jg_app` schemas no longer exist.
 | `iam`         | Canonical profiles, product entitlements, workforce membership, roles, capabilities, policy acceptance, and access audit | Expose only intentional self-service/read operations; privileged mutation remains trusted |
 | `iam_private` | Caller-bound and trusted authorization predicates used by RLS and transactional commands                                 | Private; never a Data API schema                                                          |
 | `studio`      | Studio tools, workspaces, games, personalization, and Studio file metadata                                               | RLS-protected operations with IAM product/capability checks                               |
-| `portfolio`   | Portfolio and Writing content, private LinkedIn publication planning, and abuse-control state                            | Selected public reads and capability-authorized Admin writes                              |
+| `portfolio`   | Portfolio and Blog content, private LinkedIn publication planning, and abuse-control state                            | Selected public reads and capability-authorized Admin writes                              |
 
 Supabase-managed `auth`, `storage`, `realtime`, and `extensions` retain their
 platform ownership. Application migrations must not rename or add arbitrary
@@ -127,7 +127,7 @@ The cutover split the mixed predecessor schema by actual owner:
 | `jg_app.uuid_v7()`                | `foundation.uuid_v7()`                | Move; currently reused by Studio and Portfolio.                                      |
 | `jg_app.update_updated_at()`      | `foundation.set_updated_at()`         | Move and give the trigger responsibility an explicit name.                           |
 | `jg_app.is_nonblank_text_array()` | `foundation.is_nonblank_text_array()` | Move; currently used by cross-product constraints.                                   |
-| `jg_app.writing_posts`            | `portfolio.writing_posts`             | Move with policies, indexes, triggers, Admin APIs, Portfolio readers, and contracts. |
+| `jg_app.blog_posts`            | `portfolio.blog_posts`             | Move with policies, indexes, triggers, Admin APIs, Portfolio readers, and contracts. |
 | `file_manager_files`              | `studio.file_entries`                 | Represent both files and directories without colliding with Storage objects.         |
 | `file_manager_type_categories`    | `studio.file_type_categories`         | Remove the redundant manager prefix.                                                 |
 | `game_hub_sessions`               | `studio.game_sessions`                | Remove the UI-surface term from the domain table.                                    |

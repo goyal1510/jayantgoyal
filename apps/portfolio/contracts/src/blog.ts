@@ -1,6 +1,6 @@
 import { isValidPublicUrl } from "./guards";
 
-export interface PortfolioWritingPostRecord {
+export interface PortfolioBlogPostRecord {
   id: string;
   title: string;
   slug: string;
@@ -15,7 +15,7 @@ export interface PortfolioWritingPostRecord {
   updated_at: string;
 }
 
-export interface PortfolioWritingPreviewRow {
+export interface PortfolioBlogPreviewRow {
   title: string;
   slug: string;
   excerpt: string | null;
@@ -24,55 +24,55 @@ export interface PortfolioWritingPreviewRow {
 }
 
 /** Public list shape; publication flags are query predicates, not view data. */
-export type PortfolioWritingListRecord = Omit<
-  PortfolioWritingPostRecord,
+export type PortfolioBlogListRecord = Omit<
+  PortfolioBlogPostRecord,
   "content" | "is_visible" | "is_published"
 >;
 
 /** Public article shape; publication flags are query predicates, not view data. */
-export type PortfolioWritingDetailRecord = Omit<
-  PortfolioWritingPostRecord,
+export type PortfolioBlogDetailRecord = Omit<
+  PortfolioBlogPostRecord,
   "is_visible" | "is_published"
 >;
 
-export type PortfolioWritingPublicationState = "draft" | "published" | "hidden";
+export type PortfolioBlogPublicationState = "draft" | "published" | "hidden";
 
 /** Keep CMS labels and public eligibility in one shared contract. */
-export function getWritingPublicationState(
+export function getBlogPublicationState(
   post: Pick<
-    PortfolioWritingPostRecord,
+    PortfolioBlogPostRecord,
     "is_published" | "is_visible" | "published_at"
   >,
-): PortfolioWritingPublicationState {
+): PortfolioBlogPublicationState {
   if (!post.is_visible) return "hidden";
   return post.is_published && post.published_at ? "published" : "draft";
 }
 
-export function isPublicWritingPost(
+export function isPublicBlogPost(
   post: Pick<
-    PortfolioWritingPostRecord,
+    PortfolioBlogPostRecord,
     "is_published" | "is_visible" | "published_at"
   >,
 ): boolean {
   return Boolean(post.is_visible && post.is_published && post.published_at);
 }
 
-export type PortfolioWritingWriteInput = Omit<
-  PortfolioWritingPostRecord,
+export type PortfolioBlogWriteInput = Omit<
+  PortfolioBlogPostRecord,
   "id" | "created_at" | "updated_at"
 >;
 
-export type PortfolioWritingUpdateInput = Partial<PortfolioWritingWriteInput>;
+export type PortfolioBlogUpdateInput = Partial<PortfolioBlogWriteInput>;
 
-export type PortfolioWritingWriteOperation = "create" | "update";
+export type PortfolioBlogWriteOperation = "create" | "update";
 
-const PORTFOLIO_WRITING_GENERATED_KEYS = [
+const PORTFOLIO_BLOG_GENERATED_KEYS = [
   "id",
   "created_at",
   "updated_at",
 ] as const;
 
-const PORTFOLIO_WRITING_WRITE_KEYS = [
+const PORTFOLIO_BLOG_WRITE_KEYS = [
   "title",
   "slug",
   "excerpt",
@@ -84,10 +84,10 @@ const PORTFOLIO_WRITING_WRITE_KEYS = [
   "published_at",
 ] as const;
 
-/** Validate the runtime boundary for the Admin Writing workspace. */
-export function validatePortfolioWritingWriteInput(
+/** Validate the runtime boundary for the Admin Blog workspace. */
+export function validatePortfolioBlogWriteInput(
   value: unknown,
-  operation: PortfolioWritingWriteOperation,
+  operation: PortfolioBlogWriteOperation,
 ): string[] {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return ["Payload must be a JSON object"];
@@ -95,13 +95,13 @@ export function validatePortfolioWritingWriteInput(
 
   const record = value as Record<string, unknown>;
   const errors: string[] = [];
-  const allowedKeys = new Set<string>(PORTFOLIO_WRITING_WRITE_KEYS);
+  const allowedKeys = new Set<string>(PORTFOLIO_BLOG_WRITE_KEYS);
 
   for (const key of Object.keys(record)) {
-    if ((PORTFOLIO_WRITING_GENERATED_KEYS as readonly string[]).includes(key)) {
+    if ((PORTFOLIO_BLOG_GENERATED_KEYS as readonly string[]).includes(key)) {
       errors.push(`${key} is generated and cannot be written`);
     } else if (!allowedKeys.has(key)) {
-      errors.push(`${key} is not writable on writing_posts`);
+      errors.push(`${key} is not writable on blog_posts`);
     }
   }
 
@@ -149,14 +149,14 @@ export function validatePortfolioWritingWriteInput(
   return errors;
 }
 
-export const PORTFOLIO_WRITING_SELECT_COLUMNS =
+export const PORTFOLIO_BLOG_SELECT_COLUMNS =
   "id, title, slug, excerpt, cover_image, tags, published_at, created_at, updated_at";
 
-export const PORTFOLIO_WRITING_DETAIL_SELECT_COLUMNS =
+export const PORTFOLIO_BLOG_DETAIL_SELECT_COLUMNS =
   "id, title, slug, excerpt, content, cover_image, tags, published_at, created_at, updated_at";
 
-export const PORTFOLIO_WRITING_CMS_SELECT_COLUMNS =
+export const PORTFOLIO_BLOG_CMS_SELECT_COLUMNS =
   "id, title, slug, excerpt, content, cover_image, tags, is_visible, is_published, published_at, created_at, updated_at";
 
-export const PORTFOLIO_WRITING_PREVIEW_SELECT_COLUMNS =
+export const PORTFOLIO_BLOG_PREVIEW_SELECT_COLUMNS =
   "title, slug, excerpt, tags, published_at";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { PortfolioExperience } from "@/components/editorial/portfolio-experience";
-import { getPublishedWritingPreviews } from "@/lib/writing/editorial-queries";
+import { getPublishedBlogPreviews } from "@/lib/blog/editorial-queries";
 import { getEditorialPortfolioData } from "@/lib/portfolio/editorial-server";
 import {
   DEFAULT_OG_IMAGE,
@@ -45,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PortfolioPage() {
   const [portfolio, publishedPosts] = await Promise.all([
     getEditorialPortfolioData(),
-    getPublishedWritingPreviews(),
+    getPublishedBlogPreviews(),
   ]);
   const personJsonLd = {
     "@context": "https://schema.org",
@@ -63,7 +63,7 @@ export default async function PortfolioPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
       />
-      <PortfolioExperience data={portfolio} writingPosts={publishedPosts} />
+      <PortfolioExperience data={portfolio} blogPosts={publishedPosts} />
     </>
   );
 }

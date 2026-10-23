@@ -9,7 +9,7 @@ actually consumes it.
 | Domain              | Primary owner     | Shared boundary                                                               |
 | ------------------- | ----------------- | ----------------------------------------------------------------------------- |
 | Professional story  | Portfolio         | `@jayantgoyal/portfolio-contracts` shared with Admin                          |
-| Writing             | Portfolio         | Published data read by Portfolio, administered by Admin                       |
+| Blog             | Portfolio         | Published data read by Portfolio, administered by Admin                       |
 | Product catalog     | Studio            | Studio runtime registries                                                     |
 | Personal workspace  | Studio            | `studio` tables, capability-aware RLS, Storage, and client APIs               |
 | Authentication      | Auth              | `@jayantgoyal/web-auth`, Supabase Auth, and `iam.profiles` access             |
@@ -37,7 +37,7 @@ source.
 ## Data contracts
 
 The deployed schema model gives each domain an explicit owner: `portfolio` serves
-professional CMS and Writing data, `iam` serves canonical profiles and access
+professional CMS and Blog data, `iam` serves canonical profiles and access
 policy, and `studio` serves Studio capabilities. Ownership and safe evolution
 rules are defined in [Database schema ownership and
 evolution](../shared-systems/data/schema-ownership.md).

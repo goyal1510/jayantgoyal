@@ -132,7 +132,7 @@ export type PortfolioSectionContentMap = Record<
   PortfolioSectionContent
 >;
 
-export type WritingPreview = {
+export type BlogPreview = {
   title: string;
   slug: string;
   excerpt: string;

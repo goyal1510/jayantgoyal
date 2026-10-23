@@ -11,9 +11,9 @@ export const PORTFOLIO_LEGACY_ADMIN_ROUTE_TARGETS = {
   "/portfolio/activity": PORTFOLIO_WORKSPACE_ROUTES.github_activity,
   "/portfolio/education": PORTFOLIO_WORKSPACE_ROUTES.about,
   "/portfolio/certificates": PORTFOLIO_WORKSPACE_ROUTES.experience,
-  "/portfolio/blog": PORTFOLIO_WORKSPACE_ROUTES.writing,
-  "/blog": PORTFOLIO_WORKSPACE_ROUTES.writing,
-  "/writing": PORTFOLIO_WORKSPACE_ROUTES.writing,
+  "/portfolio/writing": PORTFOLIO_WORKSPACE_ROUTES.blog,
+  "/blog": PORTFOLIO_WORKSPACE_ROUTES.blog,
+  "/writing": PORTFOLIO_WORKSPACE_ROUTES.blog,
   "/portfolio/section-copy": "/portfolio",
   "/portfolio/navigation": "/portfolio",
 } as const;

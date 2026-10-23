@@ -10,7 +10,7 @@ export const PORTFOLIO_SECTION_KEYS = [
   "analytics",
   "work",
   "contact",
-  "writing",
+  "blog",
   "article",
   "resume",
   "studio",
@@ -28,7 +28,7 @@ export const PORTFOLIO_PUBLIC_NAVIGATION_KEYS = [
   "case-studies",
   "engineering",
   "analytics",
-  "writing",
+  "blog",
   "resume",
   "contact",
 ] as const;
@@ -44,7 +44,7 @@ export type PortfolioWorkspaceKey =
   | "github_activity"
   | "analytics"
   | "work"
-  | "writing"
+  | "blog"
   | "contact";
 
 export const PORTFOLIO_SECTION_WORKSPACES: Record<
@@ -62,8 +62,8 @@ export const PORTFOLIO_SECTION_WORKSPACES: Record<
   analytics: "analytics",
   work: "work",
   contact: "contact",
-  writing: "writing",
-  article: "writing",
+  blog: "blog",
+  article: "blog",
   resume: "home",
   studio: "work",
   "case-studies": "work",
@@ -79,6 +79,6 @@ export const PORTFOLIO_WORKSPACE_ROUTES: Record<PortfolioWorkspaceKey, string> =
     github_activity: "/portfolio/github",
     analytics: "/portfolio/analytics",
     work: "/portfolio/work",
-    writing: "/portfolio/writing",
+    blog: "/portfolio/blog",
     contact: "/portfolio/contact",
   };

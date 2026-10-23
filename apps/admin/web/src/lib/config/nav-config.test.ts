@@ -26,7 +26,7 @@ describe("Admin navigation domains", () => {
     expect(
       adminNavigationDomains
         .find((domain) => domain.id === "portfolio")
-        ?.items.some((item) => item.href === "/portfolio/writing"),
+        ?.items.some((item) => item.href === "/portfolio/blog"),
     ).toBe(true);
     expect(
       adminNavigationDomains
@@ -60,8 +60,8 @@ describe("Admin navigation domains", () => {
   });
 
   it("maps routes to their app-owned breadcrumb domain", () => {
-    expect(getAdminNavigationContext("/writing")?.domain.id).toBe("portfolio");
-    expect(getAdminNavigationContext("/writing")?.pageLabel).toBe("Writing");
+    expect(getAdminNavigationContext("/blog")?.domain.id).toBe("portfolio");
+    expect(getAdminNavigationContext("/blog")?.pageLabel).toBe("Blog");
     expect(getAdminNavigationContext("/users")?.domain.id).toBe("system");
     expect(getAdminNavigationContext("/career")).toBeNull();
     expect(getAdminNavigationContext("/deployments")).toBeNull();
@@ -74,9 +74,9 @@ describe("Admin navigation domains", () => {
       "/portfolio/education": "/portfolio/about",
       "/portfolio/certificates": "/portfolio/experience",
       "/portfolio/activity": "/portfolio/github",
-      "/portfolio/blog": "/portfolio/writing",
-      "/blog": "/portfolio/writing",
-      "/writing": "/portfolio/writing",
+      "/portfolio/writing": "/portfolio/blog",
+      "/blog": "/portfolio/blog",
+      "/writing": "/portfolio/blog",
       "/portfolio/section-copy": "/portfolio",
       "/portfolio/navigation": "/portfolio",
     });
@@ -100,7 +100,7 @@ describe("Admin navigation domains", () => {
     for (const legacyPath of Object.keys(
       PORTFOLIO_LEGACY_ADMIN_ROUTE_TARGETS,
     )) {
-      const route = legacyPath === "/writing" ? "/writing" : legacyPath;
+      const route = legacyPath;
       expect(
         existsSync(
           resolve(adminRoot, "src/app/(admin)", `${route.slice(1)}/page.tsx`),

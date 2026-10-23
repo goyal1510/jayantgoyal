@@ -5,14 +5,14 @@ export type PortfolioAssetKind =
   | "work-image"
   | "certificate-document"
   | "certificate-preview"
-  | "writing-cover"
+  | "blog-cover"
   | "resume";
 
 const MIME_TYPES: Record<PortfolioAssetKind, readonly string[]> = {
   "work-image": ["image/png", "image/jpeg", "image/webp"],
   "certificate-document": ["application/pdf"],
   "certificate-preview": ["image/png", "image/jpeg", "image/webp"],
-  "writing-cover": ["image/png", "image/jpeg", "image/webp"],
+  "blog-cover": ["image/png", "image/jpeg", "image/webp"],
   resume: ["application/pdf"],
 };
 
@@ -20,7 +20,7 @@ export const PORTFOLIO_ASSET_ACCEPT: Record<PortfolioAssetKind, string> = {
   "work-image": "image/png,image/jpeg,image/webp",
   "certificate-document": "application/pdf",
   "certificate-preview": "image/png,image/jpeg,image/webp",
-  "writing-cover": "image/png,image/jpeg,image/webp",
+  "blog-cover": "image/png,image/jpeg,image/webp",
   resume: "application/pdf",
 };
 
@@ -28,7 +28,7 @@ export const PORTFOLIO_ASSET_FOLDER: Record<PortfolioAssetKind, string> = {
   "work-image": "work",
   "certificate-document": "certificates/documents",
   "certificate-preview": "certificates/previews",
-  "writing-cover": "writing",
+  "blog-cover": "blog",
   resume: "resume",
 };
 

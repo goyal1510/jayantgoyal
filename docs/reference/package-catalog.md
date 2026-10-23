@@ -11,10 +11,10 @@ manifests and export maps remain executable sources of truth.
 - Location: `apps/portfolio/contracts`
 - Owner: Portfolio
 - Consumers: `@jayantgoyal/portfolio-web`, `@jayantgoyal/admin-web`
-- Public exports: `.`, `./writing`, `./guards`, `./portfolio`,
+- Public exports: `.`, `./blog`, `./guards`, `./portfolio`,
   `./presentation`, `./sections`
 - Responsibility: selected public/Admin columns, table and section vocabulary,
-  runtime readers/validators, Work case-study shape, Writing shape, and
+  runtime readers/validators, Work case-study shape, Blog shape, and
   transactional section-presentation contract.
 - Decision: remain product-owned and shared. Admin consumption does not make it
   product-neutral. It has no web-client dependency.

@@ -20,8 +20,8 @@ describe("Studio product inventory", () => {
     ).toBe(true);
   });
 
-  it("keeps professional writing outside the Studio product catalog", () => {
-    expect(getStudioProduct("writing")).toBeUndefined();
+  it("keeps professional blog outside the Studio product catalog", () => {
+    expect(getStudioProduct("blog")).toBeUndefined();
   });
 
   it("keeps retired surfaces out of the product catalog", () => {

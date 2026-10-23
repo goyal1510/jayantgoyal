@@ -85,14 +85,14 @@ const COPY_HINT_OVERRIDES: Partial<
       help: "Work archive link back to the Portfolio home.",
     },
   },
-  writing: {
+  blog: {
     accent: {
       label: "All articles action",
-      help: "Link from the home writing block to the writing index.",
+      help: "Link from the home blog block to the blog index.",
     },
     supporting_text: {
       label: "Empty-state copy",
-      help: "Shown when no writing posts are published yet.",
+      help: "Shown when no blog posts are published yet.",
     },
   },
   work: {
@@ -159,11 +159,11 @@ export const PORTFOLIO_SECTION_LABEL_FIELDS: Partial<
       help: "Left-column label for the current location.",
     },
   ],
-  writing: [
+  blog: [
     {
       key: "readCta",
       label: "Read article action",
-      help: "Card action on each home writing preview.",
+      help: "Card action on each home blog preview.",
     },
   ],
   work: [

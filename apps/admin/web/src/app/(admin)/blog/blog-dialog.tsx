@@ -19,17 +19,17 @@ import { Label } from "@jayantgoyal/web-ui/label";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { Switch } from "@jayantgoyal/web-ui/switch";
 import { Badge } from "@jayantgoyal/web-ui/badge";
-import type { WritingPost } from "@/lib/types";
+import type { BlogPost } from "@/lib/types";
 import { PortfolioAssetUpload } from "@/components/portfolio/asset-upload";
 import { MarkdownPreview } from "@/components/portfolio/markdown-preview";
 import { AccessibleForm } from "@/components/accessible-form";
 
-export type WritingFormData = Omit<
-  WritingPost,
+export type BlogFormData = Omit<
+  BlogPost,
   "id" | "created_at" | "updated_at"
 >;
 
-export const emptyWritingForm: WritingFormData = {
+export const emptyBlogForm: BlogFormData = {
   title: "",
   slug: "",
   excerpt: "",
@@ -41,12 +41,12 @@ export const emptyWritingForm: WritingFormData = {
   is_visible: true,
 };
 
-interface WritingDialogProps {
+interface BlogDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  editing: WritingPost | null;
-  formData: WritingFormData;
-  setFormData: (data: WritingFormData) => void;
+  editing: BlogPost | null;
+  formData: BlogFormData;
+  setFormData: (data: BlogFormData) => void;
   onSubmit: (e: React.FormEvent) => void;
   saving: boolean;
   errorMessage?: string | null;
@@ -71,7 +71,7 @@ function toDatetimeLocalValue(iso: string | null): string {
   }
 }
 
-export function WritingDialog({
+export function BlogDialog({
   open,
   onOpenChange,
   editing,
@@ -80,7 +80,7 @@ export function WritingDialog({
   onSubmit,
   saving,
   errorMessage,
-}: WritingDialogProps) {
+}: BlogDialogProps) {
   const [tagInput, setTagInput] = useState("");
 
   const addTag = () => {
@@ -118,12 +118,12 @@ export function WritingDialog({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {editing ? "Edit Writing Post" : "Add Writing Post"}
+            {editing ? "Edit Blog Post" : "Add Blog Post"}
           </DialogTitle>
           <DialogDescription>
             {editing
-              ? "Update the writing post details."
-              : "Create a new writing post."}
+              ? "Update the blog post details."
+              : "Create a new blog post."}
           </DialogDescription>
         </DialogHeader>
         <AccessibleForm onSubmit={onSubmit}>
@@ -136,7 +136,7 @@ export function WritingDialog({
                 onChange={(e) =>
                   setFormData({ ...formData, title: e.target.value })
                 }
-                placeholder="My Writing Post Title"
+                placeholder="My Blog Post Title"
                 required
               />
             </div>
@@ -150,7 +150,7 @@ export function WritingDialog({
                   onChange={(e) =>
                     setFormData({ ...formData, slug: e.target.value })
                   }
-                  placeholder="my-writing-post-title"
+                  placeholder="my-blog-post-title"
                   required
                   className="font-mono"
                 />
@@ -195,7 +195,7 @@ export function WritingDialog({
                   onChange={(e) =>
                     setFormData({ ...formData, content: e.target.value })
                   }
-                  placeholder="Write your writing post in Markdown..."
+                  placeholder="Write your blog post in Markdown..."
                   rows={12}
                   required
                 />
@@ -206,7 +206,7 @@ export function WritingDialog({
             <PortfolioAssetUpload
               id="cover_image"
               label="Cover Image"
-              kind="writing-cover"
+              kind="blog-cover"
               value={formData.cover_image ?? ""}
               onChange={(cover_image) =>
                 setFormData({ ...formData, cover_image })
@@ -214,10 +214,10 @@ export function WritingDialog({
             />
 
             <div className="space-y-2">
-              <Label htmlFor="writing-tag-input">Tags</Label>
+              <Label htmlFor="blog-tag-input">Tags</Label>
               <div className="flex gap-2">
                 <Input
-                  id="writing-tag-input"
+                  id="blog-tag-input"
                   value={tagInput}
                   onChange={(e) => setTagInput(e.target.value)}
                   onKeyDown={handleTagKeyDown}

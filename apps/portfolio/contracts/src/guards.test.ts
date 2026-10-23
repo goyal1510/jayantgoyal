@@ -20,10 +20,10 @@ import {
 } from "./sections";
 import { PORTFOLIO_TABLES } from "./portfolio";
 import {
-  getWritingPublicationState,
-  isPublicWritingPost,
-  validatePortfolioWritingWriteInput,
-} from "./writing";
+  getBlogPublicationState,
+  isPublicBlogPost,
+  validatePortfolioBlogWriteInput,
+} from "./blog";
 
 describe("portfolio data guards", () => {
   it("recognizes canonical section and proficiency values", () => {
@@ -47,7 +47,7 @@ describe("portfolio data guards", () => {
       "github_activity",
       "analytics",
       "work",
-      "writing",
+      "blog",
       "contact",
     ]);
     expect(
@@ -124,37 +124,37 @@ describe("portfolio data guards", () => {
     ).toEqual([]);
   });
 
-  it("keeps writing publication state and public eligibility consistent", () => {
+  it("keeps blog publication state and public eligibility consistent", () => {
     expect(
-      getWritingPublicationState({
+      getBlogPublicationState({
         is_published: false,
         is_visible: true,
         published_at: null,
       }),
     ).toBe("draft");
     expect(
-      getWritingPublicationState({
+      getBlogPublicationState({
         is_published: true,
         is_visible: false,
         published_at: "2026-07-19T00:00:00.000Z",
       }),
     ).toBe("hidden");
     expect(
-      getWritingPublicationState({
+      getBlogPublicationState({
         is_published: true,
         is_visible: true,
         published_at: "2026-07-19T00:00:00.000Z",
       }),
     ).toBe("published");
     expect(
-      isPublicWritingPost({
+      isPublicBlogPost({
         is_published: true,
         is_visible: true,
         published_at: "2026-07-19T00:00:00.000Z",
       }),
     ).toBe(true);
     expect(
-      isPublicWritingPost({
+      isPublicBlogPost({
         is_published: true,
         is_visible: true,
         published_at: null,
@@ -317,7 +317,7 @@ describe("portfolio data guards", () => {
     ).toContain("a complete case_study is required before publication");
 
     expect(
-      validatePortfolioWritingWriteInput(
+      validatePortfolioBlogWriteInput(
         {
           id: "generated",
           title: "A note",
@@ -333,7 +333,7 @@ describe("portfolio data guards", () => {
     ]);
 
     expect(
-      validatePortfolioWritingWriteInput(
+      validatePortfolioBlogWriteInput(
         {
           title: "A note",
           slug: "a-note",
@@ -349,7 +349,7 @@ describe("portfolio data guards", () => {
     ]);
 
     expect(
-      validatePortfolioWritingWriteInput(
+      validatePortfolioBlogWriteInput(
         { cover_image: "javascript:alert(1)" },
         "update",
       ),

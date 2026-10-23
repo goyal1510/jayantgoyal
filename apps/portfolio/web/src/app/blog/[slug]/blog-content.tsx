@@ -11,18 +11,18 @@ import remarkGfm from "remark-gfm";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { EditorialSubpageHeader } from "@/components/editorial/subpage-header";
-import { formatEditorialDate } from "@/lib/writing/date";
+import { formatEditorialDate } from "@/lib/blog/date";
 import type {
   PortfolioNavigationItem,
   PortfolioSectionContent,
 } from "@/lib/portfolio/editorial-data";
-import type { WritingListPost, WritingPost } from "@/lib/writing/queries";
+import type { BlogListPost, BlogPost } from "@/lib/blog/queries";
 
 import { getMermaidSource } from "./markdown-code";
 import { MermaidDiagram } from "./mermaid-diagram";
 
 type NextPost = Pick<
-  WritingListPost,
+  BlogListPost,
   "title" | "slug" | "excerpt" | "published_at"
 >;
 
@@ -149,7 +149,7 @@ const markdownComponents: Components = {
   td: ({ children }) => <td>{children}</td>,
 };
 
-export function WritingContent({
+export function BlogContent({
   post,
   nextPost,
   brandLabel,
@@ -159,7 +159,7 @@ export function WritingContent({
   contactCta,
   contactContent,
 }: {
-  post: WritingPost;
+  post: BlogPost;
   nextPost: NextPost | null;
   brandLabel: string;
   navigation: PortfolioNavigationItem[];
@@ -319,7 +319,7 @@ export function WritingContent({
           {nextPost ? (
             <Link
               className="editorial-article__next"
-              href={`/writing/${nextPost.slug}`}
+              href={`/blog/${nextPost.slug}`}
             >
               <span className="section-index">Continue reading</span>
               <h2>{nextPost.title}</h2>
@@ -329,11 +329,11 @@ export function WritingContent({
               </span>
             </Link>
           ) : (
-            <Link className="editorial-article__next" href="/writing">
+            <Link className="editorial-article__next" href="/blog">
               <span className="section-index">Keep exploring</span>
-              <h2>Return to the complete writing index.</h2>
+              <h2>Return to the complete blog index.</h2>
               <span className="editorial-article__next-action">
-                All writing <ArrowRight aria-hidden="true" />
+                All blog <ArrowRight aria-hidden="true" />
               </span>
             </Link>
           )}

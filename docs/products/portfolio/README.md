@@ -16,7 +16,7 @@ Portfolio owns the professional narrative presented to public visitors:
 - home and section-based editorial presentation;
 - About, education, experience, skills, credentials, and contact information;
 - Work catalog and publishable case studies;
-- Writing index and article rendering;
+- Blog index and article rendering;
 - Resume presentation and PDF delivery;
 - contact enquiry validation, rate limiting, and email delivery;
 - public GitHub contribution and code-statistic presentation;
@@ -38,7 +38,7 @@ flows](routes-and-data-flows.md).
 | Editorial home | `/`                                            | Full Portfolio editorial loader                      |
 | About          | `/about`                                       | CMS profile, experience, skills, credentials         |
 | Work           | `/work`, `/work/[slug]`                        | Visible work and published case studies              |
-| Writing        | `/writing`, `/writing/[slug]`                  | Published `portfolio.writing_posts`                  |
+| Blog        | `/blog`, `/blog/[slug]`                  | Published `portfolio.blog_posts`                  |
 | Resume         | `/resume`, `/api/resume`                       | CMS shell plus Google/static PDF delivery            |
 | Contact        | `/contact`, `/api/contact`                     | CMS contact data plus Resend delivery                |
 | Analytics      | `/analytics`                                   | Aggregate Cloudflare edge and Web Analytics          |
@@ -48,7 +48,7 @@ flows](routes-and-data-flows.md).
 ## Internal architecture
 
 Server components load canonical data through
-`src/lib/portfolio/editorial-server.ts` and Writing query helpers. The loader
+`src/lib/portfolio/editorial-server.ts` and Blog query helpers. The loader
 selects explicit public columns, maps database records into editorial view
 models, and is cached with the `portfolio-content` tag. Core `hero`, `about`,
 and `contact` records are required; Home and Analytics menu copy live on their
@@ -73,7 +73,7 @@ the same application shell used by Studio, Admin, and Auth. Shared identity,
 URLs, metadata helpers, and genuinely shared providers remain packages.
 Home introduces the work, previews three CMS-owned working principles in About,
 and links to the detailed background and timeline. Section headings occupy a full
-row, and Writing detail pages use compact header spacing. Portfolio-owned spacing
+row, and Blog detail pages use compact header spacing. Portfolio-owned spacing
 tokens keep section padding at 40–64px on larger screens and 32–40px on mobile,
 with 24–32px heading-to-content gaps and 32–48px page-introduction padding.
 The Home hero sizes to its content with explicit fixed-navigation clearance
@@ -94,7 +94,7 @@ The responsive navigation uses dedicated light and dark menu palettes so its
 hamburger, overlay, dividers, metadata, and links follow the active theme and
 remain legible in both modes.
 CMS-backed public pages use incremental static regeneration with a one-minute
-freshness window, including pre-rendered Work and Writing detail routes. Pages
+freshness window, including pre-rendered Work and Blog detail routes. Pages
 whose output depends on request-time query parameters, including Contact and
 Analytics, remain dynamic while their provider reads stay independently cached.
 Initial-viewport headings render without scroll-linked reveal animation so text
@@ -104,7 +104,7 @@ paint is not delayed; below-the-fold editorial sections retain reveal motion.
 
 `@jayantgoyal/portfolio-contracts` lives at `apps/portfolio/contracts` because the
 public Portfolio reader and Admin editor both consume the same table columns,
-guards, section keys, Writing shape, asset rules, and presentation contract.
+guards, section keys, Blog shape, asset rules, and presentation contract.
 It remains a Portfolio-owned contract.
 
 Portfolio also consumes:
@@ -121,7 +121,7 @@ Supabase service-role client.
 
 ## Data ownership
 
-Portfolio reads `portfolio.*` CMS tables, including `portfolio.writing_posts`,
+Portfolio reads `portfolio.*` CMS tables, including `portfolio.blog_posts`,
 using the anonymous Supabase key and RLS. Admin performs capability-authorized
 writes to the same contract and public `portfolio-assets` bucket.
 `portfolio.contact_rate_limits` is an operational table used only through its

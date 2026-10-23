@@ -13,28 +13,28 @@ import {
   EyeOff,
 } from "lucide-react";
 import {
-  getWritingPublicationState,
-  isPublicWritingPost,
+  getBlogPublicationState,
+  isPublicBlogPost,
 } from "@jayantgoyal/portfolio-contracts";
 import {
-  createWritingData,
-  updateWritingData,
-  deleteWritingData,
-} from "@/lib/writing-api";
+  createBlogData,
+  updateBlogData,
+  deleteBlogData,
+} from "@/lib/blog-api";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { ConfirmationDialog } from "@jayantgoyal/web-ui/confirmation-dialog";
 import { IconAction } from "@jayantgoyal/web-ui/icon-action";
 import { StatusBadge } from "@jayantgoyal/web-ui/status-badge";
 import { applicationOrigin, applicationUrl } from "@jayantgoyal/web-urls";
-import type { WritingPost } from "@/lib/types";
+import type { BlogPost } from "@/lib/types";
 import {
-  WritingDialog,
-  emptyWritingForm,
-  type WritingFormData,
-} from "./writing-dialog";
+  BlogDialog,
+  emptyBlogForm,
+  type BlogFormData,
+} from "./blog-dialog";
 
-interface WritingListProps {
-  initialData: WritingPost[];
+interface BlogListProps {
+  initialData: BlogPost[];
 }
 
 const PORTFOLIO_ORIGIN = applicationOrigin(
@@ -42,16 +42,16 @@ const PORTFOLIO_ORIGIN = applicationOrigin(
   process.env.NEXT_PUBLIC_PORTFOLIO_URL,
 );
 
-export function WritingList({ initialData }: WritingListProps) {
+export function BlogList({ initialData }: BlogListProps) {
   const router = useRouter();
   const [items, setItems] = useState(initialData);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<WritingPost | null>(null);
-  const [formData, setFormData] = useState<WritingFormData>(emptyWritingForm);
+  const [editingItem, setEditingItem] = useState<BlogPost | null>(null);
+  const [formData, setFormData] = useState<BlogFormData>(emptyBlogForm);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<WritingPost | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<BlogPost | null>(null);
 
   useEffect(() => {
     setItems(initialData);
@@ -60,13 +60,13 @@ export function WritingList({ initialData }: WritingListProps) {
   const openAddDialog = () => {
     setEditingItem(null);
     setFormData({
-      ...emptyWritingForm,
+      ...emptyBlogForm,
     });
     setFormError(null);
     setDialogOpen(true);
   };
 
-  const openEditDialog = (item: WritingPost) => {
+  const openEditDialog = (item: BlogPost) => {
     setEditingItem(item);
     setFormData({
       title: item.title,
@@ -98,24 +98,24 @@ export function WritingList({ initialData }: WritingListProps) {
       };
 
       if (editingItem) {
-        const result = await updateWritingData(
-          "writing_posts",
+        const result = await updateBlogData(
+          "blog_posts",
           editingItem.id,
           sanitized,
         );
         if (result.error) throw new Error(result.error);
-        toast.success("Writing post updated");
+        toast.success("Blog post updated");
       } else {
-        const result = await createWritingData("writing_posts", sanitized);
+        const result = await createBlogData("blog_posts", sanitized);
         if (result.error) throw new Error(result.error);
-        toast.success("Writing post added");
+        toast.success("Blog post added");
       }
 
       setDialogOpen(false);
       router.refresh();
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to save writing post";
+        error instanceof Error ? error.message : "Failed to save blog post";
       setFormError(message);
       toast.error(message);
     } finally {
@@ -126,25 +126,25 @@ export function WritingList({ initialData }: WritingListProps) {
   const handleDelete = async (id: string) => {
     setDeleting(id);
     try {
-      const result = await deleteWritingData("writing_posts", id);
+      const result = await deleteBlogData("blog_posts", id);
       if (result.error) throw new Error(result.error);
-      toast.success("Writing post deleted");
+      toast.success("Blog post deleted");
       setItems(items.filter((i) => i.id !== id));
       router.refresh();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to delete writing post",
+          : "Failed to delete blog post",
       );
     } finally {
       setDeleting(null);
     }
   };
 
-  const toggleVisibility = async (item: WritingPost) => {
+  const toggleVisibility = async (item: BlogPost) => {
     try {
-      const result = await updateWritingData("writing_posts", item.id, {
+      const result = await updateBlogData("blog_posts", item.id, {
         is_visible: !item.is_visible,
       });
       if (result.error) throw new Error(result.error);
@@ -171,7 +171,7 @@ export function WritingList({ initialData }: WritingListProps) {
       <div className="rounded-lg border">
         {items.length === 0 ? (
           <p className="text-sm text-muted-foreground py-8 text-center">
-            No writing posts yet.
+            No blog posts yet.
           </p>
         ) : (
           items.map((item, i) => (
@@ -183,7 +183,7 @@ export function WritingList({ initialData }: WritingListProps) {
                 <div className="flex items-center gap-2">
                   <p className="font-medium truncate">{item.title}</p>
                   {(() => {
-                    const state = getWritingPublicationState(item);
+                    const state = getBlogPublicationState(item);
                     return (
                       <StatusBadge
                         status={state}
@@ -207,11 +207,11 @@ export function WritingList({ initialData }: WritingListProps) {
                   })}
                 </time>
               )}
-              {isPublicWritingPost(item) ? (
+              {isPublicBlogPost(item) ? (
                 <a
                   href={applicationUrl(
                     "portfolio",
-                    `/writing/${item.slug}`,
+                    `/blog/${item.slug}`,
                     PORTFOLIO_ORIGIN,
                   )}
                   target="_blank"
@@ -250,7 +250,7 @@ export function WritingList({ initialData }: WritingListProps) {
         )}
       </div>
 
-      <WritingDialog
+      <BlogDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         editing={editingItem}

@@ -8,25 +8,25 @@ const { authorizeAndGetClientMock, revalidateMock } = vi.hoisted(() => ({
 
 vi.mock("./helpers", async () => {
   const { NextResponse } = await import("next/server");
-  const { validatePortfolioWritingWriteInput } = await import(
+  const { validatePortfolioBlogWriteInput } = await import(
     "@jayantgoyal/portfolio-contracts"
   );
 
   function validateTable(table: string) {
-    return table === "writing_posts"
+    return table === "blog_posts"
       ? null
       : NextResponse.json({ error: "Invalid table" }, { status: 400 });
   }
 
-  function validateWritingRequestBody(
+  function validateBlogRequestBody(
     body: unknown,
     operation: "create" | "update",
   ) {
-    const fields = validatePortfolioWritingWriteInput(body, operation);
+    const fields = validatePortfolioBlogWriteInput(body, operation);
     return fields.length === 0
       ? null
       : NextResponse.json(
-          { error: "Invalid writing payload", fields },
+          { error: "Invalid blog payload", fields },
           { status: 400 },
         );
   }
@@ -34,10 +34,10 @@ vi.mock("./helpers", async () => {
   return {
     validateTable,
     authorizeAndGetClient: authorizeAndGetClientMock,
-    getWritingAdminSelectColumns: () =>
+    getBlogAdminSelectColumns: () =>
       "id, title, slug, excerpt, content, cover_image, tags, is_visible, is_published, published_at, created_at, updated_at",
-    validateWritingRequestBody,
-    revalidateWritingPublicContent: revalidateMock,
+    validateBlogRequestBody,
+    revalidateBlogPublicContent: revalidateMock,
     TABLES_WITH_SORT_ORDER: [],
   };
 });
@@ -51,7 +51,7 @@ function request(
   return new NextRequest(`https://admin.example.test${url}`, init);
 }
 
-function routeParams(table = "writing_posts") {
+function routeParams(table = "blog_posts") {
   return { params: Promise.resolve({ table }) };
 }
 
@@ -87,13 +87,13 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("Admin Writing CMS route contract", () => {
+describe("Admin Blog CMS route contract", () => {
   it("does not revalidate public pages on a read", async () => {
     const client = makeClient({ result: { data: [], error: null } });
     authorizeAndGetClientMock.mockResolvedValue({ client });
 
     const response = requireResponse(
-      await GET(request("/api/writing/writing_posts"), routeParams()),
+      await GET(request("/api/blog/blog_posts"), routeParams()),
     );
 
     expect(response.status).toBe(200);
@@ -110,7 +110,7 @@ describe("Admin Writing CMS route contract", () => {
 
     const response = requireResponse(
       await POST(
-        request("/api/writing/writing_posts", {
+        request("/api/blog/blog_posts", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
@@ -134,13 +134,13 @@ describe("Admin Writing CMS route contract", () => {
     expect(client.builder.insert).not.toHaveBeenCalled();
   });
 
-  it("revalidates the public Portfolio after a successful writing update", async () => {
+  it("revalidates the public Portfolio after a successful blog update", async () => {
     const client = makeClient();
     authorizeAndGetClientMock.mockResolvedValue({ client });
 
     const response = requireResponse(
       await PUT(
-        request("/api/writing/writing_posts?id=post-1", {
+        request("/api/blog/blog_posts?id=post-1", {
           method: "PUT",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ title: "Updated note" }),

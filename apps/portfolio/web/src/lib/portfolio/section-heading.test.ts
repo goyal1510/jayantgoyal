@@ -16,9 +16,9 @@ describe("getCompactSectionHeading", () => {
   });
 
   it("uses the persisted headline when the eyebrow has no separator", () => {
-    expect(getCompactSectionHeading("Writing", "Notes from the build")).toEqual(
+    expect(getCompactSectionHeading("Blog", "Notes from the build")).toEqual(
       {
-        label: "Writing",
+        label: "Blog",
         title: "Notes from the build",
       },
     );

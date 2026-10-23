@@ -118,17 +118,17 @@ export const STUDIO_SURFACES = {
     external: false,
     searchKeywords: ["games", "game hub", "play"],
   },
-  writing: {
-    id: "writing",
-    name: "Writing",
-    navLabel: "Writing",
-    href: portfolioUrl("/writing"),
+  blog: {
+    id: "blog",
+    name: "Blog",
+    navLabel: "Blog",
+    href: portfolioUrl("/blog"),
     icon: FileText,
     color: "text-orange-500 dark:text-orange-400",
     section: "external",
     isPublic: true,
     external: true,
-    searchKeywords: ["writing", "articles", "notes"],
+    searchKeywords: ["blog", "articles", "notes"],
   },
   portfolio: {
     id: "portfolio",

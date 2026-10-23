@@ -307,20 +307,20 @@ export const HUB_APPS: AppConfig[] = [
   // --- Public apps (dropdowns first) ---
   createSurfaceApp("portfolio", PORTFOLIO_NAV),
   createSurfaceApp("tech-tools"),
-  createSurfaceApp("writing"),
+  createSurfaceApp("blog"),
 ];
 
 const STUDIO_HOME_APP = createSurfaceApp("studio-home");
 const STUDIO_PRODUCTS_APP = createSurfaceApp("studio-products");
 const PORTFOLIO_EXTERNAL_APP = createSurfaceApp("portfolio");
-const PORTFOLIO_WRITING_EXTERNAL_APP = createSurfaceApp("writing");
+const PORTFOLIO_BLOG_EXTERNAL_APP = createSurfaceApp("blog");
 
 export function getSurfaceApps(): AppConfig[] {
   return [
     STUDIO_HOME_APP,
     STUDIO_PRODUCTS_APP,
-    ...HUB_APPS.filter((app) => app.id !== "portfolio" && app.id !== "writing"),
-    PORTFOLIO_WRITING_EXTERNAL_APP,
+    ...HUB_APPS.filter((app) => app.id !== "portfolio" && app.id !== "blog"),
+    PORTFOLIO_BLOG_EXTERNAL_APP,
     PORTFOLIO_EXTERNAL_APP,
   ];
 }

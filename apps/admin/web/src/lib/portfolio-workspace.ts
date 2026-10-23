@@ -1,7 +1,7 @@
 import {
-  PORTFOLIO_WRITING_CMS_SELECT_COLUMNS,
+  PORTFOLIO_BLOG_CMS_SELECT_COLUMNS,
   PORTFOLIO_ADMIN_SELECT_COLUMNS,
-  type PortfolioWritingPostRecord,
+  type PortfolioBlogPostRecord,
   type PortfolioNavigationPublicRow,
   type PortfolioSectionContentPublicRow,
   type PortfolioSectionKey,
@@ -145,8 +145,8 @@ export interface WorkWorkspaceData {
   editorial: PortfolioWorkspaceEditorial;
 }
 
-export interface WritingWorkspaceData {
-  posts: PortfolioWritingPostRecord[];
+export interface BlogWorkspaceData {
+  posts: PortfolioBlogPostRecord[];
   editorial: PortfolioWorkspaceEditorial;
   editorialBySection: PortfolioWorkspaceEditorialMap;
 }
@@ -342,25 +342,25 @@ export async function loadWorkWorkspace(
   };
 }
 
-/** Load the full CMS Writing rows and Writing presentation records. */
-export async function loadWritingWorkspace(
+/** Load the full CMS Blog rows and Blog presentation records. */
+export async function loadBlogWorkspace(
   supabase: AdminSupabaseClient,
-): Promise<WritingWorkspaceData> {
+): Promise<BlogWorkspaceData> {
   const [postsResult, editorialBySection] = await Promise.all([
     supabase
       .schema("portfolio")
-      .from("writing_posts")
-      .select(PORTFOLIO_WRITING_CMS_SELECT_COLUMNS)
+      .from("blog_posts")
+      .select(PORTFOLIO_BLOG_CMS_SELECT_COLUMNS)
       .order("published_at", { ascending: false }),
-    getSectionEditorialContexts(supabase, ["writing", "article"]),
+    getSectionEditorialContexts(supabase, ["blog", "article"]),
   ]);
-  throwWorkspaceLoadError("Writing", [postsResult.error]);
+  throwWorkspaceLoadError("Blog", [postsResult.error]);
 
   return {
-    posts: castPortfolioRecord<PortfolioWritingPostRecord[]>(
+    posts: castPortfolioRecord<PortfolioBlogPostRecord[]>(
       postsResult.data ?? [],
     ),
-    editorial: requireEditorialContext(editorialBySection, "writing"),
+    editorial: requireEditorialContext(editorialBySection, "blog"),
     editorialBySection,
   };
 }

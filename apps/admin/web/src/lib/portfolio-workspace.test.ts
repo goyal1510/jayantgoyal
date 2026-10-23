@@ -15,7 +15,7 @@ import {
   loadHomeWorkspace,
   loadSkillsWorkspace,
   loadWorkWorkspace,
-  loadWritingWorkspace,
+  loadBlogWorkspace,
 } from "./portfolio-workspace";
 
 type Dataset = Record<string, unknown>;
@@ -118,8 +118,8 @@ const editorialRows = [
     is_visible: true,
   },
   {
-    section_key: "writing",
-    eyebrow: "Writing",
+    section_key: "blog",
+    eyebrow: "Blog",
     is_visible: true,
   },
   {
@@ -185,24 +185,24 @@ describe("Portfolio CMS workspace loaders", () => {
     ]);
   });
 
-  it("loads Work and Writing from their owning presentation contexts", async () => {
+  it("loads Work and Blog from their owning presentation contexts", async () => {
     const supabase = makeSupabaseMock({
       rows: {
         "portfolio.work": [{ id: "project-1", name: "Signal" }],
         "portfolio.section_content": editorialRows,
         "portfolio.nav_items": [],
-        "portfolio.writing_posts": [{ id: "post-1", slug: "hello" }],
+        "portfolio.blog_posts": [{ id: "post-1", slug: "hello" }],
       },
     });
 
     const work = await loadWorkWorkspace(supabase as never);
-    const writing = await loadWritingWorkspace(supabase as never);
+    const blog = await loadBlogWorkspace(supabase as never);
 
     expect(work.work).toEqual([{ id: "project-1", name: "Signal" }]);
     expect(work.editorial.sectionContent?.section_key).toBe("work");
-    expect(writing.posts).toEqual([{ id: "post-1", slug: "hello" }]);
+    expect(blog.posts).toEqual([{ id: "post-1", slug: "hello" }]);
     expect(
-      writing.editorialBySection.article?.sectionContent?.section_key,
+      blog.editorialBySection.article?.sectionContent?.section_key,
     ).toBe("article");
   });
 

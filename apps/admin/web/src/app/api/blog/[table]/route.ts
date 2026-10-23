@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import {
   validateTable,
   authorizeAndGetClient,
-  getWritingAdminSelectColumns,
-  validateWritingRequestBody,
-  revalidateWritingPublicContent,
+  getBlogAdminSelectColumns,
+  validateBlogRequestBody,
+  revalidateBlogPublicContent,
   TABLES_WITH_SORT_ORDER,
 } from "./helpers";
 import { ADMIN_CAPABILITIES } from "@/lib/access";
@@ -32,7 +32,7 @@ export async function GET(
       const result = await auth.client
         .schema("portfolio")
         .from(table)
-        .select(getWritingAdminSelectColumns())
+        .select(getBlogAdminSelectColumns())
         .eq("id", id)
         .single();
       data = result.data;
@@ -41,7 +41,7 @@ export async function GET(
       const result = await auth.client
         .schema("portfolio")
         .from(table)
-        .select(getWritingAdminSelectColumns())
+        .select(getBlogAdminSelectColumns())
         .order("sort_order", { ascending: true });
       data = result.data;
       error = result.error;
@@ -49,7 +49,7 @@ export async function GET(
       const result = await auth.client
         .schema("portfolio")
         .from(table)
-        .select(getWritingAdminSelectColumns());
+        .select(getBlogAdminSelectColumns());
       data = result.data;
       error = result.error;
     }
@@ -60,7 +60,7 @@ export async function GET(
 
     return NextResponse.json({ data });
   } catch (error) {
-    console.error("Error fetching Writing data:", error);
+    console.error("Error fetching Blog data:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -84,24 +84,24 @@ export async function POST(
     if ("error" in auth) return auth.error;
 
     const body = await request.json();
-    const payloadError = validateWritingRequestBody(body, "create");
+    const payloadError = validateBlogRequestBody(body, "create");
     if (payloadError) return payloadError;
 
     const { data, error } = await auth.client
       .schema("portfolio")
       .from(table)
       .insert(body)
-      .select(getWritingAdminSelectColumns())
+      .select(getBlogAdminSelectColumns())
       .single();
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    revalidateWritingPublicContent();
+    revalidateBlogPublicContent();
     return NextResponse.json({ data });
   } catch (error) {
-    console.error("Error creating Writing data:", error);
+    console.error("Error creating Blog data:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -135,7 +135,7 @@ export async function PUT(
     }
 
     const body = await request.json();
-    const payloadError = validateWritingRequestBody(body, "update");
+    const payloadError = validateBlogRequestBody(body, "update");
     if (payloadError) return payloadError;
 
     const { data, error } = await auth.client
@@ -143,17 +143,17 @@ export async function PUT(
       .from(table)
       .update(body)
       .eq("id", id)
-      .select(getWritingAdminSelectColumns())
+      .select(getBlogAdminSelectColumns())
       .single();
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    revalidateWritingPublicContent();
+    revalidateBlogPublicContent();
     return NextResponse.json({ data });
   } catch (error) {
-    console.error("Error updating Writing data:", error);
+    console.error("Error updating Blog data:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -196,10 +196,10 @@ export async function DELETE(
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    revalidateWritingPublicContent();
+    revalidateBlogPublicContent();
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Error deleting Writing data:", error);
+    console.error("Error deleting Blog data:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

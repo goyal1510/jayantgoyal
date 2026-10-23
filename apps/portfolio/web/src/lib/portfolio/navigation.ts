@@ -5,7 +5,7 @@ const PORTFOLIO_DESTINATIONS: Record<string, string> = {
   hero: "/",
   about: "/about",
   work: "/work",
-  writing: "/writing",
+  blog: "/blog",
   resume: "/resume",
   analytics: "/analytics",
   github_activity: "/#github-activity",
@@ -14,7 +14,7 @@ const PORTFOLIO_DESTINATIONS: Record<string, string> = {
 
 const LEGACY_PORTFOLIO_DESTINATIONS: Record<string, string> = {
   projects: "/work",
-  blog: "/writing",
+  writing: "/blog",
 };
 
 export function getPortfolioNavigationHref(

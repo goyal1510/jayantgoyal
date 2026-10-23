@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
 
-import { getPublishedWritingPosts } from "@/lib/writing/queries";
+import { getPublishedBlogPosts } from "@/lib/blog/queries";
 import { getEditorialPortfolioData } from "@/lib/portfolio/editorial-server";
 import { LAST_SIGNIFICANT_UPDATE, SITE_URL } from "@/lib/seo/config";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, portfolio] = await Promise.all([
-    getPublishedWritingPosts(),
+    getPublishedBlogPosts(),
     getEditorialPortfolioData(),
   ]);
   const publishedWork = portfolio.work.filter((project) => project.caseStudy);
@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     {
-      url: `${SITE_URL}/writing`,
+      url: `${SITE_URL}/blog`,
       lastModified: LAST_SIGNIFICANT_UPDATE,
       changeFrequency: "weekly",
       priority: 0.7,
@@ -55,7 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     },
     ...posts.map((post) => ({
-      url: `${SITE_URL}/writing/${post.slug}`,
+      url: `${SITE_URL}/blog/${post.slug}`,
       lastModified: post.updated_at,
       changeFrequency: "monthly" as const,
       priority: 0.6,

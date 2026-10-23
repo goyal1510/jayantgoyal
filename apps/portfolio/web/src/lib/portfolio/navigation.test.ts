@@ -10,12 +10,12 @@ describe("Portfolio navigation", () => {
     expect(getPortfolioNavigationHref("home", "home")).toBe("/");
     expect(getPortfolioNavigationHref("about", "home")).toBe("/about");
     expect(getPortfolioNavigationHref("work", "home")).toBe("/work");
-    expect(getPortfolioNavigationHref("writing", "home")).toBe("/writing");
+    expect(getPortfolioNavigationHref("blog", "home")).toBe("/blog");
   });
 
   it("routes navigation to canonical public destinations", () => {
     expect(getPortfolioNavigationHref("work", "subpage")).toBe("/work");
-    expect(getPortfolioNavigationHref("writing", "subpage")).toBe("/writing");
+    expect(getPortfolioNavigationHref("blog", "subpage")).toBe("/blog");
     expect(getPortfolioNavigationHref("about", "subpage")).toBe("/about");
   });
 
@@ -50,7 +50,7 @@ describe("Portfolio navigation", () => {
     expect(isPortfolioNavigationItemCurrent("home", "/")).toBe(true);
     expect(isPortfolioNavigationItemCurrent("home", "/about")).toBe(false);
     expect(isPortfolioNavigationItemCurrent("work", "/work")).toBe(true);
-    expect(isPortfolioNavigationItemCurrent("writing", "/writing/auth")).toBe(
+    expect(isPortfolioNavigationItemCurrent("blog", "/blog/auth")).toBe(
       true,
     );
     expect(isPortfolioNavigationItemCurrent("resume", "/resume")).toBe(true);

@@ -10,7 +10,7 @@ each:
 
 | Product   | Status      | Audience                 | Responsibility                                                   |
 | --------- | ----------- | ------------------------ | ---------------------------------------------------------------- |
-| Portfolio | Implemented | Public                   | Professional identity, work, writing, resume, and contact        |
+| Portfolio | Implemented | Public                   | Professional identity, work, blog, resume, and contact        |
 | Studio    | Implemented | Public and authenticated | Product discovery, tools, games, and personal workspaces         |
 | Admin     | Implemented | Admins                   | Portfolio content and account access                              |
 | Auth      | Implemented | Account holders          | Sign-in, recovery, MFA, profile, providers, and account security |

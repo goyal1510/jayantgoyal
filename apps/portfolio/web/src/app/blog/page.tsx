@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 
 import { EditorialSubpageHeader } from "@/components/editorial/subpage-header";
-import { formatEditorialDate } from "@/lib/writing/date";
-import { getPublishedWritingPosts } from "@/lib/writing/queries";
+import { formatEditorialDate } from "@/lib/blog/date";
+import { getPublishedBlogPosts } from "@/lib/blog/queries";
 import { getPortfolioShellData } from "@/lib/portfolio/editorial-server";
 import { buildPublicPageMetadata } from "@/lib/seo/config";
 
@@ -14,21 +14,21 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { sectionContent } = await getPortfolioShellData();
-  const content = sectionContent.writing;
+  const content = sectionContent.blog;
 
   return buildPublicPageMetadata({
-    title: "Writing",
+    title: "Blog",
     description: content.description,
-    pathname: "/writing",
+    pathname: "/blog",
   });
 }
 
-export default async function WritingPage() {
+export default async function BlogPage() {
   const [posts, shell] = await Promise.all([
-    getPublishedWritingPosts(),
+    getPublishedBlogPosts(),
     getPortfolioShellData(),
   ]);
-  const content = shell.sectionContent.writing;
+  const content = shell.sectionContent.blog;
   if (!content.isVisible) notFound();
 
   return (
@@ -46,17 +46,17 @@ export default async function WritingPage() {
         </div>
       </section>
 
-      <section className="shell editorial-writing-index" aria-label="Articles">
+      <section className="shell editorial-blog-index" aria-label="Articles">
         {posts.length === 0 ? (
-          <div className="editorial-writing-index__empty">
+          <div className="editorial-blog-index__empty">
             <h2>{content.supportingText}</h2>
           </div>
         ) : (
           posts.map((post) => (
             <Link
               key={post.id}
-              href={`/writing/${post.slug}`}
-              className="editorial-writing-row"
+              href={`/blog/${post.slug}`}
+              className="editorial-blog-row"
             >
               <time dateTime={post.published_at ?? undefined}>
                 {formatEditorialDate(post.published_at, "short") ?? "Published"}

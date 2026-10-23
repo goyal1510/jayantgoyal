@@ -113,7 +113,7 @@ For public routes, update metadata, canonical/Open Graph data, sitemap coverage,
 route protection, and zero-cost API classification where applicable.
 
 Portfolio reads canonical CMS data from Supabase without duplicated static
-fallback content. Admin writes the same Portfolio and Writing contracts and
+fallback content. Admin writes the same Portfolio and Blog contracts and
 must authorize callers before any service-role operation. Auth is the only
 interactive entry, recovery, MFA, provider, normal logout, and account-security
 owner. Product entry URLs are redirect aliases; compatibility callbacks do not

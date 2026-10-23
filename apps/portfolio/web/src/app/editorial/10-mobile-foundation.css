@@ -238,17 +238,17 @@
     gap: 16px;
   }
 
-  .editorial-writing-row {
+  .editorial-blog-row {
     grid-template-columns: 1fr auto;
     gap: 18px;
     padding: 34px 0;
   }
 
-  .editorial-writing-row time {
+  .editorial-blog-row time {
     grid-column: 1 / -1;
   }
 
-  .editorial-writing-row h2 {
+  .editorial-blog-row h2 {
     font-size: clamp(2.35rem, 10.5vw, 3.5rem);
   }
 

@@ -16,7 +16,7 @@ import {
 
 import {
   PORTFOLIO_ADMIN_SELECT_COLUMNS,
-  PORTFOLIO_WRITING_CMS_SELECT_COLUMNS,
+  PORTFOLIO_BLOG_CMS_SELECT_COLUMNS,
   PORTFOLIO_WORKSPACE_ROUTES,
   type PortfolioNavigationRecord,
   type PortfolioSectionContentRecord,
@@ -95,11 +95,11 @@ const workspaces = [
     key: "work",
   },
   {
-    label: "Writing",
+    label: "Blog",
     description: "Published notes, articles, and the ideas behind the work.",
-    href: PORTFOLIO_WORKSPACE_ROUTES.writing,
+    href: PORTFOLIO_WORKSPACE_ROUTES.blog,
     icon: BookOpen,
-    key: "writing",
+    key: "blog",
   },
   {
     label: "Contact",
@@ -119,7 +119,7 @@ export default async function PortfolioPage() {
     experience,
     work,
     contact,
-    writing,
+    blog,
     sectionContent,
     navigation,
   ] = await Promise.all([
@@ -152,8 +152,8 @@ export default async function PortfolioPage() {
       .maybeSingle(),
     supabase
       .schema("portfolio")
-      .from("writing_posts")
-      .select(PORTFOLIO_WRITING_CMS_SELECT_COLUMNS),
+      .from("blog_posts")
+      .select(PORTFOLIO_BLOG_CMS_SELECT_COLUMNS),
     supabase
       .schema("portfolio")
       .from("section_content")
@@ -171,7 +171,7 @@ export default async function PortfolioPage() {
     experience,
     work,
     contact,
-    writing,
+    blog,
     sectionContent,
     navigation,
   ].flatMap((result) => (result.error ? [result.error.message] : []));
@@ -192,7 +192,7 @@ export default async function PortfolioPage() {
       )?.github_username?.trim(),
     ),
     work: (work.data ?? []).length > 0,
-    writing: (writing.data ?? []).length > 0,
+    blog: (blog.data ?? []).length > 0,
     contact: Boolean(contact.data),
     analytics: (
       (sectionContent.data ?? []) as Array<{
@@ -210,7 +210,7 @@ export default async function PortfolioPage() {
     github_link?: string | null;
     short_description?: string | null;
   }>;
-  const writingRows = (writing.data ?? []) as unknown as Array<{
+  const blogRows = (blog.data ?? []) as unknown as Array<{
     is_published: boolean;
     is_visible: boolean;
     published_at: string | null;
@@ -228,8 +228,8 @@ export default async function PortfolioPage() {
   const missingWorkAlt = workRows.filter(
     (project) => project.image_url && !project.image_alt,
   ).length;
-  const drafts = writingRows.filter((post) => !post.is_published).length;
-  const hiddenPosts = writingRows.filter((post) => !post.is_visible).length;
+  const drafts = blogRows.filter((post) => !post.is_published).length;
+  const hiddenPosts = blogRows.filter((post) => !post.is_visible).length;
   const missingWorkImages = workRows.filter(
     (project) => !project.image_url,
   ).length;
@@ -436,10 +436,10 @@ export default async function PortfolioPage() {
                 <li>{missingWorkCopy} work summary(ies) missing.</li>
               ) : null}
               {drafts ? (
-                <li>{drafts} writing item(s) still in draft.</li>
+                <li>{drafts} blog item(s) still in draft.</li>
               ) : null}
               {hiddenPosts ? (
-                <li>{hiddenPosts} writing item(s) hidden.</li>
+                <li>{hiddenPosts} blog item(s) hidden.</li>
               ) : null}
               {hiddenSections ? (
                 <li>{hiddenSections} section presentation(s) hidden.</li>

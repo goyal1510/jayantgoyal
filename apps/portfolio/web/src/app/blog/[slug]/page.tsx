@@ -4,18 +4,18 @@ import { notFound } from "next/navigation";
 import { buildPublicArticleMetadata } from "@jayantgoyal/web-seo";
 
 import {
-  getWritingPostBySlug,
-  getPublishedWritingPosts,
-} from "@/lib/writing/queries";
+  getBlogPostBySlug,
+  getPublishedBlogPosts,
+} from "@/lib/blog/queries";
 import { getPortfolioShellData } from "@/lib/portfolio/editorial-server";
 import { DEFAULT_OG_IMAGE, PERSON_NAME, SITE_URL } from "@/lib/seo/config";
 
-import { WritingContent } from "./writing-content";
+import { BlogContent } from "./blog-content";
 
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  const posts = await getPublishedWritingPosts();
+  const posts = await getPublishedBlogPosts();
   return posts.map((post) => ({ slug: post.slug }));
 }
 
@@ -25,7 +25,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getWritingPostBySlug(slug);
+  const post = await getBlogPostBySlug(slug);
 
   if (!post) notFound();
 
@@ -34,22 +34,22 @@ export async function generateMetadata({
     siteUrl: SITE_URL,
     title: post.title,
     description: post.excerpt ?? "",
-    pathname: `/writing/${slug}`,
+    pathname: `/blog/${slug}`,
     image: post.cover_image ?? DEFAULT_OG_IMAGE,
     publishedTime: post.published_at ?? undefined,
     modifiedTime: post.updated_at,
   });
 }
 
-export default async function WritingPostPage({
+export default async function BlogPostPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
   const [post, publishedPosts, shell] = await Promise.all([
-    getWritingPostBySlug(slug),
-    getPublishedWritingPosts(),
+    getBlogPostBySlug(slug),
+    getPublishedBlogPosts(),
     getPortfolioShellData(),
   ]);
 
@@ -71,7 +71,7 @@ export default async function WritingPostPage({
     datePublished: post.published_at,
     dateModified: post.updated_at,
     author: { "@type": "Person", name: PERSON_NAME, url: SITE_URL },
-    mainEntityOfPage: `${SITE_URL}/writing/${slug}`,
+    mainEntityOfPage: `${SITE_URL}/blog/${slug}`,
   };
 
   return (
@@ -80,7 +80,7 @@ export default async function WritingPostPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
-      <WritingContent
+      <BlogContent
         post={post}
         nextPost={nextPost}
         brandLabel={shell.brandLabel}

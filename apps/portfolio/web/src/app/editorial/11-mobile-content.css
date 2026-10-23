@@ -170,7 +170,7 @@
     height: 40px;
   }
 
-  .writing-entry {
+  .blog-entry {
     height: auto;
     min-height: 0;
     grid-template-columns: 1fr;
@@ -178,20 +178,20 @@
     padding: 22px 0 26px;
   }
 
-  .writing-entry:hover {
+  .blog-entry:hover {
     padding-inline: 12px;
   }
 
-  .writing-entry__meta {
+  .blog-entry__meta {
     flex-direction: row;
     justify-content: space-between;
   }
 
-  .writing-entry__title h3 {
+  .blog-entry__title h3 {
     font-size: 2.7rem;
   }
 
-  .writing-entry__action {
+  .blog-entry__action {
     justify-content: flex-start;
   }
 }

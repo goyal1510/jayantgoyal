@@ -7,7 +7,7 @@ const PORTFOLIO_PAGES = [
   { path: "/", description: "Editorial home" },
   { path: "/about", description: "About, experience, and skills" },
   { path: "/work", description: "Work catalog" },
-  { path: "/writing", description: "Writing index" },
+  { path: "/blog", description: "Blog index" },
   { path: "/resume", description: "Resume" },
   { path: "/contact", description: "Contact form" },
   { path: "/analytics", description: "Public traffic analytics" },

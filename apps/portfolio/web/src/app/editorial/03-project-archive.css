@@ -175,7 +175,7 @@
 
 .project-story__links a,
 .featured-project__links a,
-.writing-block__heading a,
+.blog-block__heading a,
 .profile-actions a {
   display: inline-flex;
   align-items: center;
@@ -187,7 +187,7 @@
 
 .project-story__links svg,
 .featured-project__links svg,
-.writing-block__heading svg,
+.blog-block__heading svg,
 .profile-actions svg {
   width: 1em;
   height: 1em;

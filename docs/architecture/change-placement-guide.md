@@ -23,7 +23,7 @@ adapter. It turns the ownership principles into concrete placement decisions.
 2. Identify whether it is public, account-owned, admin-only, or provider-driven.
 3. Keep routes, UI, validation, and product rules in the current client.
 4. Select an existing schema only when its ownership matches; otherwise review
-   a new schema/domain boundary before writing migrations.
+   a new schema/domain boundary before blog migrations.
 5. Add an integration package only if another product already consumes the
    same provider protocol.
 6. Update product capabilities, routes/APIs, data ownership, environment

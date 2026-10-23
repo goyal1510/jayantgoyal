@@ -10,7 +10,7 @@ import { GithubActivity } from "@/components/editorial/github-activity";
 import { PortfolioNavigation } from "@/components/editorial/portfolio-navigation";
 import { FeaturedWork } from "@/components/editorial/work-showcase";
 import type {
-  WritingPreview,
+  BlogPreview,
   PortfolioEditorialData,
   PortfolioSectionContent,
   PortfolioSectionKey,
@@ -52,11 +52,11 @@ function ProductProofStrip({ content }: { content: PortfolioSectionContent }) {
   );
 }
 
-function WritingSection({
-  writingPosts,
+function BlogSection({
+  blogPosts,
   content,
 }: {
-  writingPosts: WritingPreview[];
+  blogPosts: BlogPreview[];
   content: PortfolioSectionContent;
 }) {
   const heading = getCompactSectionHeading(content.eyebrow, content.headline);
@@ -68,36 +68,36 @@ function WritingSection({
   );
 
   return (
-    <section id="writing" className="writing-section">
+    <section id="blog" className="blog-section">
       <div className="shell">
-        <div className="writing-block">
-          <div className="section-heading writing-block__heading">
+        <div className="blog-block">
+          <div className="section-heading blog-block__heading">
             <span className="section-index">{heading.label}</span>
             <div>
               <h2>{heading.title}</h2>
-              <div className="writing-block__heading-meta">
+              <div className="blog-block__heading-meta">
                 <p>{content.description}</p>
-                <Link href="/writing">
+                <Link href="/blog">
                   {allArticlesLabel} <ArrowUpRight aria-hidden="true" />
                 </Link>
               </div>
             </div>
           </div>
-          <div className="writing-index">
-            {writingPosts.length === 0 ? (
-              <div className="editorial-writing-index__empty">
+          <div className="blog-index">
+            {blogPosts.length === 0 ? (
+              <div className="editorial-blog-index__empty">
                 <p>{content.supportingText || "No published notes yet."}</p>
               </div>
             ) : null}
-            {writingPosts.map((post) => (
-              <EditorialReveal key={post.slug} className="writing-entry">
-                <div className="writing-entry__meta">
+            {blogPosts.map((post) => (
+              <EditorialReveal key={post.slug} className="blog-entry">
+                <div className="blog-entry__meta">
                   <span>{post.date}</span>
                   <span>Published note</span>
                 </div>
-                <div className="writing-entry__title">
+                <div className="blog-entry__title">
                   <h3>
-                    <Link href={`/writing/${post.slug}`}>{post.title}</Link>
+                    <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                   </h3>
                   <ul aria-label="Topics">
                     {post.tags.slice(0, 4).map((tag) => (
@@ -105,8 +105,8 @@ function WritingSection({
                     ))}
                   </ul>
                 </div>
-                <p className="writing-entry__excerpt">{post.excerpt}</p>
-                <span className="writing-entry__action">
+                <p className="blog-entry__excerpt">{post.excerpt}</p>
+                <span className="blog-entry__action">
                   {readArticleLabel} <ArrowUpRight aria-hidden="true" />
                 </span>
               </EditorialReveal>
@@ -179,10 +179,10 @@ function ContactPrompt({ content }: { content: PortfolioSectionContent }) {
 }
 
 export function PortfolioExperience({
-  writingPosts,
+  blogPosts,
   data,
 }: {
-  writingPosts: WritingPreview[];
+  blogPosts: BlogPreview[];
   data: PortfolioEditorialData;
 }) {
   const { profile, about, work, navigation, sectionContent } = data;
@@ -300,10 +300,10 @@ export function PortfolioExperience({
           content={sectionContent.github_activity}
         />
       ) : null}
-      {sectionContent.writing.isVisible ? (
-        <WritingSection
-          writingPosts={writingPosts}
-          content={sectionContent.writing}
+      {sectionContent.blog.isVisible ? (
+        <BlogSection
+          blogPosts={blogPosts}
+          content={sectionContent.blog}
         />
       ) : null}
 

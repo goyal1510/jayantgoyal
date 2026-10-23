@@ -17,15 +17,15 @@ export function parsePostArguments(args) {
   const parsed = {
     content: "",
     articleUrl: "",
-    writingSlug: "",
+    blogSlug: "",
     recordId: "",
   };
   for (let index = 0; index < args.length; index += 1) {
     const value = args[index];
     if (value === "--url" && args[index + 1]) {
       parsed.articleUrl = args[++index];
-    } else if (value === "--writing" && args[index + 1]) {
-      parsed.writingSlug = args[++index];
+    } else if (value === "--blog" && args[index + 1]) {
+      parsed.blogSlug = args[++index];
     } else if (value === "--record" && args[index + 1]) {
       parsed.recordId = args[++index];
     } else if (!value.startsWith("--")) {
@@ -42,7 +42,7 @@ function publicationError(error) {
 async function resolvePublication(args) {
   const parsed = parsePostArguments(args);
   if (parsed.recordId) {
-    if (parsed.content || parsed.articleUrl || parsed.writingSlug) {
+    if (parsed.content || parsed.articleUrl || parsed.blogSlug) {
       throw new Error(
         "--record uses the saved ledger content and cannot be combined with content options.",
       );
@@ -60,28 +60,28 @@ async function resolvePublication(args) {
       }),
       content: record.content,
       articleUrl: record.article_url,
-      writingSlug: record.writing_slug,
+      blogSlug: record.blog_slug,
       replacesId: record.replaces_id,
     };
   }
-  if (parsed.writingSlug) {
-    parsed.articleUrl = `https://jayantgoyal.com/writing/${parsed.writingSlug}`;
+  if (parsed.blogSlug) {
+    parsed.articleUrl = `https://jayantgoyal.com/blog/${parsed.blogSlug}`;
     if (!parsed.content) {
       parsed.content =
-        `📝 New writing!\n\nRead it here 👇\n${parsed.articleUrl}\n\n` +
+        `📝 New blog post!\n\nRead it here 👇\n${parsed.articleUrl}\n\n` +
         "#webdev #developer #nextjs #coding";
     }
   }
   if (!parsed.content) {
     throw new Error(
-      'Usage: post.mjs "Post text" [--url <url>] | --writing <slug> | --record <uuid>',
+      'Usage: post.mjs "Post text" [--url <url>] | --blog <slug> | --record <uuid>',
     );
   }
   const ledger = await createLedgerPost({
     status: "publishing",
     content: parsed.content,
     articleUrl: parsed.articleUrl || null,
-    writingSlug: parsed.writingSlug || null,
+    blogSlug: parsed.blogSlug || null,
   });
   return { ledger, ...parsed };
 }
@@ -114,7 +114,7 @@ async function main() {
     id: postUrn,
     text: publication.content,
     url: publication.articleUrl || null,
-    writingSlug: publication.writingSlug || null,
+    blogSlug: publication.blogSlug || null,
     createdAt: publishedAt,
     databaseId: publication.ledger.id,
   });

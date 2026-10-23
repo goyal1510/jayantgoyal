@@ -13,7 +13,7 @@ const PUBLIC_PREFIXES = [
   "/tools",
   "/blogs",
   "/blog",
-  "/writing",
+  "/blog",
 ];
 const PUBLIC_EXACT = new Set(["/", "/about", "/terms-conditions"]);
 

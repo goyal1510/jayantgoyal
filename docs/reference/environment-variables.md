@@ -61,7 +61,7 @@ operations. User workspace CRUD should use the session client and RLS.
 
 ## Admin variables
 
-Admin's service-role key supports Portfolio/Writing/IAM operations only after a
+Admin's service-role key supports Portfolio/Blog/IAM operations only after a
 live capability check.
 
 ## Auth-only variables

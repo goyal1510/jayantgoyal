@@ -25,17 +25,17 @@ export type {
 } from "./portfolio";
 
 export type {
-  PortfolioWritingDetailRecord,
-  PortfolioWritingListRecord,
-  PortfolioWritingPostRecord,
-  PortfolioWritingWriteInput,
-} from "./writing";
+  PortfolioBlogDetailRecord,
+  PortfolioBlogListRecord,
+  PortfolioBlogPostRecord,
+  PortfolioBlogWriteInput,
+} from "./blog";
 
 export {
-  PORTFOLIO_WRITING_SELECT_COLUMNS,
-  PORTFOLIO_WRITING_DETAIL_SELECT_COLUMNS,
-  PORTFOLIO_WRITING_PREVIEW_SELECT_COLUMNS,
-} from "./writing";
+  PORTFOLIO_BLOG_SELECT_COLUMNS,
+  PORTFOLIO_BLOG_DETAIL_SELECT_COLUMNS,
+  PORTFOLIO_BLOG_PREVIEW_SELECT_COLUMNS,
+} from "./blog";
 export {
   PORTFOLIO_ADMIN_SELECT_COLUMNS,
   PORTFOLIO_SELECT_COLUMNS,

@@ -105,7 +105,7 @@ exclude credentials and unnecessary personal content.
 ## Data and privacy
 
 Collect only data required by the capability. Account workspace rows are
-private by default. Public Portfolio and Writing records have explicit
+private by default. Public Portfolio and Blog records have explicit
 visibility/publication policy. Avoid logging contact contents, profile/Auth
 metadata, private file paths/names, game state tied to identity, or raw provider
 payloads unless a documented operational need and retention rule exists.

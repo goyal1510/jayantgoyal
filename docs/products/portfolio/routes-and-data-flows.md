@@ -15,8 +15,8 @@ the Portfolio sitemap/robots rules.
 | `/analytics`      | Aggregate traffic, geography, caching, and real-user performance | CMS `analytics` section plus Cloudflare  |
 | `/work`           | Visible work catalog                                             | Editorial work records                   |
 | `/work/[slug]`    | Published case study                                             | Work slug and publication guard          |
-| `/writing`        | Published Writing index                                          | `portfolio.writing_posts`                |
-| `/writing/[slug]` | Published article                                                | Writing slug query and Markdown renderer |
+| `/blog`        | Published Blog index                                          | `portfolio.blog_posts`                |
+| `/blog/[slug]` | Published article                                                | Blog slug query and Markdown renderer |
 
 The app also owns `layout.tsx`, `error.tsx`, `not-found.tsx`, `manifest.ts`,
 `robots.txt`, and `sitemap.ts` for global presentation and discoverability.
@@ -67,9 +67,9 @@ footer on other pages.
 ## Editorial read flow
 
 The home sections run in this order: Hero, Work, About, GitHub activity,
-Writing, and Contact, with the engineering proof strip directly after Hero.
+Blog, and Contact, with the engineering proof strip directly after Hero.
 Work uses the original two-column desktop grid and manual horizontal scrolling
-on mobile. Writing uses the original article list. Project screenshot galleries
+on mobile. Blog uses the original article list. Project screenshot galleries
 change only when a visitor selects a screenshot; they have no timed playback.
 Shared section and page headings span the available row, with supporting copy
 below and long-form body text kept within the reading column. The Home About
@@ -101,20 +101,20 @@ career periods come from exact dates when available, otherwise the legacy
 historical label. The About page uses a consistent date-and-story layout for
 career and education entries.
 
-## Writing read flow
+## Blog read flow
 
 ```text
-Writing page
-  → Writing query helper
-  → portfolio.writing_posts
+Blog page
+  → Blog query helper
+  → portfolio.blog_posts
   → published + visible filter
-  → Portfolio Writing contract
+  → Portfolio Blog contract
   → safe Markdown/remark rendering
 ```
 
-Writing resides with its Portfolio owner. Admin's Writing workspace is the
+Blog resides with its Portfolio owner. Admin's Blog workspace is the
 capability-authorized editor. Publishing or unpublishing invalidates public
-Writing paths.
+Blog paths.
 
 ## Contact flow
 
@@ -185,7 +185,7 @@ does not compete with above-the-fold content.
 Admin editor
   → capability-authorized Admin API
   → Portfolio contract validation
-  → portfolio table / portfolio.writing_posts / portfolio-assets
+  → portfolio table / portfolio.blog_posts / portfolio-assets
   → public path and tag revalidation
   → next Portfolio request reads canonical data
 ```
@@ -194,3 +194,6 @@ Any change to selected columns, JSON shapes, section keys, asset kinds, or
 publication semantics must update `@jayantgoyal/portfolio-contracts`, the public
 loader, Admin validation/editor behavior, tests, and database constraints in
 one coherent change.
+
+Legacy `/writing` and `/writing/[slug]` URLs permanently redirect to `/blog`
+and `/blog/[slug]`. Published article slugs and IDs are preserved.

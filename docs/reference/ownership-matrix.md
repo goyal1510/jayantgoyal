@@ -4,7 +4,7 @@
 | ---------------------------------------- | ------------------- | ---------------------------------------------------- |
 | Public professional experience           | Portfolio web       | Portfolio routes and editorial loaders               |
 | Product/tool/game inventory              | Studio web          | Studio inventory, surface, game, and tool registries |
-| Portfolio and Writing administration     | Admin web           | Admin workspaces and authorized APIs                 |
+| Portfolio and Blog administration     | Admin web           | Admin workspaces and authorized APIs                 |
 | Entry, recovery, MFA, account security   | Auth web            | Auth routes/actions and `@jayantgoyal/web-auth`      |
 | Product-neutral identity                 | Foundation package  | `@jayantgoyal/identity`                              |
 | Web naming and metadata                  | Web brand package   | `@jayantgoyal/web-brand`                             |

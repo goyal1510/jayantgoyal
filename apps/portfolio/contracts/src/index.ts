@@ -1,4 +1,4 @@
-export * from "./writing";
+export * from "./blog";
 export * from "./experience-dates";
 export * from "./database";
 export * from "./guards";
