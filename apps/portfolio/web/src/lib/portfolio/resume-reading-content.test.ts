@@ -49,8 +49,8 @@ describe("mobile résumé text extraction", () => {
       ["subheading", "Role and company"],
       ["bullet", "First achievement wraps naturally."],
       ["bullet", "Next achievement."],
-      ["paragraph", "Languages: TypeScript"],
-      ["paragraph", "Frameworks: React"],
+      ["field", "Languages: TypeScript"],
+      ["field", "Frameworks: React"],
     ]);
   });
 
@@ -76,7 +76,7 @@ describe("mobile résumé text extraction", () => {
     ]);
   });
 
-  it("orders inline dates after their role and ignores empty marked content", () => {
+  it("separates right-column dates from their role and ignores empty marked content", () => {
     const blocks = buildResumeReadingBlocks(
       {
         items: [
@@ -90,9 +90,40 @@ describe("mobile résumé text extraction", () => {
       },
       [],
     );
-    expect(blocks[0]?.runs.map(({ text }) => text).join(" ")).toBe(
-      "Engineer 2025–Present",
-    );
+    expect(
+      blocks.map(({ kind, runs }) => [
+        kind,
+        runs.map(({ text }) => text).join(" "),
+      ]),
+    ).toEqual([
+      ["paragraph", "Engineer"],
+      ["metadata", "2025–Present"],
+    ]);
     expect(buildResumeReadingBlocks(content([]), [])).toEqual([]);
+  });
+
+  it("keeps tightly spaced skill categories separate while joining their wrapped values", () => {
+    const blocks = buildResumeReadingBlocks(
+      content([
+        item("Languages:", 40, 140),
+        item("TypeScript, SQL", 95, 140),
+        item("Frontend:", 40, 126),
+        item("React, Next.js", 90, 126),
+        item("Backend & Data:", 40, 112),
+        item("PostgreSQL, Supabase", 120, 112),
+        item("REST APIs", 120, 100),
+      ]),
+      [],
+    );
+    expect(
+      blocks.map(({ kind, runs }) => [
+        kind,
+        runs.map(({ text }) => text).join(" "),
+      ]),
+    ).toEqual([
+      ["field", "Languages: TypeScript, SQL"],
+      ["field", "Frontend: React, Next.js"],
+      ["field", "Backend & Data: PostgreSQL, Supabase REST APIs"],
+    ]);
   });
 });

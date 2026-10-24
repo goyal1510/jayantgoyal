@@ -37,19 +37,26 @@ export default async function ResumePage() {
       <div id="page-content" tabIndex={-1} />
       <section className="shell editorial-page-hero editorial-resume-hero">
         <div>
-          <h1>{content.headline}</h1>
+          <h1>
+            <span className="resume-desktop-only">{content.headline}</span>
+            <span className="resume-mobile-only">Résumé</span>
+          </h1>
           <div className="editorial-resume__actions">
             <a
               href={resumeHref}
+              aria-label="Download résumé PDF"
               download="Jayant_Goyal_Full_Stack_Software_Engineer.pdf"
               data-analytics-event="file_download"
               data-analytics-source="resume_page"
               data-analytics-content-type="resume_pdf"
               data-analytics-item-name={`${PERSON_BRAND.name} resume`}
             >
-              Download PDF <ArrowDownToLine aria-hidden="true" />
+              <span>
+                Download<span className="resume-desktop-only"> PDF</span>
+              </span>
+              <ArrowDownToLine aria-hidden="true" />
             </a>
-            <Link href="/about#experience">
+            <Link href="/about#experience" className="resume-desktop-only">
               View experience <ArrowUpRight aria-hidden="true" />
             </Link>
           </div>

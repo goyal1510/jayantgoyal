@@ -3,6 +3,43 @@
   padding-bottom: var(--folio-section-space);
 }
 
+.resume-mobile-only {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .editorial-resume-hero > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .editorial-resume-hero h1 {
+    margin: 0;
+    font-size: 2.5rem;
+  }
+
+  .editorial-resume-hero .resume-desktop-only {
+    display: none;
+  }
+
+  .resume-mobile-only {
+    display: inline;
+  }
+
+  .editorial-resume__actions {
+    margin-top: 0;
+  }
+
+  .editorial-resume__actions a {
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+}
+
 .resume-preview__toolbar,
 .resume-preview__zoom {
   display: flex;
@@ -87,26 +124,43 @@
 }
 
 .resume-reading__subheading {
-  margin: 24px 0 12px;
+  margin: 24px 0 8px;
   font-family: inherit;
   font-size: 1rem;
   line-height: 1.6;
+  font-weight: 600;
+}
+
+.resume-reading__metadata {
+  margin: 0 0 16px;
+  color: var(--folio-muted);
+  font-size: 0.88rem;
+}
+
+.resume-reading__list {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.resume-reading__contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 12px 0 24px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
 }
 
 .resume-reading__paragraph,
-.resume-reading__bullet {
+.resume-reading__bullet,
+.resume-reading__field {
   margin: 0 0 12px;
 }
 
-.resume-reading__bullet {
-  position: relative;
-  padding-left: 18px;
-}
-
-.resume-reading__bullet::before {
-  content: "•";
-  position: absolute;
-  left: 0;
+.resume-reading__field > span:first-child {
+  font-weight: 600;
 }
 
 .resume-reading a {

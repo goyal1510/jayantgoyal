@@ -8,6 +8,82 @@ import {
   type ResumeReadingBlock,
 } from "@/lib/portfolio/resume-reading-content";
 
+function ReadingText({ block }: { block: ResumeReadingBlock }) {
+  return block.runs.map((run, index) => (
+    <span key={index}>
+      {index > 0 && " "}
+      {run.href ? (
+        <a href={run.href} target="_blank" rel="noopener noreferrer">
+          {run.text}
+        </a>
+      ) : (
+        run.text
+      )}
+    </span>
+  ));
+}
+
+/** Preserve consecutive bullets and labelled fields as semantic lists. */
+function ReadingBlocks({ blocks }: { blocks: ResumeReadingBlock[] }) {
+  const groups: ResumeReadingBlock[][] = [];
+  for (const block of blocks) {
+    const previous = groups.at(-1);
+    if (
+      (block.kind === "bullet" || block.kind === "field") &&
+      previous?.[0]?.kind === block.kind
+    )
+      previous.push(block);
+    else groups.push([block]);
+  }
+  return groups.map((group, index) => {
+    const block = group[0];
+    if (!block) return null;
+    if (
+      block.kind === "paragraph" &&
+      block.runs.filter((run) => run.href).length > 1 &&
+      block.runs.every((run) => run.href || run.text === "|")
+    )
+      return (
+        <ul key={index} className="resume-reading__contacts">
+          {block.runs
+            .filter((run) => run.href)
+            .map((run, linkIndex) => (
+              <li key={linkIndex}>
+                <a href={run.href} target="_blank" rel="noopener noreferrer">
+                  {run.text}
+                </a>
+              </li>
+            ))}
+        </ul>
+      );
+    if (block.kind === "bullet" || block.kind === "field")
+      return (
+        <ul key={index} className="resume-reading__list">
+          {group.map((entry, itemIndex) => (
+            <li key={itemIndex} className={`resume-reading__${entry.kind}`}>
+              <ReadingText block={entry} />
+            </li>
+          ))}
+        </ul>
+      );
+    const Tag =
+      block.kind === "title"
+        ? "h2"
+        : block.kind === "heading"
+          ? "h2"
+          : block.kind === "subheading"
+            ? index === 0
+              ? "p"
+              : "h3"
+            : "p";
+    return (
+      <Tag key={index} className={`resume-reading__${block.kind}`}>
+        <ReadingText block={block} />
+      </Tag>
+    );
+  });
+}
+
 /** Read the current PDF into a fluid mobile layout without maintaining a second résumé source. */
 export function ResumeReadingView({
   onUnavailable,
@@ -50,36 +126,13 @@ export function ResumeReadingView({
     <article className="resume-reading" aria-label="Résumé">
       {pages.map((blocks, pageIndex) => (
         <div key={pageIndex} className="resume-reading__page">
-          {blocks.map((block, index) => {
-            const Tag =
-              block.kind === "title"
-                ? "h2"
-                : block.kind === "heading"
-                  ? "h3"
-                  : block.kind === "subheading"
-                    ? "h4"
-                    : "p";
-            return (
-              <Tag key={index} className={`resume-reading__${block.kind}`}>
-                {block.runs.map((run, runIndex) => (
-                  <span key={runIndex}>
-                    {runIndex > 0 && " "}
-                    {run.href ? (
-                      <a
-                        href={run.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {run.text}
-                      </a>
-                    ) : (
-                      run.text
-                    )}
-                  </span>
-                ))}
-              </Tag>
-            );
-          })}
+          <ReadingBlocks
+            blocks={
+              pageIndex === 0 && blocks[0]?.kind === "title"
+                ? blocks.slice(1)
+                : blocks
+            }
+          />
         </div>
       ))}
     </article>
