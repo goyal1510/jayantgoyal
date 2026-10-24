@@ -1,6 +1,6 @@
 .resume-preview {
   min-width: 0;
-  margin-top: 28px;
+  padding-bottom: var(--folio-section-space);
 }
 
 .resume-preview__toolbar,
@@ -42,7 +42,7 @@
   overflow-x: auto;
 }
 
-.resume-preview .react-pdf__Document {
+.resume-preview__canvas-pages {
   display: grid;
   gap: 20px;
   width: max-content;
@@ -59,12 +59,58 @@
   filter: invert(0.9) hue-rotate(180deg) brightness(0.88) contrast(0.96);
 }
 
-.resume-preview__fallback {
-  margin-top: 20px;
-  font-size: 0.86rem;
+.resume-reading {
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
 }
 
-.resume-preview__fallback a {
+.resume-reading__page + .resume-reading__page {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.resume-reading__title {
+  margin: 0 0 12px;
+  font-family: inherit;
+  font-size: 1.5rem;
+}
+
+.resume-reading__heading {
+  margin: 32px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-family: inherit;
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+}
+
+.resume-reading__subheading {
+  margin: 24px 0 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.resume-reading__paragraph,
+.resume-reading__bullet {
+  margin: 0 0 12px;
+}
+
+.resume-reading__bullet {
+  position: relative;
+  padding-left: 18px;
+}
+
+.resume-reading__bullet::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+}
+
+.resume-reading a {
+  color: var(--ink);
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-underline-offset: 3px;
 }
