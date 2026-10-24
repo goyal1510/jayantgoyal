@@ -136,9 +136,12 @@ The Resume page lazily loads a client-only React-PDF/PDF.js preview from
 `/api/resume`, with selectable text, PDF links, all pages, and fit-to-width zoom
 controls on desktop. Small screens render a fluid reading layout extracted from
 the same PDF, preserving text, headings, bullets, and safe annotated links without
-duplicating résumé content. It wraps to the available width at normal reading size.
-The page shows the
-headline and actions without introductory or fallback instructions. It renders
+duplicating résumé content. It wraps to the available width at normal reading size,
+places right-column dates and details on separate lines, and keeps labelled skill
+categories as individual list items with emphasized labels.
+Mobile uses a compact Résumé title and a single download control, omits the
+PDF's repeated name, and presents contact links without pipe separators.
+Desktop retains the editorial headline and experience link. It renders
 inside the page on mobile and desktop without relying on a browser's embedded
 PDF viewer. Document, page, or renderer failure hides the entire preview section;
 the download action remains in the page header. Development and production build
