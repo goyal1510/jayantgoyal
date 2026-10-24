@@ -17,6 +17,7 @@ out/
 build
 .swc/
 next-env.d.ts
+apps/portfolio/web/public/pdfjs/
 
 # Next.js `next dev` regenerates these in each app; the repo contract is root AGENTS.md
 apps/*/web/AGENTS.md

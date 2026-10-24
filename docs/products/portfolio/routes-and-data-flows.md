@@ -132,6 +132,14 @@ must not include secrets or unnecessary enquiry contents.
 
 ## Resume flow
 
+The Resume page lazily loads a client-only React-PDF/PDF.js preview from
+`/api/resume`, with selectable text, PDF links, all pages, and fit-to-width zoom
+controls. It renders inside the page on mobile and desktop without relying on
+a browser's embedded PDF viewer. Preview failure leaves direct open and download
+links available. Development and production build commands prepare versioned,
+first-party PDF.js worker, font, CMap, and WASM assets under `public/pdfjs/`;
+these generated files are ignored by Git.
+
 When all Google service-account variables exist, the Node.js route creates a
 short-lived signed OAuth assertion, obtains a Drive read-only token, and
 exports the configured document as PDF. The response is cached at the edge for
@@ -176,7 +184,7 @@ Provider credentials, IP addresses, query strings, URLs, and request-level
 records are never returned to the browser. Edge failure renders a safe page
 fallback; missing or unavailable RUM configuration degrades only the experience
 panel while keeping traffic analytics visible. Shared editorial loaders retain
-their 60-second data cache, while the Resume's embedded PDF loads lazily so it
+their 60-second data cache, while the Resume's PDF renderer loads lazily so it
 does not compete with above-the-fold content.
 
 ## Admin write propagation

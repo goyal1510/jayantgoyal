@@ -49,10 +49,6 @@
   .technology-stack--principles .technology-stack__groups {
     grid-template-columns: 1fr;
   }
-
-  .editorial-resume__frame {
-    height: 82svh;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
