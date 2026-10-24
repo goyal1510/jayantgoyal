@@ -84,7 +84,7 @@ function ReadingBlocks({ blocks }: { blocks: ResumeReadingBlock[] }) {
   });
 }
 
-/** Read the current PDF into a fluid mobile layout without maintaining a second résumé source. */
+/** Read the current PDF into a responsive layout without maintaining a second résumé source. */
 export function ResumeReadingView({
   onUnavailable,
 }: {

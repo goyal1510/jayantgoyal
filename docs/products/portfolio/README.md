@@ -80,7 +80,7 @@ The Home hero sizes to its content with explicit fixed-navigation clearance
 rather than a viewport-height minimum; detail pages use the same section scale
 for covers, reading areas, and closing links.
 The editorial shell supplies Home navigation, a persisted light/dark color
-theme control, manually selectable project screenshots and dark-adapted résumé previews, and a scroll-to-top
+theme control, manually selectable project screenshots, a responsive résumé reading view, and a scroll-to-top
 pill across every public page. The GitHub activity calendar follows the active
 theme with distinct contribution palettes. Its period selector uses a
 Portfolio-owned Radix control with keyboard navigation and theme-aware menus;
