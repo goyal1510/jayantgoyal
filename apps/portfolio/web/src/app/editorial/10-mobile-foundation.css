@@ -326,10 +326,6 @@
     border-left: 0;
   }
 
-  .editorial-resume__copy {
-    grid-column: auto;
-  }
-
   .site-header__inner {
     min-height: 66px;
     grid-template-columns: auto minmax(0, 1fr) auto;

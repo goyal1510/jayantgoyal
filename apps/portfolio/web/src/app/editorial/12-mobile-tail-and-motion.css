@@ -30,12 +30,6 @@
 }
 
 @media (max-width: 760px) {
-  .editorial-resume__viewer-heading {
-    align-items: flex-start;
-    grid-template-columns: 1fr;
-    flex-direction: column;
-  }
-
   .home-contact-prompt__body {
     grid-template-columns: 1fr;
     align-items: start;

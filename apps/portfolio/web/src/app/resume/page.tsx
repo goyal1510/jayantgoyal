@@ -38,41 +38,27 @@ export default async function ResumePage() {
       <section className="shell editorial-page-hero editorial-resume-hero">
         <div>
           <h1>{content.headline}</h1>
-          <div className="editorial-resume__copy">
-            <p>{content.description}</p>
-            <div className="editorial-resume__actions">
-              <a
-                href={resumeHref}
-                download="Jayant_Goyal_Full_Stack_Software_Engineer.pdf"
-                data-analytics-event="file_download"
-                data-analytics-source="resume_page"
-                data-analytics-content-type="resume_pdf"
-                data-analytics-item-name={`${PERSON_BRAND.name} resume`}
-              >
-                Download PDF <ArrowDownToLine aria-hidden="true" />
-              </a>
-              <Link href="/about#experience">
-                View experience <ArrowUpRight aria-hidden="true" />
-              </Link>
-            </div>
+          <div className="editorial-resume__actions">
+            <a
+              href={resumeHref}
+              download="Jayant_Goyal_Full_Stack_Software_Engineer.pdf"
+              data-analytics-event="file_download"
+              data-analytics-source="resume_page"
+              data-analytics-content-type="resume_pdf"
+              data-analytics-item-name={`${PERSON_BRAND.name} resume`}
+            >
+              Download PDF <ArrowDownToLine aria-hidden="true" />
+            </a>
+            <Link href="/about#experience">
+              View experience <ArrowUpRight aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
-      <section className="shell editorial-resume__viewer">
-        <div className="editorial-resume__viewer-heading">
-          <span className="section-index">
-            {content.accent || "PDF preview"}
-          </span>
-          <p>
-            {content.supportingText ||
-              "Read the current PDF here or download a copy for later."}
-          </p>
-        </div>
-        <ResumePreview
-          src={resumeHref}
-          title={`${PERSON_BRAND.name} resume PDF`}
-        />
-      </section>
+      <ResumePreview
+        src={resumeHref}
+        title={`${PERSON_BRAND.name} resume PDF`}
+      />
     </main>
   );
 }
