@@ -71,31 +71,6 @@
   transform: translateX(6px);
 }
 
-.editorial-resume-hero h1 {
-  max-width: none;
-}
-
-.editorial-resume__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px 34px;
-  margin-top: 28px;
-}
-
-.editorial-resume__actions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid currentColor;
-  font-size: 0.86rem;
-}
-
-.editorial-resume__actions svg {
-  width: 15px;
-  height: 15px;
-}
-
 .home-contact-prompt {
   display: grid;
   gap: 18px;

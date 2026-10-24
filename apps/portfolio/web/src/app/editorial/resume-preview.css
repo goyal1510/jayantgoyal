@@ -1,99 +1,41 @@
+.editorial-resume-hero,
+.resume-preview {
+  max-width: 760px;
+}
+
 .resume-preview {
   min-width: 0;
   padding-bottom: var(--folio-section-space);
 }
 
-.resume-mobile-only {
-  display: none;
-}
-
-@media (max-width: 760px) {
-  .editorial-resume-hero > div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-
-  .editorial-resume-hero h1 {
-    margin: 0;
-    font-size: 2.5rem;
-  }
-
-  .editorial-resume-hero .resume-desktop-only {
-    display: none;
-  }
-
-  .resume-mobile-only {
-    display: inline;
-  }
-
-  .editorial-resume__actions {
-    margin-top: 0;
-  }
-
-  .editorial-resume__actions a {
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-  }
-}
-
-.resume-preview__toolbar,
-.resume-preview__zoom {
+.editorial-resume-hero > div {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.resume-preview__toolbar {
   justify-content: space-between;
-  margin-bottom: 16px;
-  font-size: 0.82rem;
+  gap: 16px;
 }
 
-.resume-preview__zoom button {
-  min-width: 44px;
+.editorial-resume-hero h1 {
+  max-width: none;
+  margin: 0;
+  font-size: clamp(2.5rem, 4vw, 3rem);
+}
+
+.resume-download {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--line);
-  background: var(--paper-bright);
-  color: var(--ink);
-  cursor: pointer;
+  border-radius: 999px;
+  font-size: 0.86rem;
 }
 
-.resume-preview__zoom button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.resume-preview__zoom output {
-  min-width: 5ch;
-  text-align: center;
-}
-
-.resume-preview__pages {
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-.resume-preview__canvas-pages {
-  display: grid;
-  gap: 20px;
-  width: max-content;
-  min-width: 100%;
-}
-
-.resume-preview .react-pdf__Page {
-  background: white;
-  color: black;
-  transition: filter 220ms ease;
-}
-
-:root.dark .resume-preview .react-pdf__Page {
-  filter: invert(0.9) hue-rotate(180deg) brightness(0.88) contrast(0.96);
+.resume-download svg {
+  width: 15px;
+  height: 15px;
 }
 
 .resume-reading {

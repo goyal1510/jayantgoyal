@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
+import { ArrowDownToLine } from "lucide-react";
 import { PERSON_BRAND } from "@jayantgoyal/web-brand";
 
 import { EditorialSubpageHeader } from "@/components/editorial/subpage-header";
@@ -37,35 +36,23 @@ export default async function ResumePage() {
       <div id="page-content" tabIndex={-1} />
       <section className="shell editorial-page-hero editorial-resume-hero">
         <div>
-          <h1>
-            <span className="resume-desktop-only">{content.headline}</span>
-            <span className="resume-mobile-only">Résumé</span>
-          </h1>
-          <div className="editorial-resume__actions">
-            <a
-              href={resumeHref}
-              aria-label="Download résumé PDF"
-              download="Jayant_Goyal_Full_Stack_Software_Engineer.pdf"
-              data-analytics-event="file_download"
-              data-analytics-source="resume_page"
-              data-analytics-content-type="resume_pdf"
-              data-analytics-item-name={`${PERSON_BRAND.name} resume`}
-            >
-              <span>
-                Download<span className="resume-desktop-only"> PDF</span>
-              </span>
-              <ArrowDownToLine aria-hidden="true" />
-            </a>
-            <Link href="/about#experience" className="resume-desktop-only">
-              View experience <ArrowUpRight aria-hidden="true" />
-            </Link>
-          </div>
+          <h1>Résumé</h1>
+          <a
+            href={resumeHref}
+            className="resume-download"
+            aria-label="Download résumé PDF"
+            download="Jayant_Goyal_Full_Stack_Software_Engineer.pdf"
+            data-analytics-event="file_download"
+            data-analytics-source="resume_page"
+            data-analytics-content-type="resume_pdf"
+            data-analytics-item-name={`${PERSON_BRAND.name} resume`}
+          >
+            Download
+            <ArrowDownToLine aria-hidden="true" />
+          </a>
         </div>
       </section>
-      <ResumePreview
-        src={resumeHref}
-        title={`${PERSON_BRAND.name} resume PDF`}
-      />
+      <ResumePreview src={resumeHref} title={`${PERSON_BRAND.name} résumé`} />
     </main>
   );
 }

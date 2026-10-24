@@ -10,9 +10,9 @@ import {
   type ReactNode,
 } from "react";
 
-const ResumePdfViewer = dynamic(() => import("./resume-pdf-viewer"), {
+const ResumeDocument = dynamic(() => import("./resume-document"), {
   ssr: false,
-  loading: () => <p role="status">Loading PDF preview…</p>,
+  loading: () => <p role="status">Loading résumé…</p>,
 });
 
 /** Hide the whole preview if the renderer bundle or a render-time browser API fails. */
@@ -64,9 +64,8 @@ export function ResumePreview({ src, title }: { src: string; title: string }) {
         aria-label={title}
       >
         {visible && (
-          <ResumePdfViewer
+          <ResumeDocument
             src={src}
-            title={title}
             onUnavailable={hidePreview}
           />
         )}
