@@ -1,0 +1,70 @@
+.resume-preview {
+  min-width: 0;
+  margin-top: 28px;
+}
+
+.resume-preview__toolbar,
+.resume-preview__zoom {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.resume-preview__toolbar {
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-size: 0.82rem;
+}
+
+.resume-preview__zoom button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  background: var(--paper-bright);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.resume-preview__zoom button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.resume-preview__zoom output {
+  min-width: 5ch;
+  text-align: center;
+}
+
+.resume-preview__pages {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.resume-preview .react-pdf__Document {
+  display: grid;
+  gap: 20px;
+  width: max-content;
+  min-width: 100%;
+}
+
+.resume-preview .react-pdf__Page {
+  background: white;
+  color: black;
+  transition: filter 220ms ease;
+}
+
+:root.dark .resume-preview .react-pdf__Page {
+  filter: invert(0.9) hue-rotate(180deg) brightness(0.88) contrast(0.96);
+}
+
+.resume-preview__fallback {
+  margin-top: 20px;
+  font-size: 0.86rem;
+}
+
+.resume-preview__fallback a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

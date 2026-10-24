@@ -6,6 +6,7 @@ import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
 import { PERSON_BRAND } from "@jayantgoyal/web-brand";
 
 import { EditorialSubpageHeader } from "@/components/editorial/subpage-header";
+import { ResumePreview } from "@/components/editorial/resume-preview";
 import { getPortfolioShellData } from "@/lib/portfolio/editorial-server";
 import { buildPublicPageMetadata } from "@/lib/seo/config";
 
@@ -67,11 +68,9 @@ export default async function ResumePage() {
               "Read the current PDF here or download a copy for later."}
           </p>
         </div>
-        <iframe
-          loading="lazy"
+        <ResumePreview
           src={resumeHref}
           title={`${PERSON_BRAND.name} resume PDF`}
-          className="editorial-resume__frame"
         />
       </section>
     </main>

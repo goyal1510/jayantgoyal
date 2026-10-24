@@ -61,8 +61,7 @@ function buildStudioRedirects(prefixes: readonly string[], permanent: boolean) {
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  // The Resume route renders the first-party PDF inside the Portfolio page.
-  // SAMEORIGIN still blocks external framing while allowing that viewer to work.
+  // Restrict browser framing to first-party pages.
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
