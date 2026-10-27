@@ -55,9 +55,9 @@ export default async function AboutPage() {
                 ))}
               </div>
               <div className="profile-actions">
-                <a href="/api/resume" target="_blank" rel="noreferrer">
+                <Link href="/resume">
                   Résumé <FileText aria-hidden="true" />
-                </a>
+                </Link>
                 <Link href="/contact">
                   Contact <Mail aria-hidden="true" />
                 </Link>
