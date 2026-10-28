@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { getResumePdf } from "@/lib/portfolio/resume-pdf";
+
 const ResumeDocument = dynamic(() => import("./resume-document"), {
   ssr: false,
   loading: () => <p role="status">Loading résumé…</p>,
@@ -32,10 +34,11 @@ class PreviewBoundary extends Component<
 }
 
 /** Defer the PDF renderer and hide its section when a document or page fails. */
-export function ResumePreview({ src, title }: { src: string; title: string }) {
+export function ResumePreview({ title }: { title: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [pdfFile, setPdfFile] = useState<Uint8Array | null>(null);
   const hidePreview = useCallback(() => setFailed(true), []);
 
   useEffect(() => {
@@ -54,6 +57,21 @@ export function ResumePreview({ src, title }: { src: string; title: string }) {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!visible || pdfFile || failed) return;
+    let active = true;
+    void getResumePdf()
+      .then((file) => {
+        if (active) setPdfFile(file);
+      })
+      .catch(() => {
+        if (active) hidePreview();
+      });
+    return () => {
+      active = false;
+    };
+  }, [failed, hidePreview, pdfFile, visible]);
+
   if (failed) return null;
 
   return (
@@ -63,11 +81,16 @@ export function ResumePreview({ src, title }: { src: string; title: string }) {
         className="shell resume-preview"
         aria-label={title}
       >
-        {visible && (
-          <ResumeDocument
-            src={src}
-            onUnavailable={hidePreview}
-          />
+        {!visible ? null : pdfFile ? (
+          <ResumeDocument file={pdfFile} onUnavailable={hidePreview} />
+        ) : (
+          <div className="resume-preview__placeholder" role="status" aria-live="polite">
+            <div className="resume-preview__placeholder-line resume-preview__placeholder-line--title" />
+            <div className="resume-preview__placeholder-line resume-preview__placeholder-line--heading" />
+            <div className="resume-preview__placeholder-line resume-preview__placeholder-line--body" />
+            <div className="resume-preview__placeholder-line resume-preview__placeholder-line--body" />
+            <div className="resume-preview__placeholder-line resume-preview__placeholder-line--body resume-preview__placeholder-line--short" />
+          </div>
         )}
       </section>
     </PreviewBoundary>

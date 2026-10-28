@@ -5,6 +5,7 @@ import { ArrowUpRight, FileText, Mail } from "lucide-react";
 import { CertificateDeck } from "@/components/editorial/certificate-deck";
 import { EditorialCtaBand } from "@/components/editorial/editorial-cta-band";
 import { EditorialSubpageHeader } from "@/components/editorial/subpage-header";
+import { ResumePreloader } from "@/components/editorial/resume-preloader";
 import { getEditorialPortfolioData } from "@/lib/portfolio/editorial-server";
 import { buildPublicPageMetadata } from "@/lib/seo/config";
 
@@ -28,6 +29,7 @@ export default async function AboutPage() {
 
   return (
     <main className="editorial-page editorial-about-page">
+      <ResumePreloader />
       <EditorialSubpageHeader
         brandLabel={portfolio.profile.name}
         navigation={portfolio.navigation}

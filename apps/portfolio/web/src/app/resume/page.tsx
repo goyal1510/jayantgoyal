@@ -5,6 +5,7 @@ import { ArrowDownToLine } from "lucide-react";
 import { PERSON_BRAND } from "@jayantgoyal/web-brand";
 
 import { EditorialSubpageHeader } from "@/components/editorial/subpage-header";
+import { ResumePreloader } from "@/components/editorial/resume-preloader";
 import { ResumePreview } from "@/components/editorial/resume-preview";
 import { getPortfolioShellData } from "@/lib/portfolio/editorial-server";
 import { buildPublicPageMetadata } from "@/lib/seo/config";
@@ -28,6 +29,7 @@ export default async function ResumePage() {
 
   return (
     <main className="editorial-page">
+      <ResumePreloader />
       <EditorialSubpageHeader
         brandLabel={shell.brandLabel}
         navigation={shell.navigation}
@@ -52,7 +54,7 @@ export default async function ResumePage() {
           </a>
         </div>
       </section>
-      <ResumePreview src={resumeHref} title={`${PERSON_BRAND.name} résumé`} />
+      <ResumePreview title={`${PERSON_BRAND.name} résumé`} />
     </main>
   );
 }
