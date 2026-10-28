@@ -16,15 +16,15 @@ const documentOptions = {
 
 /** Load the canonical PDF solely as the source for the responsive reading layout. */
 export default function ResumeDocument({
-  src,
+  file,
   onUnavailable,
 }: {
-  src: string;
+  file: Uint8Array;
   onUnavailable: () => void;
 }) {
   return (
     <Document
-      file={src}
+      file={{ data: file }}
       options={documentOptions}
       suspense={false}
       loading={<p role="status">Loading résumé…</p>}

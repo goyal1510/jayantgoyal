@@ -13,12 +13,16 @@ const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const DRIVE_EXPORT_MIME_TYPE = "application/pdf";
 const DRIVE_READONLY_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
 const RESUME_FILE_NAME = "Jayant_Goyal_Full_Stack_Software_Engineer.pdf";
+const RESUME_CACHE_DURATION_MS = 5 * 60 * 1000;
 const STATIC_RESUME_PATH = join(
   process.cwd(),
   "public",
   "documents",
   RESUME_FILE_NAME,
 );
+let cachedGoogleResume: { pdf: ArrayBuffer; expiresAt: number } | null = null;
+let googleResumeRequest: Promise<ArrayBuffer> | null = null;
+let staticResumeRequest: Promise<ArrayBuffer> | null = null;
 
 function base64Url(input: string | Buffer): string {
   return Buffer.from(input)
@@ -113,18 +117,56 @@ async function exportResumePdf(
   return response.arrayBuffer();
 }
 
-async function readStaticResume(): Promise<Buffer> {
-  return readFile(STATIC_RESUME_PATH);
+function getGoogleResumePdf(
+  documentId: string,
+  email: string,
+  privateKey: string,
+): Promise<ArrayBuffer> {
+  if (cachedGoogleResume && cachedGoogleResume.expiresAt > Date.now()) {
+    return Promise.resolve(cachedGoogleResume.pdf);
+  }
+
+  if (!googleResumeRequest) {
+    googleResumeRequest = getAccessToken(email, privateKey)
+      .then((accessToken) => exportResumePdf(documentId, accessToken))
+      .then((pdf) => {
+        cachedGoogleResume = {
+          pdf,
+          expiresAt: Date.now() + RESUME_CACHE_DURATION_MS,
+        };
+        return pdf;
+      })
+      .finally(() => {
+        googleResumeRequest = null;
+      });
+  }
+
+  return googleResumeRequest;
+}
+
+function readStaticResume(): Promise<ArrayBuffer> {
+  if (!staticResumeRequest) {
+    staticResumeRequest = readFile(STATIC_RESUME_PATH)
+      .then((buffer) => buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength))
+      .catch((error) => {
+        staticResumeRequest = null;
+        throw error;
+      });
+  }
+
+  return staticResumeRequest;
 }
 
 function resumeResponse(pdf: Buffer | ArrayBuffer): NextResponse {
-  const bytes = pdf instanceof ArrayBuffer ? new Uint8Array(pdf) : pdf;
+  const bytes =
+    pdf instanceof ArrayBuffer ? new Uint8Array(pdf.slice(0)) : Buffer.from(pdf);
 
   return new NextResponse(bytes as unknown as BodyInit, {
     headers: {
       "Content-Type": DRIVE_EXPORT_MIME_TYPE,
       "Content-Disposition": 'inline; filename="' + RESUME_FILE_NAME + '"',
-      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+      "Cache-Control":
+        "public, max-age=300, s-maxage=300, stale-while-revalidate=3600",
     },
   });
 }
@@ -153,8 +195,21 @@ export async function GET(request: Request) {
   }
 
   try {
-    const accessToken = await getAccessToken(serviceAccountEmail, privateKey);
-    const pdf = await exportResumePdf(documentId, accessToken);
+    const staticPdf = await readStaticResume().catch(() => null);
+    if (staticPdf) {
+      void getGoogleResumePdf(documentId, serviceAccountEmail, privateKey).catch(
+        (error) => {
+          console.error("Background resume refresh failed", error);
+        },
+      );
+      return resumeResponse(staticPdf);
+    }
+
+    const pdf = await getGoogleResumePdf(
+      documentId,
+      serviceAccountEmail,
+      privateKey,
+    );
 
     return resumeResponse(pdf);
   } catch (error) {

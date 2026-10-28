@@ -9,12 +9,22 @@ import type {
   PortfolioNavigationItem,
   PortfolioSectionContent,
 } from "@/lib/portfolio/editorial-data";
+import { getResumePdf } from "@/lib/portfolio/resume-pdf";
 import { ColorThemeToggle } from "@/components/editorial/color-theme-toggle";
 import {
   getPortfolioNavigationHref,
   isPortfolioNavigationItemCurrent,
   type PortfolioNavigationSurface,
 } from "@/lib/portfolio/navigation";
+
+function preloadResumePdf() {
+  void getResumePdf().catch(() => undefined);
+}
+
+function preloadResumeAssets() {
+  preloadResumePdf();
+  void import("./resume-document").catch(() => undefined);
+}
 
 export function PortfolioNavigation({
   surface,
@@ -35,6 +45,20 @@ export function PortfolioNavigation({
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navigationItems = items;
+
+  useEffect(() => {
+    const startPreload = () => {
+      if ("requestIdleCallback" in globalThis) {
+        const idleHandle = globalThis.requestIdleCallback(preloadResumePdf);
+        return () => globalThis.cancelIdleCallback(idleHandle);
+      }
+
+      const timer = globalThis.setTimeout(preloadResumePdf, 300);
+      return () => globalThis.clearTimeout(timer);
+    };
+
+    return startPreload();
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -100,6 +124,10 @@ export function PortfolioNavigation({
                   ? "page"
                   : undefined
               }
+              onPointerEnter={
+                item.key === "resume" ? preloadResumeAssets : undefined
+              }
+              onFocus={item.key === "resume" ? preloadResumeAssets : undefined}
             >
               {item.label}
             </Link>
@@ -153,6 +181,12 @@ export function PortfolioNavigation({
                       href={getPortfolioNavigationHref(item.key, surface)}
                       aria-current={current ? "page" : undefined}
                       onClick={() => setMenuOpen(false)}
+                      onPointerEnter={
+                        item.key === "resume" ? preloadResumeAssets : undefined
+                      }
+                      onFocus={
+                        item.key === "resume" ? preloadResumeAssets : undefined
+                      }
                     >
                       <span className="portfolio-mobile-menu__index">
                         {String(index + 1).padStart(2, "0")}

@@ -8,6 +8,58 @@
   padding-bottom: var(--folio-section-space);
 }
 
+.resume-preview__placeholder {
+  display: grid;
+  gap: 14px;
+  padding: 18px 0;
+}
+
+.resume-preview__placeholder-line {
+  position: relative;
+  overflow: hidden;
+  height: 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+.resume-preview__placeholder-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: resume-shimmer 1.4s ease-in-out infinite;
+}
+
+.resume-preview__placeholder-line--title {
+  width: 42%;
+  height: 18px;
+}
+
+.resume-preview__placeholder-line--heading {
+  width: 70%;
+  height: 12px;
+}
+
+.resume-preview__placeholder-line--body {
+  width: 100%;
+}
+
+.resume-preview__placeholder-line--short {
+  width: 62%;
+}
+
+@keyframes resume-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
 .editorial-resume-hero > div {
   display: flex;
   align-items: center;
