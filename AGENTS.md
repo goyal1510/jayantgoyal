@@ -143,43 +143,28 @@ pnpm build
 pnpm db:migrations:check
 ```
 
-## GitHub Codespaces
+## Local development
 
-The repository has one Codespaces environment in `.devcontainer`. It uses
-Node.js 22, pnpm 10.34.7, a minimum 2-core/8-GB/32-GB machine, and private
-forwarding for ports 3000-3003. `postCreateCommand` runs
-`bash .devcontainer/setup.sh`; `postStartCommand` runs
-`bash .devcontainer/refresh.sh` so a resumed Codespace or changed branch has a
-frozen dependency graph and current Next.js route types without doing a full
-build or test run.
-
-Start one Codespaces client with its environment-scoping wrapper:
+Use the Node release in `.nvmrc` and the pnpm version in the root
+`package.json` `packageManager` field. Copy only the owning client's
+`.env.example` into that client's ignored `.env.local`. Do not give every
+client the union of all secrets.
 
 ```bash
-pnpm dev:codespaces:portfolio
-pnpm dev:codespaces:studio
-pnpm dev:codespaces:admin
-pnpm dev:codespaces:auth
+nvm install
+nvm use
+pnpm install
 ```
-
-Do not create persistent `.env.local` files in a Codespace. Codespaces secrets
-are terminal environment variables; `.devcontainer/dev-app.sh` derives the
-four forwarded origins and maps privileged `CODESPACES_*` variables only into
-the owning application process. The built-in short-lived `GITHUB_TOKEN` is
-reserved for Codespaces repository access; provider integrations use
-`CODESPACES_APP_GITHUB_TOKEN`. Keep ports private unless a task explicitly
-requires a public preview.
 
 Build success does not replace strict type checking. Keep app-specific
 environment contracts in `apps/<product>/web/.env.example` and per-client Turbo
 build inputs in `apps/<product>/web/turbo.json`.
 
-Use the active Codespace checkout as the working copy. GitHub credentials are
-provided by the Codespaces Git integration; do not add multi-account clone,
-credential-helper, or SSH-key setup to repository configuration. Use normal
-`git fetch` and `git push` commands, and do not print credential values. Keep
-user and signing-key configuration local to the environment; never commit or
-change repository-wide identity/credential settings as an authentication fix.
+Do not add multi-account clone, credential-helper, or SSH-key setup to
+repository configuration. Use normal `git fetch` and `git push` commands, and
+do not print credential values. Keep user and signing-key configuration local
+to the environment; never commit or change repository-wide identity/credential
+settings as an authentication fix.
 
 Before shipping, fetch `origin/main`, verify the branch contains it, run the
 relevant full checks, and review the staged diff for secrets and generated

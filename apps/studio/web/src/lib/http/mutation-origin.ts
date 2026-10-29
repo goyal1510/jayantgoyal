@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-/** Matches the browser origin to the serving proxy host, including private Codespaces forwarding. */
+/** Matches the browser origin to the serving proxy host, including reverse-proxy forwarding. */
 export function isSameOriginMutation(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return true;

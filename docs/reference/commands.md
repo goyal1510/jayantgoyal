@@ -9,13 +9,12 @@ Run repository commands from the monorepo root unless a page says otherwise.
 | `pnpm install`                                 | Install the frozen workspace graph                               |
 | `pnpm dev`                                     | Run all client development tasks                                 |
 | `pnpm --filter @jayantgoyal/<product>-web dev` | Run one product web client                                       |
-| `pnpm dev:codespaces:<product>`                | Run one client with private forwarded origins and scoped secrets |
 | `pnpm build`                                   | Build every workspace                                            |
 | `pnpm format`                                  | Format TypeScript and Markdown files                             |
 
-`<product>` is `portfolio`, `studio`, `admin`, or `auth`. Codespaces setup and
-maintenance use `bash .devcontainer/setup.sh` and
-`bash .devcontainer/refresh.sh` respectively.
+`<product>` is `portfolio`, `studio`, `admin`, or `auth`. Use the Node release
+from `.nvmrc` and the pnpm version from the root `package.json`
+`packageManager` field. Each client reads its own ignored `.env.local`.
 
 ## Required quality
 

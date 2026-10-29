@@ -22,13 +22,13 @@ it("accepts matching local origins and rejects cross-origin form requests", () =
       ),
     ).toBe(false);
 });
-it("recognizes the private Codespaces forwarding origin", () => {
+it("recognizes a reverse-proxy forwarded origin", () => {
   expect(
     isSameOriginMutation(
       new NextRequest("http://localhost:3001/api/finance", {
         headers: {
-          origin: "https://codespace-3001.app.github.dev",
-          "x-forwarded-host": "codespace-3001.app.github.dev",
+          origin: "https://studio.example.test",
+          "x-forwarded-host": "studio.example.test",
           "x-forwarded-proto": "https",
         },
       }),
