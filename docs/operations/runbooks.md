@@ -124,8 +124,8 @@ archived QA evidence.
 
 ## Direct-to-main shipping
 
-1. Use the active Codespace checkout; no secondary clone or multi-account Git
-   setup is required.
+1. Use the active local checkout. Do not add multi-account clone,
+   credential-helper, or SSH-key setup to repository configuration.
 2. Fetch `origin/main` and verify the reviewed branch includes its latest
    commit.
 3. Run relevant full validation, production build for app changes, and a

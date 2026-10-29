@@ -85,38 +85,14 @@ The tooling never accepts a service-role key. LinkedIn and Supabase tokens are
 stored in separate ignored owner-only files so either provider can be renewed
 without coupling the credentials.
 
-## GitHub Codespaces secret names
+## Local development files
 
-Codespaces uses one repository environment, but app servers still receive only
-their owned privileged variables. Browser-safe shared values keep their normal
-names. Privileged or app-specific account secrets use the names below and are
-mapped by `.devcontainer/dev-app.sh` only when the owning client starts.
-
-| Codespaces secret                               | Runtime variable                     | Owner             |
-| ----------------------------------------------- | ------------------------------------ | ----------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`                      | same                                 | All web clients   |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`                 | same                                 | All web clients   |
-| `CODESPACES_SUPABASE_SERVICE_ROLE_KEY`          | `SUPABASE_SERVICE_ROLE_KEY`          | Studio, Admin     |
-| `CODESPACES_APP_GITHUB_TOKEN`                   | `GITHUB_TOKEN`                       | Portfolio         |
-| `CODESPACES_CONTACT_RATE_LIMIT_SECRET`          | `CONTACT_RATE_LIMIT_SECRET`          | Portfolio         |
-| `CODESPACES_GOOGLE_RESUME_DOCUMENT_ID`          | `GOOGLE_RESUME_DOCUMENT_ID`          | Portfolio         |
-| `CODESPACES_GOOGLE_SERVICE_ACCOUNT_EMAIL`       | `GOOGLE_SERVICE_ACCOUNT_EMAIL`       | Portfolio         |
-| `CODESPACES_GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | Portfolio         |
-| `CODESPACES_RESEND_API_KEY`                     | `RESEND_API_KEY`                     | Portfolio         |
-| `CODESPACES_RESEND_FROM_EMAIL`                  | `RESEND_FROM_EMAIL`                  | Portfolio         |
-| `CODESPACES_CLOUDFLARE_API_TOKEN`               | `CLOUDFLARE_API_TOKEN`               | Portfolio         |
-| `CODESPACES_CLOUDFLARE_ZONE_ID`                 | `CLOUDFLARE_ZONE_ID`                 | Portfolio         |
-| `CODESPACES_CLOUDFLARE_ACCOUNT_API_TOKEN`       | `CLOUDFLARE_ACCOUNT_API_TOKEN`       | Portfolio         |
-| `CODESPACES_CLOUDFLARE_ACCOUNT_ID`              | `CLOUDFLARE_ACCOUNT_ID`              | Portfolio         |
-| `CODESPACES_CLOUDFLARE_WEB_ANALYTICS_SITE_TAG`  | `CLOUDFLARE_WEB_ANALYTICS_SITE_TAG`  | Portfolio         |
-| `CODESPACES_WORDLE_SEED_SECRET`                 | `WORDLE_SEED_SECRET`                 | Studio            |
-
-`TEST_USER_EMAIL`, `TEST_USER_PASSWORD`, and the three `LINKEDIN_*` operator
-variables keep their normal names because their dedicated tools consume them
-directly. The Codespaces-provided `GITHUB_TOKEN` is not replaced. Do not add
-the ephemeral `VERCEL_OIDC_TOKEN` to Codespaces. Codespaces secrets are
-available to the trusted repository terminal and lifecycle scripts, so only
-create a Codespace from trusted branches and pull requests.
+Privileged and app-specific values live in each client's ignored `.env.local`,
+using the same names as that client's `.env.example`. Do not create a union
+environment file. Do not add the ephemeral `VERCEL_OIDC_TOKEN` to local
+development files. `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`, and the three
+`LINKEDIN_*` operator variables remain dedicated-tool inputs, not web-client
+runtime secrets.
 
 ## Rotation and incident rule
 

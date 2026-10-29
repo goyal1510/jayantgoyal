@@ -64,8 +64,8 @@ authorization check. Portfolio and Auth do not use it.
 1. Verify the authenticated account, project name, and project reference.
 2. Run `pnpm db:migrations:check` and inspect local/remote history.
 3. Review each proposed SQL statement, access policy, and data mutation.
-4. For an approved remote apply, run `pnpm db:migrations:apply` from the active
-   Codespace checkout. The workflow creates and cleans a temporary Supabase
+4. For an approved remote apply, run `pnpm db:migrations:apply` from the local
+   checkout. The workflow creates and cleans a temporary Supabase
    project; never run `supabase migration up` directly from the checkout.
 5. After a successful apply, dump every application schema, review the diffs
    for schema-only content and secrets, and commit the refreshed snapshots with

@@ -20,8 +20,7 @@ layers.
 
 ## Dependency and runtime maintenance
 
-Use `.nvmrc` for the development and CI Node release; Codespaces refresh
-installs that version even when its base image is older. Production runtime
+Use `.nvmrc` for the development and CI Node release. Production runtime
 patching is managed separately by Vercel; follow the
 [deployment runtime checks](../deployment/vercel.md).
 
