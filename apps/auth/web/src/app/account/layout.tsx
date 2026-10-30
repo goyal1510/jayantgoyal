@@ -1,4 +1,4 @@
-import { readOwnProfile } from "@jayantgoyal/web-auth/profile-data";
+import { readOwnProfile } from "@/lib/account-profile";
 import { cookies } from "next/headers";
 
 import { AccountBreadcrumb } from "@/components/account/account-breadcrumb";
