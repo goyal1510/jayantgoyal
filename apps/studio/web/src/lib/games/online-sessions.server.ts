@@ -1,3 +1,4 @@
+import { backendQueryData, callData } from "@jayantgoyal/web-auth/data";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { OnlineSessionBundle } from "@/lib/games/online-sessions";
@@ -6,36 +7,34 @@ export async function getOnlineSessionBundle(
   supabase: SupabaseClient,
   sessionId: string,
 ): Promise<OnlineSessionBundle | null> {
-  const { data: session, error: sessionError } = await supabase
-    .schema("studio")
-    .from("game_sessions")
-    .select("*")
-    .eq("id", sessionId)
-    .single();
+  const { data: session, error: sessionError } = await backendQueryData(
+    supabase,
+    "studio.game_sessions",
+    { select: "*", one: "single", filters: [["id", "eq", sessionId]] },
+  );
 
   if (sessionError || !session) return null;
 
   const [{ data: participants }, { data: moves }, { data: result }] =
     await Promise.all([
-      supabase
-        .schema("studio")
-        .from("game_session_participants")
-        .select("*")
-        .eq("session_id", sessionId)
-        .is("left_at", null)
-        .order("joined_at", { ascending: true }),
-      supabase
-        .schema("studio")
-        .from("game_session_moves")
-        .select("*")
-        .eq("session_id", sessionId)
-        .order("move_number", { ascending: true }),
-      supabase
-        .schema("studio")
-        .from("game_session_results")
-        .select("*")
-        .eq("session_id", sessionId)
-        .maybeSingle(),
+      backendQueryData(supabase, "studio.game_session_participants", {
+        select: "*",
+        filters: [
+          ["session_id", "eq", sessionId],
+          ["left_at", "is", null],
+        ],
+        order: [["joined_at", true]],
+      }),
+      backendQueryData(supabase, "studio.game_session_moves", {
+        select: "*",
+        filters: [["session_id", "eq", sessionId]],
+        order: [["move_number", true]],
+      }),
+      backendQueryData(supabase, "studio.game_session_results", {
+        select: "*",
+        one: "maybe",
+        filters: [["session_id", "eq", sessionId]],
+      }),
     ]);
 
   return {
@@ -50,14 +49,17 @@ export async function getCurrentMoveNumber(
   supabase: SupabaseClient,
   sessionId: string,
 ): Promise<number> {
-  const { data } = await supabase
-    .schema("studio")
-    .from("game_session_moves")
-    .select("move_number")
-    .eq("session_id", sessionId)
-    .order("move_number", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data } = await backendQueryData(
+    supabase,
+    "studio.game_session_moves",
+    {
+      select: "move_number",
+      limit: 1,
+      one: "maybe",
+      filters: [["session_id", "eq", sessionId]],
+      order: [["move_number", false]],
+    },
+  );
 
   return typeof data?.move_number === "number" ? data.move_number : 0;
 }
@@ -96,19 +98,24 @@ export async function recordOnlineGameAction(
     throw new Error("Invalid online game result outcome");
   }
 
-  return supabase.schema("studio").rpc("record_game_action", {
-    p_actor_user_id: input.actorUserId,
-    p_session_id: input.sessionId,
-    p_participant_id: input.participantId,
-    p_move_number: input.moveNumber,
-    p_move_payload: input.movePayload,
-    p_resulting_state: input.resultingState,
-    p_next_turn_participant_id: input.nextTurnParticipantId,
-    p_winner_participant_id: input.winnerParticipantId,
-    p_session_status: input.sessionStatus,
-    p_completed_at: input.completedAt,
-    p_result_outcome: resultOutcome ?? null,
-    p_result_winner_participant_id: input.result?.winnerParticipantId ?? null,
-    p_result_summary: input.result?.summary ?? null,
-  });
+  return callData(
+    supabase,
+    "studio.record_game_action",
+    {
+      p_actor_user_id: input.actorUserId,
+      p_session_id: input.sessionId,
+      p_participant_id: input.participantId,
+      p_move_number: input.moveNumber,
+      p_move_payload: input.movePayload,
+      p_resulting_state: input.resultingState,
+      p_next_turn_participant_id: input.nextTurnParticipantId,
+      p_winner_participant_id: input.winnerParticipantId,
+      p_session_status: input.sessionStatus,
+      p_completed_at: input.completedAt,
+      p_result_outcome: resultOutcome ?? null,
+      p_result_winner_participant_id: input.result?.winnerParticipantId ?? null,
+      p_result_summary: input.result?.summary ?? null,
+    },
+    true,
+  );
 }

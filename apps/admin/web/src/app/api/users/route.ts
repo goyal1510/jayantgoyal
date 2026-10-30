@@ -1,3 +1,5 @@
+import { callData, backendQueryData } from "@jayantgoyal/web-auth/data";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 
 import { createSupabaseServiceRoleClient } from "@jayantgoyal/web-auth/service-role";
@@ -52,12 +54,16 @@ async function saveAssignment({
     return { error: "You cannot change your own Admin access.", status: 409 };
   }
 
-  const adminClient = createSupabaseServiceRoleClient();
-  const { error } = await adminClient.schema("iam").rpc("set_admin_access", {
-    p_actor_user_id: actorUserId,
-    p_target_user_id: targetUserId,
-    p_role_key: role,
-  });
+  const { error } = await callData(
+    await createSupabaseServerClient(),
+    "iam.set_admin_access",
+    {
+      p_actor_user_id: actorUserId,
+      p_target_user_id: targetUserId,
+      p_role_key: role,
+    },
+    true,
+  );
   if (error) return { error: error.message, status: 500 };
 
   return { error: null, status: 200 };
@@ -79,21 +85,23 @@ export async function GET() {
     membershipsResult,
     authUsersResult,
   ] = await Promise.all([
-    adminClient
-      .schema("iam")
-      .from("profiles")
-      .select("*")
-      .order("created_at", { ascending: false }),
-    adminClient
-      .schema("iam")
-      .from("product_role_assignments")
-      .select("user_id, role_key")
-      .eq("product_key", "admin"),
-    adminClient
-      .schema("iam")
-      .from("product_memberships")
-      .select("user_id, status")
-      .eq("product_key", "admin"),
+    backendQueryData(access.supabase, "iam.profiles", {
+      select: "*",
+      order: [["created_at", false]],
+    }),
+    backendQueryData(
+      access.supabase,
+      "iam.product_role_assignments",
+      {
+        select: "user_id, role_key",
+        filters: [["product_key", "eq", "admin"]],
+      },
+    ),
+    backendQueryData(
+      access.supabase,
+      "iam.product_memberships",
+      { select: "user_id, status", filters: [["product_key", "eq", "admin"]] },
+    ),
     adminClient.auth.admin.listUsers(),
   ]);
 
@@ -234,11 +242,15 @@ export async function DELETE(request: Request) {
     );
   }
 
-  const adminClient = createSupabaseServiceRoleClient();
-  const { error } = await adminClient.schema("iam").rpc("revoke_admin_access", {
-    p_actor_user_id: access.user.id,
-    p_target_user_id: body.user_id,
-  });
+  const { error } = await callData(
+    await createSupabaseServerClient(),
+    "iam.revoke_admin_access",
+    {
+      p_actor_user_id: access.user.id,
+      p_target_user_id: body.user_id,
+    },
+    true,
+  );
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

@@ -1,3 +1,4 @@
+import { queryData } from "@jayantgoyal/web-auth/data";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -123,45 +124,36 @@ export default async function PortfolioPage() {
     sectionContent,
     navigation,
   ] = await Promise.all([
-    supabase
-      .schema("portfolio")
-      .from("hero")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.hero)
-      .maybeSingle(),
-    supabase
-      .schema("portfolio")
-      .from("about")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.about)
-      .maybeSingle(),
-    supabase
-      .schema("portfolio")
-      .from("skills")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.skills),
-    supabase
-      .schema("portfolio")
-      .from("experience")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.experience),
-    supabase
-      .schema("portfolio")
-      .from("work")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.work),
-    supabase
-      .schema("portfolio")
-      .from("contact")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.contact)
-      .maybeSingle(),
-    supabase
-      .schema("portfolio")
-      .from("blog_posts")
-      .select(PORTFOLIO_BLOG_CMS_SELECT_COLUMNS),
-    supabase
-      .schema("portfolio")
-      .from("section_content")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.section_content),
-    supabase
-      .schema("portfolio")
-      .from("nav_items")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.nav_items),
+    queryData(supabase, "portfolio.hero", {
+      select: PORTFOLIO_ADMIN_SELECT_COLUMNS.hero,
+      one: "maybe",
+    }),
+    queryData(supabase, "portfolio.about", {
+      select: PORTFOLIO_ADMIN_SELECT_COLUMNS.about,
+      one: "maybe",
+    }),
+    queryData(supabase, "portfolio.skills", {
+      select: PORTFOLIO_ADMIN_SELECT_COLUMNS.skills,
+    }),
+    queryData(supabase, "portfolio.experience", {
+      select: PORTFOLIO_ADMIN_SELECT_COLUMNS.experience,
+    }),
+    queryData(supabase, "portfolio.work", {
+      select: PORTFOLIO_ADMIN_SELECT_COLUMNS.work,
+    }),
+    queryData(supabase, "portfolio.contact", {
+      select: PORTFOLIO_ADMIN_SELECT_COLUMNS.contact,
+      one: "maybe",
+    }),
+    queryData(supabase, "portfolio.blog_posts", {
+      select: PORTFOLIO_BLOG_CMS_SELECT_COLUMNS,
+    }),
+    queryData(supabase, "portfolio.section_content", {
+      select: PORTFOLIO_ADMIN_SELECT_COLUMNS.section_content,
+    }),
+    queryData(supabase, "portfolio.nav_items", {
+      select: PORTFOLIO_ADMIN_SELECT_COLUMNS.nav_items,
+    }),
   ]);
 
   const queryErrors = [
@@ -435,12 +427,8 @@ export default async function PortfolioPage() {
               {missingWorkCopy ? (
                 <li>{missingWorkCopy} work summary(ies) missing.</li>
               ) : null}
-              {drafts ? (
-                <li>{drafts} blog item(s) still in draft.</li>
-              ) : null}
-              {hiddenPosts ? (
-                <li>{hiddenPosts} blog item(s) hidden.</li>
-              ) : null}
+              {drafts ? <li>{drafts} blog item(s) still in draft.</li> : null}
+              {hiddenPosts ? <li>{hiddenPosts} blog item(s) hidden.</li> : null}
               {hiddenSections ? (
                 <li>{hiddenSections} section presentation(s) hidden.</li>
               ) : null}

@@ -1,3 +1,4 @@
+import { queryData } from "@jayantgoyal/web-auth/data";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -41,14 +42,12 @@ export default async function AdminLayout({
     redirect("/welcome");
   }
 
-  const { data: profile } = await supabase
-    .schema("iam")
-    .from("profiles")
-    .select(
+  const { data: profile } = await queryData(supabase, "iam.profiles", {
+    select:
       "first_name, last_name, avatar_url, avatar_mode, avatar_storage_path",
-    )
-    .eq("user_id", user.id)
-    .single();
+    one: "single",
+    filters: [["user_id", "eq", user.id]],
+  });
 
   const entryDecision = await checkCapability(supabase, "admin.console.enter");
   if (!profile || !entryDecision.allowed) {

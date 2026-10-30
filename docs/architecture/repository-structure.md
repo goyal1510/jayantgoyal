@@ -18,6 +18,7 @@ packages/
 ├── foundation/
 │   └── identity/
 ├── integrations/
+│   ├── database/
 │   └── github/
 ├── web/
 │   ├── auth/

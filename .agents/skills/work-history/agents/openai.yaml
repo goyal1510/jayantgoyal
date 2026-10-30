@@ -1,0 +1,4 @@
+interface:
+  display_name: "Work History"
+  short_description: "Maintain monthly work records and review summaries"
+  default_prompt: "Use $work-history to update my work history for this month and prepare a simple month-wise summary."

@@ -1,0 +1,17 @@
+# Local credentials and machine state must never enter deployment uploads.
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+.vercel
+**/node_modules
+**/.next
+**/.turbo
+.drizzle
+supabase/.temp
+coverage
+**/*.tsbuildinfo
+AGENTS.local.md
+.agents

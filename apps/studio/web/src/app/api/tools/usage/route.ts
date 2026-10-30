@@ -1,3 +1,4 @@
+import { readFavorites, mutateToolUsage } from "@/lib/tools/usage-data";
 import { isSameOriginMutation } from "@/lib/http/mutation-origin";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -31,12 +32,7 @@ export async function GET() {
       });
     }
 
-    const { data: favorites, error } = await supabase
-      .schema("studio")
-      .from("tool_favorites")
-      .select("tool_id")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: true });
+    const { data: favorites, error } = await readFavorites(supabase);
     if (error)
       return NextResponse.json(
         { error: "Unable to fetch favorites." },
@@ -86,36 +82,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "record-history") {
-      const { data: existingHistory, error: historyError } = await supabase
-        .schema("studio")
-        .from("tool_history")
-        .select("visit_count")
-        .eq("user_id", user.id)
-        .eq("tool_id", toolId)
-        .maybeSingle();
-
-      if (historyError)
-        return NextResponse.json(
-          { error: "Unable to read tool history." },
-          { status: 500 },
-        );
-      const { error } = await supabase
-        .schema("studio")
-        .from("tool_history")
-        .upsert(
-          {
-            user_id: user.id,
-            tool_id: toolId,
-            visited_at: new Date().toISOString(),
-            visit_count:
-              typeof existingHistory?.visit_count === "number"
-                ? existingHistory.visit_count + 1
-                : 1,
-          },
-          {
-            onConflict: "user_id,tool_id",
-          },
-        );
+      const { error } = await mutateToolUsage(
+        supabase,
+        "record-history",
+        toolId,
+      );
 
       if (error) {
         console.error("Error recording tool history:", error);
@@ -129,19 +100,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "add-favorite") {
-      const { error } = await supabase
-        .schema("studio")
-        .from("tool_favorites")
-        .upsert(
-          {
-            user_id: user.id,
-            tool_id: toolId,
-          },
-          {
-            onConflict: "user_id,tool_id",
-            ignoreDuplicates: true,
-          },
-        );
+      const { error } = await mutateToolUsage(supabase, "add-favorite", toolId);
 
       if (error) {
         console.error("Error adding tool favorite:", error);
@@ -155,12 +114,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "remove-favorite") {
-      const { error } = await supabase
-        .schema("studio")
-        .from("tool_favorites")
-        .delete()
-        .eq("user_id", user.id)
-        .eq("tool_id", toolId);
+      const { error } = await mutateToolUsage(
+        supabase,
+        "remove-favorite",
+        toolId,
+      );
 
       if (error) {
         console.error("Error removing tool favorite:", error);
@@ -174,12 +132,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "remove-history") {
-      const { error } = await supabase
-        .schema("studio")
-        .from("tool_history")
-        .delete()
-        .eq("user_id", user.id)
-        .eq("tool_id", toolId);
+      const { error } = await mutateToolUsage(
+        supabase,
+        "remove-history",
+        toolId,
+      );
 
       if (error) {
         console.error("Error removing tool history:", error);
@@ -214,11 +171,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ ok: false, authenticated: false });
     }
 
-    const { error } = await supabase
-      .schema("studio")
-      .from("tool_history")
-      .delete()
-      .eq("user_id", user.id);
+    const { error } = await mutateToolUsage(supabase, "clear-history");
 
     if (error) {
       console.error("Error clearing tool history:", error);

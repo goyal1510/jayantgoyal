@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServiceRoleClient } from "@jayantgoyal/web-auth/service-role";
 import {
-  PORTFOLIO_ADMIN_SELECT_COLUMNS,
   PORTFOLIO_TABLES,
   type PortfolioTable,
   validatePortfolioWriteInput,
@@ -12,16 +11,6 @@ import { authorizeAdminCapability } from "@/lib/access";
 import type { CapabilityKey } from "@jayantgoyal/web-auth/authorization";
 
 const ALLOWED_TABLES = PORTFOLIO_TABLES;
-
-export const TABLES_WITH_SORT_ORDER = [
-  "education",
-  "experience",
-  "skill_categories",
-  "skills",
-  "work",
-  "certificates",
-  "nav_items",
-];
 
 function getAdminClient() {
   try {
@@ -36,10 +25,6 @@ export function validateTable(table: string) {
     return NextResponse.json({ error: "Invalid table" }, { status: 400 });
   }
   return null;
-}
-
-export function getPortfolioAdminSelectColumns(table: string) {
-  return PORTFOLIO_ADMIN_SELECT_COLUMNS[table as PortfolioTable];
 }
 
 export function validatePortfolioRequestBody(
@@ -92,4 +77,14 @@ export async function authorizeAndGetClient(capability: CapabilityKey) {
   }
 
   return { client: adminClient };
+}
+
+/** Ordinary content uses the request session; elevated clients remain platform-only. */
+export async function authorizeAndGetDataClient(capability: CapabilityKey) {
+  const auth = await authorizeAdminCapability(capability);
+  if (!auth.authorized)
+    return {
+      error: NextResponse.json({ error: auth.error }, { status: auth.status }),
+    };
+  return { client: auth.supabase };
 }

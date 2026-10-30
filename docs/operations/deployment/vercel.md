@@ -68,6 +68,18 @@ skip.
 build hash. Preview uses generated deployment origins where required; there is
 no persistent staging branch or staging domain.
 
+Each project's Production environment needs its own Secret `APP_DATABASE_URL`
+for the matching restricted role: `jg_portfolio`, `jg_studio`, `jg_admin`, or
+`jg_auth`. Local env files do not configure Vercel. Never copy the root
+operator `DATABASE_URL` into an application project. The server adapter bundles
+the Supabase CA; no local certificate path is required on Vercel. Deploy again
+after changing an environment variable so the new functions receive it.
+
+For direct CLI deployments, run from the monorepo root and select the existing
+project explicitly. The root `.vercelignore` excludes local credentials,
+Supabase machine state, and build caches. A production deployment created with
+`--skip-domain` can be checked before promotion to its canonical domain.
+
 Auth is the canonical interactive entry/security owner at
 `auth.jayantgoyal.com`. Studio and Admin retain redirect aliases and narrow
 callback compatibility for already-issued links; those paths do not change
@@ -91,6 +103,11 @@ After the push:
    representative dynamic page.
 7. For provider changes, exercise only the affected safe read/action without
    exposing credentials in evidence.
+
+Production and Preview each require the owning app's restricted
+`APP_DATABASE_URL`. GitHub Quality's `PORTFOLIO_BUILD_DATABASE_URL` secret uses
+the restricted Portfolio login because public content is read during prerendering.
+Never use the root operator credential for either deployment or CI builds.
 
 ## Rollback
 

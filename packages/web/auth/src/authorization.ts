@@ -1,3 +1,4 @@
+import { callData } from "./data";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type CapabilityKey = `${string}.${string}.${string}`;
@@ -16,9 +17,9 @@ export async function checkCapability(
   supabase: SupabaseClient,
   capability: CapabilityKey,
 ): Promise<AccessDecision> {
-  const { data, error } = await supabase
-    .schema("iam")
-    .rpc("has_capability", { p_capability_key: capability });
+  const { data, error } = await callData(supabase, "iam.has_capability", {
+    p_capability_key: capability,
+  });
 
   return {
     allowed: !error && data === true,
@@ -31,9 +32,9 @@ export async function checkProductAccess(
   supabase: SupabaseClient,
   productKey: string,
 ): Promise<AccessDecision> {
-  const { data, error } = await supabase
-    .schema("iam")
-    .rpc("has_product_access", { p_product_key: productKey });
+  const { data, error } = await callData(supabase, "iam.has_product_access", {
+    p_product_key: productKey,
+  });
 
   return {
     allowed: !error && data === true,
@@ -43,9 +44,11 @@ export async function checkProductAccess(
 
 /** Return the live capability set used to shape authorized application UI. */
 export async function listMyCapabilities(supabase: SupabaseClient) {
-  const { data, error } = await supabase
-    .schema("iam")
-    .rpc("list_my_capabilities");
+  const { data, error } = await callData<Array<{ capability_key: string }>>(
+    supabase,
+    "iam.list_my_capabilities",
+    {},
+  );
 
   if (error) {
     return { capabilities: [] as CapabilityKey[], error: error.message };

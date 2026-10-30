@@ -1,0 +1,87 @@
+// Maintained table DDL. SQL migrations own grants, triggers, helpers and auth references.
+import { sql } from "drizzle-orm";
+import {
+  check,
+  foreignKey,
+  index,
+  primaryKey,
+  pgPolicy,
+  text,
+  type PgTableExtraConfigValue,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { studio } from "../schemas";
+import { studioScratchpadEntries } from "../studio/scratchpad_entries";
+
+export const studioScratchpadLinks = studio
+  .table(
+    "scratchpad_links",
+    {
+      id: uuid("id").notNull().default(sql.raw("foundation.uuid_v7()")),
+      user_id: uuid("user_id").notNull(),
+      entry_id: uuid("entry_id").notNull(),
+      url: text("url").notNull(),
+    },
+    (t): PgTableExtraConfigValue[] => [
+      pgPolicy("scratchpad_child_delete_owned", {
+        as: "permissive",
+        for: "delete",
+        to: ["authenticated"],
+        using: sql.raw(
+          "((user_id = ( SELECT auth.uid() AS uid)) AND (( SELECT iam_private.has_capability('studio.scratchpad.update'::text) AS has_capability) OR ( SELECT iam_private.has_capability('studio.scratchpad.delete'::text) AS has_capability)))",
+        ),
+      }),
+      pgPolicy("scratchpad_child_insert_owned", {
+        as: "permissive",
+        for: "insert",
+        to: ["authenticated"],
+        withCheck: sql.raw(
+          "((user_id = ( SELECT auth.uid() AS uid)) AND (( SELECT iam_private.has_capability('studio.scratchpad.create'::text) AS has_capability) OR ( SELECT iam_private.has_capability('studio.scratchpad.update'::text) AS has_capability)))",
+        ),
+      }),
+      pgPolicy("scratchpad_read_owned", {
+        as: "permissive",
+        for: "select",
+        to: ["authenticated"],
+        using: sql.raw(
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.scratchpad.read'::text) AS has_capability))",
+        ),
+      }),
+      pgPolicy("scratchpad_update_owned", {
+        as: "permissive",
+        for: "update",
+        to: ["authenticated"],
+        using: sql.raw(
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.scratchpad.update'::text) AS has_capability))",
+        ),
+        withCheck: sql.raw(
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.scratchpad.update'::text) AS has_capability))",
+        ),
+      }),
+      primaryKey({ name: "scratchpad_links_pkey", columns: [t["id"]] }),
+      unique("scratchpad_links_entry_id_url_key").on(t.entry_id, t.url),
+      check(
+        "scratchpad_links_url_check",
+        sql.raw(
+          "((length(url) <= 2000) AND (url ~ '^https?://[^/[:space:]]+'::text))",
+        ),
+      ),
+      foreignKey({
+        name: "scratchpad_links_entry_id_user_id_fkey",
+        columns: [t["entry_id"], t["user_id"]],
+        foreignColumns: [
+          studioScratchpadEntries["id"],
+          studioScratchpadEntries["user_id"],
+        ],
+      })
+        .onDelete("cascade")
+        .onUpdate("no action"),
+      index("scratchpad_link_owner").using(
+        "btree",
+        t["user_id"].asc().nullsLast(),
+        t["entry_id"].asc().nullsLast(),
+      ),
+    ],
+  )
+  .enableRLS();

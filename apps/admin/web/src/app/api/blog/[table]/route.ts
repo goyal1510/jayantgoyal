@@ -1,11 +1,10 @@
+import { contentOperation } from "@/lib/content-data";
 import { NextResponse } from "next/server";
 import {
   validateTable,
-  authorizeAndGetClient,
-  getBlogAdminSelectColumns,
+  authorizeAndGetDataClient,
   validateBlogRequestBody,
   revalidateBlogPublicContent,
-  TABLES_WITH_SORT_ORDER,
 } from "./helpers";
 import { ADMIN_CAPABILITIES } from "@/lib/access";
 
@@ -19,40 +18,20 @@ export async function GET(
     const tableError = validateTable(table);
     if (tableError) return tableError;
 
-    const auth = await authorizeAndGetClient(ADMIN_CAPABILITIES.portfolioRead);
+    const auth = await authorizeAndGetDataClient(
+      ADMIN_CAPABILITIES.portfolioRead,
+    );
     if ("error" in auth) return auth.error;
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
 
-    let data;
-    let error;
-
-    if (id) {
-      const result = await auth.client
-        .schema("portfolio")
-        .from(table)
-        .select(getBlogAdminSelectColumns())
-        .eq("id", id)
-        .single();
-      data = result.data;
-      error = result.error;
-    } else if (TABLES_WITH_SORT_ORDER.includes(table)) {
-      const result = await auth.client
-        .schema("portfolio")
-        .from(table)
-        .select(getBlogAdminSelectColumns())
-        .order("sort_order", { ascending: true });
-      data = result.data;
-      error = result.error;
-    } else {
-      const result = await auth.client
-        .schema("portfolio")
-        .from(table)
-        .select(getBlogAdminSelectColumns());
-      data = result.data;
-      error = result.error;
-    }
+    const { data, error } = await contentOperation(
+      auth.client,
+      table,
+      "read",
+      id,
+    );
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
@@ -78,7 +57,7 @@ export async function POST(
     const tableError = validateTable(table);
     if (tableError) return tableError;
 
-    const auth = await authorizeAndGetClient(
+    const auth = await authorizeAndGetDataClient(
       ADMIN_CAPABILITIES.portfolioCreate,
     );
     if ("error" in auth) return auth.error;
@@ -87,12 +66,13 @@ export async function POST(
     const payloadError = validateBlogRequestBody(body, "create");
     if (payloadError) return payloadError;
 
-    const { data, error } = await auth.client
-      .schema("portfolio")
-      .from(table)
-      .insert(body)
-      .select(getBlogAdminSelectColumns())
-      .single();
+    const { data, error } = await contentOperation(
+      auth.client,
+      table,
+      "create",
+      null,
+      body,
+    );
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
@@ -119,7 +99,7 @@ export async function PUT(
     const tableError = validateTable(table);
     if (tableError) return tableError;
 
-    const auth = await authorizeAndGetClient(
+    const auth = await authorizeAndGetDataClient(
       ADMIN_CAPABILITIES.portfolioUpdate,
     );
     if ("error" in auth) return auth.error;
@@ -138,13 +118,13 @@ export async function PUT(
     const payloadError = validateBlogRequestBody(body, "update");
     if (payloadError) return payloadError;
 
-    const { data, error } = await auth.client
-      .schema("portfolio")
-      .from(table)
-      .update(body)
-      .eq("id", id)
-      .select(getBlogAdminSelectColumns())
-      .single();
+    const { data, error } = await contentOperation(
+      auth.client,
+      table,
+      "update",
+      id,
+      body,
+    );
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
@@ -171,7 +151,7 @@ export async function DELETE(
     const tableError = validateTable(table);
     if (tableError) return tableError;
 
-    const auth = await authorizeAndGetClient(
+    const auth = await authorizeAndGetDataClient(
       ADMIN_CAPABILITIES.portfolioDelete,
     );
     if ("error" in auth) return auth.error;
@@ -186,11 +166,7 @@ export async function DELETE(
       );
     }
 
-    const { error } = await auth.client
-      .schema("portfolio")
-      .from(table)
-      .delete()
-      .eq("id", id);
+    const { error } = await contentOperation(auth.client, table, "delete", id);
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });

@@ -1,3 +1,4 @@
+import { queryData } from "@jayantgoyal/web-auth/data";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -54,14 +55,19 @@ export async function POST(
           : `${targetPath}/`;
 
     // Get current file to check if it exists and belongs to user
-    const { data: file, error: fileError } = await supabase
-      .schema("studio")
-      .from("file_entries")
-      .select("*")
-      .eq("id", fileId)
-      .eq("user_id", user.id)
-      .eq("is_deleted", false)
-      .single();
+    const { data: file, error: fileError } = await queryData(
+      supabase,
+      "studio.file_entries",
+      {
+        select: "*",
+        one: "single",
+        filters: [
+          ["id", "eq", fileId],
+          ["user_id", "eq", user.id],
+          ["is_deleted", "eq", false],
+        ],
+      },
+    );
 
     if (fileError || !file) {
       return NextResponse.json({ error: "File not found" }, { status: 404 });
@@ -82,16 +88,20 @@ export async function POST(
     const newFilePath = normalizedTargetPath + file.file_name;
 
     // Check if a file with the same name already exists at the destination
-    const { data: existingFile } = await supabase
-      .schema("studio")
-      .from("file_entries")
-      .select(
-        "id, file_name, file_path, display_name, size_bytes, updated_at, storage_path",
-      )
-      .eq("user_id", user.id)
-      .eq("file_path", newFilePath)
-      .eq("is_deleted", false)
-      .single();
+    const { data: existingFile } = await queryData(
+      supabase,
+      "studio.file_entries",
+      {
+        select:
+          "id, file_name, file_path, display_name, size_bytes, updated_at, storage_path",
+        one: "single",
+        filters: [
+          ["user_id", "eq", user.id],
+          ["file_path", "eq", newFilePath],
+          ["is_deleted", "eq", false],
+        ],
+      },
+    );
 
     let finalFilePath = newFilePath;
     let finalFileName = file.file_name;
@@ -99,12 +109,17 @@ export async function POST(
     if (existingFile) {
       if (overwrite) {
         // Hard delete the existing file
-        const { error: deleteError } = await supabase
-          .schema("studio")
-          .from("file_entries")
-          .delete()
-          .eq("id", existingFile.id)
-          .eq("user_id", user.id);
+        const { error: deleteError } = await queryData(
+          supabase,
+          "studio.file_entries",
+          {
+            operation: "delete",
+            filters: [
+              ["id", "eq", existingFile.id],
+              ["user_id", "eq", user.id],
+            ],
+          },
+        );
 
         if (deleteError) {
           console.error("Error deleting existing file:", deleteError);
@@ -138,14 +153,19 @@ export async function POST(
           finalFileName = `${baseName} (${counter})${extension}`;
           finalFilePath = normalizedTargetPath + finalFileName;
 
-          const { data: checkFile } = await supabase
-            .schema("studio")
-            .from("file_entries")
-            .select("id")
-            .eq("user_id", user.id)
-            .eq("file_path", finalFilePath)
-            .eq("is_deleted", false)
-            .single();
+          const { data: checkFile } = await queryData(
+            supabase,
+            "studio.file_entries",
+            {
+              select: "id",
+              one: "single",
+              filters: [
+                ["user_id", "eq", user.id],
+                ["file_path", "eq", finalFilePath],
+                ["is_deleted", "eq", false],
+              ],
+            },
+          );
 
           if (!checkFile) break;
           counter++;
@@ -178,30 +198,40 @@ export async function POST(
     // Get the parent directory ID
     let parentId: string | null = null;
     if (normalizedTargetPath !== "/") {
-      const { data: parentDir } = await supabase
-        .schema("studio")
-        .from("file_entries")
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("file_path", normalizedTargetPath)
-        .eq("is_directory", true)
-        .eq("is_deleted", false)
-        .single();
+      const { data: parentDir } = await queryData(
+        supabase,
+        "studio.file_entries",
+        {
+          select: "id",
+          one: "single",
+          filters: [
+            ["user_id", "eq", user.id],
+            ["file_path", "eq", normalizedTargetPath],
+            ["is_directory", "eq", true],
+            ["is_deleted", "eq", false],
+          ],
+        },
+      );
 
       if (parentDir) {
         parentId = parentDir.id;
       }
     } else {
       // Copying to root - get root directory ID
-      const { data: rootDir } = await supabase
-        .schema("studio")
-        .from("file_entries")
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("file_path", "/")
-        .eq("is_directory", true)
-        .eq("is_deleted", false)
-        .single();
+      const { data: rootDir } = await queryData(
+        supabase,
+        "studio.file_entries",
+        {
+          select: "id",
+          one: "single",
+          filters: [
+            ["user_id", "eq", user.id],
+            ["file_path", "eq", "/"],
+            ["is_directory", "eq", true],
+            ["is_deleted", "eq", false],
+          ],
+        },
+      );
 
       if (rootDir) {
         parentId = rootDir.id;
@@ -209,25 +239,29 @@ export async function POST(
     }
 
     // Create the copy record in the database
-    const { data: newFile, error: insertError } = await supabase
-      .schema("studio")
-      .from("file_entries")
-      .insert({
-        user_id: user.id,
-        bucket_id: file.bucket_id,
-        storage_path: newStoragePath,
-        original_filename: file.original_filename,
-        mime_type: file.mime_type,
-        size_bytes: file.size_bytes,
-        file_path: finalFilePath,
-        file_name: finalFileName,
-        is_directory: false,
-        file_type: file.file_type,
-        parent_id: parentId,
-        is_deleted: false,
-      })
-      .select()
-      .single();
+    const { data: newFile, error: insertError } = await queryData(
+      supabase,
+      "studio.file_entries",
+      {
+        operation: "insert",
+        values: {
+          user_id: user.id,
+          bucket_id: file.bucket_id,
+          storage_path: newStoragePath,
+          original_filename: file.original_filename,
+          mime_type: file.mime_type,
+          size_bytes: file.size_bytes,
+          file_path: finalFilePath,
+          file_name: finalFileName,
+          is_directory: false,
+          file_type: file.file_type,
+          parent_id: parentId,
+          is_deleted: false,
+        },
+        select: "*",
+        one: "single",
+      },
+    );
 
     if (insertError || !newFile) {
       console.error("Error creating copy record:", insertError);
@@ -247,11 +281,10 @@ export async function POST(
         if (copyError) {
           console.error("Error copying file in storage:", copyError);
           // Rollback the database record if storage copy fails
-          await supabase
-            .schema("studio")
-            .from("file_entries")
-            .delete()
-            .eq("id", newFile.id);
+          await queryData(supabase, "studio.file_entries", {
+            operation: "delete",
+            filters: [["id", "eq", newFile.id]],
+          });
 
           return NextResponse.json(
             { error: "Failed to copy file in storage" },
@@ -261,11 +294,10 @@ export async function POST(
       } catch (storageError) {
         console.error("Error copying storage file:", storageError);
         // Rollback the database record
-        await supabase
-          .schema("studio")
-          .from("file_entries")
-          .delete()
-          .eq("id", newFile.id);
+        await queryData(supabase, "studio.file_entries", {
+          operation: "delete",
+          filters: [["id", "eq", newFile.id]],
+        });
 
         return NextResponse.json(
           { error: "Failed to copy file in storage" },

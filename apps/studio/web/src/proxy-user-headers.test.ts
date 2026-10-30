@@ -28,6 +28,10 @@ vi.mock("@jayantgoyal/web-auth/server", async (importOriginal) => {
   };
 });
 
+vi.mock("@jayantgoyal/web-auth/authorization", () => ({
+  checkProductAccess: vi.fn().mockResolvedValue({ allowed: true, error: null }),
+}));
+
 import studioProxy from "./proxy";
 
 beforeEach(() => {

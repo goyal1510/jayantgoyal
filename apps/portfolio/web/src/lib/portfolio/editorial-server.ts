@@ -5,7 +5,6 @@ import {
   formatExperiencePeriod,
   readPrinciples,
   readStringArray,
-  PORTFOLIO_SELECT_COLUMNS,
   type PortfolioAboutPublicRow,
   type PortfolioCertificatePublicRow,
   type PortfolioContactPublicRow,
@@ -18,7 +17,7 @@ import {
   type PortfolioSkillCategoryPublicRow,
   type PortfolioSkillPublicRow,
 } from "@jayantgoyal/portfolio-contracts";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { readPublicPortfolio, readPublicContactEmail } from "./database";
 
 import type { PortfolioEditorialData } from "./editorial-data";
 import {
@@ -47,19 +46,9 @@ function castData<T>(value: unknown): T {
   return value as T;
 }
 
-function throwQueryErrors(
-  results: Array<{ error: { message: string } | null }>,
-): void {
-  const messages = results.flatMap((result) =>
-    result.error ? [result.error.message] : [],
-  );
-  if (messages.length > 0) throw new Error(messages.join("; "));
-}
-
 const loadEditorialPortfolioData =
   async (): Promise<PortfolioEditorialData> => {
-    const supabase = await createSupabaseServerClient();
-    const [
+    const {
       heroResult,
       aboutResult,
       educationResult,
@@ -72,86 +61,7 @@ const loadEditorialPortfolioData =
       contactResult,
       navigationResult,
       sectionContentResult,
-    ] = await Promise.all([
-      supabase
-        .schema("portfolio")
-        .from("hero")
-        .select(PORTFOLIO_SELECT_COLUMNS.hero)
-        .maybeSingle(),
-      supabase
-        .schema("portfolio")
-        .from("about")
-        .select(PORTFOLIO_SELECT_COLUMNS.about)
-        .maybeSingle(),
-      supabase
-        .schema("portfolio")
-        .from("education")
-        .select(PORTFOLIO_SELECT_COLUMNS.education)
-        .eq("is_visible", true)
-        .order("sort_order"),
-      supabase
-        .schema("portfolio")
-        .from("experience")
-        .select(PORTFOLIO_SELECT_COLUMNS.experience)
-        .eq("is_visible", true)
-        .order("sort_order"),
-      supabase.schema("portfolio").rpc("experience_total").single(),
-      supabase
-        .schema("portfolio")
-        .from("skill_categories")
-        .select(PORTFOLIO_SELECT_COLUMNS.skill_categories)
-        .eq("is_visible", true)
-        .order("sort_order"),
-      supabase
-        .schema("portfolio")
-        .from("skills")
-        .select(PORTFOLIO_SELECT_COLUMNS.skills)
-        .eq("is_visible", true)
-        .order("sort_order"),
-      supabase
-        .schema("portfolio")
-        .from("work")
-        .select(PORTFOLIO_SELECT_COLUMNS.work)
-        .eq("is_visible", true)
-        .order("sort_order"),
-      supabase
-        .schema("portfolio")
-        .from("certificates")
-        .select(PORTFOLIO_SELECT_COLUMNS.certificates)
-        .eq("is_visible", true)
-        .order("sort_order"),
-      supabase
-        .schema("portfolio")
-        .from("contact")
-        .select(PORTFOLIO_SELECT_COLUMNS.contact)
-        .maybeSingle(),
-      supabase
-        .schema("portfolio")
-        .from("nav_items")
-        .select(PORTFOLIO_SELECT_COLUMNS.nav_items)
-        .eq("is_visible", true)
-        .order("sort_order"),
-      supabase
-        .schema("portfolio")
-        .from("section_content")
-        .select(PORTFOLIO_SELECT_COLUMNS.section_content),
-    ]);
-
-    throwQueryErrors([
-      heroResult,
-      aboutResult,
-      educationResult,
-      experienceResult,
-      experienceTotalResult,
-      categoriesResult,
-      skillsResult,
-      workResult,
-      certificatesResult,
-      contactResult,
-      navigationResult,
-      sectionContentResult,
-    ]);
-
+    } = await readPublicPortfolio();
     if (!heroResult.data || !aboutResult.data || !contactResult.data) {
       throw new Error("Core Portfolio CMS records are missing");
     }
@@ -229,38 +139,8 @@ const getCachedEditorialPortfolioData = unstable_cache(
 export const getEditorialPortfolioData = cache(getCachedEditorialPortfolioData);
 
 const loadPortfolioShellData = async () => {
-  const supabase = await createSupabaseServerClient();
-  const [heroResult, contactResult, navigationResult, sectionContentResult] =
-    await Promise.all([
-      supabase
-        .schema("portfolio")
-        .from("hero")
-        .select(PORTFOLIO_SELECT_COLUMNS.hero)
-        .maybeSingle(),
-      supabase
-        .schema("portfolio")
-        .from("contact")
-        .select(PORTFOLIO_SELECT_COLUMNS.contact)
-        .maybeSingle(),
-      supabase
-        .schema("portfolio")
-        .from("nav_items")
-        .select(PORTFOLIO_SELECT_COLUMNS.nav_items)
-        .eq("is_visible", true)
-        .order("sort_order"),
-      supabase
-        .schema("portfolio")
-        .from("section_content")
-        .select(PORTFOLIO_SELECT_COLUMNS.section_content),
-    ]);
-
-  throwQueryErrors([
-    heroResult,
-    contactResult,
-    navigationResult,
-    sectionContentResult,
-  ]);
-
+  const { heroResult, contactResult, navigationResult, sectionContentResult } =
+    await readPublicPortfolio(true);
   if (!heroResult.data || !contactResult.data) {
     throw new Error("Portfolio shell CMS records are missing");
   }
@@ -291,17 +171,7 @@ const getCachedPortfolioShellData = unstable_cache(
 export const getPortfolioShellData = cache(getCachedPortfolioShellData);
 
 const loadPortfolioContactEmail = async (): Promise<string> => {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .schema("portfolio")
-    .from("contact")
-    .select("email")
-    .maybeSingle();
-
-  if (error) throw new Error(error.message);
-  const email = (data as { email?: string } | null)?.email;
-  if (!email) throw new Error("Portfolio contact recipient is missing");
-  return email;
+  return readPublicContactEmail();
 };
 
 const getCachedPortfolioContactEmail = unstable_cache(

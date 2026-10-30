@@ -1,0 +1,13 @@
+{
+  "extends": "../../packages/tooling/typescript-config/base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "baseUrl": "../../apps/studio/web",
+    "paths": {
+      "@/*": ["src/*"]
+    }
+  },
+  "include": ["*.ts", "../../drizzle.config.ts"]
+}

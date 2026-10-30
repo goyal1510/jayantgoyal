@@ -63,6 +63,9 @@ application-local `@/*` alias for its `src/*` files.
   and logout contracts.
 - `@jayantgoyal/web-ui`: shared Studio/Admin/Auth components and application shell.
 - `@jayantgoyal/portfolio-contracts`: Portfolio/Admin data and validation contract.
+- `@jayantgoyal/database`: server-only Drizzle/PostgreSQL adapter, maintained
+  table/constraint/index/RLS definitions and request transaction mechanics;
+  Supabase migrations remain the only application ledger.
 - `@jayantgoyal/github`: provider integration used by Portfolio and Studio.
 - `@jayantgoyal/tailwind-config`, `@jayantgoyal/eslint-config`, and
   `@jayantgoyal/typescript-config`: shared web/tooling configuration.
@@ -90,6 +93,9 @@ work.
   capability authorization; Portfolio and Auth must not use one.
 - Treat `supabase/.temp` as machine-local and never commit it.
 - Inspect local/remote migration history before any remote apply.
+- Author application tables and RLS policies in the maintained Drizzle schema;
+  use `pnpm db:generate <name>` for reviewed SQL. Functions, triggers, grants and
+  platform objects remain SQL-owned. Snapshots describe deployed state.
 - Never edit an applied migration. Add a new reviewed migration.
 - Use `pnpm db:migrations:apply` for an approved remote apply. The workflow
   creates and removes its own temporary Supabase project; never run

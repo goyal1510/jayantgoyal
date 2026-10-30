@@ -1,9 +1,10 @@
 import {
-  PORTFOLIO_BLOG_CMS_SELECT_COLUMNS,
-  PORTFOLIO_ADMIN_SELECT_COLUMNS,
+  readWorkspace,
+  readSkillCategories,
+  type ContentTable,
+} from "./content-data";
+import {
   type PortfolioBlogPostRecord,
-  type PortfolioNavigationPublicRow,
-  type PortfolioSectionContentPublicRow,
   type PortfolioSectionKey,
 } from "@jayantgoyal/portfolio-contracts";
 
@@ -18,8 +19,6 @@ import type {
   NavItem,
   WorkItem,
   SectionContent,
-  Skill,
-  SkillCategory,
   SkillCategoryWithSkills,
 } from "@/lib/types";
 import { castPortfolioRecord } from "@/lib/portfolio-admin-data";
@@ -28,66 +27,26 @@ type AdminSupabaseClient = Awaited<
   ReturnType<typeof createSupabaseServerClient>
 >;
 
-async function getSectionEditorialContext(
-  supabase: AdminSupabaseClient,
-  sectionKey: PortfolioSectionKey,
-): Promise<{
-  sectionContent: SectionContent | null;
-  navigation: NavItem | null;
-}> {
-  const [sectionContentResult, navigationResult] = await Promise.all([
-    supabase
-      .schema("portfolio")
-      .from("section_content")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.section_content)
-      .eq("section_key", sectionKey)
-      .maybeSingle(),
-    supabase
-      .schema("portfolio")
-      .from("nav_items")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.nav_items)
-      .eq("section_id", sectionKey)
-      .maybeSingle(),
-  ]);
-
-  if (sectionContentResult.error || navigationResult.error) {
-    throw new Error(
-      [sectionContentResult.error?.message, navigationResult.error?.message]
-        .filter(Boolean)
-        .join("; "),
-    );
-  }
-
-  return {
-    sectionContent: sectionContentResult.data as unknown as
-      | (SectionContent & PortfolioSectionContentPublicRow)
-      | null,
-    navigation: navigationResult.data as unknown as
-      | (NavItem & PortfolioNavigationPublicRow)
-      | null,
-  };
-}
-
 type PortfolioWorkspaceEditorialMap = Partial<
   Record<PortfolioSectionKey, PortfolioWorkspaceEditorial>
 >;
 
-/** Load multiple normalized presentation rows for one owning workspace. */
-async function getSectionEditorialContexts(
-  supabase: AdminSupabaseClient,
-  sectionKeys: readonly PortfolioSectionKey[],
-): Promise<PortfolioWorkspaceEditorialMap> {
-  const entries = await Promise.all(
-    sectionKeys.map(
-      async (sectionKey) =>
-        [
-          sectionKey,
-          await getSectionEditorialContext(supabase, sectionKey),
-        ] as const,
-    ),
-  );
-
-  return Object.fromEntries(entries) as PortfolioWorkspaceEditorialMap;
+/** Reuses the same presentation map for every owning workspace. */
+function editorialContexts(
+  rows: Record<string, Record<string, unknown>[]>,
+  keys: readonly PortfolioSectionKey[],
+): PortfolioWorkspaceEditorialMap {
+  return Object.fromEntries(
+    keys.map((key) => [
+      key,
+      {
+        sectionContent:
+          rows.sections?.find((row) => row.section_key === key) ?? null,
+        navigation:
+          rows.navigation?.find((row) => row.section_id === key) ?? null,
+      },
+    ]),
+  ) as unknown as PortfolioWorkspaceEditorialMap;
 }
 
 function requireEditorialContext(
@@ -156,231 +115,131 @@ export interface ContactWorkspaceData {
   editorial: PortfolioWorkspaceEditorial;
 }
 
-function throwWorkspaceLoadError(
-  workspace: string,
-  errors: Array<{ message?: string } | null | undefined>,
+async function workspace(
+  supabase: AdminSupabaseClient,
+  names: ContentTable[],
+  keys: PortfolioSectionKey[],
 ) {
-  const message = errors
-    .map((error) => error?.message)
-    .filter(Boolean)
-    .join("; ");
-
-  if (message) throw new Error(`Unable to load ${workspace}: ${message}`);
+  const rows = await readWorkspace(supabase, names, keys);
+  return { rows, editorialBySection: editorialContexts(rows, keys) };
 }
-
-/** Load Home's content and presentation records as one typed workspace. */
 export async function loadHomeWorkspace(
   supabase: AdminSupabaseClient,
 ): Promise<HomeWorkspaceData> {
-  const [heroResult, editorialBySection] = await Promise.all([
-    supabase
-      .schema("portfolio")
-      .from("hero")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.hero)
-      .maybeSingle(),
-    getSectionEditorialContexts(supabase, [
-      "home",
-      "hero",
-      "resume",
-      "engineering",
-    ]),
-  ]);
-  throwWorkspaceLoadError("Home", [heroResult.error]);
-
+  const { rows, editorialBySection } = await workspace(
+    supabase,
+    ["hero"],
+    ["home", "hero", "resume", "engineering"],
+  );
   return {
-    hero: castPortfolioRecord<Hero | null>(heroResult.data),
+    hero: castPortfolioRecord(rows.hero?.[0] ?? null),
     editorial: requireEditorialContext(editorialBySection, "hero"),
     editorialBySection,
   };
 }
-
-/** Load About and its education timeline with the section presentation. */
 export async function loadAboutWorkspace(
   supabase: AdminSupabaseClient,
 ): Promise<AboutWorkspaceData> {
-  const [aboutResult, educationResult, editorialBySection] = await Promise.all([
-    supabase
-      .schema("portfolio")
-      .from("about")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.about)
-      .maybeSingle(),
-    supabase
-      .schema("portfolio")
-      .from("education")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.education)
-      .order("sort_order", { ascending: true }),
-    getSectionEditorialContexts(supabase, ["about", "education"]),
-  ]);
-  throwWorkspaceLoadError("About", [aboutResult.error, educationResult.error]);
-
+  const { rows, editorialBySection } = await workspace(
+    supabase,
+    ["about", "education"],
+    ["about", "education"],
+  );
   return {
-    about: castPortfolioRecord<About | null>(aboutResult.data),
-    education: castPortfolioRecord<Education[]>(educationResult.data ?? []),
+    about: castPortfolioRecord(rows.about?.[0] ?? null),
+    education: castPortfolioRecord(rows.education ?? []),
     editorial: requireEditorialContext(editorialBySection, "about"),
     editorialBySection,
   };
 }
-
-/** Load skill categories and skills together, preserving public order. */
 export async function loadSkillsWorkspace(
   supabase: AdminSupabaseClient,
 ): Promise<SkillsWorkspaceData> {
-  const [categoriesResult, skillsResult, editorial] = await Promise.all([
-    supabase
-      .schema("portfolio")
-      .from("skill_categories")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.skill_categories)
-      .order("sort_order", { ascending: true }),
-    supabase
-      .schema("portfolio")
-      .from("skills")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.skills)
-      .order("sort_order", { ascending: true }),
-    getSectionEditorialContext(supabase, "skills"),
+  const [categories, { editorialBySection }] = await Promise.all([
+    readSkillCategories(supabase),
+    workspace(supabase, [], ["skills"]),
   ]);
-  throwWorkspaceLoadError("Skills", [
-    categoriesResult.error,
-    skillsResult.error,
-  ]);
-
-  const categories = castPortfolioRecord<SkillCategory[]>(
-    categoriesResult.data ?? [],
-  );
-  const skills = castPortfolioRecord<Skill[]>(skillsResult.data ?? []);
-
   return {
-    categories: categories.map((category) => ({
-      ...category,
-      skills: skills
-        .filter((skill) => skill.category_id === category.id)
-        .sort((left, right) => left.sort_order - right.sort_order),
-    })),
-    editorial,
+    categories: castPortfolioRecord(categories),
+    editorial: requireEditorialContext(editorialBySection, "skills"),
   };
 }
-
-/** Load the Experience timeline and credential deck as one workspace. */
 export async function loadExperienceWorkspace(
   supabase: AdminSupabaseClient,
 ): Promise<ExperienceWorkspaceData> {
-  const [experienceResult, certificatesResult, editorialBySection] =
-    await Promise.all([
-      supabase
-        .schema("portfolio")
-        .from("experience")
-        .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.experience)
-        .order("sort_order", { ascending: true }),
-      supabase
-        .schema("portfolio")
-        .from("certificates")
-        .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.certificates)
-        .order("sort_order", { ascending: true }),
-      getSectionEditorialContexts(supabase, ["experience", "credentials"]),
-    ]);
-  throwWorkspaceLoadError("Experience", [
-    experienceResult.error,
-    certificatesResult.error,
-  ]);
-
+  const { rows, editorialBySection } = await workspace(
+    supabase,
+    ["experience", "certificates"],
+    ["experience", "credentials"],
+  );
   return {
-    experience: castPortfolioRecord<Experience[]>(experienceResult.data ?? []),
-    certificates: castPortfolioRecord<Certificate[]>(
-      certificatesResult.data ?? [],
-    ),
+    experience: castPortfolioRecord(rows.experience ?? []),
+    certificates: castPortfolioRecord(rows.certificates ?? []),
     editorial: requireEditorialContext(editorialBySection, "experience"),
     editorialBySection,
   };
 }
-
-/** Load GitHub's editable source and its editorial framing. */
 export async function loadGithubActivityWorkspace(
   supabase: AdminSupabaseClient,
 ): Promise<GithubActivityWorkspaceData> {
-  const [heroResult, editorial] = await Promise.all([
-    supabase
-      .schema("portfolio")
-      .from("hero")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.hero)
-      .maybeSingle(),
-    getSectionEditorialContext(supabase, "github_activity"),
-  ]);
-  throwWorkspaceLoadError("GitHub", [heroResult.error]);
-
-  const hero = castPortfolioRecord<Hero | null>(heroResult.data);
+  const { rows, editorialBySection } = await workspace(
+    supabase,
+    ["hero"],
+    ["github_activity"],
+  );
+  const hero = rows.hero?.[0];
   return {
-    hero: hero ? { id: hero.id, github_username: hero.github_username } : null,
-    editorial,
+    hero: hero
+      ? { id: String(hero.id), github_username: hero.github_username as string }
+      : null,
+    editorial: requireEditorialContext(editorialBySection, "github_activity"),
   };
 }
-
-/** Load public Analytics presentation independently of GitHub activity. */
 export async function loadAnalyticsWorkspace(
   supabase: AdminSupabaseClient,
 ): Promise<AnalyticsWorkspaceData> {
+  const { editorialBySection } = await workspace(supabase, [], ["analytics"]);
   return {
-    editorial: await getSectionEditorialContext(supabase, "analytics"),
+    editorial: requireEditorialContext(editorialBySection, "analytics"),
   };
 }
-
-/** Load all work and their Work presentation records. */
 export async function loadWorkWorkspace(
   supabase: AdminSupabaseClient,
 ): Promise<WorkWorkspaceData> {
-  const [workResult, editorial] = await Promise.all([
-    supabase
-      .schema("portfolio")
-      .from("work")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.work)
-      .order("sort_order", { ascending: true }),
-    getSectionEditorialContext(supabase, "work"),
-  ]);
-  throwWorkspaceLoadError("Work", [workResult.error]);
-
+  const { rows, editorialBySection } = await workspace(
+    supabase,
+    ["work"],
+    ["work"],
+  );
   return {
-    work: castPortfolioRecord<WorkItem[]>(workResult.data ?? []),
-    editorial,
+    work: castPortfolioRecord(rows.work ?? []),
+    editorial: requireEditorialContext(editorialBySection, "work"),
   };
 }
-
-/** Load the full CMS Blog rows and Blog presentation records. */
 export async function loadBlogWorkspace(
   supabase: AdminSupabaseClient,
 ): Promise<BlogWorkspaceData> {
-  const [postsResult, editorialBySection] = await Promise.all([
-    supabase
-      .schema("portfolio")
-      .from("blog_posts")
-      .select(PORTFOLIO_BLOG_CMS_SELECT_COLUMNS)
-      .order("published_at", { ascending: false }),
-    getSectionEditorialContexts(supabase, ["blog", "article"]),
-  ]);
-  throwWorkspaceLoadError("Blog", [postsResult.error]);
-
+  const { rows, editorialBySection } = await workspace(
+    supabase,
+    ["blog_posts"],
+    ["blog", "article"],
+  );
   return {
-    posts: castPortfolioRecord<PortfolioBlogPostRecord[]>(
-      postsResult.data ?? [],
-    ),
+    posts: castPortfolioRecord(rows.blog_posts ?? []),
     editorial: requireEditorialContext(editorialBySection, "blog"),
     editorialBySection,
   };
 }
-
-/** Load Contact and its public presentation records. */
 export async function loadContactWorkspace(
   supabase: AdminSupabaseClient,
 ): Promise<ContactWorkspaceData> {
-  const [contactResult, editorial] = await Promise.all([
-    supabase
-      .schema("portfolio")
-      .from("contact")
-      .select(PORTFOLIO_ADMIN_SELECT_COLUMNS.contact)
-      .maybeSingle(),
-    getSectionEditorialContext(supabase, "contact"),
-  ]);
-  throwWorkspaceLoadError("Contact", [contactResult.error]);
-
+  const { rows, editorialBySection } = await workspace(
+    supabase,
+    ["contact"],
+    ["contact"],
+  );
   return {
-    contact: castPortfolioRecord<Contact | null>(contactResult.data),
-    editorial,
+    contact: castPortfolioRecord(rows.contact?.[0] ?? null),
+    editorial: requireEditorialContext(editorialBySection, "contact"),
   };
 }
