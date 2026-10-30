@@ -1,0 +1,10 @@
+{
+  "sourceCommit": "aa25e3166bb4ad2da1e7c441075659e15a58f0f0",
+  "schemas": {
+    "foundation.sql": "359bd00b79c6270962df73d2da304063c368fae751b6b79988b4895cca4d556c",
+    "iam_private.sql": "b54ae129111eb0355a1705a3f0dea46c0277dec1f3d4ab3860cf9289b1d8acef",
+    "iam.sql": "e2d0f15c04afe91b4c44bb876d919b82ec0bc6d078c00297fa383b52217c4c63",
+    "studio.sql": "32520c970d88239162c2ff41d05cf237bc2c303637c57686d06d775ef97c943e",
+    "portfolio.sql": "d87c50dade313980d906bc3c680b8ca1449992731a5dbd6fcfeb59d0e5c22741"
+  }
+}

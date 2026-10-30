@@ -1,4 +1,4 @@
-import { callData } from "@jayantgoyal/web-auth/data";
+import { callStudioData as callData } from "@/lib/database/commands";
 import {
   DirectoryOperationError,
   normalizeDirectoryPath,

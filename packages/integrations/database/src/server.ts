@@ -1,4 +1,5 @@
 import "server-only";
+export { databaseError, requireCapability } from "./authorization";
 
 export { createDatabase } from "./client";
 

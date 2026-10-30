@@ -74,6 +74,17 @@ jobs:
       - name: Run tests
         run: pnpm test
 
+      - name: Install local PostgreSQL for database regression checks
+        run: sudo apt-get update && sudo apt-get install -y postgresql
+
+      - name: Verify Drizzle schema and migrations on disposable PostgreSQL
+        run: |
+          pnpm db:schema:check
+          pnpm test:db:schema:local
+          pnpm test:db:migrations:local
+          pnpm test:db:workflows:local
+          pnpm test:db:remaining:local
+
       - name: Build all workspaces
         run: pnpm build
         env:

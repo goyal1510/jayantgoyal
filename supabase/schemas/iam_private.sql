@@ -19,6 +19,15 @@ CREATE SCHEMA IF NOT EXISTS "iam_private";
 ALTER SCHEMA "iam_private" OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "iam_private"."admin_target_exists"("target" "uuid") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$ SELECT EXISTS(SELECT 1 FROM auth.users WHERE id=target) $$;
+
+
+ALTER FUNCTION "iam_private"."admin_target_exists"("target" "uuid") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "iam_private"."handle_new_user"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
@@ -166,6 +175,12 @@ ALTER FUNCTION "iam_private"."user_has_product_access"("p_user_id" "uuid", "p_pr
 
 GRANT USAGE ON SCHEMA "iam_private" TO "authenticated";
 GRANT USAGE ON SCHEMA "iam_private" TO "service_role";
+GRANT USAGE ON SCHEMA "iam_private" TO "jg_admin";
+
+
+
+REVOKE ALL ON FUNCTION "iam_private"."admin_target_exists"("target" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "iam_private"."admin_target_exists"("target" "uuid") TO "jg_admin";
 
 
 

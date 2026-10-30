@@ -1,4 +1,4 @@
-import { callData } from "@jayantgoyal/web-auth/data";
+import { callStudioData as callData } from "@/lib/database/commands";
 import { writeOwnedRecord } from "@/lib/workspaces/database";
 import { dueFields } from "./due";
 import type { SupabaseClient } from "@supabase/supabase-js";

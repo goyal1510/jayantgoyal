@@ -1,3 +1,4 @@
+import { readExperienceTotal } from "../../apps/portfolio/web/src/lib/portfolio/experience-data";
 import { readBoard } from "../../apps/studio/web/src/lib/scratchpad/read";
 import { readFinance } from "../../apps/studio/web/src/lib/finance/read";
 import { readPreferences } from "../../apps/studio/web/src/lib/workspaces/preferences-data";
@@ -50,28 +51,28 @@ export async function benchmarkWorkflows(client: Client) {
     section_content: schema.portfolioSectionContent,
   };
   const publicBefore = () =>
-    withPublicDatabase(async (tx) => {
-      const tasks = Object.entries(publicTables).map(([key, table]) => {
-        const columns = selectedColumns(
-          table,
-          PORTFOLIO_SELECT_COLUMNS[key as keyof typeof publicTables],
-        );
-        const visible =
-          key !== "section_content" && "is_visible" in table
-            ? eq(table.is_visible, true)
-            : undefined;
-        const order = "sort_order" in table ? [asc(table.sort_order)] : [];
-        return tx
-          .select(columns)
-          .from(table)
-          .where(visible)
-          .orderBy(...order);
-      });
-      return Promise.all([
-        ...tasks,
-        tx.execute(sql`select * from portfolio.experience_total()`),
-      ]);
-    });
+    Promise.all([
+      readExperienceTotal(),
+      withPublicDatabase(async (tx) => {
+        const tasks = Object.entries(publicTables).map(([key, table]) => {
+          const columns = selectedColumns(
+            table,
+            PORTFOLIO_SELECT_COLUMNS[key as keyof typeof publicTables],
+          );
+          const visible =
+            key !== "section_content" && "is_visible" in table
+              ? eq(table.is_visible, true)
+              : undefined;
+          const order = "sort_order" in table ? [asc(table.sort_order)] : [];
+          return tx
+            .select(columns)
+            .from(table)
+            .where(visible)
+            .orderBy(...order);
+        });
+        return Promise.all(tasks);
+      }),
+    ]);
   const homeBefore = () =>
     withUserDatabase("admin", client, async (tx) => {
       const reads: PromiseLike<unknown>[] = [
@@ -113,7 +114,7 @@ export async function benchmarkWorkflows(client: Client) {
   const publicResult = {
     workflow: "Portfolio home",
     data_statements_before: 12,
-    data_statements_after: 1,
+    data_statements_after: 2,
     before: await samples(publicBefore),
     after: await samples(() => readPublicPortfolio()),
   };

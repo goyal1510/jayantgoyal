@@ -1,4 +1,4 @@
-import { callData } from "@jayantgoyal/web-auth/data";
+import { saveSectionPresentation } from "@/lib/database/section-presentation";
 import { NextResponse } from "next/server";
 import {
   type PortfolioSectionPresentationInput,
@@ -31,16 +31,11 @@ export async function PUT(request: Request) {
     );
     if ("error" in auth) return auth.error;
 
-    const { data, error } = await callData(
-      auth.client,
-      "portfolio.save_section_presentation",
-      {
-        p_section_key: input.section_key,
-        p_copy: input.copy,
-        p_navigation: input.navigation,
-      },
-      true,
-    );
+    const { data, error } = await saveSectionPresentation(auth.client, {
+      p_section_key: input.section_key,
+      p_copy: input.copy,
+      p_navigation: input.navigation,
+    });
 
     if (error || !data) {
       return NextResponse.json(

@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793358000000,
+      "tag": "0000_existing_database_baseline",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793359039722,
+      "tag": "0001_business_transaction_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793359300197,
+      "tag": "0002_experience_aggregate_permission",
+      "breakpoints": true
+    }
+  ]
+}

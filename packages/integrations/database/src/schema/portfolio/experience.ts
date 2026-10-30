@@ -52,6 +52,12 @@ export const portfolioExperience = portfolio
         .default(sql.raw("false")),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("experience_aggregate_backend_select", {
+        as: "permissive",
+        for: "select",
+        to: ["jg_portfolio"],
+        using: sql.raw("true"),
+      }),
       pgPolicy("Admin content create", {
         as: "permissive",
         for: "insert",

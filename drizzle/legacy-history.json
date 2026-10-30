@@ -1,0 +1,490 @@
+[
+  {
+    "file": "20260430100000_consolidate_to_jg_app.sql",
+    "sha256": "50c6f78592493a57dd8279f0abfe1bee7ea72b6a890be16b83506f0860d144b3"
+  },
+  {
+    "file": "20260430200000_reload_postgrest.sql",
+    "sha256": "7b9e1846035ee37c70fc0ea3377e32a0fa847742fb333036d5b9a7e7c06abb6c"
+  },
+  {
+    "file": "20260430300000_fix_postgrest_triggers.sql",
+    "sha256": "ae01f14e9a1204fd29e5b2b28d08779aa0ec7336cd9851a4ce1f5688424a246b"
+  },
+  {
+    "file": "20260430400000_fix_postgrest_config.sql",
+    "sha256": "7c7fafab19de78f9d5ec9673f9158a517646492110b75114abacb8c14e1b7aa3"
+  },
+  {
+    "file": "20260505120000_jobs_phase1.sql",
+    "sha256": "fc1e98194ab4960527e93f59f5da10bc3fa3ddaae7d063caf1c6e066d47d7bb7"
+  },
+  {
+    "file": "20260505180000_jobs_ai_fields.sql",
+    "sha256": "8115e31927f2c9ed8d18fe6b9d01d6e4ad219e28e84a0f9b55165def4688b933"
+  },
+  {
+    "file": "20260505200000_jobs_application_qa.sql",
+    "sha256": "fcfb9440a0cf0f8b451c86981386c9527194f2dbfabbea869a081cb43c2bc652"
+  },
+  {
+    "file": "20260505220000_jobs_ashby_source.sql",
+    "sha256": "92756cd448cd2d86a6aeaa07c84c5af3673a87f4042c7d25408fd14a2bad4955"
+  },
+  {
+    "file": "20260505230000_drop_jobs_system.sql",
+    "sha256": "d6109f1a5409d74a42e806e44fa9d23a03c7031674bfe26429c7222a7b3f0523"
+  },
+  {
+    "file": "20260518224119_online_game_sessions.sql",
+    "sha256": "00ae0173386b5342e1c6383417b2d8bafbdbebf893d4086c640eae1cf0674e19"
+  },
+  {
+    "file": "20260518230505_add_chess_game_slug.sql",
+    "sha256": "291f2df09cc7c6b7cf9f344d347e989fe9e418752220256896446a3983e94372"
+  },
+  {
+    "file": "20260519000300_add_ludo_game_slug.sql",
+    "sha256": "0fc2e8783d792887a4aa05cb5205885eb817ca346df531655bd02a3218c3e4f9"
+  },
+  {
+    "file": "20260608074004_real_messenger_foundation.sql",
+    "sha256": "4a9181945bd23f7e3556fe93d669306bbc37c5f187354b8d91a8f5eca104d1e9"
+  },
+  {
+    "file": "20260608081709_file_manager_starred_files.sql",
+    "sha256": "c8bc973a84675a10aab6cd69320b23fe8ce4b164d4d109c55084686f5038507e"
+  },
+  {
+    "file": "20260608130812_commerce_foundation.sql",
+    "sha256": "d7576ae2f06e4e7eba53b5ccc972838fbcfca9b7d8217b10886147e99c0fa3c3"
+  },
+  {
+    "file": "20260608132708_commerce_grant_hardening.sql",
+    "sha256": "16786b2d024176a11319c577dd52ba5a2daca4fee3b44bd3e4ea4183ce6db009"
+  },
+  {
+    "file": "20260608170144_razorpay_commerce_provider.sql",
+    "sha256": "25299e3b01e184d9138cd222876650cadac1d525a3557fc811c016050f6b8e06"
+  },
+  {
+    "file": "20260608185029_custom_calculator_templates.sql",
+    "sha256": "19f7fa8a4c900dcd9ec64ed8252f83d3c050e0f90084b42b51be3a0d6fa02c28"
+  },
+  {
+    "file": "20260608190210_file_manager_share_links.sql",
+    "sha256": "4813752950e18987d620fe77a875176948f7953f7018543e039072c4211356a7"
+  },
+  {
+    "file": "20260608191250_tool_saved_items.sql",
+    "sha256": "3ec089f6e51138dc798061ba4dee183503a2c30efa30427d4e58695e97dc7878"
+  },
+  {
+    "file": "20260608194616_messenger_support_threads.sql",
+    "sha256": "2cdc82131a5053f3eac43eabb9f7573d79bf380c223a3fddcf6c823bf3fe217c"
+  },
+  {
+    "file": "20260608200334_commerce_analytics_events.sql",
+    "sha256": "eff6e494472d2673bc50347946bc82bc1ea5582758ca424038fba9c122ba5a25"
+  },
+  {
+    "file": "20260608200904_commerce_events_grant_hardening.sql",
+    "sha256": "2f72b67ddd8008e484715f92d5cb9a74f6fa02386d1a35a688c26f209769030f"
+  },
+  {
+    "file": "20260609020533_commerce_email_events.sql",
+    "sha256": "e7daceec7798659bd362853b143a79ba6334e67313eda3e59b6816c604b1e273"
+  },
+  {
+    "file": "20260612013000_rollback_june_8_app_changes.sql",
+    "sha256": "4c29957cb1f0cedbad33797d4e6f1ba3a5034a4586252f5118a082c0e0ce576e"
+  },
+  {
+    "file": "20260618103941_add_tools_usage_tracking.sql",
+    "sha256": "18cea76ae8639481bf7340aa59bd32ab729bc2cd4b1f59e25f3b04993504759f"
+  },
+  {
+    "file": "20260619124500_add_skill_icon_keys.sql",
+    "sha256": "5ddefdb1779767b5da8adbe2f27b1e45524c243fa605473bed538abe496eeaf2"
+  },
+  {
+    "file": "20260718110000_expand_portfolio_editorial_content.sql",
+    "sha256": "063c36071631c4d45b9b36ba9d49f79931e3d155b3e176e7047885a50051ca67"
+  },
+  {
+    "file": "20260718170000_make_portfolio_cms_authoritative.sql",
+    "sha256": "8295dc96e7c1ec681a01b471a857c6e589caa63ff2e383bfd11041f39292ebea"
+  },
+  {
+    "file": "20260718173000_align_section_content_uuid_default.sql",
+    "sha256": "7503dd686ddaaa9b93131150df3927336febecb14ef8296c98ed646db005def0"
+  },
+  {
+    "file": "20260719090000_add_canonical_portfolio_cms_contract.sql",
+    "sha256": "69b593f0456f002bbdba5784cdb65bd42b9a3c423c98ea3f8c7d4eccf12e857d"
+  },
+  {
+    "file": "20260719093000_remove_legacy_portfolio_contract.sql",
+    "sha256": "11ec5d87b9bbbfaa61cfc6bbd9c866b640f04572f0070f6761af7cc8b2ad6489"
+  },
+  {
+    "file": "20260719120000_harden_portfolio_cms_integrity.sql",
+    "sha256": "8017c1917029a156d500d46326357317fa8a1d00bdbe394d08ff266ff08b7828"
+  },
+  {
+    "file": "20260719123000_centralize_cms_array_validator.sql",
+    "sha256": "fe8edcf0415de58cf2634b79f4d478e8b592f350277413bbd9aebc602a54e5dd"
+  },
+  {
+    "file": "20260719150000_sync_auth_profile_metadata.sql",
+    "sha256": "127b4fd221ac99a95286f494f8775c2623a8380d34b4400676ed99b3c88d664a"
+  },
+  {
+    "file": "20260719180000_profile_avatar_ownership.sql",
+    "sha256": "cb77a350d071bc14d53203b9a5e68b58a36ecd8acb65983d10e6b3a404f9008d"
+  },
+  {
+    "file": "20260722120000_media_conversion_jobs.sql",
+    "sha256": "1302a4ffe658b6cf0ed1728b89bddda0685a3287e28091b01b0a1444bb9f08ff"
+  },
+  {
+    "file": "20260723120000_decommission_media_converter.sql",
+    "sha256": "3a8479db2883186938c6805085d6f8e8bb6d8a4c5bc042aeaf7ee405b09e1da6"
+  },
+  {
+    "file": "20260725143006_harden_portfolio_foundation.sql",
+    "sha256": "413e4b409b9f16449b0e70588c508d7d41fdcac75acd2fd82b1b4a65650f80d5"
+  },
+  {
+    "file": "20260725143755_stage_resume_navigation_for_web_release.sql",
+    "sha256": "18b15776b9162d065a0365180d68c2c9f6115d14facab2e98ebb07e46feb3d94"
+  },
+  {
+    "file": "20260725144132_reposition_portfolio_content.sql",
+    "sha256": "1b6217ceeffe8b845e04546febc2f210f285c7764847c2d3db9fe4d4652107d2"
+  },
+  {
+    "file": "20260725144500_refine_primary_navigation.sql",
+    "sha256": "e6e40a8de120430e0bb385cf9444f5fb8d7dae93887e44d1f54961769d9b4a03"
+  },
+  {
+    "file": "20260725150000_add_project_case_studies.sql",
+    "sha256": "a4b31736359ba77f84e0866d3bdfe8ee99dc6ac22c543a55d20c2d4e209a2dfb"
+  },
+  {
+    "file": "20260725151000_qualify_portfolio_opportunities.sql",
+    "sha256": "4301e0dbd080020a2941ba63b43139486090b5999eb965a1f260d5e3316c5e16"
+  },
+  {
+    "file": "20260725152000_transactional_section_presentation.sql",
+    "sha256": "d5742fd10411de763ebe5fc9f35cffa47287f82165f510d9afd4ba92ff21f705"
+  },
+  {
+    "file": "20260725153000_persist_contact_rate_limits.sql",
+    "sha256": "5a40c2685f972ec34ac7ef4854d89cc2f5e8fe95f3205dd5d3f7d3c530e0a30c"
+  },
+  {
+    "file": "20260725154000_harden_private_file_storage.sql",
+    "sha256": "e5099b36e89628e5b0f73d98ae05995ea530f3dd6820bcdcb688ab2eb9ecaf46"
+  },
+  {
+    "file": "20260725155000_transactional_game_actions.sql",
+    "sha256": "7653d110b8a55d4bd75c75b5c75d37d1b22aa6cae19e60b5dca7d8b556125429"
+  },
+  {
+    "file": "20260725155500_fix_game_action_conflict_code.sql",
+    "sha256": "8000eae7edf2ae9f393cf3696c780a89002e367dadea0118c6d041e896900560"
+  },
+  {
+    "file": "20260725173211_portfolio_content_destinations.sql",
+    "sha256": "c1a8f52814230a23d590ae8f8813f06d3b38938f82541c4f25def2beb9155c6c"
+  },
+  {
+    "file": "20260725174306_rename_messenger_to_scratchpad.sql",
+    "sha256": "04b5b04c1c69b627ce96fe5af8f0f45bcfdae98459ee147413dc53297db66999"
+  },
+  {
+    "file": "20260725175641_normalize_portfolio_labels.sql",
+    "sha256": "f932c904070b206f888c0d90e1ebafa0e653e45dd1199550b4231032ab2f2dd4"
+  },
+  {
+    "file": "20260725175746_rename_sync_messenger_project.sql",
+    "sha256": "ab440c1967f8226ce7795b80a6ea54211a988871ec5762dfafc8781268ef8943"
+  },
+  {
+    "file": "20260725180156_finalize_public_identity.sql",
+    "sha256": "ae38a6e4cd46b71f3d90bfd469bbd63cc50178c5644c1098d67684c0c7804f0f"
+  },
+  {
+    "file": "20260725182646_rename_portfolio_work_writing_activity.sql",
+    "sha256": "d5b3ebcd0adf8fbb1ce976713fc9277e792ff81314597cf4e5e796e5a0e02265"
+  },
+  {
+    "file": "20260725184925_finalize_portfolio_editorial_accuracy.sql",
+    "sha256": "f5cdac74558a112223c7babb6f00f81054a910e074ed36bcb1aa44c92a2fd05f"
+  },
+  {
+    "file": "20260725185127_polish_writing_labels.sql",
+    "sha256": "62450b3aacb14a85abdc5ab970bfdb5c608960f94e0099551ae27773d3bd7485"
+  },
+  {
+    "file": "20260725185632_align_case_study_accuracy.sql",
+    "sha256": "52db7f4e5dc7f5662f7dc8d437eb8c3c9ab317850b0cb3764fafa6182e32e9c8"
+  },
+  {
+    "file": "20260725190017_finalize_about_and_certificate_copy.sql",
+    "sha256": "8c2172399eb118ec2809ac756a3c1f5a4b87aec8e446ae73dbe31ce612fca034"
+  },
+  {
+    "file": "20260725192615_canonical_work_systems_and_navigation.sql",
+    "sha256": "062dba53c12ab5eab6e4a10440792fa4f8a0cd5f5b49cd1e0ed9f550846e967c"
+  },
+  {
+    "file": "20260725224316_align_work_image_asset_paths.sql",
+    "sha256": "6de05c1642be4deea54985659a6838e22f9e73043426a520f489513072eb2398"
+  },
+  {
+    "file": "20260725225648_align_tech_tools_image_asset_path.sql",
+    "sha256": "efa63f3ce4fb7fae5cf1d801011f231c69a072c4835fc0c414a51ac40d706c86"
+  },
+  {
+    "file": "20260726050520_optimize_rls_and_hot_queries.sql",
+    "sha256": "8cb9e645ec06f4263e6a74aaa37823780adffbdb5167206ee65d71c66f1cb044"
+  },
+  {
+    "file": "20260727064543_add_experience_company_links.sql",
+    "sha256": "79d90f10281b9b2043c98c77d2d21355f518cde34d9e85224823a3b94015ac4c"
+  },
+  {
+    "file": "20260727065551_add_experience_linkedin_links.sql",
+    "sha256": "597d66ec41f998b478881a7900a08e57cef170dc7abecf81fee5dfee1e60041c"
+  },
+  {
+    "file": "20260816193000_align_repository_source_links.sql",
+    "sha256": "50284ca31c4061ac94f4a9176cc27a1fb6d069037a644bc85f005bb6602d0b9a"
+  },
+  {
+    "file": "20260816200000_stage_portfolio_hero_identity_cleanup.sql",
+    "sha256": "6221616c8dd12ecac0a38c757c43fe015848957d342f38ee9e2faeff46bd5beb"
+  },
+  {
+    "file": "20260816201000_drop_legacy_portfolio_hero_identity_columns.sql",
+    "sha256": "a713b9f266758ea8c9b3ec9ad3faa3d574793e25dfa3b93970bed154522f0505"
+  },
+  {
+    "file": "20260817023811_establish_iam_authorization.sql",
+    "sha256": "a724ef30a8d04146aa3a82babaaf2d2c03b31d6d49b1f72e254771f2d27af436"
+  },
+  {
+    "file": "20260817023812_normalize_product_schemas.sql",
+    "sha256": "3fba2759f17b0525e815244150d594610dc0f4c3d6c9193d2b5b1536503e9973"
+  },
+  {
+    "file": "20260817023813_harden_product_authorization.sql",
+    "sha256": "655747c94a318fe15fd6b58fd2e69fe9b851949b2d291e5b277ca6331255428c"
+  },
+  {
+    "file": "20260817023814_separate_workforce_ownership_transfer.sql",
+    "sha256": "e842284da63a353cf9beb7c1721be3437430c92ba227f825b29cf921b8012811"
+  },
+  {
+    "file": "20260820045639_create_linkedin_content_ledger.sql",
+    "sha256": "373bc14d0050a765902b3c32f525e06cea48664e327c37b70c44f21f8fbf0f22"
+  },
+  {
+    "file": "20260820051603_seed_linkedin_content_queue.sql",
+    "sha256": "2810dea5f791b886c3b35b5dfcea2eeb44b2c27964512db16b09d69dce3df3d3"
+  },
+  {
+    "file": "20260913170109_create_career_pipeline.sql",
+    "sha256": "e8784ac73583606716efe8f02813e981dbaa8e3656ec4c3e6633f4cfa95ff8fa"
+  },
+  {
+    "file": "20260916190000_register_orbit_iam.sql",
+    "sha256": "96a7fa1be4df291a6b54d667b1a195690a626deaaca17734e5391f34a822dba7"
+  },
+  {
+    "file": "20260916190100_create_orbit_schema.sql",
+    "sha256": "321800924b973744222e07a448ead1bac307749434e9a0eb31cab328b9784ddf"
+  },
+  {
+    "file": "20260916190200_orbit_authorization_and_commands.sql",
+    "sha256": "1a4d49b31cbfa2e68aaafa5460ffaf4c5997105bb440e5a06396edd4154abaa2"
+  },
+  {
+    "file": "20260916190300_orbit_storage_realtime.sql",
+    "sha256": "c0ea979780c3ab9af58f2d63606c89193b3d18c23fa386638a1157896dae44d7"
+  },
+  {
+    "file": "20260916190400_orbit_invitations.sql",
+    "sha256": "2803cc17a2ca6252256d506c10458977e9bd3325edc12e72afddf061220c0da7"
+  },
+  {
+    "file": "20260916220000_expose_orbit_schema.sql",
+    "sha256": "b457c2a5accdeabaee5478a5968b4756bae339d9bcf1ac82585842a62d7242c3"
+  },
+  {
+    "file": "20260916230000_orbit_access_and_invite_fix.sql",
+    "sha256": "9721e01fe462583fa7d87644f9310e9535e15cf3391b5cc6ae33c430f92f8292"
+  },
+  {
+    "file": "20260916240000_orbit_extended_commands.sql",
+    "sha256": "b3120fab1be5bac8ef2d4a37045697300f0178ad0309250e6ae0eddbf64f0228"
+  },
+  {
+    "file": "20260916250000_orbit_lifecycle_commands.sql",
+    "sha256": "afd05f023582077ab761191dcb1bb0906f532b8c9438a6575f2b9dcc741b9af1"
+  },
+  {
+    "file": "20260916260000_orbit_p1_p2_features.sql",
+    "sha256": "614f2b8f98a8d48d27e6e2fc6e7c13c2fa653973096b85355b34ca3fa3f1a84e"
+  },
+  {
+    "file": "20260916270000_orbit_qa_seed_helpers.sql",
+    "sha256": "756094fccebb1723d1bf51f27c0c6dfe663e5a7b8b05fa8b43ed48615da9864e"
+  },
+  {
+    "file": "20260916280000_orbit_completion.sql",
+    "sha256": "c084da6edd841dd1e91aaf52c06b20a5886e667d08e0a75c553dd2b5e8dd75a7"
+  },
+  {
+    "file": "20260916290000_orbit_completion_fixes.sql",
+    "sha256": "7eb3f376a693cb120c6b925283178cb1259d8caff28f35e542c3e29c5e430bfd"
+  },
+  {
+    "file": "20260916300000_orbit_export_worker_rpc.sql",
+    "sha256": "ddc3ee5a68117fff36f1810cc2b89fb1e87d44e6f69e745db6229ad8819e106c"
+  },
+  {
+    "file": "20260916310000_orbit_p2_schema.sql",
+    "sha256": "cbcae3542c8b20a1b790fb950bbbb47340b1454f9b1dff361eed7e3bd1a33dcd"
+  },
+  {
+    "file": "20260916320000_orbit_p2_commands.sql",
+    "sha256": "8f56a92c8a5abfcebdac2ef710f10f338cdd55a805b6056456bf76704840097b"
+  },
+  {
+    "file": "20260916330000_orbit_p2_workers.sql",
+    "sha256": "6fa4b362c3da0a823d2606e520383cc20450db13454dc2814ee989cc80c87c6a"
+  },
+  {
+    "file": "20260916340000_orbit_p2_recurrence_overload_fix.sql",
+    "sha256": "387ad1a553101d951566d413f8878eb78ec92243f75d4c535b91e4a03daaeb88"
+  },
+  {
+    "file": "20260916350000_orbit_ops_completion.sql",
+    "sha256": "bd60c168a443fa6a57d584d64930e3cf27a332197a4b034831a59e6e8d609337"
+  },
+  {
+    "file": "20260916360000_orbit_ui_polish.sql",
+    "sha256": "4465705059be30c168b1c51b4d9a38070a92eac2fa72efc8178056c5d67358f4"
+  },
+  {
+    "file": "20260916370000_orbit_user_preferences_write.sql",
+    "sha256": "54e39a751c284fd16f0bfc34df880ac7500dbc4b5168e7ce580f219354f8fc16"
+  },
+  {
+    "file": "20260917100000_remove_orbit_product.sql",
+    "sha256": "f705ff426c615f135a573ed8fd4c93ee513fd045570fc0042940a55c142ed101"
+  },
+  {
+    "file": "20260917110000_remove_orbit_postgrest_exposure.sql",
+    "sha256": "53c955cbfd3c89b0e8c6d4b2009cdeb5ff70713e5a783ba2e28c3f1e5ed3ffb5"
+  },
+  {
+    "file": "20260917190000_add_home_and_analytics_sections.sql",
+    "sha256": "6e4e2bf1526181bbbdf1cad5bcaed0d9a3985426f98eece1cd1c790bc25fefc8"
+  },
+  {
+    "file": "20260917200000_rename_activity_to_github_activity.sql",
+    "sha256": "a1665d2865e2f848724b476339233a7f999ca718fac11fe34986362cde3ff592"
+  },
+  {
+    "file": "20260917210000_section_content_named_labels.sql",
+    "sha256": "8fe010bd790953edbdb6057fab3dc7a25beceef5e5a09fcdea1087351d418fed"
+  },
+  {
+    "file": "20260917220000_remove_analytics_primary_navigation.sql",
+    "sha256": "2517a6caa0c915be0ac67a991fdcc7d2a92062db28ff4302a1f806304f68b95d"
+  },
+  {
+    "file": "20261012090000_remove_career_and_admin_deployment_management.sql",
+    "sha256": "768529d060eaebdb25d2c86fdbb43705ed74b80f137609de94157be05418c492"
+  },
+  {
+    "file": "20261012100000_remove_studio_activity_tracker.sql",
+    "sha256": "49af241fb73fd868a2225bc8ec1a29b712d6d1e3ae889efeebbad2bcd84f7edf"
+  },
+  {
+    "file": "20261012105342_studio_file_directory_definition.sql",
+    "sha256": "a3823f247e953abf7840fca796a22b47fa5c158756210fbd116f2696dd0f92df"
+  },
+  {
+    "file": "20261012110820_studio_file_trash_restore.sql",
+    "sha256": "eeaeeba71925643494d53488d2c46ac4e6311da55cf2532417d73645e436fad1"
+  },
+  {
+    "file": "20261012111048_studio_personal_finance.sql",
+    "sha256": "2e692982b58504d72ca2552b30381daaab17e262dfbca7c07da6d59acb965c0c"
+  },
+  {
+    "file": "20261012113023_studio_personal_boards.sql",
+    "sha256": "d6e6b68ba473c882704c25824ace1508efd4d49ecaab59252ece2dcb9987a7e6"
+  },
+  {
+    "file": "20261016074937_scratchpad_tags_due_dates.sql",
+    "sha256": "d3a162b23a2d952396dc50b645e6aa943c27883200ea9983cd95e7b14fd23f7f"
+  },
+  {
+    "file": "20261017120657_portfolio_information_only.sql",
+    "sha256": "561906049ec7d986d930aa7e3da88e5c18d652ceee48d3c16bbd1eca9bf95614"
+  },
+  {
+    "file": "20261017124003_sync_latest_resume_information.sql",
+    "sha256": "e08430122076e76e6c4025e2f3a4100122caba22e2dde192fc6327f3cfdc7af8"
+  },
+  {
+    "file": "20261017125532_remove_fixed_hero_experience.sql",
+    "sha256": "d1347b486994550e02241f825e214c3976098441df94bedcebc8e19bd471fe98"
+  },
+  {
+    "file": "20261021100347_portfolio_hero_invitation.sql",
+    "sha256": "88e405e7bcb0c3645618d2396714664b10dd54d67dc549236d6a356903538abf"
+  },
+  {
+    "file": "20261021113753_portfolio_experience_dates_and_editorial_cleanup.sql",
+    "sha256": "142f1057aa369cb4e463441a3b759e9f80bbf914d65b4d96b59f2c1f7d0f7568"
+  },
+  {
+    "file": "20261021121406_refine_portfolio_skill_and_training_copy.sql",
+    "sha256": "3995412f7e393a303443e5ed374a2f123106f669ad44109ca343f7c6babbb552"
+  },
+  {
+    "file": "20261021122520_expose_experience_total_as_read_only_rpc.sql",
+    "sha256": "35265dfc0398e72e9281aa3225033d9b7522217bdb4bd66b172fd929eb238add"
+  },
+  {
+    "file": "20261022095830_update_full_stack_professional_title.sql",
+    "sha256": "815299f07be3bebb9af3ee2964f78214e7891ab9b0e6c69d9d29fe56e46895b3"
+  },
+  {
+    "file": "20261023083310_rename_writing_to_blog.sql",
+    "sha256": "b123425244f89cd4070c07013d99530f68b5b9dfee9a87260a250a5aa00454e9"
+  },
+  {
+    "file": "20261023084235_finish_blog_cutover.sql",
+    "sha256": "cf5dd497bdf7152d05aa3232f56544b988f30d8ecb0ad1a00c13d99e413dece6"
+  },
+  {
+    "file": "20261030054028_correct_company_and_product_names.sql",
+    "sha256": "8302c3fd89efd1cae6dfb04cc041220e5791493b6fceee19fdc4995d446be65a"
+  },
+  {
+    "file": "20261030074012_restricted_application_database_logins.sql",
+    "sha256": "8f55745a003ce63c6b269f39e77a9aed2b3469daed0abf0bf3923107fcacd1db"
+  },
+  {
+    "file": "20261030091112_restricted_backend_database_operations.sql",
+    "sha256": "7bf3293b34e2f27489eac574a626d77a565dbcbf02b85c273202b6d309db9c52"
+  }
+]

@@ -216,7 +216,15 @@
         }
       },
       "uniqueConstraints": {},
-      "policies": {},
+      "policies": {
+        "access_audit_events_transaction_insert": {
+          "name": "access_audit_events_transaction_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["jg_admin"],
+          "withCheck": "product_key='admin' and actor_user_id=(select auth.uid()) and target_user_id <> (select auth.uid()) and source='admin_web' and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))"
+        }
+      },
       "checkConstraints": {
         "access_audit_events_action_check": {
           "name": "access_audit_events_action_check",
@@ -757,6 +765,35 @@
       },
       "uniqueConstraints": {},
       "policies": {
+        "product_memberships_transaction_select": {
+          "name": "product_memberships_transaction_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_admin"],
+          "using": "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))"
+        },
+        "product_memberships_transaction_insert": {
+          "name": "product_memberships_transaction_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["jg_admin"],
+          "withCheck": "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))"
+        },
+        "product_memberships_transaction_update": {
+          "name": "product_memberships_transaction_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": ["jg_admin"],
+          "using": "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+          "withCheck": "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))"
+        },
+        "product_memberships_backend_select": {
+          "name": "product_memberships_backend_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_admin"],
+          "using": "(select iam.has_capability('admin.users.read'::text))"
+        },
         "product_memberships_select_self_or_access_reader": {
           "name": "product_memberships_select_self_or_access_reader",
           "as": "PERMISSIVE",
@@ -919,6 +956,34 @@
       },
       "uniqueConstraints": {},
       "policies": {
+        "product_role_assignments_transaction_select": {
+          "name": "product_role_assignments_transaction_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_admin"],
+          "using": "product_key='admin' and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))"
+        },
+        "product_role_assignments_transaction_insert": {
+          "name": "product_role_assignments_transaction_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["jg_admin"],
+          "withCheck": "product_key='admin' and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))"
+        },
+        "product_role_assignments_transaction_delete": {
+          "name": "product_role_assignments_transaction_delete",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": ["jg_admin"],
+          "using": "product_key='admin' and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))"
+        },
+        "product_role_assignments_backend_select": {
+          "name": "product_role_assignments_backend_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_admin"],
+          "using": "(select iam.has_capability('admin.users.read'::text))"
+        },
         "product_role_assignments_select_self_or_access_reader": {
           "name": "product_role_assignments_select_self_or_access_reader",
           "as": "PERMISSIVE",
@@ -1094,6 +1159,13 @@
       },
       "uniqueConstraints": {},
       "policies": {
+        "profiles_backend_select": {
+          "name": "profiles_backend_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_admin"],
+          "using": "(select iam.has_capability('admin.users.read'::text))"
+        },
         "profiles_select_self_or_user_reader": {
           "name": "profiles_select_self_or_user_reader",
           "as": "PERMISSIVE",
@@ -2502,7 +2574,30 @@
         }
       },
       "uniqueConstraints": {},
-      "policies": {},
+      "policies": {
+        "contact_rate_limits_transaction_select": {
+          "name": "contact_rate_limits_transaction_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_portfolio"],
+          "using": "true"
+        },
+        "contact_rate_limits_transaction_insert": {
+          "name": "contact_rate_limits_transaction_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["jg_portfolio"],
+          "withCheck": "true"
+        },
+        "contact_rate_limits_transaction_update": {
+          "name": "contact_rate_limits_transaction_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": ["jg_portfolio"],
+          "using": "true",
+          "withCheck": "true"
+        }
+      },
       "checkConstraints": {
         "contact_rate_limits_attempts_check": {
           "name": "contact_rate_limits_attempts_check",
@@ -2795,6 +2890,13 @@
       },
       "uniqueConstraints": {},
       "policies": {
+        "experience_aggregate_backend_select": {
+          "name": "experience_aggregate_backend_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_portfolio"],
+          "using": "true"
+        },
         "Admin content create": {
           "name": "Admin content create",
           "as": "PERMISSIVE",
@@ -3375,6 +3477,28 @@
       },
       "uniqueConstraints": {},
       "policies": {
+        "nav_items_backend_select": {
+          "name": "nav_items_backend_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_admin"],
+          "using": "(select iam.has_capability('portfolio.content.update'::text))"
+        },
+        "nav_items_backend_insert": {
+          "name": "nav_items_backend_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["jg_admin"],
+          "withCheck": "(select iam.has_capability('portfolio.content.update'::text))"
+        },
+        "nav_items_backend_update": {
+          "name": "nav_items_backend_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": ["jg_admin"],
+          "using": "(select iam.has_capability('portfolio.content.update'::text))",
+          "withCheck": "(select iam.has_capability('portfolio.content.update'::text))"
+        },
         "Admin content create": {
           "name": "Admin content create",
           "as": "PERMISSIVE",
@@ -3530,6 +3654,28 @@
       },
       "uniqueConstraints": {},
       "policies": {
+        "section_content_backend_select": {
+          "name": "section_content_backend_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_admin"],
+          "using": "(select iam.has_capability('portfolio.content.update'::text))"
+        },
+        "section_content_backend_insert": {
+          "name": "section_content_backend_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["jg_admin"],
+          "withCheck": "(select iam.has_capability('portfolio.content.update'::text))"
+        },
+        "section_content_backend_update": {
+          "name": "section_content_backend_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": ["jg_admin"],
+          "using": "(select iam.has_capability('portfolio.content.update'::text))",
+          "withCheck": "(select iam.has_capability('portfolio.content.update'::text))"
+        },
         "Admin content create": {
           "name": "Admin content create",
           "as": "PERMISSIVE",
@@ -5552,6 +5698,27 @@
         }
       },
       "policies": {
+        "game_session_moves_transaction_select": {
+          "name": "game_session_moves_transaction_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.play'))"
+        },
+        "game_session_moves_transaction_insert": {
+          "name": "game_session_moves_transaction_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["jg_studio"],
+          "withCheck": "(select iam.has_capability('studio.games.play'))"
+        },
+        "game_session_moves_backend_select": {
+          "name": "game_session_moves_backend_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.read'::text))"
+        },
         "game_moves_select_participant": {
           "name": "game_moves_select_participant",
           "as": "PERMISSIVE",
@@ -5729,6 +5896,42 @@
         }
       },
       "policies": {
+        "game_session_participants_transaction_select": {
+          "name": "game_session_participants_transaction_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.play'))"
+        },
+        "game_session_participants_backend_select": {
+          "name": "game_session_participants_backend_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.read'::text))"
+        },
+        "game_session_participants_backend_insert": {
+          "name": "game_session_participants_backend_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["jg_studio"],
+          "withCheck": "(select iam.has_capability('studio.games.play'::text))"
+        },
+        "game_session_participants_backend_update": {
+          "name": "game_session_participants_backend_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.play'::text))",
+          "withCheck": "(select iam.has_capability('studio.games.play'::text))"
+        },
+        "game_session_participants_backend_delete": {
+          "name": "game_session_participants_backend_delete",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.play'::text))"
+        },
         "game_participants_select_joined_session": {
           "name": "game_participants_select_joined_session",
           "as": "PERMISSIVE",
@@ -5847,6 +6050,35 @@
         }
       },
       "policies": {
+        "game_session_results_transaction_select": {
+          "name": "game_session_results_transaction_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.play'))"
+        },
+        "game_session_results_transaction_insert": {
+          "name": "game_session_results_transaction_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["jg_studio"],
+          "withCheck": "(select iam.has_capability('studio.games.play'))"
+        },
+        "game_session_results_transaction_update": {
+          "name": "game_session_results_transaction_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.play'))",
+          "withCheck": "(select iam.has_capability('studio.games.play'))"
+        },
+        "game_session_results_backend_select": {
+          "name": "game_session_results_backend_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.read'::text))"
+        },
         "game_results_select_participant": {
           "name": "game_results_select_participant",
           "as": "PERMISSIVE",
@@ -6088,6 +6320,42 @@
         }
       },
       "policies": {
+        "game_sessions_transaction_select": {
+          "name": "game_sessions_transaction_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.play'))"
+        },
+        "game_sessions_backend_select": {
+          "name": "game_sessions_backend_select",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.read'::text))"
+        },
+        "game_sessions_backend_insert": {
+          "name": "game_sessions_backend_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["jg_studio"],
+          "withCheck": "(select iam.has_capability('studio.games.play'::text))"
+        },
+        "game_sessions_backend_update": {
+          "name": "game_sessions_backend_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.play'::text))",
+          "withCheck": "(select iam.has_capability('studio.games.play'::text))"
+        },
+        "game_sessions_backend_delete": {
+          "name": "game_sessions_backend_delete",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": ["jg_studio"],
+          "using": "(select iam.has_capability('studio.games.play'::text))"
+        },
         "game_sessions_select_accessible": {
           "name": "game_sessions_select_accessible",
           "as": "PERMISSIVE",
@@ -7623,6 +7891,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "bd326bd1-3de4-4c25-8c79-859deccb9356",
-  "prevId": "00000000-0000-0000-0000-000000000000"
+  "id": "1cefd0d0-d60c-47e5-b3f0-59a6380d99fc",
+  "prevId": "d077c800-ccfe-4489-882e-7666ed512ab3"
 }

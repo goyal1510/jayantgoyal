@@ -1,9 +1,8 @@
-import { callData } from "@jayantgoyal/web-auth/data";
+import { consumeRateLimit } from "@/lib/contact/rate-limit-data";
 import { NextRequest, NextResponse } from "next/server";
 
 import { createContactRateLimitKey } from "@/lib/contact/rate-limit";
 import { deliverContactSubmission } from "@/lib/contact/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 function getClientIp(request: NextRequest): string {
   return (
@@ -31,12 +30,7 @@ async function consumeContactRateLimit(request: NextRequest) {
     return { configured: false as const, allowed: false };
   }
 
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await callData(
-    supabase,
-    "portfolio.consume_contact_rate_limit",
-    { p_key_hash: keyHash },
-  );
+  const { data, error } = await consumeRateLimit(keyHash);
 
   if (error || typeof data !== "boolean") {
     console.error(

@@ -1,3 +1,8 @@
+import {
+  linkedGameAction,
+  linkedContactAttempt,
+  closeLinkedCommands,
+} from "./database/linked-commands.ts";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import {
   createDatabaseBoundaryHttp,
@@ -68,13 +73,14 @@ async function callGameAction(overrides = {}) {
     ...overrides,
   };
 
-  return request("/rest/v1/rpc/record_game_action", {
-    method: "POST",
-    headers: {
-      ...authHeaders(serviceRoleKey, "studio"),
-      "content-type": "application/json",
-    },
-    body: JSON.stringify(payload),
+  const result = await linkedGameAction(
+    normalizedUrl,
+    anonKey,
+    accessToken,
+    payload,
+  );
+  return Response.json(result.error ?? result.data, {
+    status: result.error ? 400 : 200,
   });
 }
 
@@ -243,26 +249,10 @@ try {
     "Anonymous rate-limit table read",
   );
 
-  const allowedRateLimitCall = await request(
-    "/rest/v1/rpc/consume_contact_rate_limit",
-    {
-      method: "POST",
-      headers: {
-        ...authHeaders(anonKey, "portfolio"),
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({ p_key_hash: rateLimitHash }),
-    },
-  );
-  const firstRateLimitAttempt = await expectStatus(
-    allowedRateLimitCall,
-    [200],
-    "Anonymous bounded rate-limit call",
-  );
+  const attempt = await linkedContactAttempt(rateLimitHash);
+  if (attempt.error || attempt.data !== true)
+    throw new Error("Temporary contact attempt failed.");
   rateLimitCreated = true;
-  if (firstRateLimitAttempt !== true) {
-    throw new Error("The first temporary rate-limit attempt was not allowed.");
-  }
 
   const ownStorageResponse = await request(
     `/storage/v1/object/studio-files/${ownStorageName}`,
@@ -453,5 +443,9 @@ try {
     "Database boundaries verified: default denial, role grants, contact throttling, owner-scoped storage, stale-action rejection, and atomic game completion.",
   );
 } finally {
-  await cleanup();
+  try {
+    await cleanup();
+  } finally {
+    await closeLinkedCommands();
+  }
 }

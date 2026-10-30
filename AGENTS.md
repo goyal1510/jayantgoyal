@@ -65,7 +65,7 @@ application-local `@/*` alias for its `src/*` files.
 - `@jayantgoyal/portfolio-contracts`: Portfolio/Admin data and validation contract.
 - `@jayantgoyal/database`: server-only Drizzle/PostgreSQL adapter, maintained
   table/constraint/index/RLS definitions and request transaction mechanics;
-  Supabase migrations remain the only application ledger.
+  Drizzle owns new migrations and their application ledger.
 - `@jayantgoyal/github`: provider integration used by Portfolio and Studio.
 - `@jayantgoyal/tailwind-config`, `@jayantgoyal/eslint-config`, and
   `@jayantgoyal/typescript-config`: shared web/tooling configuration.
@@ -96,10 +96,11 @@ work.
 - Author application tables and RLS policies in the maintained Drizzle schema;
   use `pnpm db:generate <name>` for reviewed SQL. Functions, triggers, grants and
   platform objects remain SQL-owned. Snapshots describe deployed state.
-- Never edit an applied migration. Add a new reviewed migration.
+- Never edit an applied migration. Add a new reviewed migration under `drizzle/`;
+  `supabase/migrations` is frozen legacy history.
 - Use `pnpm db:migrations:apply` for an approved remote apply. The workflow
-  creates and removes its own temporary Supabase project; never run
-  `supabase migration up` directly from this checkout.
+  validates immutable history and runs the Drizzle migrator under a transaction
+  lock. Never run a separate Supabase apply or `drizzle-kit push`.
 - After an apply, refresh and review every affected canonical schema snapshot.
 
 `pnpm test:db:linked` reads and writes remote test records; run it only when the
