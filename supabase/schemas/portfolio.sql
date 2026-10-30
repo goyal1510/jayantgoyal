@@ -1134,10 +1134,26 @@ ALTER TABLE "portfolio"."contact" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "portfolio"."contact_rate_limits" ENABLE ROW LEVEL SECURITY;
 
 
+CREATE POLICY "contact_rate_limits_transaction_insert" ON "portfolio"."contact_rate_limits" FOR INSERT TO "jg_portfolio" WITH CHECK (true);
+
+
+
+CREATE POLICY "contact_rate_limits_transaction_select" ON "portfolio"."contact_rate_limits" FOR SELECT TO "jg_portfolio" USING (true);
+
+
+
+CREATE POLICY "contact_rate_limits_transaction_update" ON "portfolio"."contact_rate_limits" FOR UPDATE TO "jg_portfolio" USING (true) WITH CHECK (true);
+
+
+
 ALTER TABLE "portfolio"."education" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "portfolio"."experience" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "experience_aggregate_backend_select" ON "portfolio"."experience" FOR SELECT TO "jg_portfolio" USING (true);
+
 
 
 ALTER TABLE "portfolio"."hero" ENABLE ROW LEVEL SECURITY;
@@ -1189,6 +1205,7 @@ GRANT USAGE ON SCHEMA "portfolio" TO "anon";
 GRANT USAGE ON SCHEMA "portfolio" TO "authenticated";
 GRANT USAGE ON SCHEMA "portfolio" TO "service_role";
 GRANT USAGE ON SCHEMA "portfolio" TO "jg_admin";
+GRANT USAGE ON SCHEMA "portfolio" TO "jg_portfolio";
 
 
 
@@ -1255,6 +1272,7 @@ GRANT ALL ON TABLE "portfolio"."contact" TO "service_role";
 
 
 GRANT ALL ON TABLE "portfolio"."contact_rate_limits" TO "service_role";
+GRANT SELECT,INSERT,UPDATE ON TABLE "portfolio"."contact_rate_limits" TO "jg_portfolio";
 
 
 
@@ -1267,6 +1285,18 @@ GRANT ALL ON TABLE "portfolio"."education" TO "service_role";
 GRANT SELECT ON TABLE "portfolio"."experience" TO "anon";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "portfolio"."experience" TO "authenticated";
 GRANT ALL ON TABLE "portfolio"."experience" TO "service_role";
+
+
+
+GRANT SELECT("start_date") ON TABLE "portfolio"."experience" TO "jg_portfolio";
+
+
+
+GRANT SELECT("end_date") ON TABLE "portfolio"."experience" TO "jg_portfolio";
+
+
+
+GRANT SELECT("count_in_experience") ON TABLE "portfolio"."experience" TO "jg_portfolio";
 
 
 

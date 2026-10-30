@@ -51,6 +51,34 @@ export const iamProductMemberships = iam
         .default(sql.raw("now()")),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("product_memberships_transaction_select", {
+        as: "permissive",
+        for: "select",
+        to: ["jg_admin"],
+        using: sql.raw(
+          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+        ),
+      }),
+      pgPolicy("product_memberships_transaction_insert", {
+        as: "permissive",
+        for: "insert",
+        to: ["jg_admin"],
+        withCheck: sql.raw(
+          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+        ),
+      }),
+      pgPolicy("product_memberships_transaction_update", {
+        as: "permissive",
+        for: "update",
+        to: ["jg_admin"],
+        using: sql.raw(
+          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+        ),
+        withCheck: sql.raw(
+          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+        ),
+      }),
+
       pgPolicy("product_memberships_backend_select", {
         as: "permissive",
         for: "select",

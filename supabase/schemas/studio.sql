@@ -1860,6 +1860,14 @@ CREATE POLICY "game_session_moves_backend_select" ON "studio"."game_session_move
 
 
 
+CREATE POLICY "game_session_moves_transaction_insert" ON "studio"."game_session_moves" FOR INSERT TO "jg_studio" WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "game_session_moves_transaction_select" ON "studio"."game_session_moves" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+
+
+
 ALTER TABLE "studio"."game_session_participants" ENABLE ROW LEVEL SECURITY;
 
 
@@ -1879,10 +1887,26 @@ CREATE POLICY "game_session_participants_backend_update" ON "studio"."game_sessi
 
 
 
+CREATE POLICY "game_session_participants_transaction_select" ON "studio"."game_session_participants" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+
+
+
 ALTER TABLE "studio"."game_session_results" ENABLE ROW LEVEL SECURITY;
 
 
 CREATE POLICY "game_session_results_backend_select" ON "studio"."game_session_results" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.read'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "game_session_results_transaction_insert" ON "studio"."game_session_results" FOR INSERT TO "jg_studio" WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "game_session_results_transaction_select" ON "studio"."game_session_results" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "game_session_results_transaction_update" ON "studio"."game_session_results" FOR UPDATE TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
 
 
 
@@ -1906,6 +1930,10 @@ CREATE POLICY "game_sessions_backend_update" ON "studio"."game_sessions" FOR UPD
 
 
 CREATE POLICY "game_sessions_select_accessible" ON "studio"."game_sessions" FOR SELECT TO "authenticated" USING ((( SELECT "iam_private"."has_capability"('studio.games.read'::"text") AS "has_capability") AND (("created_by" = ( SELECT "auth"."uid"() AS "uid")) OR ("status" = 'waiting'::"studio"."game_session_status") OR ( SELECT "iam_private"."is_active_game_participant"("game_sessions"."id") AS "is_active_game_participant"))));
+
+
+
+CREATE POLICY "game_sessions_transaction_select" ON "studio"."game_sessions" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
 
 
 
@@ -2259,7 +2287,7 @@ GRANT ALL ON TABLE "studio"."finance_transactions" TO "service_role";
 
 GRANT ALL ON TABLE "studio"."game_session_moves" TO "service_role";
 GRANT SELECT ON TABLE "studio"."game_session_moves" TO "authenticated";
-GRANT SELECT ON TABLE "studio"."game_session_moves" TO "jg_studio";
+GRANT SELECT,INSERT ON TABLE "studio"."game_session_moves" TO "jg_studio";
 
 
 
@@ -2271,7 +2299,7 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."game_session_participants" 
 
 GRANT ALL ON TABLE "studio"."game_session_results" TO "service_role";
 GRANT SELECT ON TABLE "studio"."game_session_results" TO "authenticated";
-GRANT SELECT ON TABLE "studio"."game_session_results" TO "jg_studio";
+GRANT SELECT,INSERT,UPDATE ON TABLE "studio"."game_session_results" TO "jg_studio";
 
 
 

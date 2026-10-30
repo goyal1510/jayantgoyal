@@ -1,10 +1,9 @@
 import { defineConfig } from "drizzle-kit";
 
-// Offline generation only. Supabase owns the single application ledger.
-// Use db:generate to emit a Supabase migration and its schema checkpoint.
+// Use db:generate and db:migrations:apply for reviewed generation and locked apply.
 export default defineConfig({
   dialect: "postgresql",
   schema: "./packages/integrations/database/src/schema/index.ts",
   schemaFilter: ["iam", "studio", "portfolio"],
-  out: ".drizzle/generation",
+  out: "drizzle",
 });

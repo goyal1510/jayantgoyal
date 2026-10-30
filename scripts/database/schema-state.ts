@@ -6,12 +6,12 @@ import {
 import { readFileSync, readdirSync } from "node:fs";
 import * as schema from "../../packages/integrations/database/src/schema";
 
-export const checkpointDirectory = "supabase/drizzle";
+export const checkpointDirectory = "drizzle/meta";
 
 /** The checkpoint is a generation baseline, never an application ledger or DDL. */
 function latestCheckpoint() {
   const file = readdirSync(checkpointDirectory)
-    .filter((n) => n.endsWith(".json"))
+    .filter((n) => n.endsWith("_snapshot.json"))
     .sort()
     .at(-1);
   if (!file) throw new Error("Missing reviewed Drizzle baseline.");
@@ -28,7 +28,7 @@ export function currentSchema(previous = latestCheckpoint()) {
   ]);
 }
 
-/** Drizzle generates SQL offline; only the Supabase workflow may apply it. */
+/** Drizzle generates SQL offline; the Drizzle migration workflow applies it. */
 export function orderStatements(statements: string[]) {
   // Kit emits some FKs before the unique indexes they reference.
   return [

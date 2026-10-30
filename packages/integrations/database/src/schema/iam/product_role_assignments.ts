@@ -35,6 +35,31 @@ export const iamProductRoleAssignments = iam
       }),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("product_role_assignments_transaction_select", {
+        as: "permissive",
+        for: "select",
+        to: ["jg_admin"],
+        using: sql.raw(
+          "product_key='admin' and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+        ),
+      }),
+      pgPolicy("product_role_assignments_transaction_insert", {
+        as: "permissive",
+        for: "insert",
+        to: ["jg_admin"],
+        withCheck: sql.raw(
+          "product_key='admin' and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+        ),
+      }),
+      pgPolicy("product_role_assignments_transaction_delete", {
+        as: "permissive",
+        for: "delete",
+        to: ["jg_admin"],
+        using: sql.raw(
+          "product_key='admin' and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+        ),
+      }),
+
       pgPolicy("product_role_assignments_backend_select", {
         as: "permissive",
         for: "select",
