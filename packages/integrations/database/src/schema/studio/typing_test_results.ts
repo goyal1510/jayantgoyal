@@ -1,3 +1,4 @@
+import { uuidV7Default } from "../expressions";
 // Maintained table DDL. SQL migrations own grants, triggers, helpers and auth references.
 import { sql } from "drizzle-orm";
 import {
@@ -17,7 +18,7 @@ export const studioTypingTestResults = studio
   .table(
     "typing_test_results",
     {
-      id: uuid("id").notNull().default(sql.raw("foundation.uuid_v7()")),
+      id: uuid("id").notNull().default(uuidV7Default),
       user_id: uuid("user_id").notNull(),
       wpm: integer("wpm").notNull(),
       accuracy: numeric("accuracy", { precision: 5, scale: 2 }).notNull(),
@@ -38,7 +39,7 @@ export const studioTypingTestResults = studio
         for: "insert",
         to: ["authenticated"],
         withCheck: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.typing.create'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.typing.create'::text) AS has_capability))",
         ),
       }),
       pgPolicy("typing_results_select_owned", {
@@ -46,7 +47,7 @@ export const studioTypingTestResults = studio
         for: "select",
         to: ["authenticated"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.typing.read'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.typing.read'::text) AS has_capability))",
         ),
       }),
       primaryKey({ name: "typing_test_results_pkey", columns: [t["id"]] }),

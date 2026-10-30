@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mutateBoard } from "./save";
 const { callMock } = vi.hoisted(() => ({ callMock: vi.fn() }));
-vi.mock("@/lib/database/commands", () => ({ callStudioData: callMock }));
+vi.mock("@/lib/database/commands", () => ({ runStudioCommand: callMock }));
 const id = "00000000-0000-4000-8000-000000000001";
 const card = {
   action: "card.save",

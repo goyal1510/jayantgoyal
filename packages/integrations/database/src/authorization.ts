@@ -12,7 +12,7 @@ export async function requireCapability(
   capability: string,
 ) {
   const [row] = await tx.execute(
-    sql`select iam.has_capability(${capability}) as allowed`,
+    sql`select exists(select 1 from iam.current_capabilities where capability_key=${capability}) as allowed`,
   );
   if (!row?.allowed) databaseError("42501");
 }

@@ -50,3 +50,10 @@ export { studioTypingTestResults } from "./studio/typing_test_results";
 export { studioWorkspacePreferences } from "./studio/workspace_preferences";
 export { iam, studio, portfolio, studioGameSessionStatus } from "./schemas";
 export * from "./relations";
+
+export {
+  iamCurrentProducts,
+  iamCurrentCapabilities,
+  iamCurrentGameSessions,
+  iamAdminTargets,
+} from "./iam/current-access";

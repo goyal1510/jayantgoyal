@@ -40,14 +40,27 @@ export const iamProfiles = iam
         mode: "string",
       })
         .notNull()
-        .default(sql.raw("now()")),
+        .default(sql.raw("now()"))
+        .$onUpdateFn(() => sql`now()`),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("profiles_provision_read_self", {
+        for: "select",
+        to: ["jg_admin", "jg_auth", "jg_studio"],
+        using: sql.raw("user_id = (select auth.uid())"),
+      }),
+      pgPolicy("profiles_provision_self", {
+        for: "insert",
+        to: ["jg_admin", "jg_auth", "jg_studio"],
+        withCheck: sql.raw("user_id = (select auth.uid())"),
+      }),
       pgPolicy("profiles_backend_select", {
         as: "permissive",
         for: "select",
         to: ["jg_admin"],
-        using: sql.raw("(select iam.has_capability('admin.users.read'::text))"),
+        using: sql.raw(
+          "(select exists(select 1 from iam.current_capabilities where capability_key='admin.users.read'::text))",
+        ),
       }),
 
       pgPolicy("profiles_select_self_or_user_reader", {
@@ -55,7 +68,7 @@ export const iamProfiles = iam
         for: "select",
         to: ["authenticated"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT iam_private.has_capability('admin.users.read'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT exists(select 1 from iam.current_capabilities where capability_key='admin.users.read'::text) AS has_capability))",
         ),
       }),
       pgPolicy("profiles_update_self", {

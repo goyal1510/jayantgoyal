@@ -1,7 +1,8 @@
+import { verifyIntegrity } from "./verify-integrity";
 import { verifyGameConcurrency } from "./verify-command-permissions";
 import { verifyAggregates } from "./verify-aggregates";
 import { verifyTransactionEdges } from "./verify-transaction-edges";
-import { callStudioData as callData } from "../../apps/studio/web/src/lib/database/commands";
+import { runStudioCommand as callData } from "../../apps/studio/web/src/lib/database/commands";
 import { saveSectionPresentation } from "../../apps/admin/web/src/lib/database/section-presentation";
 import { changeAdminAccess } from "../../packages/web/auth/src/access-data";
 import assert from "node:assert/strict";
@@ -68,7 +69,7 @@ async function main() {
       readFileSync("supabase/tests/studio-workspaces/fixture.sql", "utf8"),
     );
     execute(`
- insert into iam.products(key,name) values ('admin','Admin'),('portfolio','Portfolio');
+ insert into iam.products(key,name) values ('admin','Admin'),('portfolio','Portfolio'),('auth','Auth');
  insert into iam.roles(key,name,scope_type,product_key) values ('studio.player','Player','product','studio'),('admin.full_access','Admin','product','admin'),('admin.viewer','Viewer','product','admin'),('portfolio.editor','Editor','product','portfolio');
  insert into iam.capabilities(key,product_key,resource,action) values ('studio.games.read','studio','games','read'),('studio.games.play','studio','games','play'),('portfolio.content.update','portfolio','content','update');
  insert into iam.capabilities(key,product_key,resource,action) select 'admin.users.'||a,'admin','users',a from unnest(array['read','create','update','delete']) a;
@@ -303,10 +304,10 @@ async function main() {
           ?.length,
         2,
       );
-      assert.equal(
-        (await backendQueryData(b, "iam.profiles", { select: "*" })).data
-          ?.length,
-        0,
+      // Provisioning permits reading the caller's own row, never another profile.
+      assert.deepEqual(
+        (await backendQueryData(b, "iam.profiles", { select: "user_id" })).data,
+        [{ user_id: bob }],
       );
       const presentation = await saveSectionPresentation(a, {
         p_section_key: "home",
@@ -351,6 +352,8 @@ async function main() {
           })
         ).error,
       );
+      use(url, "studio");
+      await verifyIntegrity(owner, a, alice);
       await verifyAggregates(owner, a, b, (product) => {
         use(url, product);
       });

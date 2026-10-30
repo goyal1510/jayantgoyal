@@ -34,7 +34,7 @@ export function changeAdminAccess(
       let existing = false;
       if (operation === "grant") {
         const [user] = await tx.execute(
-          sql`select iam_private.admin_target_exists(${target}::uuid) as present`,
+          sql`select exists(select 1 from iam.admin_targets where id=${target}::uuid) as present`,
         );
         if (!user!.present) databaseError("P0002");
         const [membership] = await tx.execute(
@@ -47,7 +47,7 @@ export function changeAdminAccess(
         );
         await tx.execute(sql`insert into iam.product_memberships(product_key,user_id,status,valid_from,expires_at,granted_by,granted_at,revoked_by,revoked_at)
         values ('admin',${target}::uuid,'active',now(),null,${actor}::uuid,now(),null,null),('portfolio',${target}::uuid,'active',now(),null,${actor}::uuid,now(),null,null)
-        on conflict(product_key,user_id) do update set status='active',valid_from=excluded.valid_from,expires_at=null,granted_by=excluded.granted_by,granted_at=excluded.granted_at,revoked_by=null,revoked_at=null`);
+        on conflict(product_key,user_id) do update set status='active',updated_at=now(),valid_from=excluded.valid_from,expires_at=null,granted_by=excluded.granted_by,granted_at=excluded.granted_at,revoked_by=null,revoked_at=null`);
       } else await requireCapability(tx, "admin.users.delete");
       await tx.execute(
         sql`delete from iam.product_role_assignments where product_key='admin' and user_id=${target}::uuid`,
@@ -58,7 +58,7 @@ export function changeAdminAccess(
         );
       } else {
         await tx.execute(
-          sql`update iam.product_memberships set status='revoked',revoked_by=${actor}::uuid,revoked_at=now() where product_key='admin' and user_id=${target}::uuid`,
+          sql`update iam.product_memberships set status='revoked',updated_at=now(),revoked_by=${actor}::uuid,revoked_at=now() where product_key='admin' and user_id=${target}::uuid`,
         );
       }
       await tx.execute(sql`insert into iam.access_audit_events(actor_user_id,target_user_id,product_key,action,subject_type,subject_key,source)

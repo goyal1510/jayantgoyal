@@ -214,8 +214,28 @@ SET default_tablespace = '';
 SET default_table_access_method = "heap";
 
 
+CREATE TABLE IF NOT EXISTS "studio"."game_session_participants" (
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
+    "session_id" "uuid" NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "display_name" "text" NOT NULL,
+    "seat" "text" NOT NULL,
+    "is_host" boolean DEFAULT false NOT NULL,
+    "joined_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "last_seen_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "left_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "game_hub_session_participants_display_name_check" CHECK ((("char_length"("display_name") >= 1) AND ("char_length"("display_name") <= 80))),
+    CONSTRAINT "game_hub_session_participants_seat_check" CHECK (("seat" ~ '^[A-Z0-9_-]{1,16}$'::"text"))
+);
+
+
+ALTER TABLE "studio"."game_session_participants" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "studio"."file_entries" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "bucket_id" "text" DEFAULT 'studio-files'::"text" NOT NULL,
     "storage_path" "text",
     "original_filename" "text",
@@ -258,7 +278,7 @@ ALTER TABLE "studio"."file_type_categories" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."finance_accounts" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
     "name" "text" NOT NULL,
     "kind" "text" NOT NULL,
@@ -277,7 +297,7 @@ ALTER TABLE "studio"."finance_accounts" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."finance_budgets" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
     "month" "date" NOT NULL,
     "kind" "text" NOT NULL,
@@ -293,7 +313,7 @@ ALTER TABLE "studio"."finance_budgets" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."finance_categories" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
     "parent_id" "uuid",
     "name" "text" NOT NULL,
@@ -327,7 +347,7 @@ ALTER TABLE "studio"."finance_settings" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."finance_transactions" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
     "kind" "text" NOT NULL,
     "account_id" "uuid" NOT NULL,
@@ -348,7 +368,7 @@ ALTER TABLE "studio"."finance_transactions" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."game_session_moves" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "session_id" "uuid" NOT NULL,
     "participant_id" "uuid" NOT NULL,
     "move_number" integer NOT NULL,
@@ -363,28 +383,8 @@ CREATE TABLE IF NOT EXISTS "studio"."game_session_moves" (
 ALTER TABLE "studio"."game_session_moves" OWNER TO "postgres";
 
 
-CREATE TABLE IF NOT EXISTS "studio"."game_session_participants" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
-    "session_id" "uuid" NOT NULL,
-    "user_id" "uuid" NOT NULL,
-    "display_name" "text" NOT NULL,
-    "seat" "text" NOT NULL,
-    "is_host" boolean DEFAULT false NOT NULL,
-    "joined_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "last_seen_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "left_at" timestamp with time zone,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "game_hub_session_participants_display_name_check" CHECK ((("char_length"("display_name") >= 1) AND ("char_length"("display_name") <= 80))),
-    CONSTRAINT "game_hub_session_participants_seat_check" CHECK (("seat" ~ '^[A-Z0-9_-]{1,16}$'::"text"))
-);
-
-
-ALTER TABLE "studio"."game_session_participants" OWNER TO "postgres";
-
-
 CREATE TABLE IF NOT EXISTS "studio"."game_session_results" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "session_id" "uuid" NOT NULL,
     "winner_participant_id" "uuid",
     "outcome" "text" NOT NULL,
@@ -398,7 +398,7 @@ ALTER TABLE "studio"."game_session_results" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."game_sessions" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "room_code" "text" NOT NULL,
     "game_slug" "text" NOT NULL,
     "status" "studio"."game_session_status" DEFAULT 'waiting'::"studio"."game_session_status" NOT NULL,
@@ -433,7 +433,7 @@ ALTER TABLE "studio"."scratchpad_attachments" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."scratchpad_boards" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
     "name" "text" NOT NULL,
     "is_default" boolean DEFAULT false NOT NULL,
@@ -459,7 +459,7 @@ ALTER TABLE "studio"."scratchpad_card_tags" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."scratchpad_entries" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
     "content" "text" NOT NULL,
     "entry_type" "text" NOT NULL,
@@ -486,7 +486,7 @@ ALTER TABLE "studio"."scratchpad_entries" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."scratchpad_links" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
     "entry_id" "uuid" NOT NULL,
     "url" "text" NOT NULL,
@@ -498,7 +498,7 @@ ALTER TABLE "studio"."scratchpad_links" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."scratchpad_statuses" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
     "board_id" "uuid" NOT NULL,
     "name" "text" NOT NULL,
@@ -514,7 +514,7 @@ ALTER TABLE "studio"."scratchpad_statuses" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."scratchpad_tags" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
     "board_id" "uuid" NOT NULL,
     "name" "text" NOT NULL,
@@ -531,7 +531,7 @@ ALTER TABLE "studio"."scratchpad_tags" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."tool_favorites" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
     "tool_id" "text" NOT NULL,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
@@ -543,7 +543,7 @@ ALTER TABLE "studio"."tool_favorites" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."tool_history" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
     "tool_id" "text" NOT NULL,
     "visited_at" timestamp with time zone DEFAULT "now"() NOT NULL,
@@ -557,7 +557,7 @@ ALTER TABLE "studio"."tool_history" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."typing_test_results" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
     "wpm" integer NOT NULL,
     "accuracy" numeric(5,2) NOT NULL,
@@ -1194,26 +1194,38 @@ ALTER TABLE ONLY "studio"."workspace_preferences"
 ALTER TABLE "studio"."file_entries" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "file_entries_delete_owned" ON "studio"."file_entries" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.files.delete'::"text") AS "has_capability")));
+CREATE POLICY "file_entries_delete_owned" ON "studio"."file_entries" FOR DELETE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.files.delete'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "file_entries_insert_owned" ON "studio"."file_entries" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.files.create'::"text") AS "has_capability")));
+CREATE POLICY "file_entries_insert_owned" ON "studio"."file_entries" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.files.create'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "file_entries_select_owned" ON "studio"."file_entries" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.files.read'::"text") AS "has_capability")));
+CREATE POLICY "file_entries_select_owned" ON "studio"."file_entries" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.files.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "file_entries_update_owned" ON "studio"."file_entries" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.files.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.files.update'::"text") AS "has_capability")));
+CREATE POLICY "file_entries_update_owned" ON "studio"."file_entries" FOR UPDATE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.files.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.files.update'::"text"))) AS "has_capability")));
 
 
 
 ALTER TABLE "studio"."file_type_categories" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "file_type_categories_select_members" ON "studio"."file_type_categories" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('studio.files.read'::"text") AS "has_capability"));
+CREATE POLICY "file_type_categories_select_members" ON "studio"."file_type_categories" FOR SELECT TO "authenticated", "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.files.read'::"text"))) AS "has_capability"));
 
 
 
@@ -1226,59 +1238,87 @@ ALTER TABLE "studio"."finance_budgets" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "studio"."finance_categories" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "finance_create_owned" ON "studio"."finance_accounts" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.create'::"text") AS "has_capability")));
+CREATE POLICY "finance_create_owned" ON "studio"."finance_accounts" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.create'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_create_owned" ON "studio"."finance_budgets" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.create'::"text") AS "has_capability")));
+CREATE POLICY "finance_create_owned" ON "studio"."finance_budgets" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.create'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_create_owned" ON "studio"."finance_categories" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.create'::"text") AS "has_capability")));
+CREATE POLICY "finance_create_owned" ON "studio"."finance_categories" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.create'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_create_owned" ON "studio"."finance_settings" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.create'::"text") AS "has_capability")));
+CREATE POLICY "finance_create_owned" ON "studio"."finance_settings" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.create'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_create_owned" ON "studio"."finance_transactions" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.create'::"text") AS "has_capability")));
+CREATE POLICY "finance_create_owned" ON "studio"."finance_transactions" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.create'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_delete_owned" ON "studio"."finance_accounts" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.delete'::"text") AS "has_capability")));
+CREATE POLICY "finance_delete_owned" ON "studio"."finance_accounts" FOR DELETE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.delete'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_delete_owned" ON "studio"."finance_budgets" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.delete'::"text") AS "has_capability")));
+CREATE POLICY "finance_delete_owned" ON "studio"."finance_budgets" FOR DELETE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.delete'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_delete_owned" ON "studio"."finance_categories" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.delete'::"text") AS "has_capability")));
+CREATE POLICY "finance_delete_owned" ON "studio"."finance_categories" FOR DELETE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.delete'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_delete_owned" ON "studio"."finance_transactions" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.delete'::"text") AS "has_capability")));
+CREATE POLICY "finance_delete_owned" ON "studio"."finance_transactions" FOR DELETE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.delete'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_read_owned" ON "studio"."finance_accounts" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.read'::"text") AS "has_capability")));
+CREATE POLICY "finance_read_owned" ON "studio"."finance_accounts" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_read_owned" ON "studio"."finance_budgets" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.read'::"text") AS "has_capability")));
+CREATE POLICY "finance_read_owned" ON "studio"."finance_budgets" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_read_owned" ON "studio"."finance_categories" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.read'::"text") AS "has_capability")));
+CREATE POLICY "finance_read_owned" ON "studio"."finance_categories" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_read_owned" ON "studio"."finance_settings" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.read'::"text") AS "has_capability")));
+CREATE POLICY "finance_read_owned" ON "studio"."finance_settings" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_read_owned" ON "studio"."finance_transactions" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.read'::"text") AS "has_capability")));
+CREATE POLICY "finance_read_owned" ON "studio"."finance_transactions" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.read'::"text"))) AS "has_capability")));
 
 
 
@@ -1288,131 +1328,215 @@ ALTER TABLE "studio"."finance_settings" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "studio"."finance_transactions" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "finance_update_owned" ON "studio"."finance_accounts" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability")));
+CREATE POLICY "finance_update_owned" ON "studio"."finance_accounts" FOR UPDATE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.update'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_update_owned" ON "studio"."finance_budgets" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability")));
+CREATE POLICY "finance_update_owned" ON "studio"."finance_budgets" FOR UPDATE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.update'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_update_owned" ON "studio"."finance_categories" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability")));
+CREATE POLICY "finance_update_owned" ON "studio"."finance_categories" FOR UPDATE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.update'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_update_owned" ON "studio"."finance_settings" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability")));
+CREATE POLICY "finance_update_owned" ON "studio"."finance_settings" FOR UPDATE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.update'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "finance_update_owned" ON "studio"."finance_transactions" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.finance.update'::"text") AS "has_capability")));
+CREATE POLICY "finance_update_owned" ON "studio"."finance_transactions" FOR UPDATE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.finance.update'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "game_moves_select_participant" ON "studio"."game_session_moves" FOR SELECT TO "authenticated" USING ((( SELECT "iam_private"."has_capability"('studio.games.read'::"text") AS "has_capability") AND ( SELECT "iam_private"."is_active_game_participant"("game_session_moves"."session_id") AS "is_active_game_participant")));
+CREATE POLICY "game_moves_select_participant" ON "studio"."game_session_moves" FOR SELECT TO "authenticated" USING ((( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.read'::"text"))) AS "has_capability") AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_game_sessions"
+          WHERE ("current_game_sessions"."session_id" = "game_session_moves"."session_id"))) AS "is_active_game_participant")));
 
 
 
-CREATE POLICY "game_participants_select_joined_session" ON "studio"."game_session_participants" FOR SELECT TO "authenticated" USING ((( SELECT "iam_private"."has_capability"('studio.games.read'::"text") AS "has_capability") AND ( SELECT "iam_private"."is_active_game_participant"("game_session_participants"."session_id") AS "is_active_game_participant")));
+CREATE POLICY "game_participants_select_joined_session" ON "studio"."game_session_participants" FOR SELECT TO "authenticated" USING ((( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.read'::"text"))) AS "has_capability") AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_game_sessions"
+          WHERE ("current_game_sessions"."session_id" = "game_session_participants"."session_id"))) AS "is_active_game_participant")));
 
 
 
-CREATE POLICY "game_results_select_participant" ON "studio"."game_session_results" FOR SELECT TO "authenticated" USING ((( SELECT "iam_private"."has_capability"('studio.games.read'::"text") AS "has_capability") AND ( SELECT "iam_private"."is_active_game_participant"("game_session_results"."session_id") AS "is_active_game_participant")));
+CREATE POLICY "game_results_select_participant" ON "studio"."game_session_results" FOR SELECT TO "authenticated" USING ((( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.read'::"text"))) AS "has_capability") AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_game_sessions"
+          WHERE ("current_game_sessions"."session_id" = "game_session_results"."session_id"))) AS "is_active_game_participant")));
 
 
 
 ALTER TABLE "studio"."game_session_moves" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "game_session_moves_backend_select" ON "studio"."game_session_moves" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.read'::"text") AS "has_capability"));
+CREATE POLICY "game_session_moves_backend_select" ON "studio"."game_session_moves" FOR SELECT TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.read'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_session_moves_transaction_insert" ON "studio"."game_session_moves" FOR INSERT TO "jg_studio" WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_session_moves_transaction_insert" ON "studio"."game_session_moves" FOR INSERT TO "jg_studio" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_session_moves_transaction_select" ON "studio"."game_session_moves" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_session_moves_transaction_select" ON "studio"."game_session_moves" FOR SELECT TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
 ALTER TABLE "studio"."game_session_participants" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "game_session_participants_backend_delete" ON "studio"."game_session_participants" FOR DELETE TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_session_participants_backend_delete" ON "studio"."game_session_participants" FOR DELETE TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_session_participants_backend_insert" ON "studio"."game_session_participants" FOR INSERT TO "jg_studio" WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_session_participants_backend_insert" ON "studio"."game_session_participants" FOR INSERT TO "jg_studio" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_session_participants_backend_select" ON "studio"."game_session_participants" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.read'::"text") AS "has_capability"));
+CREATE POLICY "game_session_participants_backend_select" ON "studio"."game_session_participants" FOR SELECT TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.read'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_session_participants_backend_update" ON "studio"."game_session_participants" FOR UPDATE TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_session_participants_backend_update" ON "studio"."game_session_participants" FOR UPDATE TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_session_participants_transaction_select" ON "studio"."game_session_participants" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_session_participants_transaction_select" ON "studio"."game_session_participants" FOR SELECT TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
 ALTER TABLE "studio"."game_session_results" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "game_session_results_backend_select" ON "studio"."game_session_results" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.read'::"text") AS "has_capability"));
+CREATE POLICY "game_session_results_backend_select" ON "studio"."game_session_results" FOR SELECT TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.read'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_session_results_transaction_insert" ON "studio"."game_session_results" FOR INSERT TO "jg_studio" WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_session_results_transaction_insert" ON "studio"."game_session_results" FOR INSERT TO "jg_studio" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_session_results_transaction_select" ON "studio"."game_session_results" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_session_results_transaction_select" ON "studio"."game_session_results" FOR SELECT TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_session_results_transaction_update" ON "studio"."game_session_results" FOR UPDATE TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_session_results_transaction_update" ON "studio"."game_session_results" FOR UPDATE TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
 ALTER TABLE "studio"."game_sessions" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "game_sessions_backend_delete" ON "studio"."game_sessions" FOR DELETE TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_sessions_backend_delete" ON "studio"."game_sessions" FOR DELETE TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_sessions_backend_insert" ON "studio"."game_sessions" FOR INSERT TO "jg_studio" WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_sessions_backend_insert" ON "studio"."game_sessions" FOR INSERT TO "jg_studio" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_sessions_backend_select" ON "studio"."game_sessions" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.read'::"text") AS "has_capability"));
+CREATE POLICY "game_sessions_backend_select" ON "studio"."game_sessions" FOR SELECT TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.read'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_sessions_backend_update" ON "studio"."game_sessions" FOR UPDATE TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_sessions_backend_update" ON "studio"."game_sessions" FOR UPDATE TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "game_sessions_select_accessible" ON "studio"."game_sessions" FOR SELECT TO "authenticated" USING ((( SELECT "iam_private"."has_capability"('studio.games.read'::"text") AS "has_capability") AND (("created_by" = ( SELECT "auth"."uid"() AS "uid")) OR ("status" = 'waiting'::"studio"."game_session_status") OR ( SELECT "iam_private"."is_active_game_participant"("game_sessions"."id") AS "is_active_game_participant"))));
+CREATE POLICY "game_sessions_select_accessible" ON "studio"."game_sessions" FOR SELECT TO "authenticated" USING ((( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.read'::"text"))) AS "has_capability") AND (("created_by" = ( SELECT "auth"."uid"() AS "uid")) OR ("status" = 'waiting'::"studio"."game_session_status") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_game_sessions"
+          WHERE ("current_game_sessions"."session_id" = "game_sessions"."id"))) AS "is_active_game_participant"))));
 
 
 
-CREATE POLICY "game_sessions_transaction_select" ON "studio"."game_sessions" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+CREATE POLICY "game_sessions_transaction_select" ON "studio"."game_sessions" FOR SELECT TO "jg_studio" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.play'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "preferences_create_owned" ON "studio"."workspace_preferences" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = "auth"."uid"()) AND "iam_private"."has_capability"((('studio.'::"text" || "surface") || '.create'::"text"))));
+CREATE POLICY "preferences_create_owned" ON "studio"."workspace_preferences" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = "auth"."uid"()) AND (EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = (('studio.'::"text" || "workspace_preferences"."surface") || '.create'::"text"))))));
 
 
 
-CREATE POLICY "preferences_read_owned" ON "studio"."workspace_preferences" FOR SELECT TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND "iam_private"."has_capability"((('studio.'::"text" || "surface") || '.read'::"text"))));
+CREATE POLICY "preferences_read_owned" ON "studio"."workspace_preferences" FOR SELECT TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND (EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = (('studio.'::"text" || "workspace_preferences"."surface") || '.read'::"text"))))));
 
 
 
-CREATE POLICY "preferences_update_owned" ON "studio"."workspace_preferences" FOR UPDATE TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND "iam_private"."has_capability"((('studio.'::"text" || "surface") || '.update'::"text")))) WITH CHECK ((("user_id" = "auth"."uid"()) AND "iam_private"."has_capability"((('studio.'::"text" || "surface") || '.update'::"text"))));
+CREATE POLICY "preferences_update_owned" ON "studio"."workspace_preferences" FOR UPDATE TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND (EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = (('studio.'::"text" || "workspace_preferences"."surface") || '.update'::"text")))))) WITH CHECK ((("user_id" = "auth"."uid"()) AND (EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = (('studio.'::"text" || "workspace_preferences"."surface") || '.update'::"text"))))));
 
 
 
@@ -1425,165 +1549,263 @@ ALTER TABLE "studio"."scratchpad_boards" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "studio"."scratchpad_card_tags" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "scratchpad_child_delete_owned" ON "studio"."scratchpad_attachments" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability"))));
+CREATE POLICY "scratchpad_child_delete_owned" ON "studio"."scratchpad_attachments" FOR DELETE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.delete'::"text"))) AS "has_capability"))));
 
 
 
-CREATE POLICY "scratchpad_child_delete_owned" ON "studio"."scratchpad_links" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability"))));
+CREATE POLICY "scratchpad_child_delete_owned" ON "studio"."scratchpad_links" FOR DELETE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.delete'::"text"))) AS "has_capability"))));
 
 
 
-CREATE POLICY "scratchpad_child_insert_owned" ON "studio"."scratchpad_attachments" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))));
+CREATE POLICY "scratchpad_child_insert_owned" ON "studio"."scratchpad_attachments" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.create'::"text"))) AS "has_capability") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability"))));
 
 
 
-CREATE POLICY "scratchpad_child_insert_owned" ON "studio"."scratchpad_links" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))));
+CREATE POLICY "scratchpad_child_insert_owned" ON "studio"."scratchpad_links" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.create'::"text"))) AS "has_capability") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability"))));
 
 
 
-CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_boards" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_boards" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.create'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_statuses" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_statuses" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.create'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_tags" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_create_owned" ON "studio"."scratchpad_tags" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.create'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_boards" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_boards" FOR DELETE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.delete'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_entries" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_entries" FOR DELETE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.delete'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_statuses" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_statuses" FOR DELETE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.delete'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_tags" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_delete_owned" ON "studio"."scratchpad_tags" FOR DELETE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.delete'::"text"))) AS "has_capability")));
 
 
 
 ALTER TABLE "studio"."scratchpad_entries" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "scratchpad_insert_owned" ON "studio"."scratchpad_entries" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_insert_owned" ON "studio"."scratchpad_entries" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.create'::"text"))) AS "has_capability")));
 
 
 
 ALTER TABLE "studio"."scratchpad_links" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_attachments" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_attachments" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_boards" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_boards" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_links" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_links" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_statuses" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_statuses" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_tags" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_read_owned" ON "studio"."scratchpad_tags" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_select_owned" ON "studio"."scratchpad_entries" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_select_owned" ON "studio"."scratchpad_entries" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.read'::"text"))) AS "has_capability")));
 
 
 
 ALTER TABLE "studio"."scratchpad_statuses" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "scratchpad_tag_delete_owned" ON "studio"."scratchpad_card_tags" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.delete'::"text") AS "has_capability"))));
+CREATE POLICY "scratchpad_tag_delete_owned" ON "studio"."scratchpad_card_tags" FOR DELETE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.delete'::"text"))) AS "has_capability"))));
 
 
 
-CREATE POLICY "scratchpad_tag_insert_owned" ON "studio"."scratchpad_card_tags" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam_private"."has_capability"('studio.scratchpad.create'::"text") AS "has_capability") OR ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))));
+CREATE POLICY "scratchpad_tag_insert_owned" ON "studio"."scratchpad_card_tags" FOR INSERT TO "authenticated", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.create'::"text"))) AS "has_capability") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability"))));
 
 
 
-CREATE POLICY "scratchpad_tag_read_owned" ON "studio"."scratchpad_card_tags" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.read'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_tag_read_owned" ON "studio"."scratchpad_card_tags" FOR SELECT TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.read'::"text"))) AS "has_capability")));
 
 
 
 ALTER TABLE "studio"."scratchpad_tags" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_attachments" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_attachments" FOR UPDATE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_boards" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_boards" FOR UPDATE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_entries" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_entries" FOR UPDATE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_links" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_links" FOR UPDATE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_statuses" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_statuses" FOR UPDATE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_tags" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.scratchpad.update'::"text") AS "has_capability")));
+CREATE POLICY "scratchpad_update_owned" ON "studio"."scratchpad_tags" FOR UPDATE TO "authenticated", "jg_studio" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.scratchpad.update'::"text"))) AS "has_capability")));
 
 
 
 ALTER TABLE "studio"."tool_favorites" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "tool_favorites_delete_owned" ON "studio"."tool_favorites" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.tools.delete'::"text") AS "has_capability")));
+CREATE POLICY "tool_favorites_delete_owned" ON "studio"."tool_favorites" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.tools.delete'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "tool_favorites_insert_owned" ON "studio"."tool_favorites" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.tools.create'::"text") AS "has_capability")));
+CREATE POLICY "tool_favorites_insert_owned" ON "studio"."tool_favorites" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.tools.create'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "tool_favorites_select_owned" ON "studio"."tool_favorites" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.tools.read'::"text") AS "has_capability")));
+CREATE POLICY "tool_favorites_select_owned" ON "studio"."tool_favorites" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.tools.read'::"text"))) AS "has_capability")));
 
 
 
 ALTER TABLE "studio"."tool_history" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "tool_history_delete_owned" ON "studio"."tool_history" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.tools.delete'::"text") AS "has_capability")));
+CREATE POLICY "tool_history_delete_owned" ON "studio"."tool_history" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.tools.delete'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "tool_history_insert_owned" ON "studio"."tool_history" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.tools.create'::"text") AS "has_capability")));
+CREATE POLICY "tool_history_insert_owned" ON "studio"."tool_history" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.tools.create'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "tool_history_select_owned" ON "studio"."tool_history" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.tools.read'::"text") AS "has_capability")));
+CREATE POLICY "tool_history_select_owned" ON "studio"."tool_history" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.tools.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "tool_history_update_owned" ON "studio"."tool_history" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.tools.update'::"text") AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.tools.update'::"text") AS "has_capability")));
+CREATE POLICY "tool_history_update_owned" ON "studio"."tool_history" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.tools.update'::"text"))) AS "has_capability"))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.tools.update'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "typing_results_insert_owned" ON "studio"."typing_test_results" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.typing.create'::"text") AS "has_capability")));
+CREATE POLICY "typing_results_insert_owned" ON "studio"."typing_test_results" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.typing.create'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "typing_results_select_owned" ON "studio"."typing_test_results" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT "iam_private"."has_capability"('studio.typing.read'::"text") AS "has_capability")));
+CREATE POLICY "typing_results_select_owned" ON "studio"."typing_test_results" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.typing.read'::"text"))) AS "has_capability")));
 
 
 
@@ -1640,50 +1862,57 @@ REVOKE ALL ON FUNCTION "studio"."validate_finance_record"() FROM PUBLIC;
 
 
 
+GRANT ALL ON TABLE "studio"."game_session_participants" TO "service_role";
+GRANT SELECT ON TABLE "studio"."game_session_participants" TO "authenticated";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."game_session_participants" TO "jg_studio";
+
+
+
 GRANT ALL ON TABLE "studio"."file_entries" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."file_entries" TO "authenticated";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."file_entries" TO "jg_studio";
 
 
 
 GRANT ALL ON TABLE "studio"."file_type_categories" TO "service_role";
 GRANT SELECT ON TABLE "studio"."file_type_categories" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."file_type_categories" TO "jg_studio";
 
 
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_accounts" TO "authenticated";
 GRANT ALL ON TABLE "studio"."finance_accounts" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_accounts" TO "jg_studio";
 
 
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_budgets" TO "authenticated";
 GRANT ALL ON TABLE "studio"."finance_budgets" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_budgets" TO "jg_studio";
 
 
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_categories" TO "authenticated";
 GRANT ALL ON TABLE "studio"."finance_categories" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_categories" TO "jg_studio";
 
 
 
 GRANT SELECT,INSERT,UPDATE ON TABLE "studio"."finance_settings" TO "authenticated";
 GRANT ALL ON TABLE "studio"."finance_settings" TO "service_role";
+GRANT SELECT,INSERT,UPDATE ON TABLE "studio"."finance_settings" TO "jg_studio";
 
 
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_transactions" TO "authenticated";
 GRANT ALL ON TABLE "studio"."finance_transactions" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_transactions" TO "jg_studio";
 
 
 
 GRANT ALL ON TABLE "studio"."game_session_moves" TO "service_role";
 GRANT SELECT ON TABLE "studio"."game_session_moves" TO "authenticated";
 GRANT SELECT,INSERT ON TABLE "studio"."game_session_moves" TO "jg_studio";
-
-
-
-GRANT ALL ON TABLE "studio"."game_session_participants" TO "service_role";
-GRANT SELECT ON TABLE "studio"."game_session_participants" TO "authenticated";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."game_session_participants" TO "jg_studio";
 
 
 
@@ -1701,36 +1930,43 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."game_sessions" TO "jg_studi
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_attachments" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_attachments" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_attachments" TO "jg_studio";
 
 
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_boards" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_boards" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_boards" TO "jg_studio";
 
 
 
 GRANT SELECT,INSERT,DELETE ON TABLE "studio"."scratchpad_card_tags" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_card_tags" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_card_tags" TO "jg_studio";
 
 
 
 GRANT ALL ON TABLE "studio"."scratchpad_entries" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_entries" TO "authenticated";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_entries" TO "jg_studio";
 
 
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_links" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_links" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_links" TO "jg_studio";
 
 
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_statuses" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_statuses" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_statuses" TO "jg_studio";
 
 
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_tags" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_tags" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_tags" TO "jg_studio";
 
 
 

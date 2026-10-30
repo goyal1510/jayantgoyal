@@ -1,3 +1,4 @@
+import { uuidV7Default } from "../expressions";
 // Maintained table DDL. SQL migrations own grants, triggers, helpers and auth references.
 import { sql } from "drizzle-orm";
 import {
@@ -21,7 +22,7 @@ export const studioGameSessionParticipants = studio
   .table(
     "game_session_participants",
     {
-      id: uuid("id").notNull().default(sql.raw("foundation.uuid_v7()")),
+      id: uuid("id").notNull().default(uuidV7Default),
       session_id: uuid("session_id").notNull(),
       user_id: uuid("user_id").notNull(),
       display_name: text("display_name").notNull(),
@@ -48,14 +49,17 @@ export const studioGameSessionParticipants = studio
         mode: "string",
       })
         .notNull()
-        .default(sql.raw("now()")),
+        .default(sql.raw("now()"))
+        .$onUpdateFn(() => sql`now()`),
     },
     (t): PgTableExtraConfigValue[] => [
       pgPolicy("game_session_participants_transaction_select", {
         as: "permissive",
         for: "select",
         to: ["jg_studio"],
-        using: sql.raw("(select iam.has_capability('studio.games.play'))"),
+        using: sql.raw(
+          "(select exists(select 1 from iam.current_capabilities where capability_key='studio.games.play'))",
+        ),
       }),
 
       pgPolicy("game_session_participants_backend_select", {
@@ -63,7 +67,7 @@ export const studioGameSessionParticipants = studio
         for: "select",
         to: ["jg_studio"],
         using: sql.raw(
-          "(select iam.has_capability('studio.games.read'::text))",
+          "(select exists(select 1 from iam.current_capabilities where capability_key='studio.games.read'::text))",
         ),
       }),
       pgPolicy("game_session_participants_backend_insert", {
@@ -71,7 +75,7 @@ export const studioGameSessionParticipants = studio
         for: "insert",
         to: ["jg_studio"],
         withCheck: sql.raw(
-          "(select iam.has_capability('studio.games.play'::text))",
+          "(select exists(select 1 from iam.current_capabilities where capability_key='studio.games.play'::text))",
         ),
       }),
       pgPolicy("game_session_participants_backend_update", {
@@ -79,10 +83,10 @@ export const studioGameSessionParticipants = studio
         for: "update",
         to: ["jg_studio"],
         using: sql.raw(
-          "(select iam.has_capability('studio.games.play'::text))",
+          "(select exists(select 1 from iam.current_capabilities where capability_key='studio.games.play'::text))",
         ),
         withCheck: sql.raw(
-          "(select iam.has_capability('studio.games.play'::text))",
+          "(select exists(select 1 from iam.current_capabilities where capability_key='studio.games.play'::text))",
         ),
       }),
       pgPolicy("game_session_participants_backend_delete", {
@@ -90,7 +94,7 @@ export const studioGameSessionParticipants = studio
         for: "delete",
         to: ["jg_studio"],
         using: sql.raw(
-          "(select iam.has_capability('studio.games.play'::text))",
+          "(select exists(select 1 from iam.current_capabilities where capability_key='studio.games.play'::text))",
         ),
       }),
 
@@ -99,7 +103,7 @@ export const studioGameSessionParticipants = studio
         for: "select",
         to: ["authenticated"],
         using: sql.raw(
-          "(( SELECT iam_private.has_capability('studio.games.read'::text) AS has_capability) AND ( SELECT iam_private.is_active_game_participant(game_session_participants.session_id) AS is_active_game_participant))",
+          "(( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.games.read'::text) AS has_capability) AND ( SELECT exists(select 1 from iam.current_game_sessions where session_id=game_session_participants.session_id) AS is_active_game_participant))",
         ),
       }),
       primaryKey({

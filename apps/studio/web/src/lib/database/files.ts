@@ -1,3 +1,8 @@
+import {
+  lockFileTree,
+  recountParents,
+  validateFileType,
+} from "../file-manager/integrity";
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import {
@@ -38,6 +43,12 @@ export async function fileCommand(
   }
   if (command === "studio.create_directory_path") {
     await requireCapability(tx, "studio.files.create");
+    await lockFileTree(tx, user);
+    await validateFileType(tx, {
+      file_type: "directory",
+      mime_type: "inode/directory",
+    });
+    const parents: unknown[] = [];
     const path = String(a.p_directory_path);
     const parts = path.replace(/^\/+|\/+$/g, "").split("/");
     await tx.execute(
@@ -57,8 +68,10 @@ export async function fileCommand(
       const [entry] = await tx.execute(
         sql`insert into studio.file_entries(user_id,bucket_id,file_path,file_name,display_name,mime_type,file_type,is_directory,parent_id) values(${user}::uuid,'studio-files',${current},${part},${part},'inode/directory','directory',true,${parent}::uuid) on conflict(user_id,file_path,is_deleted) where not is_deleted do update set updated_at=now() returning id`,
       );
+      parents.push(parent);
       parent = entry!.id;
     }
+    await recountParents(tx, user, parents);
     return parent;
   }
   const restore = command === "studio.restore_file";
@@ -67,6 +80,7 @@ export async function fileCommand(
     tx,
     restore ? "studio.files.update" : "studio.files.delete",
   );
+  await lockFileTree(tx, user);
   const [item] = await tx.execute(
     sql`select * from studio.file_entries where id=${a.p_file_id}::uuid and user_id=${user}::uuid and is_deleted=${restore} for update`,
   );
@@ -76,10 +90,15 @@ export async function fileCommand(
   }
   if (!restore) {
     if (item.file_path === "/") databaseError("22023");
-    await tx.execute(sql`with recursive descendants as (
+    const changed = await tx.execute(sql`with recursive descendants as (
       select id from studio.file_entries where id=${item.id}::uuid and user_id=${user}::uuid
       union select child.id from studio.file_entries child join descendants parent on child.parent_id=parent.id where child.user_id=${user}::uuid
-    ) update studio.file_entries set is_deleted=true,deleted_at=now(),updated_at=now() where user_id=${user}::uuid and not is_deleted and id in(select id from descendants)`);
+    ) update studio.file_entries set is_deleted=true,deleted_at=now(),updated_at=now() where user_id=${user}::uuid and not is_deleted and id in(select id from descendants) returning parent_id`);
+    await recountParents(
+      tx,
+      user,
+      changed.map((row) => row.parent_id),
+    );
     return true;
   }
   const affected = await tx.execute(sql`with recursive ancestors as (

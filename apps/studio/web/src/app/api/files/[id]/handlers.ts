@@ -1,4 +1,4 @@
-import { queryData } from "@jayantgoyal/web-auth/data";
+import { queryData } from "@/lib/file-manager/data";
 import { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { updateFileMetadata, getFileByPath } from "@/lib/file-manager/database";

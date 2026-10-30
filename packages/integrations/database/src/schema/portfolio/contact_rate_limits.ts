@@ -27,7 +27,8 @@ export const portfolioContactRateLimits = portfolio
         mode: "string",
       })
         .notNull()
-        .default(sql.raw("now()")),
+        .default(sql.raw("now()"))
+        .$onUpdateFn(() => sql`now()`),
     },
     (t): PgTableExtraConfigValue[] => [
       pgPolicy("contact_rate_limits_transaction_select", {

@@ -170,8 +170,10 @@ async function main() {
       );
       assert.equal(reset?.role, "jg_studio");
       assert.equal(reset?.subject, null);
-      await runtime.run(identity(alice), (tx) =>
-        createBoard(tx, alice, "Test board"),
+      await runtime.run(
+        identity(alice),
+        (tx) => createBoard(tx, alice, "Test board"),
+        true,
       );
       process.env.APP_DATABASE_URL = applicationUrl(url, "studio");
       const board = await readBoard(
@@ -209,10 +211,13 @@ async function main() {
       assert.equal(attachment.file.file_name, "example.txt");
       assert.equal(attachment.file.size_bytes, 5);
       assert.equal(populated.links?.length, 1);
-      await runtime.run(identity(alice), (tx) =>
-        tx.execute(
-          sql`update studio.file_entries set is_deleted=true,deleted_at=now() where id='00000000-0000-4000-8000-000000000020'`,
-        ),
+      await runtime.run(
+        identity(alice),
+        (tx) =>
+          tx.execute(
+            sql`update studio.file_entries set is_deleted=true,deleted_at=now() where id='00000000-0000-4000-8000-000000000020'`,
+          ),
+        true,
       );
       const deletedFile = await readBoard(
         client(alice),

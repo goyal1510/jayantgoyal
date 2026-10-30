@@ -27,7 +27,7 @@ export const studioWorkspacePreferences = studio
         for: "insert",
         to: ["authenticated"],
         withCheck: sql.raw(
-          "((user_id = auth.uid()) AND iam_private.has_capability((('studio.'::text || surface) || '.create'::text)))",
+          "((user_id = auth.uid()) AND exists(select 1 from iam.current_capabilities where capability_key = (('studio.'::text || surface) || '.create'::text)))",
         ),
       }),
       pgPolicy("preferences_read_owned", {
@@ -35,7 +35,7 @@ export const studioWorkspacePreferences = studio
         for: "select",
         to: ["authenticated"],
         using: sql.raw(
-          "((user_id = auth.uid()) AND iam_private.has_capability((('studio.'::text || surface) || '.read'::text)))",
+          "((user_id = auth.uid()) AND exists(select 1 from iam.current_capabilities where capability_key = (('studio.'::text || surface) || '.read'::text)))",
         ),
       }),
       pgPolicy("preferences_update_owned", {
@@ -43,10 +43,10 @@ export const studioWorkspacePreferences = studio
         for: "update",
         to: ["authenticated"],
         using: sql.raw(
-          "((user_id = auth.uid()) AND iam_private.has_capability((('studio.'::text || surface) || '.update'::text)))",
+          "((user_id = auth.uid()) AND exists(select 1 from iam.current_capabilities where capability_key = (('studio.'::text || surface) || '.update'::text)))",
         ),
         withCheck: sql.raw(
-          "((user_id = auth.uid()) AND iam_private.has_capability((('studio.'::text || surface) || '.update'::text)))",
+          "((user_id = auth.uid()) AND exists(select 1 from iam.current_capabilities where capability_key = (('studio.'::text || surface) || '.update'::text)))",
         ),
       }),
       primaryKey({

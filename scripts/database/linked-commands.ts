@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { callStudioData } from "../../apps/studio/web/src/lib/database/commands";
+import { runStudioCommand } from "../../apps/studio/web/src/lib/database/commands";
 import { consumeRateLimit } from "../../apps/portfolio/web/src/lib/contact/rate-limit-data";
 import { closeApplicationDatabases } from "../../packages/web/auth/src/database";
 import { projectRef } from "./linked";
@@ -41,7 +41,7 @@ export function linkedGameAction(
       getClaims: (jwt: string) => sdk.auth.getClaims(jwt),
     },
   } as unknown as SupabaseClient;
-  return callStudioData(client, "studio.record_game_action", args, true);
+  return runStudioCommand(client, "studio.record_game_action", args, true);
 }
 
 export function linkedContactAttempt(key: string) {

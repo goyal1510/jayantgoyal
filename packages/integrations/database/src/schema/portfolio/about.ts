@@ -1,3 +1,8 @@
+import {
+  uuidV7Default,
+  nonblankTextArray,
+  exactTextObjectArray,
+} from "../expressions";
 // Maintained table DDL. SQL migrations own grants, triggers, helpers and auth references.
 import { sql } from "drizzle-orm";
 import {
@@ -17,7 +22,7 @@ export const portfolioAbout = portfolio
   .table(
     "about",
     {
-      id: uuid("id").notNull().default(sql.raw("foundation.uuid_v7()")),
+      id: uuid("id").notNull().default(uuidV7Default),
       summary: text("summary").notNull(),
       personal: jsonb("personal").notNull().default(sql.raw("'[]'::jsonb")),
       created_at: timestamp("created_at", {
@@ -31,7 +36,8 @@ export const portfolioAbout = portfolio
         mode: "string",
       })
         .notNull()
-        .default(sql.raw("now()")),
+        .default(sql.raw("now()"))
+        .$onUpdateFn(() => sql`now()`),
       headline: text("headline").notNull(),
       objective: text("objective").notNull(),
       principles: jsonb("principles").notNull().default(sql.raw("'[]'::jsonb")),
@@ -43,7 +49,7 @@ export const portfolioAbout = portfolio
         for: "insert",
         to: ["authenticated"],
         withCheck: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.create'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.create'::text) AS has_capability)",
         ),
       }),
       pgPolicy("Admin content delete", {
@@ -51,7 +57,7 @@ export const portfolioAbout = portfolio
         for: "delete",
         to: ["authenticated"],
         using: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.delete'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.delete'::text) AS has_capability)",
         ),
       }),
       pgPolicy("Admin content read", {
@@ -59,7 +65,7 @@ export const portfolioAbout = portfolio
         for: "select",
         to: ["authenticated"],
         using: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.read'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.read'::text) AS has_capability)",
         ),
       }),
       pgPolicy("Admin content update", {
@@ -67,10 +73,10 @@ export const portfolioAbout = portfolio
         for: "update",
         to: ["authenticated"],
         using: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.update'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.update'::text) AS has_capability)",
         ),
         withCheck: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.update'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.update'::text) AS has_capability)",
         ),
       }),
       pgPolicy("Public read access", {
@@ -82,15 +88,11 @@ export const portfolioAbout = portfolio
       primaryKey({ name: "about_pkey", columns: [t["id"]] }),
       check(
         "about_personal_shape_check",
-        sql.raw(
-          "portfolio.is_exact_text_object_array(personal, ARRAY['label'::text, 'value'::text])",
-        ),
+        exactTextObjectArray("personal", ["label", "value"]),
       ),
       check(
         "about_principles_shape_check",
-        sql.raw(
-          "portfolio.is_exact_text_object_array(principles, ARRAY['title'::text, 'copy'::text])",
-        ),
+        exactTextObjectArray("principles", ["title", "copy"]),
       ),
       check(
         "about_required_copy_nonblank_check",
@@ -98,10 +100,7 @@ export const portfolioAbout = portfolio
           "((btrim(summary) <> ''::text) AND (btrim(headline) <> ''::text) AND (btrim(objective) <> ''::text))",
         ),
       ),
-      check(
-        "about_story_items_check",
-        sql.raw("foundation.is_nonblank_text_array(story)"),
-      ),
+      check("about_story_items_check", nonblankTextArray("story")),
       uniqueIndex("portfolio_about_singleton_key").using(
         "btree",
         sql.raw("(true)"),

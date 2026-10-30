@@ -1,3 +1,4 @@
+import { uuidV7Default } from "../expressions";
 // Maintained table DDL. SQL migrations own grants, triggers, helpers and auth references.
 import { sql } from "drizzle-orm";
 import {
@@ -21,7 +22,7 @@ export const studioGameSessionMoves = studio
   .table(
     "game_session_moves",
     {
-      id: uuid("id").notNull().default(sql.raw("foundation.uuid_v7()")),
+      id: uuid("id").notNull().default(uuidV7Default),
       session_id: uuid("session_id").notNull(),
       participant_id: uuid("participant_id").notNull(),
       move_number: integer("move_number").notNull(),
@@ -39,14 +40,18 @@ export const studioGameSessionMoves = studio
         as: "permissive",
         for: "select",
         to: ["jg_studio"],
-        using: sql.raw("(select iam.has_capability('studio.games.play'))"),
+        using: sql.raw(
+          "(select exists(select 1 from iam.current_capabilities where capability_key='studio.games.play'))",
+        ),
       }),
 
       pgPolicy("game_session_moves_transaction_insert", {
         as: "permissive",
         for: "insert",
         to: ["jg_studio"],
-        withCheck: sql.raw("(select iam.has_capability('studio.games.play'))"),
+        withCheck: sql.raw(
+          "(select exists(select 1 from iam.current_capabilities where capability_key='studio.games.play'))",
+        ),
       }),
 
       pgPolicy("game_session_moves_backend_select", {
@@ -54,7 +59,7 @@ export const studioGameSessionMoves = studio
         for: "select",
         to: ["jg_studio"],
         using: sql.raw(
-          "(select iam.has_capability('studio.games.read'::text))",
+          "(select exists(select 1 from iam.current_capabilities where capability_key='studio.games.read'::text))",
         ),
       }),
 
@@ -63,7 +68,7 @@ export const studioGameSessionMoves = studio
         for: "select",
         to: ["authenticated"],
         using: sql.raw(
-          "(( SELECT iam_private.has_capability('studio.games.read'::text) AS has_capability) AND ( SELECT iam_private.is_active_game_participant(game_session_moves.session_id) AS is_active_game_participant))",
+          "(( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.games.read'::text) AS has_capability) AND ( SELECT exists(select 1 from iam.current_game_sessions where session_id=game_session_moves.session_id) AS is_active_game_participant))",
         ),
       }),
       primaryKey({ name: "game_session_moves_pkey", columns: [t["id"]] }),

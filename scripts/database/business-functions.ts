@@ -18,10 +18,3 @@ export const businessFunctions = [
   "studio.soft_delete_file",
   "studio.assert_file_actor",
 ] as const;
-
-/** Disposable-test removal proves no application command depends on the old routines. */
-export const removeBusinessFunctionsSql = `DO $$ DECLARE item record; BEGIN
-  FOR item IN SELECT p.oid::regprocedure::text AS signature FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
-    WHERE n.nspname||'.'||p.proname IN (${businessFunctions.map((n) => `'${n}'`).join(",")})
-  LOOP EXECUTE 'DROP FUNCTION '||item.signature; END LOOP;
-END $$;`;

@@ -13,4 +13,4 @@ export { selectedColumns, jsonRows, jsonObject } from "./query";
 
 export { executeTable, type TableOperation } from "./operations";
 export { type ApplicationTable, type ApplicationRow } from "./tables";
-export { executeRoutine, type ApplicationRoutine } from "./routines";
+export { uuidV7Default } from "./schema/expressions";

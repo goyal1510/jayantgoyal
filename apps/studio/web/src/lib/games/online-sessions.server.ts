@@ -1,5 +1,5 @@
 import { backendQueryData } from "@jayantgoyal/web-auth/data";
-import { callStudioData as callData } from "@/lib/database/commands";
+import { runStudioCommand as callData } from "@/lib/database/commands";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { OnlineSessionBundle } from "@/lib/games/online-sessions";

@@ -1,4 +1,4 @@
-import { callStudioData as callData } from "@/lib/database/commands";
+import { runStudioCommand as callData } from "@/lib/database/commands";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getVerifiedRequestUserId } from "@/lib/auth/verified-request-user";

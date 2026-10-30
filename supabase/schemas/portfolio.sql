@@ -139,7 +139,7 @@ SET default_table_access_method = "heap";
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."about" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "summary" "text" NOT NULL,
     "personal" "jsonb" DEFAULT '[]'::"jsonb" NOT NULL,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
@@ -148,10 +148,20 @@ CREATE TABLE IF NOT EXISTS "portfolio"."about" (
     "objective" "text" NOT NULL,
     "principles" "jsonb" DEFAULT '[]'::"jsonb" NOT NULL,
     "story" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
-    CONSTRAINT "about_personal_shape_check" CHECK ("portfolio"."is_exact_text_object_array"("personal", ARRAY['label'::"text", 'value'::"text"])),
-    CONSTRAINT "about_principles_shape_check" CHECK ("portfolio"."is_exact_text_object_array"("principles", ARRAY['title'::"text", 'copy'::"text"])),
+    CONSTRAINT "about_personal_shape_check" CHECK (
+CASE
+    WHEN ("personal" IS NULL) THEN NULL::boolean
+    WHEN ("jsonb_typeof"("personal") <> 'array'::"text") THEN false
+    ELSE ((NOT "jsonb_path_exists"("personal", 'strict $[*]?(@.type() != "object")'::"jsonpath")) AND (NOT "jsonb_path_exists"("personal", '$[*]?(((((!(exists (@."label")) || @."label".type() != "string") || @."label" like_regex "^ *$") || !(exists (@."value"))) || @."value".type() != "string") || @."value" like_regex "^ *$")'::"jsonpath")) AND (NOT "jsonb_path_exists"("personal", '$[*].keyvalue()?(@."key" != "label" && @."key" != "value")'::"jsonpath", '{}'::"jsonb", true)))
+END),
+    CONSTRAINT "about_principles_shape_check" CHECK (
+CASE
+    WHEN ("principles" IS NULL) THEN NULL::boolean
+    WHEN ("jsonb_typeof"("principles") <> 'array'::"text") THEN false
+    ELSE ((NOT "jsonb_path_exists"("principles", 'strict $[*]?(@.type() != "object")'::"jsonpath")) AND (NOT "jsonb_path_exists"("principles", '$[*]?(((((!(exists (@."title")) || @."title".type() != "string") || @."title" like_regex "^ *$") || !(exists (@."copy"))) || @."copy".type() != "string") || @."copy" like_regex "^ *$")'::"jsonpath")) AND (NOT "jsonb_path_exists"("principles", '$[*].keyvalue()?(@."key" != "title" && @."key" != "copy")'::"jsonpath", '{}'::"jsonb", true)))
+END),
     CONSTRAINT "about_required_copy_nonblank_check" CHECK ((("btrim"("summary") <> ''::"text") AND ("btrim"("headline") <> ''::"text") AND ("btrim"("objective") <> ''::"text"))),
-    CONSTRAINT "about_story_items_check" CHECK ("foundation"."is_nonblank_text_array"("story"))
+    CONSTRAINT "about_story_items_check" CHECK ((NOT "jsonb_path_exists"("to_jsonb"("story"), '$[*]?(@ == null || @ like_regex "^ *$")'::"jsonpath")))
 );
 
 
@@ -159,7 +169,7 @@ ALTER TABLE "portfolio"."about" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."blog_posts" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "title" "text" NOT NULL,
     "slug" "text" NOT NULL,
     "excerpt" "text",
@@ -175,7 +185,7 @@ CREATE TABLE IF NOT EXISTS "portfolio"."blog_posts" (
     CONSTRAINT "blog_posts_published_content_check" CHECK (((NOT "is_published") OR ("btrim"("content") <> ''::"text"))),
     CONSTRAINT "blog_posts_required_fields_nonblank_check" CHECK ((("btrim"("title") <> ''::"text") AND ("btrim"("slug") <> ''::"text"))),
     CONSTRAINT "blog_posts_slug_format_check" CHECK (("slug" ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'::"text")),
-    CONSTRAINT "blog_posts_tags_items_check" CHECK ("foundation"."is_nonblank_text_array"("tags"))
+    CONSTRAINT "blog_posts_tags_items_check" CHECK ((NOT "jsonb_path_exists"("to_jsonb"("tags"), '$[*]?(@ == null || @ like_regex "^ *$")'::"jsonpath")))
 );
 
 
@@ -183,7 +193,7 @@ ALTER TABLE "portfolio"."blog_posts" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."certificates" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "name" "text" NOT NULL,
     "description" "text",
     "category" "text" NOT NULL,
@@ -207,7 +217,7 @@ ALTER TABLE "portfolio"."certificates" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."contact" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "email" "text" NOT NULL,
     "phone" "text" NOT NULL,
     "location" "text" NOT NULL,
@@ -215,7 +225,12 @@ CREATE TABLE IF NOT EXISTS "portfolio"."contact" (
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     CONSTRAINT "contact_required_fields_nonblank_check" CHECK ((("btrim"("email") <> ''::"text") AND ("btrim"("phone") <> ''::"text") AND ("btrim"("location") <> ''::"text"))),
-    CONSTRAINT "contact_socials_shape_check" CHECK ("portfolio"."is_exact_text_object_array"("socials", ARRAY['label'::"text", 'href'::"text", 'icon_key'::"text"]))
+    CONSTRAINT "contact_socials_shape_check" CHECK (
+CASE
+    WHEN ("socials" IS NULL) THEN NULL::boolean
+    WHEN ("jsonb_typeof"("socials") <> 'array'::"text") THEN false
+    ELSE ((NOT "jsonb_path_exists"("socials", 'strict $[*]?(@.type() != "object")'::"jsonpath")) AND (NOT "jsonb_path_exists"("socials", '$[*]?((((((((!(exists (@."label")) || @."label".type() != "string") || @."label" like_regex "^ *$") || !(exists (@."href"))) || @."href".type() != "string") || @."href" like_regex "^ *$") || !(exists (@."icon_key"))) || @."icon_key".type() != "string") || @."icon_key" like_regex "^ *$")'::"jsonpath")) AND (NOT "jsonb_path_exists"("socials", '$[*].keyvalue()?((@."key" != "label" && @."key" != "href") && @."key" != "icon_key")'::"jsonpath", '{}'::"jsonb", true)))
+END)
 );
 
 
@@ -236,7 +251,7 @@ ALTER TABLE "portfolio"."contact_rate_limits" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."education" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "school" "text" NOT NULL,
     "degree" "text" NOT NULL,
     "period" "text" NOT NULL,
@@ -255,7 +270,7 @@ ALTER TABLE "portfolio"."education" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."experience" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "company" "text" NOT NULL,
     "role" "text" NOT NULL,
     "period" "text" DEFAULT ''::"text" NOT NULL,
@@ -271,7 +286,7 @@ CREATE TABLE IF NOT EXISTS "portfolio"."experience" (
     "start_date" "date",
     "end_date" "date",
     "count_in_experience" boolean DEFAULT false NOT NULL,
-    CONSTRAINT "experience_bullets_items_check" CHECK ("foundation"."is_nonblank_text_array"("bullets")),
+    CONSTRAINT "experience_bullets_items_check" CHECK ((NOT "jsonb_path_exists"("to_jsonb"("bullets"), '$[*]?(@ == null || @ like_regex "^ *$")'::"jsonpath"))),
     CONSTRAINT "experience_company_linkedin_url_check" CHECK ((("company_linkedin_url" IS NULL) OR (("company_linkedin_url" = "btrim"("company_linkedin_url")) AND ("company_linkedin_url" ~* '^https://([[:alnum:]-]+\.)?linkedin\.com/(company|in)/[^[:space:]]+/?$'::"text")))),
     CONSTRAINT "experience_company_url_public_check" CHECK ((("company_url" IS NULL) OR (("company_url" = "btrim"("company_url")) AND ("company_url" ~* '^https?://[^[:space:]]+$'::"text")))),
     CONSTRAINT "experience_count_requires_start_check" CHECK (((NOT "count_in_experience") OR ("start_date" IS NOT NULL))),
@@ -309,7 +324,7 @@ COMMENT ON COLUMN "portfolio"."experience"."count_in_experience" IS 'Whether thi
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."hero" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "role" "text" NOT NULL,
     "tagline" "text" NOT NULL,
     "blurb" "text" NOT NULL,
@@ -329,7 +344,7 @@ ALTER TABLE "portfolio"."hero" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."linkedin_posts" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "status" "text" DEFAULT 'planned'::"text" NOT NULL,
     "topic" "text",
     "content" "text" NOT NULL,
@@ -363,7 +378,7 @@ ALTER TABLE "portfolio"."linkedin_posts" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."nav_items" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "section_id" "text" NOT NULL,
     "label" "text" NOT NULL,
     "sort_order" integer DEFAULT 0 NOT NULL,
@@ -381,7 +396,7 @@ ALTER TABLE "portfolio"."nav_items" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."section_content" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "section_key" "text" NOT NULL,
     "eyebrow" "text" NOT NULL,
     "headline" "text",
@@ -402,7 +417,7 @@ ALTER TABLE "portfolio"."section_content" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."skill_categories" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "title" "text" NOT NULL,
     "sort_order" integer DEFAULT 0 NOT NULL,
     "is_visible" boolean DEFAULT true NOT NULL,
@@ -418,7 +433,7 @@ ALTER TABLE "portfolio"."skill_categories" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."skills" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "category_id" "uuid" NOT NULL,
     "name" "text" NOT NULL,
     "sort_order" integer DEFAULT 0 NOT NULL,
@@ -437,7 +452,7 @@ ALTER TABLE "portfolio"."skills" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "portfolio"."work" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "name" "text" NOT NULL,
     "short_description" "text" NOT NULL,
     "github_link" "text",
@@ -456,12 +471,16 @@ CREATE TABLE IF NOT EXISTS "portfolio"."work" (
     "tags" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
     "case_study" "jsonb",
     "case_study_published" boolean DEFAULT false NOT NULL,
-    CONSTRAINT "work_case_study_publication_check" CHECK (((NOT "case_study_published") OR "portfolio"."is_complete_work_case_study"("case_study"))),
-    CONSTRAINT "work_case_study_shape_check" CHECK ((("case_study" IS NULL) OR "portfolio"."is_work_case_study_shape"("case_study"))),
+    CONSTRAINT "work_case_study_publication_check" CHECK (((NOT "case_study_published") OR
+CASE
+    WHEN (NOT (("case_study" IS NOT NULL) AND ("jsonb_typeof"("case_study") = 'object'::"text") AND ("jsonb_typeof"(("case_study" -> 'problem'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'solution'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'architecture'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'security'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'tradeoffs'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'outcome'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'next_improvement'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'decisions'::"text")) = 'array'::"text") AND (NOT "jsonb_path_exists"(("case_study" -> 'decisions'::"text"), 'strict $[*]?(@.type() != "object")'::"jsonpath")) AND (NOT "jsonb_path_exists"(("case_study" -> 'decisions'::"text"), '$[*]?(@."title".type() != "string" || @."detail".type() != "string")'::"jsonpath")))) THEN false
+    ELSE (("btrim"(("case_study" ->> 'problem'::"text")) <> ''::"text") AND ("btrim"(("case_study" ->> 'solution'::"text")) <> ''::"text") AND ("btrim"(("case_study" ->> 'architecture'::"text")) <> ''::"text") AND ("btrim"(("case_study" ->> 'security'::"text")) <> ''::"text") AND ("btrim"(("case_study" ->> 'tradeoffs'::"text")) <> ''::"text") AND ("btrim"(("case_study" ->> 'outcome'::"text")) <> ''::"text") AND ("btrim"(("case_study" ->> 'next_improvement'::"text")) <> ''::"text") AND ("jsonb_array_length"(("case_study" -> 'decisions'::"text")) >= 2) AND (NOT "jsonb_path_exists"(("case_study" -> 'decisions'::"text"), '$[*]?(@."title" like_regex "^ *$" || @."detail" like_regex "^ *$")'::"jsonpath")))
+END)),
+    CONSTRAINT "work_case_study_shape_check" CHECK ((("case_study" IS NULL) OR (("case_study" IS NOT NULL) AND ("jsonb_typeof"("case_study") = 'object'::"text") AND ("jsonb_typeof"(("case_study" -> 'problem'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'solution'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'architecture'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'security'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'tradeoffs'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'outcome'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'next_improvement'::"text")) = 'string'::"text") AND ("jsonb_typeof"(("case_study" -> 'decisions'::"text")) = 'array'::"text") AND (NOT "jsonb_path_exists"(("case_study" -> 'decisions'::"text"), 'strict $[*]?(@.type() != "object")'::"jsonpath")) AND (NOT "jsonb_path_exists"(("case_study" -> 'decisions'::"text"), '$[*]?(@."title".type() != "string" || @."detail".type() != "string")'::"jsonpath"))))),
     CONSTRAINT "work_required_fields_nonblank_check" CHECK ((("btrim"("name") <> ''::"text") AND ("btrim"("short_description") <> ''::"text") AND ("btrim"("slug") <> ''::"text") AND ("btrim"("eyebrow") <> ''::"text") AND ("btrim"("impact") <> ''::"text") AND ("btrim"("contribution") <> ''::"text") AND ("btrim"("year_label") <> ''::"text") AND ("btrim"("image_alt") <> ''::"text") AND ("btrim"("image_url") <> ''::"text"))),
     CONSTRAINT "work_slug_format_check" CHECK (("slug" ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'::"text")),
     CONSTRAINT "work_sort_order_nonnegative_check" CHECK (("sort_order" >= 0)),
-    CONSTRAINT "work_tags_items_check" CHECK ("foundation"."is_nonblank_text_array"("tags"))
+    CONSTRAINT "work_tags_items_check" CHECK ((NOT "jsonb_path_exists"("to_jsonb"("tags"), '$[*]?(@ == null || @ like_regex "^ *$")'::"jsonpath")))
 );
 
 
@@ -696,207 +715,335 @@ ALTER TABLE ONLY "portfolio"."skills"
 
 
 
-CREATE POLICY "Admin LinkedIn create" ON "portfolio"."linkedin_posts" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin LinkedIn create" ON "portfolio"."linkedin_posts" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin LinkedIn read" ON "portfolio"."linkedin_posts" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin LinkedIn read" ON "portfolio"."linkedin_posts" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin LinkedIn update" ON "portfolio"."linkedin_posts" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin LinkedIn update" ON "portfolio"."linkedin_posts" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin blog create" ON "portfolio"."blog_posts" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin blog create" ON "portfolio"."blog_posts" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin blog delete" ON "portfolio"."blog_posts" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+CREATE POLICY "Admin blog delete" ON "portfolio"."blog_posts" FOR DELETE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.delete'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin blog read" ON "portfolio"."blog_posts" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin blog read" ON "portfolio"."blog_posts" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin blog update" ON "portfolio"."blog_posts" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin blog update" ON "portfolio"."blog_posts" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content create" ON "portfolio"."about" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin content create" ON "portfolio"."about" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content create" ON "portfolio"."certificates" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin content create" ON "portfolio"."certificates" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content create" ON "portfolio"."contact" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin content create" ON "portfolio"."contact" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content create" ON "portfolio"."education" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin content create" ON "portfolio"."education" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content create" ON "portfolio"."experience" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin content create" ON "portfolio"."experience" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content create" ON "portfolio"."hero" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin content create" ON "portfolio"."hero" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content create" ON "portfolio"."nav_items" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin content create" ON "portfolio"."nav_items" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content create" ON "portfolio"."section_content" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin content create" ON "portfolio"."section_content" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content create" ON "portfolio"."skill_categories" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin content create" ON "portfolio"."skill_categories" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content create" ON "portfolio"."skills" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin content create" ON "portfolio"."skills" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content create" ON "portfolio"."work" FOR INSERT TO "authenticated" WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.create'::"text") AS "has_capability"));
+CREATE POLICY "Admin content create" ON "portfolio"."work" FOR INSERT TO "authenticated" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.create'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content delete" ON "portfolio"."about" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+CREATE POLICY "Admin content delete" ON "portfolio"."about" FOR DELETE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.delete'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content delete" ON "portfolio"."certificates" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+CREATE POLICY "Admin content delete" ON "portfolio"."certificates" FOR DELETE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.delete'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content delete" ON "portfolio"."contact" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+CREATE POLICY "Admin content delete" ON "portfolio"."contact" FOR DELETE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.delete'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content delete" ON "portfolio"."education" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+CREATE POLICY "Admin content delete" ON "portfolio"."education" FOR DELETE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.delete'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content delete" ON "portfolio"."experience" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+CREATE POLICY "Admin content delete" ON "portfolio"."experience" FOR DELETE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.delete'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content delete" ON "portfolio"."hero" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+CREATE POLICY "Admin content delete" ON "portfolio"."hero" FOR DELETE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.delete'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content delete" ON "portfolio"."nav_items" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+CREATE POLICY "Admin content delete" ON "portfolio"."nav_items" FOR DELETE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.delete'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content delete" ON "portfolio"."section_content" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+CREATE POLICY "Admin content delete" ON "portfolio"."section_content" FOR DELETE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.delete'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content delete" ON "portfolio"."skill_categories" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+CREATE POLICY "Admin content delete" ON "portfolio"."skill_categories" FOR DELETE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.delete'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content delete" ON "portfolio"."skills" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+CREATE POLICY "Admin content delete" ON "portfolio"."skills" FOR DELETE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.delete'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content delete" ON "portfolio"."work" FOR DELETE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.delete'::"text") AS "has_capability"));
+CREATE POLICY "Admin content delete" ON "portfolio"."work" FOR DELETE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.delete'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content read" ON "portfolio"."about" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin content read" ON "portfolio"."about" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content read" ON "portfolio"."certificates" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin content read" ON "portfolio"."certificates" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content read" ON "portfolio"."contact" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin content read" ON "portfolio"."contact" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content read" ON "portfolio"."education" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin content read" ON "portfolio"."education" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content read" ON "portfolio"."experience" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin content read" ON "portfolio"."experience" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content read" ON "portfolio"."hero" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin content read" ON "portfolio"."hero" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content read" ON "portfolio"."nav_items" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin content read" ON "portfolio"."nav_items" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content read" ON "portfolio"."section_content" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin content read" ON "portfolio"."section_content" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content read" ON "portfolio"."skill_categories" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin content read" ON "portfolio"."skill_categories" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content read" ON "portfolio"."skills" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin content read" ON "portfolio"."skills" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content read" ON "portfolio"."work" FOR SELECT TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.read'::"text") AS "has_capability"));
+CREATE POLICY "Admin content read" ON "portfolio"."work" FOR SELECT TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.read'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content update" ON "portfolio"."about" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin content update" ON "portfolio"."about" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content update" ON "portfolio"."certificates" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin content update" ON "portfolio"."certificates" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content update" ON "portfolio"."contact" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin content update" ON "portfolio"."contact" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content update" ON "portfolio"."education" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin content update" ON "portfolio"."education" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content update" ON "portfolio"."experience" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin content update" ON "portfolio"."experience" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content update" ON "portfolio"."hero" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin content update" ON "portfolio"."hero" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content update" ON "portfolio"."nav_items" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin content update" ON "portfolio"."nav_items" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content update" ON "portfolio"."section_content" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin content update" ON "portfolio"."section_content" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content update" ON "portfolio"."skill_categories" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin content update" ON "portfolio"."skill_categories" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content update" ON "portfolio"."skills" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin content update" ON "portfolio"."skills" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
-CREATE POLICY "Admin content update" ON "portfolio"."work" FOR UPDATE TO "authenticated" USING (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam_private"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "Admin content update" ON "portfolio"."work" FOR UPDATE TO "authenticated" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "has_capability"));
 
 
 
@@ -998,30 +1145,46 @@ ALTER TABLE "portfolio"."linkedin_posts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "portfolio"."nav_items" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "nav_items_backend_insert" ON "portfolio"."nav_items" FOR INSERT TO "jg_admin" WITH CHECK (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "nav_items_backend_insert" ON "portfolio"."nav_items" FOR INSERT TO "jg_admin" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "nav_items_backend_select" ON "portfolio"."nav_items" FOR SELECT TO "jg_admin" USING (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "nav_items_backend_select" ON "portfolio"."nav_items" FOR SELECT TO "jg_admin" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "nav_items_backend_update" ON "portfolio"."nav_items" FOR UPDATE TO "jg_admin" USING (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "nav_items_backend_update" ON "portfolio"."nav_items" FOR UPDATE TO "jg_admin" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "exists")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "exists"));
 
 
 
 ALTER TABLE "portfolio"."section_content" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "section_content_backend_insert" ON "portfolio"."section_content" FOR INSERT TO "jg_admin" WITH CHECK (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "section_content_backend_insert" ON "portfolio"."section_content" FOR INSERT TO "jg_admin" WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "section_content_backend_select" ON "portfolio"."section_content" FOR SELECT TO "jg_admin" USING (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "section_content_backend_select" ON "portfolio"."section_content" FOR SELECT TO "jg_admin" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "section_content_backend_update" ON "portfolio"."section_content" FOR UPDATE TO "jg_admin" USING (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+CREATE POLICY "section_content_backend_update" ON "portfolio"."section_content" FOR UPDATE TO "jg_admin" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "exists")) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'portfolio.content.update'::"text"))) AS "exists"));
 
 
 

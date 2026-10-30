@@ -35,6 +35,8 @@ async function main() {
       const ddl = orderStatements(
         await generateMigration(generateDrizzleJson({}), current),
       );
+      // An auth-backed lookup view survives dropping application tables.
+      await c.db.execute(sql`drop view iam.admin_targets`);
       const tables = await c.db.execute(
         sql`select tablename,schemaname from pg_tables where schemaname in ('iam','studio','portfolio')`,
       );
