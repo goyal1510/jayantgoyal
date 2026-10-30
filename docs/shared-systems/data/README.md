@@ -27,7 +27,8 @@ and Storage ownership.
 
 ## Repository sources
 
-- `supabase/migrations/*.sql`: ordered forward database changes.
+- `drizzle/*.sql` and `drizzle/meta`: new ordered changes, journal and schema checkpoints.
+- `supabase/migrations/*.sql`: frozen historical migrations, never replayed by Drizzle.
 - `supabase/schemas/foundation.sql`: private shared database primitives.
 - `supabase/schemas/iam.sql`: IAM tables and caller-facing functions.
 - `supabase/schemas/iam_private.sql`: private authorization helpers.
@@ -48,13 +49,13 @@ exists now.
 
 ## Runtime access modes
 
-| Mode                   | Credential                                | Boundary                                                      |
-| ---------------------- | ----------------------------------------- | ------------------------------------------------------------- |
+| Mode                   | Credential                                 | Boundary                                                      |
+| ---------------------- | ------------------------------------------ | ------------------------------------------------------------- |
 | Public content read    | Restricted Portfolio login assuming `anon` | Public RLS policies and explicit selected columns             |
-| User-owned workspace   | Verified session and restricted app login | `auth.uid()` RLS plus route/object validation                 |
-| Admin content write    | Authenticated Admin membership            | Operation capability plus table/payload allowlists            |
-| Service-role operation | Server-only service-role key              | Live user and capability authorization before client creation |
-| Storage upload/read    | User/admin session or signed URL          | Bucket policy, object ownership, MIME/size/path validation    |
+| User-owned workspace   | Verified session and restricted app login  | `auth.uid()` RLS plus route/object validation                 |
+| Admin content write    | Authenticated Admin membership             | Operation capability plus table/payload allowlists            |
+| Service-role operation | Server-only service-role key               | Live user and capability authorization before client creation |
+| Storage upload/read    | User/admin session or signed URL           | Bucket policy, object ownership, MIME/size/path validation    |
 
 The service role bypasses RLS and is therefore never a substitute for an
 authorization check. Portfolio and Auth do not use it.
@@ -65,8 +66,8 @@ authorization check. Portfolio and Auth do not use it.
 2. Run `pnpm db:migrations:check` and inspect local/remote history.
 3. Review each proposed SQL statement, access policy, and data mutation.
 4. For an approved remote apply, run `pnpm db:migrations:apply` from the local
-   checkout. The workflow creates and cleans a temporary Supabase
-   project; never run `supabase migration up` directly from the checkout.
+   checkout. The Drizzle workflow checks history and serializes applies under
+   a transaction lock; do not run a second Supabase migration apply.
 5. After a successful apply, dump every application schema, review the diffs
    for schema-only content and secrets, and commit the refreshed snapshots with
    the migration.
@@ -122,14 +123,13 @@ TOTP configuration must remain aligned with the product flows they exercise.
 
 ## Drizzle schema and application data
 
-Drizzle definitions own application table DDL and RLS policies. SQL migrations
-own grants, database roles, functions, triggers and Supabase platform objects.
-Drizzle generates reviewed SQL into `supabase/migrations`; the existing
-Supabase workflow is the only apply path and deployment ledger.
+Drizzle definitions own application table DDL and RLS policies. Reviewed custom
+SQL in the same Drizzle migration queue owns grants, database roles, integrity
+functions, triggers and Supabase platform objects. Drizzle is the only apply
+path for new changes; old Supabase history is retained as an immutable baseline.
 
-All application database queries and atomic SQL routine calls use Drizzle through
-the restricted connection and verified-request transaction boundary. Supabase
-Auth, Storage and Realtime retain their platform clients. Transactional routines
-remain in PostgreSQL and are invoked through Drizzle.
-See [Drizzle and Supabase](drizzle.md) for the exact consumer inventory, credential
-provisioning, local/hosted verification and schema evolution commands.
+Application business commands run in product-owned Drizzle transactions with
+verified identity and live permissions. Supabase Auth, Storage and Realtime
+retain their platform clients. SQL security predicates and integrity triggers
+remain in PostgreSQL. See [Drizzle and Supabase](drizzle.md) for schema evolution,
+credentials and verification commands.

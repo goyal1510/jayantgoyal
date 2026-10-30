@@ -1,3 +1,4 @@
+import { createBoard } from "../../apps/studio/web/src/lib/database/scratchpad";
 import {
   readFavorites,
   mutateToolUsage,
@@ -170,7 +171,7 @@ async function main() {
       assert.equal(reset?.role, "jg_studio");
       assert.equal(reset?.subject, null);
       await runtime.run(identity(alice), (tx) =>
-        tx.execute(sql`select studio.create_scratchpad_board('Test board')`),
+        createBoard(tx, alice, "Test board"),
       );
       process.env.APP_DATABASE_URL = applicationUrl(url, "studio");
       const board = await readBoard(

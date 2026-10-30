@@ -1,12 +1,14 @@
+import { verifyGameConcurrency } from "./verify-command-permissions";
+import { verifyAggregates } from "./verify-aggregates";
+import { verifyTransactionEdges } from "./verify-transaction-edges";
+import { callStudioData as callData } from "../../apps/studio/web/src/lib/database/commands";
+import { saveSectionPresentation } from "../../apps/admin/web/src/lib/database/section-presentation";
+import { changeAdminAccess } from "../../packages/web/auth/src/access-data";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
 import { createDatabase, createRlsDatabase } from "@jayantgoyal/database/node";
-import {
-  queryData,
-  backendQueryData,
-  callData,
-} from "../../packages/web/auth/src/data";
+import { queryData, backendQueryData } from "../../packages/web/auth/src/data";
 import { closeApplicationDatabases } from "../../packages/web/auth/src/database";
 import { checkCapability } from "../../packages/web/auth/src/authorization";
 import {
@@ -280,6 +282,12 @@ async function main() {
           "40 warm local PostgreSQL samples; verified-identity fixture excludes Auth/network latency. No production speed claim.",
         );
       }
+      await verifyGameConcurrency(
+        studioUrl,
+        alice,
+        session.data.id,
+        participant.data.id,
+      );
       // Revocation must take effect even while a connection is reused.
       execute(
         `delete from iam.product_role_assignments where user_id='${alice}' and role_key='studio.player'`,
@@ -300,72 +308,55 @@ async function main() {
           ?.length,
         0,
       );
-      const presentation = await callData(
-        a,
-        "portfolio.save_section_presentation",
-        {
-          p_section_key: "home",
-          p_copy: {
-            eyebrow: "Fixture",
-            headline: "Fixture",
-            labels: {},
-            is_visible: true,
-          },
-          p_navigation: null,
+      const presentation = await saveSectionPresentation(a, {
+        p_section_key: "home",
+        p_copy: {
+          eyebrow: "Fixture",
+          headline: "Fixture",
+          labels: {},
+          is_visible: true,
         },
-        true,
-      );
+        p_navigation: null,
+      });
       assert.equal(
         presentation.error,
         null,
         JSON.stringify(presentation.error),
       );
-      const ordinary = await callData(a, "iam.set_admin_access", {
-        p_actor_user_id: alice,
-        p_target_user_id: bob,
-        p_role_key: "admin.viewer",
-      });
-      assert.equal(ordinary.error?.code, "42501");
       assert.equal(
         (
-          await callData(
-            a,
-            "iam.set_admin_access",
-            {
-              p_actor_user_id: alice,
-              p_target_user_id: bob,
-              p_role_key: "admin.viewer",
-            },
-            true,
-          )
+          await changeAdminAccess(a, "grant", {
+            p_actor_user_id: alice,
+            p_target_user_id: bob,
+            p_role_key: "admin.viewer",
+          })
         ).error,
         null,
       );
       assert.equal(
         (
-          await callData(
-            a,
-            "iam.revoke_admin_access",
-            { p_actor_user_id: alice, p_target_user_id: bob },
-            true,
-          )
+          await changeAdminAccess(a, "revoke", {
+            p_actor_user_id: alice,
+            p_target_user_id: bob,
+          })
         ).error,
         null,
       );
       assert.ok(
         (
-          await callData(
-            b,
-            "iam.set_admin_access",
-            {
-              p_actor_user_id: alice,
-              p_target_user_id: bob,
-              p_role_key: "admin.viewer",
-            },
-            true,
-          )
+          await changeAdminAccess(b, "grant", {
+            p_actor_user_id: alice,
+            p_target_user_id: bob,
+            p_role_key: "admin.viewer",
+          })
         ).error,
       );
+      await verifyAggregates(owner, a, b, (product) => {
+        use(url, product);
+      });
+      await verifyTransactionEdges(owner, a, b, alice, bob, (product) => {
+        use(url, product);
+      });
       console.log(
         "Remaining workflows passed: games and concurrent moves, file metadata/numeric JSON and atomic directory operations, Scratchpad atomic saves, Finance export, Admin read/presentation/access commands, actor binding, denied roles and live revocation.",
       );

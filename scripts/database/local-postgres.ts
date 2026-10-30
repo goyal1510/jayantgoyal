@@ -1,3 +1,4 @@
+import { removeBusinessFunctionsSql } from "./business-functions";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
@@ -7,12 +8,15 @@ import { join } from "node:path";
 /** Runs against a fresh loopback-only PostgreSQL cluster, never a hosted URL. */
 export async function withLocalPostgres<T>(
   run: (url: string, executeSql: (sql: string) => void) => Promise<T>,
+  options: { transition?: boolean } = {},
 ): Promise<T> {
   const bin =
     process.env.ORM_TEST_POSTGRES_BIN ??
     [
       "/opt/homebrew/opt/postgresql@17/bin",
+      "/usr/lib/postgresql/18/bin",
       "/usr/lib/postgresql/17/bin",
+      "/usr/lib/postgresql/16/bin",
       "/usr/lib/postgresql/15/bin",
     ].find((path) => existsSync(join(path, "initdb")));
   if (!bin)
@@ -87,7 +91,42 @@ export async function withLocalPostgres<T>(
       "utf8",
     ).split("-- Trusted backend logins")[1];
     if (grants)
-      sql("-- Trusted backend logins" + grants.replace("COMMIT;", ""));
+      sql(
+        "-- Trusted backend logins" +
+          grants
+            .replace("COMMIT;", "")
+            .split("\n")
+            .filter(
+              (line) =>
+                !/^GRANT EXECUTE ON FUNCTION (portfolio.save_section|iam.set_admin|studio.record_game)/.test(
+                  line,
+                ),
+            )
+            .join("\n"),
+      );
+    const transition = [
+      "0001_business_transaction_permissions",
+      "0002_experience_aggregate_permission",
+    ]
+      .map((name) => readFileSync(`drizzle/${name}.sql`, "utf8"))
+      .join("\n");
+    // Schema dumps omit auth/extension/global grants. Reuse reviewed grants.
+    sql(
+      transition
+        .split("\n")
+        .filter((line) => line.startsWith("GRANT "))
+        .join("\n"),
+    );
+    if (options.transition === false) {
+      // Reconstruct the pre-handover policy state to test the real migration batch.
+      for (const match of transition.matchAll(
+        /CREATE POLICY ("[^"]+") ON ("[^"]+"\."[^"]+")/g,
+      ))
+        sql(`DROP POLICY IF EXISTS ${match[1]} ON ${match[2]}`);
+      sql("DROP FUNCTION IF EXISTS iam_private.admin_target_exists(uuid)");
+    } else {
+      sql(removeBusinessFunctionsSql);
+    }
     return await run(url, (input) => {
       sql(input);
     });

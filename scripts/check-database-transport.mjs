@@ -1,3 +1,4 @@
+import { businessFunctions } from "./database/business-functions.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -9,6 +10,12 @@ function check(directory) {
     if (entry.isDirectory()) errors.push(...check(path));
     else if (/\.[cm]?[jt]sx?$/.test(path) && !path.includes(".test.")) {
       const text = readFileSync(path, "utf8");
+      if (
+        businessFunctions.some((name) =>
+          new RegExp("\\b" + name.replace(".", "\\.") + "\\s*\\(").test(text),
+        )
+      )
+        errors.push(path);
       if (/\.\s*(?:schema|rpc)\s*\(/.test(text)) errors.push(path);
     }
   }
@@ -26,5 +33,5 @@ if (errors.length) {
   process.exitCode = 1;
 } else
   console.log(
-    "Database transport clean: no application Supabase Data API table/RPC calls.",
+    "Database transport clean: no application Supabase Data API calls or business SQL function calls.",
   );
