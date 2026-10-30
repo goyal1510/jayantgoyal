@@ -54,6 +54,14 @@ family detection recognizes only the base name or numeric suffixes.
    downstream responses.
 6. Call `getUser()` before trusting identity for protected behavior.
 
+Within one server request, `getUser()` reuses the user returned by a successful
+password, PKCE, or OTP exchange for that exact access token. These responses
+come directly from Supabase Auth and include the verified MFA factors; cookie
+contents and auth-state notifications never seed the verified-user cache.
+Changing the token or receiving an auth-state event invalidates reuse. A new
+request performs its own live verification, and database claims and product
+permissions are still checked separately.
+
 ## Entry URL behavior
 
 Studio and Admin use `buildAuthLoginUrl`, `buildAuthForgotPasswordUrl`, and
