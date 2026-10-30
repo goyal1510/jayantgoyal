@@ -11,6 +11,13 @@ Portfolio presents Jayant as a Full-Stack Software Engineer. Its professional
 role and hero headline are canonical CMS content; shared metadata defaults use
 the same title.
 
+Professional content distinguishes the company from its products. Neuraoak
+Technologies Private Limited and US-registered CodeSync Health, Inc. are the
+same business. Jayant works on CodeSync RCM and CodeSync Capture. Use those
+full product names rather than treating CodeSync as a product or calling
+CodeSync Capture "Charge Capture". The combined professional case study keeps
+the existing `/work/codesync` URL for incoming links.
+
 Portfolio owns the professional narrative presented to public visitors:
 
 - home and section-based editorial presentation;
@@ -38,7 +45,7 @@ flows](routes-and-data-flows.md).
 | Editorial home | `/`                                            | Full Portfolio editorial loader                      |
 | About          | `/about`                                       | CMS profile, experience, skills, credentials         |
 | Work           | `/work`, `/work/[slug]`                        | Visible work and published case studies              |
-| Blog        | `/blog`, `/blog/[slug]`                  | Published `portfolio.blog_posts`                  |
+| Blog           | `/blog`, `/blog/[slug]`                        | Published `portfolio.blog_posts`                     |
 | Resume         | `/resume`, `/api/resume`                       | CMS shell plus Google/static PDF delivery            |
 | Contact        | `/contact`, `/api/contact`                     | CMS contact data plus Resend delivery                |
 | Analytics      | `/analytics`                                   | Aggregate Cloudflare edge and Web Analytics          |
