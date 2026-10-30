@@ -35,6 +35,9 @@ function createClient({
   return {
     getUserRequest,
     auth: {
+      signInWithPassword: vi.fn(),
+      exchangeCodeForSession: vi.fn(),
+      verifyOtp: vi.fn(),
       onAuthStateChange: vi.fn(),
       getClaims: vi.fn().mockResolvedValue({ data: null, error: null }),
       getUser: getUserRequest,
