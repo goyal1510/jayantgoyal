@@ -84,6 +84,16 @@ async function main() {
     const a = client(alice),
       b = client(bob);
     try {
+      if (process.env.DB_TEST_WITHOUT_FUNCTIONS === "1") {
+        const [routines] = await owner.db.execute(
+          sql`select count(*)::int as n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('foundation','iam','iam_private','studio','portfolio')`,
+        );
+        assert.equal(
+          routines?.n,
+          0,
+          "No application database functions may remain",
+        );
+      }
       const studioUrl = use(url, "studio");
       assert.equal(
         (await checkCapability(a, "studio.games.play")).allowed,

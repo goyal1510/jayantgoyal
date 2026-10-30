@@ -33,7 +33,7 @@ being the repository-wide alias owner.
 | Contract            | Public columns, payload shapes, package exports, product registries        | Portfolio contracts and package tests                       |
 | Authorization       | Safe returns, MFA/recovery, roles, ownership, service-role boundaries      | Auth/proxy/API tests and structural scripts                 |
 | Route/source        | Metadata, indexability, route presence, server/client boundaries           | Source regression tests and generated route types           |
-| Database            | Schema/RLS/RPC invariants                                                  | Migrations/snapshots and explicitly authorized linked tests |
+| Database            | Schema/RLS/transaction invariants                                          | Migrations/snapshots and explicitly authorized linked tests |
 | Integration adapter | Provider response/error mapping without exposing secrets                   | Integration package/product route tests                     |
 | Build               | Every workspace resolves and all Next.js clients produce production output | `pnpm build`                                                |
 | Production smoke    | Canonical deployment responds and key redirect/data path is intact         | Post-push manual/operational verification                   |

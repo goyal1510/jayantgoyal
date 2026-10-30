@@ -88,7 +88,7 @@ account can reach the state required by later APIs.
 Old `/calculator/:path*` pages redirect to `/expenses`; the old calculator API
 handlers are removed. Finance APIs are protected and use the caller’s RLS
 session. Transfers and category ancestry are validated by database constraints
-and triggers.
+and Drizzle transaction validation.
 
 ## File Manager APIs
 

@@ -29,186 +29,6 @@ CREATE TYPE "studio"."game_session_status" AS ENUM (
 
 ALTER TYPE "studio"."game_session_status" OWNER TO "postgres";
 
-
-CREATE OR REPLACE FUNCTION "studio"."handle_soft_delete"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-begin
- if new.is_deleted and not old.is_deleted then
-   if auth.uid() is distinct from new.user_id or not iam_private.has_capability('studio.files.delete') then
-     raise exception using errcode='42501',message='Studio file deletion is not assigned';
-   end if;
-   new.deleted_at:=now();
-   if new.parent_id is not null then
-     update studio.file_entries set child_count=greatest(child_count-1,0),updated_at=now() where id=new.parent_id and user_id=new.user_id;
-   end if;
- end if;
- return new;
-end $$;
-
-
-ALTER FUNCTION "studio"."handle_soft_delete"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."initialize_finance_settings"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-begin
- perform pg_advisory_xact_lock(hashtextextended(new.user_id::text,2));
- insert into studio.finance_settings(user_id) values(new.user_id) on conflict(user_id) do nothing;
- return new;
-end $$;
-
-
-ALTER FUNCTION "studio"."initialize_finance_settings"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."protect_scratchpad_structure"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-begin
- if tg_table_name='scratchpad_boards' then
-   if old.is_default and auth.uid() is not null then raise exception using errcode='22023',message='The default board cannot be deleted';end if;
- else
-   perform pg_advisory_xact_lock(hashtextextended(old.board_id::text,3));
-   if exists(select 1 from studio.scratchpad_boards where id=old.board_id) and (select count(*) from studio.scratchpad_statuses where board_id=old.board_id)<=1 then
-     raise exception using errcode='22023',message='Keep at least one status in a board';
-   end if;
- end if;
- return old;
-end $$;
-
-
-ALTER FUNCTION "studio"."protect_scratchpad_structure"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."update_parent_child_count"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-begin
-  if tg_op = 'INSERT' and new.parent_id is not null then
-    update studio.file_entries
-    set child_count = child_count + 1,
-        updated_at = now()
-    where id = new.parent_id;
-  elsif tg_op = 'DELETE' and old.parent_id is not null and not old.is_deleted then
-    update studio.file_entries
-    set child_count = greatest(child_count - 1, 0),
-        updated_at = now()
-    where id = old.parent_id;
-  end if;
-  return null;
-end;
-$$;
-
-
-ALTER FUNCTION "studio"."update_parent_child_count"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."validate_file_type"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-declare
-  allowed_types text[];
-begin
-  select category.allowed_mime_types
-  into allowed_types
-  from studio.file_type_categories category
-  where category.type_name = new.file_type;
-
-  if allowed_types is null then
-    raise exception 'Unknown file type %', new.file_type;
-  end if;
-
-  if not (
-    new.mime_type = any(allowed_types)
-    or allowed_types @> array['*']
-  ) then
-    raise exception 'MIME type % is not allowed for file type %', new.mime_type, new.file_type;
-  end if;
-
-  return new;
-end;
-$$;
-
-
-ALTER FUNCTION "studio"."validate_file_type"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."validate_finance_category"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-declare parent studio.finance_categories;
-begin
- perform pg_advisory_xact_lock(hashtextextended(new.user_id::text,1));
- if new.parent_id is not null then
-   select * into parent from studio.finance_categories where id=new.parent_id and user_id=new.user_id;
-   if not found or parent.kind<>new.kind then raise exception using errcode='22023',message='Parent category must belong to the same owner and type'; end if;
-   if exists(with recursive chain as (
-     select id,parent_id from studio.finance_categories where id=new.parent_id and user_id=new.user_id
-     union select c.id,c.parent_id from studio.finance_categories c join chain on c.id=chain.parent_id where c.user_id=new.user_id
-   ) select 1 from chain where id=new.id) then raise exception using errcode='22023',message='Category hierarchy cannot contain a cycle'; end if;
- end if;
- if tg_op='UPDATE' and new.kind<>old.kind and (
-   exists(select 1 from studio.finance_categories where parent_id=old.id)
-   or exists(select 1 from studio.finance_transactions where category_id=old.id)
-   or exists(select 1 from studio.finance_budgets where category_id=old.id)
- ) then raise exception using errcode='22023',message='A used category cannot change income/expense type'; end if;
- return new;
-end $$;
-
-
-ALTER FUNCTION "studio"."validate_finance_category"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."validate_finance_currency"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-begin
- perform pg_advisory_xact_lock(hashtextextended(new.user_id::text,2));
- if tg_op='UPDATE' and new.currency<>old.currency and exists(select 1 from studio.finance_accounts where user_id=new.user_id) then
-   raise exception using errcode='22023',message='Currency is fixed once accounts exist; amounts cannot be relabeled';
- end if;
- return new;
-end $$;
-
-
-ALTER FUNCTION "studio"."validate_finance_currency"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."validate_finance_record"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-declare category studio.finance_categories;
-begin
- if new.category_id is not null then
-   select * into category from studio.finance_categories where id=new.category_id and user_id=new.user_id;
-   if not found or category.kind<>new.kind then raise exception using errcode='22023',message='Category type must match the transaction or budget'; end if;
-   if exists(with recursive chain as(
-     select id,parent_id,archived from studio.finance_categories where id=category.id and user_id=new.user_id
-     union select c.id,c.parent_id,c.archived from studio.finance_categories c join chain on c.id=chain.parent_id where c.user_id=new.user_id
-   )select 1 from chain where archived) then raise exception using errcode='22023',message='Archived categories cannot receive new records'; end if;
- end if;
- if tg_table_name='finance_transactions' then
- if (
-   not exists(select 1 from studio.finance_accounts where id=new.account_id and user_id=new.user_id and not archived)
-   or(new.destination_id is not null and not exists(select 1 from studio.finance_accounts where id=new.destination_id and user_id=new.user_id and not archived))
- ) then raise exception using errcode='22023',message='Select active accounts owned by you'; end if;
- end if;
- return new;
-end $$;
-
-
-ALTER FUNCTION "studio"."validate_finance_record"() OWNER TO "postgres";
-
 SET default_tablespace = '';
 
 SET default_table_access_method = "heap";
@@ -951,58 +771,6 @@ CREATE INDEX "scratchpad_status_order" ON "studio"."scratchpad_statuses" USING "
 
 
 CREATE INDEX "scratchpad_tag_order" ON "studio"."scratchpad_tags" USING "btree" ("user_id", "board_id", "position");
-
-
-
-CREATE OR REPLACE TRIGGER "handle_soft_delete_trigger" BEFORE UPDATE ON "studio"."file_entries" FOR EACH ROW EXECUTE FUNCTION "studio"."handle_soft_delete"();
-
-
-
-CREATE OR REPLACE TRIGGER "initialize_finance_settings" BEFORE INSERT ON "studio"."finance_accounts" FOR EACH ROW EXECUTE FUNCTION "studio"."initialize_finance_settings"();
-
-
-
-CREATE OR REPLACE TRIGGER "protect_scratchpad_board" BEFORE DELETE ON "studio"."scratchpad_boards" FOR EACH ROW EXECUTE FUNCTION "studio"."protect_scratchpad_structure"();
-
-
-
-CREATE OR REPLACE TRIGGER "protect_scratchpad_last_status" BEFORE DELETE ON "studio"."scratchpad_statuses" FOR EACH ROW EXECUTE FUNCTION "studio"."protect_scratchpad_structure"();
-
-
-
-CREATE OR REPLACE TRIGGER "update_child_count_trigger" AFTER INSERT OR DELETE ON "studio"."file_entries" FOR EACH ROW EXECUTE FUNCTION "studio"."update_parent_child_count"();
-
-
-
-CREATE OR REPLACE TRIGGER "update_game_hub_session_participants_updated_at" BEFORE UPDATE ON "studio"."game_session_participants" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "update_game_hub_sessions_updated_at" BEFORE UPDATE ON "studio"."game_sessions" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "update_scratchpad_entries_updated_at" BEFORE UPDATE ON "studio"."scratchpad_entries" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "validate_file_type_trigger" BEFORE INSERT OR UPDATE ON "studio"."file_entries" FOR EACH ROW EXECUTE FUNCTION "studio"."validate_file_type"();
-
-
-
-CREATE OR REPLACE TRIGGER "validate_finance_budget" BEFORE INSERT OR UPDATE ON "studio"."finance_budgets" FOR EACH ROW EXECUTE FUNCTION "studio"."validate_finance_record"();
-
-
-
-CREATE OR REPLACE TRIGGER "validate_finance_category" BEFORE INSERT OR UPDATE ON "studio"."finance_categories" FOR EACH ROW EXECUTE FUNCTION "studio"."validate_finance_category"();
-
-
-
-CREATE OR REPLACE TRIGGER "validate_finance_currency" BEFORE UPDATE ON "studio"."finance_settings" FOR EACH ROW EXECUTE FUNCTION "studio"."validate_finance_currency"();
-
-
-
-CREATE OR REPLACE TRIGGER "validate_finance_transaction" BEFORE INSERT OR UPDATE ON "studio"."finance_transactions" FOR EACH ROW EXECUTE FUNCTION "studio"."validate_finance_record"();
 
 
 
@@ -1827,41 +1595,6 @@ GRANT ALL ON TYPE "studio"."game_session_status" TO "jg_studio";
 
 
 
-REVOKE ALL ON FUNCTION "studio"."handle_soft_delete"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."handle_soft_delete"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "studio"."initialize_finance_settings"() FROM PUBLIC;
-
-
-
-REVOKE ALL ON FUNCTION "studio"."protect_scratchpad_structure"() FROM PUBLIC;
-
-
-
-REVOKE ALL ON FUNCTION "studio"."update_parent_child_count"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."update_parent_child_count"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "studio"."validate_file_type"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."validate_file_type"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "studio"."validate_finance_category"() FROM PUBLIC;
-
-
-
-REVOKE ALL ON FUNCTION "studio"."validate_finance_currency"() FROM PUBLIC;
-
-
-
-REVOKE ALL ON FUNCTION "studio"."validate_finance_record"() FROM PUBLIC;
-
-
-
 GRANT ALL ON TABLE "studio"."game_session_participants" TO "service_role";
 GRANT SELECT ON TABLE "studio"."game_session_participants" TO "authenticated";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."game_session_participants" TO "jg_studio";
@@ -1869,7 +1602,7 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."game_session_participants" 
 
 
 GRANT ALL ON TABLE "studio"."file_entries" TO "service_role";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."file_entries" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."file_entries" TO "authenticated";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."file_entries" TO "jg_studio";
 
 
@@ -1880,31 +1613,31 @@ GRANT SELECT ON TABLE "studio"."file_type_categories" TO "jg_studio";
 
 
 
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_accounts" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."finance_accounts" TO "authenticated";
 GRANT ALL ON TABLE "studio"."finance_accounts" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_accounts" TO "jg_studio";
 
 
 
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_budgets" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."finance_budgets" TO "authenticated";
 GRANT ALL ON TABLE "studio"."finance_budgets" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_budgets" TO "jg_studio";
 
 
 
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_categories" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."finance_categories" TO "authenticated";
 GRANT ALL ON TABLE "studio"."finance_categories" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_categories" TO "jg_studio";
 
 
 
-GRANT SELECT,INSERT,UPDATE ON TABLE "studio"."finance_settings" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."finance_settings" TO "authenticated";
 GRANT ALL ON TABLE "studio"."finance_settings" TO "service_role";
 GRANT SELECT,INSERT,UPDATE ON TABLE "studio"."finance_settings" TO "jg_studio";
 
 
 
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_transactions" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."finance_transactions" TO "authenticated";
 GRANT ALL ON TABLE "studio"."finance_transactions" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."finance_transactions" TO "jg_studio";
 
@@ -1928,43 +1661,43 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."game_sessions" TO "jg_studi
 
 
 
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_attachments" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."scratchpad_attachments" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_attachments" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_attachments" TO "jg_studio";
 
 
 
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_boards" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."scratchpad_boards" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_boards" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_boards" TO "jg_studio";
 
 
 
-GRANT SELECT,INSERT,DELETE ON TABLE "studio"."scratchpad_card_tags" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."scratchpad_card_tags" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_card_tags" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_card_tags" TO "jg_studio";
 
 
 
 GRANT ALL ON TABLE "studio"."scratchpad_entries" TO "service_role";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_entries" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."scratchpad_entries" TO "authenticated";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_entries" TO "jg_studio";
 
 
 
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_links" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."scratchpad_links" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_links" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_links" TO "jg_studio";
 
 
 
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_statuses" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."scratchpad_statuses" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_statuses" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_statuses" TO "jg_studio";
 
 
 
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_tags" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."scratchpad_tags" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_tags" TO "service_role";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_tags" TO "jg_studio";
 

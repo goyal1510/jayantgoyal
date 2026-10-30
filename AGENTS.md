@@ -94,8 +94,8 @@ work.
 - Treat `supabase/.temp` as machine-local and never commit it.
 - Inspect local/remote migration history before any remote apply.
 - Author application tables and RLS policies in the maintained Drizzle schema;
-  use `pnpm db:generate <name>` for reviewed SQL. Functions, triggers, grants and
-  platform objects remain SQL-owned. Snapshots describe deployed state.
+  use `pnpm db:generate <name>` for reviewed SQL. Grants and platform objects use reviewed SQL in the same Drizzle queue.
+  Do not reintroduce application database functions or triggers. Snapshots describe deployed state.
 - Never edit an applied migration. Add a new reviewed migration under `drizzle/`;
   `supabase/migrations` is frozen legacy history.
 - Use `pnpm db:migrations:apply` for an approved remote apply. The workflow

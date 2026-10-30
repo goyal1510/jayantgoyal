@@ -18,56 +18,6 @@ CREATE SCHEMA IF NOT EXISTS "iam";
 
 ALTER SCHEMA "iam" OWNER TO "postgres";
 
-
-CREATE OR REPLACE FUNCTION "iam"."count_my_sessions"() RETURNS integer
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-  select count(*)::integer
-  from auth.sessions session
-  where session.user_id = (select auth.uid())
-    and (session.not_after is null or session.not_after > now());
-$$;
-
-
-ALTER FUNCTION "iam"."count_my_sessions"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "iam"."has_capability"("p_capability_key" "text") RETURNS boolean
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-  select coalesce(iam_private.has_capability(p_capability_key), false);
-$$;
-
-
-ALTER FUNCTION "iam"."has_capability"("p_capability_key" "text") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "iam"."has_product_access"("p_product_key" "text") RETURNS boolean
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-  select coalesce(iam_private.has_product_access(p_product_key), false);
-$$;
-
-
-ALTER FUNCTION "iam"."has_product_access"("p_product_key" "text") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "iam"."list_my_capabilities"() RETURNS TABLE("capability_key" "text")
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-  select capability.key
-  from iam.capabilities capability
-  where iam_private.has_capability(capability.key)
-  order by capability.key;
-$$;
-
-
-ALTER FUNCTION "iam"."list_my_capabilities"() OWNER TO "postgres";
-
 SET default_tablespace = '';
 
 SET default_table_access_method = "heap";
@@ -528,30 +478,6 @@ CREATE INDEX "workforces_owner_user_idx" ON "iam"."workforces" USING "btree" ("o
 
 
 
-CREATE OR REPLACE TRIGGER "product_memberships_set_updated_at" BEFORE UPDATE ON "iam"."product_memberships" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "products_set_updated_at" BEFORE UPDATE ON "iam"."products" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "profiles_set_updated_at" BEFORE UPDATE ON "iam"."profiles" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "roles_set_updated_at" BEFORE UPDATE ON "iam"."roles" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "workforce_memberships_set_updated_at" BEFORE UPDATE ON "iam"."workforce_memberships" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "workforces_set_updated_at" BEFORE UPDATE ON "iam"."workforces" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
-
-
-
 ALTER TABLE ONLY "iam"."access_audit_events"
     ADD CONSTRAINT "access_audit_events_actor_user_id_fkey" FOREIGN KEY ("actor_user_id") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
@@ -918,32 +844,6 @@ GRANT USAGE ON SCHEMA "iam" TO "service_role";
 GRANT USAGE ON SCHEMA "iam" TO "jg_studio";
 GRANT USAGE ON SCHEMA "iam" TO "jg_admin";
 GRANT USAGE ON SCHEMA "iam" TO "jg_auth";
-
-
-
-REVOKE ALL ON FUNCTION "iam"."count_my_sessions"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "iam"."count_my_sessions"() TO "authenticated";
-GRANT ALL ON FUNCTION "iam"."count_my_sessions"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "iam"."has_capability"("p_capability_key" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "iam"."has_capability"("p_capability_key" "text") TO "authenticated";
-GRANT ALL ON FUNCTION "iam"."has_capability"("p_capability_key" "text") TO "service_role";
-GRANT ALL ON FUNCTION "iam"."has_capability"("p_capability_key" "text") TO "jg_studio";
-GRANT ALL ON FUNCTION "iam"."has_capability"("p_capability_key" "text") TO "jg_admin";
-
-
-
-REVOKE ALL ON FUNCTION "iam"."has_product_access"("p_product_key" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "iam"."has_product_access"("p_product_key" "text") TO "authenticated";
-GRANT ALL ON FUNCTION "iam"."has_product_access"("p_product_key" "text") TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "iam"."list_my_capabilities"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "iam"."list_my_capabilities"() TO "authenticated";
-GRANT ALL ON FUNCTION "iam"."list_my_capabilities"() TO "service_role";
 
 
 

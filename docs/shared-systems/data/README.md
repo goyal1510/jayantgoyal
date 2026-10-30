@@ -8,9 +8,9 @@ canonical hosted project is `jayantgoyal` with reference
 
 | Schema        | Ownership                                                              |
 | ------------- | ---------------------------------------------------------------------- |
-| `foundation`  | Private reusable database primitives                                   |
+| `foundation`  | Empty private legacy namespace                                         |
 | `iam`         | Profiles, product/workforce access, roles, capabilities, policy, audit |
-| `iam_private` | Private authorization predicates and provisioning helpers              |
+| `iam_private` | Empty private legacy namespace                                         |
 | `studio`      | Studio workspaces, games, personalization, and file metadata           |
 | `portfolio`   | Portfolio CMS, Blog, LinkedIn planning, and contact-abuse state        |
 
@@ -20,20 +20,20 @@ every query error, and preserve RLS or an equivalent server authorization
 boundary.
 
 The current snapshots contain 49 application tables: 13 in `iam`, 22 in
-`studio`, and 14 in `portfolio`. `foundation` and `iam_private` contain only
-functions. See the [schema
-catalog](schema-catalog.md) for table purpose, access model, database functions,
+`studio`, and 14 in `portfolio`. `foundation` and `iam_private` contain no application objects. See the [schema
+catalog](schema-catalog.md) for table purpose, access model, permission views,
 and Storage ownership.
 
 ## Repository sources
 
 - `drizzle/*.sql` and `drizzle/meta`: new ordered changes, journal and schema checkpoints.
 - `supabase/migrations/*.sql`: frozen historical migrations, never replayed by Drizzle.
-- `supabase/schemas/foundation.sql`: private shared database primitives.
-- `supabase/schemas/iam.sql`: IAM tables and caller-facing functions.
-- `supabase/schemas/iam_private.sql`: private authorization helpers.
+- `supabase/schemas/foundation.sql`: empty legacy namespace snapshot.
+- `supabase/schemas/iam.sql`: IAM tables and caller-filtered permission views.
+- `supabase/schemas/iam_private.sql`: empty legacy namespace snapshot.
 - `supabase/schemas/studio.sql`: Studio schema snapshot.
 - `supabase/schemas/portfolio.sql`: canonical Portfolio schema snapshot.
+- `supabase/schemas/storage-policies.sql`: application policies on provider-owned Storage.
 - `supabase/config.toml`: local CLI services and Auth/API parity.
 
 Never edit an applied migration. Historical migrations may contain historical
@@ -115,8 +115,8 @@ The local and hosted Data API configuration exposes `public`,
 A fresh `supabase db reset` over the complete historical migration directory is
 currently blocked by the oldest retained migration, which assumes predecessor
 tables rather than creating them. Current-schema changes must therefore be
-validated in a disposable local project reconstructed from the canonical
-snapshots. Establishing a reset-safe baseline requires a separately reviewed
+validated in a disposable local project reconstructed from the frozen Drizzle baseline and ordered migration
+queue. Establishing a reset-safe baseline requires a separately reviewed
 migration-history strategy; never edit already-applied history to hide this
 drift. Auth redirects cover the four local web clients; anonymous sign-in and
 TOTP configuration must remain aligned with the product flows they exercise.
@@ -124,12 +124,11 @@ TOTP configuration must remain aligned with the product flows they exercise.
 ## Drizzle schema and application data
 
 Drizzle definitions own application table DDL and RLS policies. Reviewed custom
-SQL in the same Drizzle migration queue owns grants, database roles, integrity
-functions, triggers and Supabase platform objects. Drizzle is the only apply
+SQL in the same Drizzle migration queue owns grants, database roles and Supabase platform objects. Drizzle is the only apply
 path for new changes; old Supabase history is retained as an immutable baseline.
 
 Application business commands run in product-owned Drizzle transactions with
 verified identity and live permissions. Supabase Auth, Storage and Realtime
-retain their platform clients. SQL security predicates and integrity triggers
-remain in PostgreSQL. See [Drizzle and Supabase](drizzle.md) for schema evolution,
+retain their platform clients. RLS reads caller-filtered Drizzle views; product transactions own validation
+and provisioning. No custom application database functions or triggers remain. See [Drizzle and Supabase](drizzle.md) for schema evolution,
 credentials and verification commands.

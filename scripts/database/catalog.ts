@@ -5,8 +5,9 @@ import * as schema from "@jayantgoyal/database/schema";
 /** Metadata only: never reads application row values or Supabase-managed tables. */
 export const catalogQuery = sql`
   select table_schema, table_name, column_name, is_nullable, data_type
-  from information_schema.columns
-  where table_schema in ('iam', 'studio', 'portfolio')
+  from information_schema.columns c
+  where exists (select 1 from information_schema.tables t where t.table_schema=c.table_schema and t.table_name=c.table_name and t.table_type='BASE TABLE')
+    and table_schema in ('iam', 'studio', 'portfolio')
   order by table_schema, table_name, ordinal_position
 `;
 

@@ -16,7 +16,7 @@ admission paths, and privileged route handlers.
 | `/portfolio/github`     | `portfolio.content.read` | GitHub contribution source and presentation      |
 | `/portfolio/analytics`  | `portfolio.content.read` | Public Analytics page copy and navigation        |
 | `/portfolio/work`       | `portfolio.content.read` | Work records, images, and case studies           |
-| `/portfolio/blog`    | `portfolio.content.read` | Blog records and publication                  |
+| `/portfolio/blog`       | `portfolio.content.read` | Blog records and publication                     |
 | `/portfolio/contact`    | `portfolio.content.read` | Contact presentation and destination             |
 | `/users`                | `admin.users.read`       | Identities and Admin access assignments          |
 
@@ -29,9 +29,9 @@ admission paths, and privileged route handlers.
 | `/portfolio/activity`     | `/portfolio/github`     |
 | `/portfolio/education`    | `/portfolio/about`      |
 | `/portfolio/certificates` | `/portfolio/experience` |
-| `/portfolio/writing`      | `/portfolio/blog`    |
-| `/blog`                   | `/portfolio/blog`    |
-| `/writing`             | `/portfolio/blog`    |
+| `/portfolio/writing`      | `/portfolio/blog`       |
+| `/blog`                   | `/portfolio/blog`       |
+| `/writing`                | `/portfolio/blog`       |
 | `/portfolio/section-copy` | `/portfolio`            |
 | `/portfolio/navigation`   | `/portfolio`            |
 
@@ -49,18 +49,18 @@ page redirects, active navigation, and breadcrumbs share one interpretation.
 
 ## Portfolio and Blog APIs
 
-| Method and route                          | Minimum capability         | Scope                                                      |
-| ----------------------------------------- | -------------------------- | ---------------------------------------------------------- |
-| `GET /api/portfolio/[table]`              | `portfolio.content.read`   | Read an allowlisted Portfolio table or record              |
-| `POST /api/portfolio/[table]`             | `portfolio.content.create` | Validate and create an allowlisted record                  |
-| `PUT /api/portfolio/[table]`              | `portfolio.content.update` | Validate and update a record by ID                         |
-| `DELETE /api/portfolio/[table]`           | `portfolio.content.delete` | Delete a record by ID                                      |
-| `POST /api/portfolio/assets`              | `portfolio.content.create` | Validate and upload an allowlisted public asset kind       |
-| `PUT /api/portfolio/section-presentation` | `portfolio.content.update` | Atomically save section copy and navigation through an RPC |
-| `GET /api/blog/[table]`                | `portfolio.content.read`   | Read the allowlisted Blog table                         |
-| `POST /api/blog/[table]`               | `portfolio.content.create` | Validate and create Blog content                        |
-| `PUT /api/blog/[table]`                | `portfolio.content.update` | Validate and update Blog content                        |
-| `DELETE /api/blog/[table]`             | `portfolio.content.delete` | Delete Blog content                                     |
+| Method and route                          | Minimum capability         | Scope                                                                     |
+| ----------------------------------------- | -------------------------- | ------------------------------------------------------------------------- |
+| `GET /api/portfolio/[table]`              | `portfolio.content.read`   | Read an allowlisted Portfolio table or record                             |
+| `POST /api/portfolio/[table]`             | `portfolio.content.create` | Validate and create an allowlisted record                                 |
+| `PUT /api/portfolio/[table]`              | `portfolio.content.update` | Validate and update a record by ID                                        |
+| `DELETE /api/portfolio/[table]`           | `portfolio.content.delete` | Delete a record by ID                                                     |
+| `POST /api/portfolio/assets`              | `portfolio.content.create` | Validate and upload an allowlisted public asset kind                      |
+| `PUT /api/portfolio/section-presentation` | `portfolio.content.update` | Atomically save section copy and navigation through a Drizzle transaction |
+| `GET /api/blog/[table]`                   | `portfolio.content.read`   | Read the allowlisted Blog table                                           |
+| `POST /api/blog/[table]`                  | `portfolio.content.create` | Validate and create Blog content                                          |
+| `PUT /api/blog/[table]`                   | `portfolio.content.update` | Validate and update Blog content                                          |
+| `DELETE /api/blog/[table]`                | `portfolio.content.delete` | Delete Blog content                                                       |
 
 The dynamic table segments are allowlists, not general database gateways.
 Successful mutations revalidate Portfolio content or Blog paths.

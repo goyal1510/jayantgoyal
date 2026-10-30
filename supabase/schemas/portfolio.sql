@@ -18,121 +18,6 @@ CREATE SCHEMA IF NOT EXISTS "portfolio";
 
 ALTER SCHEMA "portfolio" OWNER TO "postgres";
 
-
-CREATE OR REPLACE FUNCTION "portfolio"."is_complete_work_case_study"("value" "jsonb") RETURNS boolean
-    LANGUAGE "sql" IMMUTABLE
-    SET "search_path" TO ''
-    AS $$
-  select case
-    when not portfolio.is_work_case_study_shape(value) then false
-    else
-      pg_catalog.btrim(value ->> 'problem') <> ''
-      and pg_catalog.btrim(value ->> 'solution') <> ''
-      and pg_catalog.btrim(value ->> 'architecture') <> ''
-      and pg_catalog.btrim(value ->> 'security') <> ''
-      and pg_catalog.btrim(value ->> 'tradeoffs') <> ''
-      and pg_catalog.btrim(value ->> 'outcome') <> ''
-      and pg_catalog.btrim(value ->> 'next_improvement') <> ''
-      and pg_catalog.jsonb_array_length(value -> 'decisions') >= 2
-      and not exists (
-        select 1
-        from pg_catalog.jsonb_array_elements(value -> 'decisions') as decision
-        where pg_catalog.btrim(decision ->> 'title') = ''
-          or pg_catalog.btrim(decision ->> 'detail') = ''
-      )
-  end;
-$$;
-
-
-ALTER FUNCTION "portfolio"."is_complete_work_case_study"("value" "jsonb") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "portfolio"."is_exact_text_object_array"("value" "jsonb", "required_fields" "text"[]) RETURNS boolean
-    LANGUAGE "plpgsql" IMMUTABLE STRICT
-    SET "search_path" TO ''
-    AS $$
-declare
-  element jsonb;
-  required_field text;
-  object_key text;
-begin
-  if jsonb_typeof(value) is distinct from 'array' then
-    return false;
-  end if;
-
-  for element in
-    select item
-    from jsonb_array_elements(value) as elements(item)
-  loop
-    if jsonb_typeof(element) is distinct from 'object' then
-      return false;
-    end if;
-
-    foreach required_field in array required_fields loop
-      if jsonb_typeof(element -> required_field) is distinct from 'string'
-        or btrim(element ->> required_field) = '' then
-        return false;
-      end if;
-    end loop;
-
-    for object_key in
-      select key
-      from jsonb_object_keys(element) as object_keys(key)
-    loop
-      if not object_key = any(required_fields) then
-        return false;
-      end if;
-    end loop;
-  end loop;
-
-  return true;
-end;
-$$;
-
-
-ALTER FUNCTION "portfolio"."is_exact_text_object_array"("value" "jsonb", "required_fields" "text"[]) OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "portfolio"."is_work_case_study_shape"("value" "jsonb") RETURNS boolean
-    LANGUAGE "sql" IMMUTABLE
-    SET "search_path" TO ''
-    AS $$
-  select
-    value is not null
-    and pg_catalog.jsonb_typeof(value) = 'object'
-    and pg_catalog.jsonb_typeof(value -> 'problem') = 'string'
-    and pg_catalog.jsonb_typeof(value -> 'solution') = 'string'
-    and pg_catalog.jsonb_typeof(value -> 'architecture') = 'string'
-    and pg_catalog.jsonb_typeof(value -> 'security') = 'string'
-    and pg_catalog.jsonb_typeof(value -> 'tradeoffs') = 'string'
-    and pg_catalog.jsonb_typeof(value -> 'outcome') = 'string'
-    and pg_catalog.jsonb_typeof(value -> 'next_improvement') = 'string'
-    and pg_catalog.jsonb_typeof(value -> 'decisions') = 'array'
-    and not exists (
-      select 1
-      from pg_catalog.jsonb_array_elements(value -> 'decisions') as decision
-      where pg_catalog.jsonb_typeof(decision) <> 'object'
-        or pg_catalog.jsonb_typeof(decision -> 'title') <> 'string'
-        or pg_catalog.jsonb_typeof(decision -> 'detail') <> 'string'
-    );
-$$;
-
-
-ALTER FUNCTION "portfolio"."is_work_case_study_shape"("value" "jsonb") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "portfolio"."update_updated_at_column"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    AS $$
-BEGIN
-  NEW.updated_at = NOW();
-  RETURN NEW;
-END;
-$$;
-
-
-ALTER FUNCTION "portfolio"."update_updated_at_column"() OWNER TO "postgres";
-
 SET default_tablespace = '';
 
 SET default_table_access_method = "heap";
@@ -648,58 +533,6 @@ CREATE UNIQUE INDEX "portfolio_work_slug_key" ON "portfolio"."work" USING "btree
 
 
 
-CREATE OR REPLACE TRIGGER "about_updated_at" BEFORE UPDATE ON "portfolio"."about" FOR EACH ROW EXECUTE FUNCTION "portfolio"."update_updated_at_column"();
-
-
-
-CREATE OR REPLACE TRIGGER "certificates_updated_at" BEFORE UPDATE ON "portfolio"."certificates" FOR EACH ROW EXECUTE FUNCTION "portfolio"."update_updated_at_column"();
-
-
-
-CREATE OR REPLACE TRIGGER "contact_updated_at" BEFORE UPDATE ON "portfolio"."contact" FOR EACH ROW EXECUTE FUNCTION "portfolio"."update_updated_at_column"();
-
-
-
-CREATE OR REPLACE TRIGGER "education_updated_at" BEFORE UPDATE ON "portfolio"."education" FOR EACH ROW EXECUTE FUNCTION "portfolio"."update_updated_at_column"();
-
-
-
-CREATE OR REPLACE TRIGGER "experience_updated_at" BEFORE UPDATE ON "portfolio"."experience" FOR EACH ROW EXECUTE FUNCTION "portfolio"."update_updated_at_column"();
-
-
-
-CREATE OR REPLACE TRIGGER "hero_updated_at" BEFORE UPDATE ON "portfolio"."hero" FOR EACH ROW EXECUTE FUNCTION "portfolio"."update_updated_at_column"();
-
-
-
-CREATE OR REPLACE TRIGGER "linkedin_posts_updated_at" BEFORE UPDATE ON "portfolio"."linkedin_posts" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "nav_items_updated_at" BEFORE UPDATE ON "portfolio"."nav_items" FOR EACH ROW EXECUTE FUNCTION "portfolio"."update_updated_at_column"();
-
-
-
-CREATE OR REPLACE TRIGGER "section_content_updated_at" BEFORE UPDATE ON "portfolio"."section_content" FOR EACH ROW EXECUTE FUNCTION "portfolio"."update_updated_at_column"();
-
-
-
-CREATE OR REPLACE TRIGGER "skill_categories_updated_at" BEFORE UPDATE ON "portfolio"."skill_categories" FOR EACH ROW EXECUTE FUNCTION "portfolio"."update_updated_at_column"();
-
-
-
-CREATE OR REPLACE TRIGGER "skills_updated_at" BEFORE UPDATE ON "portfolio"."skills" FOR EACH ROW EXECUTE FUNCTION "portfolio"."update_updated_at_column"();
-
-
-
-CREATE OR REPLACE TRIGGER "update_blog_posts_updated_at" BEFORE UPDATE ON "portfolio"."blog_posts" FOR EACH ROW EXECUTE FUNCTION "foundation"."set_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "work_updated_at" BEFORE UPDATE ON "portfolio"."work" FOR EACH ROW EXECUTE FUNCTION "portfolio"."update_updated_at_column"();
-
-
-
 ALTER TABLE ONLY "portfolio"."linkedin_posts"
     ADD CONSTRAINT "linkedin_posts_replaces_id_fkey" FOREIGN KEY ("replaces_id") REFERENCES "portfolio"."linkedin_posts"("id") ON DELETE SET NULL;
 
@@ -1202,24 +1035,6 @@ GRANT USAGE ON SCHEMA "portfolio" TO "authenticated";
 GRANT USAGE ON SCHEMA "portfolio" TO "service_role";
 GRANT USAGE ON SCHEMA "portfolio" TO "jg_admin";
 GRANT USAGE ON SCHEMA "portfolio" TO "jg_portfolio";
-
-
-
-REVOKE ALL ON FUNCTION "portfolio"."is_complete_work_case_study"("value" "jsonb") FROM PUBLIC;
-GRANT ALL ON FUNCTION "portfolio"."is_complete_work_case_study"("value" "jsonb") TO "authenticated";
-GRANT ALL ON FUNCTION "portfolio"."is_complete_work_case_study"("value" "jsonb") TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "portfolio"."is_work_case_study_shape"("value" "jsonb") FROM PUBLIC;
-GRANT ALL ON FUNCTION "portfolio"."is_work_case_study_shape"("value" "jsonb") TO "authenticated";
-GRANT ALL ON FUNCTION "portfolio"."is_work_case_study_shape"("value" "jsonb") TO "service_role";
-
-
-
-GRANT ALL ON FUNCTION "portfolio"."update_updated_at_column"() TO "service_role";
-GRANT ALL ON FUNCTION "portfolio"."update_updated_at_column"() TO "anon";
-GRANT ALL ON FUNCTION "portfolio"."update_updated_at_column"() TO "authenticated";
 
 
 
