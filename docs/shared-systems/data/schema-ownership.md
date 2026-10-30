@@ -142,7 +142,7 @@ The cutover split the mixed predecessor schema by actual owner:
 | `tool_favorites`                  | `studio.tool_favorites`               | Keep.                                                                                |
 | `tool_history`                    | `studio.tool_history`                 | Keep.                                                                                |
 | `game_hub_session_status`         | `studio.game_session_status`          | Rename with the aggregate.                                                           |
-| `record_game_hub_action()`        | `studio.record_game_action()`         | Keep as a trusted transactional command and bind it to an authorized actor.          |
+| `record_game_hub_action()`        | Studio Drizzle game transaction         | Replace the SQL routine with a trusted transaction bound to an authorized actor.          |
 
 Table, constraint, index, trigger, policy, function, RPC, TypeScript contract,
 test, and Realtime names must move together. Historical applied migrations are

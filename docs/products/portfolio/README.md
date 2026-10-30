@@ -123,19 +123,19 @@ Portfolio also consumes:
 - Cloudflare's GraphQL Analytics API for aggregate edge traffic and host-filtered Web Analytics RUM;
 - shared Tailwind, ESLint, and TypeScript configuration.
 
-It deliberately does not consume `@jayantgoyal/web-auth`, `@jayantgoyal/web-ui`, or a
-Supabase service-role client.
+It uses the server-only database boundary from `@jayantgoyal/web-auth`, but
+does not consume the shared application shell or a Supabase service-role client.
 
 ## Data ownership
 
 Portfolio reads `portfolio.*` CMS tables, including `portfolio.blog_posts`,
-using the anonymous Supabase key and RLS. Admin performs capability-authorized
+using its restricted PostgreSQL login assuming `anon` under RLS. Admin performs capability-authorized
 writes to the same contract and public `portfolio-assets` bucket.
-`portfolio.contact_rate_limits` is an operational table used only through its
-database function.
+`portfolio.contact_rate_limits` is an operational table used through a
+server-only Drizzle transaction with restricted backend grants.
 
 Career entries store exact start/end dates and an independent
-`count_in_experience` flag. `portfolio.experience_total()` exposes only completed
+`count_in_experience` flag. The Drizzle experience aggregate exposes only completed
 months across included intervals, including entries hidden from the timeline.
 It merges overlaps, excludes gaps and future work, includes an ended role's
 last day, and accrues ongoing roles through the current UTC date. Accumulated

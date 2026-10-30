@@ -94,9 +94,9 @@ Server page
 `getPortfolioShellData()` loads the smaller profile/navigation/section subset
 needed by shared layout and Resume behavior. Both use React request caching and
 Next data caching with the `portfolio-content` tag and a 60-second revalidation
-window. The complete loader also reads the single-row
-`portfolio.experience_total()` read-only RPC. Its owner-evaluated aggregation includes only
-flagged date intervals and exposes no individual hidden records. Displayed
+window. The complete loader also reads the Drizzle experience aggregate through
+the restricted Portfolio backend login. Its column-limited aggregation includes
+only flagged date intervals and exposes no individual hidden records. Displayed
 career periods come from exact dates when available, otherwise the legacy
 historical label. The About page uses a consistent date-and-story layout for
 career and education entries.
