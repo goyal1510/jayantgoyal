@@ -1,4 +1,4 @@
-import { callStudioData as callData } from "@/lib/database/commands";
+import { runStudioCommand as callData } from "@/lib/database/commands";
 import {
   DirectoryOperationError,
   normalizeDirectoryPath,

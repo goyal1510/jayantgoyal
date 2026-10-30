@@ -1,3 +1,4 @@
+import { uuidV7Default } from "@jayantgoyal/database";
 import { sql } from "drizzle-orm";
 import {
   databaseError,
@@ -70,7 +71,7 @@ export async function saveCard(
   if (a.p_id == null || a.p_expected == null) {
     await requireCapability(tx, "studio.scratchpad.create");
     [row] = await tx.execute(
-      sql`with saved as (insert into studio.scratchpad_entries(id,user_id,board_id,status_id,title,content,entry_type,language,position,due_date,due_time,due_timezone) values(coalesce(${a.p_id ?? null}::uuid,foundation.uuid_v7()),${user}::uuid,${a.p_board_id}::uuid,${a.p_status_id}::uuid,${a.p_title},${a.p_content},${a.p_entry_type},${language},${a.p_position},${a.p_due_date ?? null}::date,${a.p_due_time ?? null}::time,${zone}) returning *) select to_jsonb(saved) as value from saved`,
+      sql`with saved as (insert into studio.scratchpad_entries(id,user_id,board_id,status_id,title,content,entry_type,language,position,due_date,due_time,due_timezone) values(coalesce(${a.p_id ?? null}::uuid,${uuidV7Default}),${user}::uuid,${a.p_board_id}::uuid,${a.p_status_id}::uuid,${a.p_title},${a.p_content},${a.p_entry_type},${language},${a.p_position},${a.p_due_date ?? null}::date,${a.p_due_time ?? null}::time,${zone}) returning *) select to_jsonb(saved) as value from saved`,
     );
   } else {
     await requireCapability(tx, "studio.scratchpad.update");

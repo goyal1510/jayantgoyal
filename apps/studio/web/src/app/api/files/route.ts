@@ -1,4 +1,4 @@
-import { queryData } from "@jayantgoyal/web-auth/data";
+import { queryData } from "@/lib/file-manager/data";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -99,7 +99,7 @@ export async function GET(request: NextRequest) {
 
     // Filter out any files/folders that have the same path as the current directory
     // This prevents showing a folder inside itself
-    // The database function already filters by parent_id, but this is a safety check
+    // The Drizzle query already filters by parent_id, but this is a safety check
     files = files.filter((file) => {
       // Normalize paths for comparison (ensure trailing slash)
       const filePath = file.file_path.endsWith("/")

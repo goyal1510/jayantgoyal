@@ -40,7 +40,7 @@ export const iamProductRoleAssignments = iam
         for: "select",
         to: ["jg_admin"],
         using: sql.raw(
-          "product_key='admin' and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+          "product_key='admin' and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
       pgPolicy("product_role_assignments_transaction_insert", {
@@ -48,7 +48,7 @@ export const iamProductRoleAssignments = iam
         for: "insert",
         to: ["jg_admin"],
         withCheck: sql.raw(
-          "product_key='admin' and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+          "product_key='admin' and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
       pgPolicy("product_role_assignments_transaction_delete", {
@@ -56,7 +56,7 @@ export const iamProductRoleAssignments = iam
         for: "delete",
         to: ["jg_admin"],
         using: sql.raw(
-          "product_key='admin' and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+          "product_key='admin' and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
 
@@ -64,7 +64,9 @@ export const iamProductRoleAssignments = iam
         as: "permissive",
         for: "select",
         to: ["jg_admin"],
-        using: sql.raw("(select iam.has_capability('admin.users.read'::text))"),
+        using: sql.raw(
+          "(select exists(select 1 from iam.current_capabilities where capability_key='admin.users.read'::text))",
+        ),
       }),
 
       pgPolicy("product_role_assignments_select_self_or_access_reader", {
@@ -72,7 +74,7 @@ export const iamProductRoleAssignments = iam
         for: "select",
         to: ["authenticated"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT iam_private.has_capability('admin.access.read'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT exists(select 1 from iam.current_capabilities where capability_key='admin.access.read'::text) AS has_capability))",
         ),
       }),
       primaryKey({

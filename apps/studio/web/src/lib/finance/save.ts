@@ -1,5 +1,6 @@
+import { validateCurrency } from "./integrity";
 import { writeOwnedRecord, databaseFailure } from "@/lib/workspaces/database";
-import { withUserDatabase } from "@jayantgoyal/web-auth/database";
+import { withBackendDatabase } from "@jayantgoyal/web-auth/database";
 import { studioFinanceSettings } from "@jayantgoyal/database/schema";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CURRENCIES } from "./money";
@@ -35,8 +36,9 @@ export async function mutateFinance(
       ]),
     };
     try {
-      await withUserDatabase("studio", client, async (tx, verifiedId) => {
+      await withBackendDatabase("studio", client, async (tx, verifiedId) => {
         if (verifiedId !== userId) throw new Error("Unauthorized");
+        await validateCurrency(tx, verifiedId, currency);
         await tx
           .insert(studioFinanceSettings)
           .values(values)

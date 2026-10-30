@@ -1,3 +1,4 @@
+import { uuidV7Default, nonblankTextArray } from "../expressions";
 // Maintained table DDL. SQL migrations own grants, triggers, helpers and auth references.
 import { sql } from "drizzle-orm";
 import {
@@ -19,7 +20,7 @@ export const portfolioExperience = portfolio
   .table(
     "experience",
     {
-      id: uuid("id").notNull().default(sql.raw("foundation.uuid_v7()")),
+      id: uuid("id").notNull().default(uuidV7Default),
       company: text("company").notNull(),
       role: text("role").notNull(),
       period: text("period").notNull().default(sql.raw("''::text")),
@@ -38,7 +39,8 @@ export const portfolioExperience = portfolio
         mode: "string",
       })
         .notNull()
-        .default(sql.raw("now()")),
+        .default(sql.raw("now()"))
+        .$onUpdateFn(() => sql`now()`),
       bullets: text("bullets")
         .array()
         .notNull()
@@ -63,7 +65,7 @@ export const portfolioExperience = portfolio
         for: "insert",
         to: ["authenticated"],
         withCheck: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.create'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.create'::text) AS has_capability)",
         ),
       }),
       pgPolicy("Admin content delete", {
@@ -71,7 +73,7 @@ export const portfolioExperience = portfolio
         for: "delete",
         to: ["authenticated"],
         using: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.delete'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.delete'::text) AS has_capability)",
         ),
       }),
       pgPolicy("Admin content read", {
@@ -79,7 +81,7 @@ export const portfolioExperience = portfolio
         for: "select",
         to: ["authenticated"],
         using: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.read'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.read'::text) AS has_capability)",
         ),
       }),
       pgPolicy("Admin content update", {
@@ -87,10 +89,10 @@ export const portfolioExperience = portfolio
         for: "update",
         to: ["authenticated"],
         using: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.update'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.update'::text) AS has_capability)",
         ),
         withCheck: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.update'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.update'::text) AS has_capability)",
         ),
       }),
       pgPolicy("Public read access", {
@@ -100,10 +102,7 @@ export const portfolioExperience = portfolio
         using: sql.raw("(is_visible = true)"),
       }),
       primaryKey({ name: "experience_pkey", columns: [t["id"]] }),
-      check(
-        "experience_bullets_items_check",
-        sql.raw("foundation.is_nonblank_text_array(bullets)"),
-      ),
+      check("experience_bullets_items_check", nonblankTextArray("bullets")),
       check(
         "experience_company_linkedin_url_check",
         sql.raw(

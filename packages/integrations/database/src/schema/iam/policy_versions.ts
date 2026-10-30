@@ -1,3 +1,4 @@
+import { uuidV7Default } from "../expressions";
 // Maintained table DDL. SQL migrations own grants, triggers, helpers and auth references.
 import { sql } from "drizzle-orm";
 import {
@@ -20,7 +21,7 @@ export const iamPolicyVersions = iam
   .table(
     "policy_versions",
     {
-      id: uuid("id").notNull().default(sql.raw("foundation.uuid_v7()")),
+      id: uuid("id").notNull().default(uuidV7Default),
       product_key: text("product_key").notNull(),
       policy_key: text("policy_key").notNull(),
       version: text("version").notNull(),

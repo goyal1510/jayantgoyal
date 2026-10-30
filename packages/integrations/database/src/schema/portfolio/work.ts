@@ -1,3 +1,9 @@
+import {
+  uuidV7Default,
+  nonblankTextArray,
+  caseStudyShape,
+  publishedCaseStudy,
+} from "../expressions";
 // Maintained table DDL. SQL migrations own grants, triggers, helpers and auth references.
 import { sql } from "drizzle-orm";
 import {
@@ -20,7 +26,7 @@ export const portfolioWork = portfolio
   .table(
     "work",
     {
-      id: uuid("id").notNull().default(sql.raw("foundation.uuid_v7()")),
+      id: uuid("id").notNull().default(uuidV7Default),
       name: text("name").notNull(),
       short_description: text("short_description").notNull(),
       github_link: text("github_link"),
@@ -38,7 +44,8 @@ export const portfolioWork = portfolio
         mode: "string",
       })
         .notNull()
-        .default(sql.raw("now()")),
+        .default(sql.raw("now()"))
+        .$onUpdateFn(() => sql`now()`),
       slug: text("slug").notNull(),
       eyebrow: text("eyebrow").notNull(),
       impact: text("impact").notNull(),
@@ -58,7 +65,7 @@ export const portfolioWork = portfolio
         for: "insert",
         to: ["authenticated"],
         withCheck: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.create'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.create'::text) AS has_capability)",
         ),
       }),
       pgPolicy("Admin content delete", {
@@ -66,7 +73,7 @@ export const portfolioWork = portfolio
         for: "delete",
         to: ["authenticated"],
         using: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.delete'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.delete'::text) AS has_capability)",
         ),
       }),
       pgPolicy("Admin content read", {
@@ -74,7 +81,7 @@ export const portfolioWork = portfolio
         for: "select",
         to: ["authenticated"],
         using: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.read'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.read'::text) AS has_capability)",
         ),
       }),
       pgPolicy("Admin content update", {
@@ -82,10 +89,10 @@ export const portfolioWork = portfolio
         for: "update",
         to: ["authenticated"],
         using: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.update'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.update'::text) AS has_capability)",
         ),
         withCheck: sql.raw(
-          "( SELECT iam_private.has_capability('portfolio.content.update'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.update'::text) AS has_capability)",
         ),
       }),
       pgPolicy("Public work access", {
@@ -97,16 +104,9 @@ export const portfolioWork = portfolio
       primaryKey({ name: "work_pkey", columns: [t["id"]] }),
       check(
         "work_case_study_publication_check",
-        sql.raw(
-          "((NOT case_study_published) OR portfolio.is_complete_work_case_study(case_study))",
-        ),
+        publishedCaseStudy("case_study", "case_study_published"),
       ),
-      check(
-        "work_case_study_shape_check",
-        sql.raw(
-          "((case_study IS NULL) OR portfolio.is_work_case_study_shape(case_study))",
-        ),
-      ),
+      check("work_case_study_shape_check", caseStudyShape("case_study")),
       check(
         "work_required_fields_nonblank_check",
         sql.raw(
@@ -118,10 +118,7 @@ export const portfolioWork = portfolio
         sql.raw("(slug ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'::text)"),
       ),
       check("work_sort_order_nonnegative_check", sql.raw("(sort_order >= 0)")),
-      check(
-        "work_tags_items_check",
-        sql.raw("foundation.is_nonblank_text_array(tags)"),
-      ),
+      check("work_tags_items_check", nonblankTextArray("tags")),
       index("idx_work_sort_order").using(
         "btree",
         t["sort_order"].asc().nullsLast(),

@@ -34,28 +34,28 @@ export const studioFinanceSettings = studio
       pgPolicy("finance_create_owned", {
         as: "permissive",
         for: "insert",
-        to: ["authenticated"],
+        to: ["authenticated", "jg_studio"],
         withCheck: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.finance.create'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.finance.create'::text) AS has_capability))",
         ),
       }),
       pgPolicy("finance_read_owned", {
         as: "permissive",
         for: "select",
-        to: ["authenticated"],
+        to: ["authenticated", "jg_studio"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.finance.read'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.finance.read'::text) AS has_capability))",
         ),
       }),
       pgPolicy("finance_update_owned", {
         as: "permissive",
         for: "update",
-        to: ["authenticated"],
+        to: ["authenticated", "jg_studio"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.finance.update'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.finance.update'::text) AS has_capability))",
         ),
         withCheck: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.finance.update'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.finance.update'::text) AS has_capability))",
         ),
       }),
       primaryKey({ name: "finance_settings_pkey", columns: [t["user_id"]] }),

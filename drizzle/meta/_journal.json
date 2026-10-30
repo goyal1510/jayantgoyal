@@ -29,6 +29,13 @@
       "when": 1793361437844,
       "tag": "0003_retire_business_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793368900311,
+      "tag": "0004_drizzle_security_and_integrity",
+      "breakpoints": true
     }
   ]
 }

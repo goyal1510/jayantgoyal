@@ -176,6 +176,7 @@ ALTER FUNCTION "iam_private"."user_has_product_access"("p_user_id" "uuid", "p_pr
 GRANT USAGE ON SCHEMA "iam_private" TO "authenticated";
 GRANT USAGE ON SCHEMA "iam_private" TO "service_role";
 GRANT USAGE ON SCHEMA "iam_private" TO "jg_admin";
+GRANT USAGE ON SCHEMA "iam_private" TO "jg_studio";
 
 
 
@@ -191,6 +192,7 @@ REVOKE ALL ON FUNCTION "iam_private"."handle_new_user"() FROM PUBLIC;
 REVOKE ALL ON FUNCTION "iam_private"."has_capability"("p_capability_key" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "iam_private"."has_capability"("p_capability_key" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "iam_private"."has_capability"("p_capability_key" "text") TO "service_role";
+GRANT ALL ON FUNCTION "iam_private"."has_capability"("p_capability_key" "text") TO "jg_studio";
 
 
 

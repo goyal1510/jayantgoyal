@@ -84,6 +84,9 @@ jobs:
           pnpm test:db:migrations:local
           pnpm test:db:workflows:local
           pnpm test:db:remaining:local
+          pnpm test:db:provisioning:local
+          pnpm test:db:constraints:local
+          pnpm test:db:retirement:local
 
       - name: Build all workspaces
         run: pnpm build

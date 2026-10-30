@@ -1,3 +1,4 @@
+import { uuidV7Default } from "../expressions";
 // Maintained table DDL. SQL migrations own policies, grants, triggers and auth references.
 import { sql } from "drizzle-orm";
 import {
@@ -20,7 +21,7 @@ export const iamAccessAuditEvents = iam
   .table(
     "access_audit_events",
     {
-      id: uuid("id").notNull().default(sql.raw("foundation.uuid_v7()")),
+      id: uuid("id").notNull().default(uuidV7Default),
       actor_user_id: uuid("actor_user_id"),
       target_user_id: uuid("target_user_id"),
       product_key: text("product_key"),
@@ -44,7 +45,7 @@ export const iamAccessAuditEvents = iam
         for: "insert",
         to: ["jg_admin"],
         withCheck: sql.raw(
-          "product_key='admin' and actor_user_id=(select auth.uid()) and target_user_id <> (select auth.uid()) and source='admin_web' and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+          "product_key='admin' and actor_user_id=(select auth.uid()) and target_user_id <> (select auth.uid()) and source='admin_web' and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
 

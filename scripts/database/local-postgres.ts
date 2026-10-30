@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { removeBusinessFunctionsSql } from "./business-functions";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
@@ -83,21 +82,16 @@ export async function withLocalPostgres<T>(
       "studio",
       "portfolio",
     ]) {
-      const source =
-        options.transition === false
-          ? `drizzle/baseline/${schema}.sql`
-          : `supabase/schemas/${schema}.sql`;
+      const source = `drizzle/baseline/${schema}.sql`;
       const snapshot = readFileSync(source, "utf8");
-      if (options.transition === false) {
-        const manifest = JSON.parse(
-          readFileSync("drizzle/baseline/manifest.json", "utf8"),
-        );
-        if (
-          createHash("sha256").update(snapshot).digest("hex") !==
-          manifest.schemas[`${schema}.sql`]
-        )
-          throw new Error("Frozen migration baseline was modified.");
-      }
+      const manifest = JSON.parse(
+        readFileSync("drizzle/baseline/manifest.json", "utf8"),
+      );
+      if (
+        createHash("sha256").update(snapshot).digest("hex") !==
+        manifest.schemas[`${schema}.sql`]
+      )
+        throw new Error("Frozen migration baseline was modified.");
       sql(snapshot);
     }
     // Global role/extension grants are absent from schema-scoped dumps. Reuse
@@ -120,22 +114,21 @@ export async function withLocalPostgres<T>(
             )
             .join("\n"),
       );
-    const transition = [
-      "0001_business_transaction_permissions",
-      "0002_experience_aggregate_permission",
-    ]
-      .map((name) => readFileSync(`drizzle/${name}.sql`, "utf8"))
-      .join("\n");
     if (options.transition !== false) {
-      // Current schema dumps omit auth/extension/global grants. Reuse reviewed grants.
-      sql(
-        transition
-          .split("\n")
-          .filter((line) => line.startsWith("GRANT "))
-          .join("\n"),
+      // Reconstruct the exact current schema through the same immutable migration queue.
+      const journal = JSON.parse(
+        readFileSync("drizzle/meta/_journal.json", "utf8"),
       );
-      sql(removeBusinessFunctionsSql);
+      for (const entry of journal.entries)
+        sql(readFileSync(`drizzle/${entry.tag}.sql`, "utf8"));
     }
+    if (process.env.DB_TEST_WITHOUT_FUNCTIONS === "1")
+      sql(
+        readFileSync(
+          "scripts/database/retire-application-functions.sql",
+          "utf8",
+        ),
+      );
     return await run(url, (input) => {
       sql(input);
     });

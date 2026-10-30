@@ -1,3 +1,7 @@
+import {
+  validateFinanceWrite,
+  validateCurrency,
+} from "../../apps/studio/web/src/lib/finance/integrity";
 import assert from "node:assert/strict";
 import { sql } from "drizzle-orm";
 import { createDatabase } from "@jayantgoyal/database/node";
@@ -6,9 +10,10 @@ import {
   withPublicDatabase,
   withPublicBackendDatabase,
   withUserDatabase,
+  withBackendDatabase,
 } from "../../packages/web/auth/src/database";
 import { financeOverview } from "../../apps/studio/web/src/lib/finance/overview";
-import { callStudioData } from "../../apps/studio/web/src/lib/database/commands";
+import { runStudioCommand } from "../../apps/studio/web/src/lib/database/commands";
 
 type Client = Parameters<typeof withUserDatabase>[1];
 /** Exact aggregate semantics and hidden-row boundaries, with only disposable fixtures. */
@@ -80,7 +85,10 @@ export async function verifyAggregates(
   await reset();
 
   use("studio");
-  await withUserDatabase("studio", client, async (tx) => {
+  await withBackendDatabase("studio", client, async (tx, user) => {
+    await tx.execute(
+      sql`insert into studio.finance_settings(user_id) values(${user}::uuid) on conflict do nothing`,
+    );
     const [bank] = await tx.execute(
       sql`insert into studio.finance_accounts(user_id,name,kind,opening_minor) values(auth.uid(),'Bank aggregate test','bank',100000) returning id`,
     );
@@ -104,13 +112,28 @@ export async function verifyAggregates(
     );
     for (const invalid of [
       sql`delete from studio.finance_settings where user_id=auth.uid()`,
-      sql`update studio.finance_categories set parent_id=${grocery!.id}::uuid where id=${food!.id}::uuid`,
-      sql`update studio.finance_settings set currency='EUR' where user_id=auth.uid()`,
       sql`insert into studio.finance_transactions(user_id,kind,account_id,destination_id,amount_minor,occurred_on) values(auth.uid(),'transfer',${bank!.id}::uuid,${bank!.id}::uuid,100,'2026-10-12')`,
     ])
       await assert.rejects(
-        tx.transaction((savepoint) => savepoint.execute(invalid)),
+        tx.transaction(async (savepoint) => {
+          await savepoint.execute(invalid);
+        }),
       );
+    await assert.rejects(
+      tx.transaction((savepoint) =>
+        validateFinanceWrite(
+          savepoint,
+          user,
+          "finance_categories",
+          "update",
+          { parent_id: grocery!.id },
+          String(food!.id),
+        ),
+      ),
+    );
+    await assert.rejects(
+      tx.transaction((savepoint) => validateCurrency(savepoint, user, "EUR")),
+    );
     const [row] = await tx.execute(
       sql`select ${financeOverview("2026-10-01")} as value`,
     );
@@ -135,12 +158,12 @@ export async function verifyAggregates(
       "5000",
     );
   });
-  const backup = await callStudioData<{ finance_transactions: unknown[] }>(
+  const backup = await runStudioCommand<{ finance_transactions: unknown[] }>(
     client,
     "studio.finance_backup",
   );
   assert.equal(backup.data!.finance_transactions.length, 3);
-  const other = await callStudioData<{ finance_transactions: unknown[] }>(
+  const other = await runStudioCommand<{ finance_transactions: unknown[] }>(
     denied,
     "studio.finance_backup",
   );

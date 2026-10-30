@@ -74,7 +74,7 @@ SET default_table_access_method = "heap";
 
 
 CREATE TABLE IF NOT EXISTS "iam"."access_audit_events" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "actor_user_id" "uuid",
     "target_user_id" "uuid",
     "product_key" "text",
@@ -96,6 +96,14 @@ CREATE TABLE IF NOT EXISTS "iam"."access_audit_events" (
 ALTER TABLE "iam"."access_audit_events" OWNER TO "postgres";
 
 
+CREATE VIEW "iam"."admin_targets" WITH ("security_barrier"='true', "security_invoker"='false') AS
+ SELECT "id"
+   FROM "auth"."users";
+
+
+ALTER VIEW "iam"."admin_targets" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "iam"."capabilities" (
     "key" "text" NOT NULL,
     "product_key" "text" NOT NULL,
@@ -112,36 +120,6 @@ CREATE TABLE IF NOT EXISTS "iam"."capabilities" (
 
 
 ALTER TABLE "iam"."capabilities" OWNER TO "postgres";
-
-
-CREATE TABLE IF NOT EXISTS "iam"."policy_acceptances" (
-    "user_id" "uuid" NOT NULL,
-    "policy_version_id" "uuid" NOT NULL,
-    "accepted_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "acceptance_source" "text" DEFAULT 'web'::"text" NOT NULL,
-    CONSTRAINT "policy_acceptances_source_check" CHECK (("acceptance_source" = ANY (ARRAY['web'::"text", 'native'::"text", 'migration'::"text", 'operator'::"text"])))
-);
-
-
-ALTER TABLE "iam"."policy_acceptances" OWNER TO "postgres";
-
-
-CREATE TABLE IF NOT EXISTS "iam"."policy_versions" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
-    "product_key" "text" NOT NULL,
-    "policy_key" "text" NOT NULL,
-    "version" "text" NOT NULL,
-    "effective_at" timestamp with time zone NOT NULL,
-    "is_required" boolean DEFAULT true NOT NULL,
-    "retired_at" timestamp with time zone,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "policy_versions_key_check" CHECK (("policy_key" ~ '^[a-z][a-z0-9_]*$'::"text")),
-    CONSTRAINT "policy_versions_retirement_check" CHECK ((("retired_at" IS NULL) OR ("retired_at" > "effective_at"))),
-    CONSTRAINT "policy_versions_version_check" CHECK ((NULLIF("btrim"("version"), ''::"text") IS NOT NULL))
-);
-
-
-ALTER TABLE "iam"."policy_versions" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "iam"."product_memberships" (
@@ -162,20 +140,6 @@ CREATE TABLE IF NOT EXISTS "iam"."product_memberships" (
 
 
 ALTER TABLE "iam"."product_memberships" OWNER TO "postgres";
-
-
-CREATE TABLE IF NOT EXISTS "iam"."product_role_assignments" (
-    "product_key" "text" NOT NULL,
-    "user_id" "uuid" NOT NULL,
-    "role_key" "text" NOT NULL,
-    "assigned_by" "uuid",
-    "assigned_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "expires_at" timestamp with time zone,
-    CONSTRAINT "product_role_assignments_expiry_check" CHECK ((("expires_at" IS NULL) OR ("expires_at" > "assigned_at")))
-);
-
-
-ALTER TABLE "iam"."product_role_assignments" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "iam"."products" (
@@ -214,6 +178,31 @@ CREATE TABLE IF NOT EXISTS "iam"."profiles" (
 ALTER TABLE "iam"."profiles" OWNER TO "postgres";
 
 
+CREATE VIEW "iam"."current_products" WITH ("security_barrier"='true', "security_invoker"='false') AS
+ SELECT "membership"."product_key"
+   FROM (("iam"."product_memberships" "membership"
+     JOIN "iam"."profiles" "profile" ON (("profile"."user_id" = "membership"."user_id")))
+     JOIN "iam"."products" "product" ON (("product"."key" = "membership"."product_key")))
+  WHERE (("membership"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("membership"."status" = 'active'::"text") AND ("membership"."valid_from" <= "now"()) AND (("membership"."expires_at" IS NULL) OR ("membership"."expires_at" > "now"())) AND ("profile"."status" = 'active'::"text") AND ("product"."status" = 'active'::"text"));
+
+
+ALTER VIEW "iam"."current_products" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "iam"."product_role_assignments" (
+    "product_key" "text" NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "role_key" "text" NOT NULL,
+    "assigned_by" "uuid",
+    "assigned_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "expires_at" timestamp with time zone,
+    CONSTRAINT "product_role_assignments_expiry_check" CHECK ((("expires_at" IS NULL) OR ("expires_at" > "assigned_at")))
+);
+
+
+ALTER TABLE "iam"."product_role_assignments" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "iam"."role_capabilities" (
     "role_key" "text" NOT NULL,
     "capability_key" "text" NOT NULL,
@@ -222,26 +211,6 @@ CREATE TABLE IF NOT EXISTS "iam"."role_capabilities" (
 
 
 ALTER TABLE "iam"."role_capabilities" OWNER TO "postgres";
-
-
-CREATE TABLE IF NOT EXISTS "iam"."roles" (
-    "key" "text" NOT NULL,
-    "name" "text" NOT NULL,
-    "description" "text" DEFAULT ''::"text" NOT NULL,
-    "scope_type" "text" NOT NULL,
-    "product_key" "text",
-    "workforce_id" "uuid",
-    "is_system" boolean DEFAULT true NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "roles_key_check" CHECK (("key" ~ '^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$'::"text")),
-    CONSTRAINT "roles_name_check" CHECK ((NULLIF("btrim"("name"), ''::"text") IS NOT NULL)),
-    CONSTRAINT "roles_scope_check" CHECK (((("scope_type" = 'product'::"text") AND ("product_key" IS NOT NULL) AND ("workforce_id" IS NULL)) OR (("scope_type" = 'workforce'::"text") AND ("product_key" IS NULL) AND ("workforce_id" IS NOT NULL)))),
-    CONSTRAINT "roles_scope_type_check" CHECK (("scope_type" = ANY (ARRAY['product'::"text", 'workforce'::"text"])))
-);
-
-
-ALTER TABLE "iam"."roles" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "iam"."workforce_memberships" (
@@ -278,7 +247,7 @@ ALTER TABLE "iam"."workforce_role_assignments" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "iam"."workforces" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
     "key" "text" NOT NULL,
     "name" "text" NOT NULL,
     "status" "text" DEFAULT 'active'::"text" NOT NULL,
@@ -292,6 +261,86 @@ CREATE TABLE IF NOT EXISTS "iam"."workforces" (
 
 
 ALTER TABLE "iam"."workforces" OWNER TO "postgres";
+
+
+CREATE VIEW "iam"."current_capabilities" WITH ("security_barrier"='true', "security_invoker"='false') AS
+ SELECT "key" AS "capability_key"
+   FROM "iam"."capabilities" "capability"
+  WHERE (("product_key" IN ( SELECT "current_products"."product_key"
+           FROM "iam"."current_products")) AND ((EXISTS ( SELECT 1
+           FROM (("iam"."product_role_assignments" "assignment"
+             JOIN "iam"."product_memberships" "membership" ON ((("membership"."product_key" = "assignment"."product_key") AND ("membership"."user_id" = "assignment"."user_id"))))
+             JOIN "iam"."role_capabilities" "role_capability" ON (("role_capability"."role_key" = "assignment"."role_key")))
+          WHERE (("assignment"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("membership"."status" = 'active'::"text") AND ("membership"."valid_from" <= "now"()) AND (("membership"."expires_at" IS NULL) OR ("membership"."expires_at" > "now"())) AND (("assignment"."expires_at" IS NULL) OR ("assignment"."expires_at" > "now"())) AND ("role_capability"."capability_key" = "capability"."key")))) OR (EXISTS ( SELECT 1
+           FROM ((("iam"."workforce_role_assignments" "assignment"
+             JOIN "iam"."workforce_memberships" "membership" ON ((("membership"."workforce_id" = "assignment"."workforce_id") AND ("membership"."user_id" = "assignment"."user_id"))))
+             JOIN "iam"."workforces" "workforce" ON (("workforce"."id" = "assignment"."workforce_id")))
+             JOIN "iam"."role_capabilities" "role_capability" ON (("role_capability"."role_key" = "assignment"."role_key")))
+          WHERE (("assignment"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("membership"."status" = 'active'::"text") AND ("workforce"."status" = 'active'::"text") AND (("membership"."expires_at" IS NULL) OR ("membership"."expires_at" > "now"())) AND (("assignment"."expires_at" IS NULL) OR ("assignment"."expires_at" > "now"())) AND ("role_capability"."capability_key" = "capability"."key"))))));
+
+
+ALTER VIEW "iam"."current_capabilities" OWNER TO "postgres";
+
+
+CREATE VIEW "iam"."current_game_sessions" WITH ("security_barrier"='true', "security_invoker"='false') AS
+ SELECT "session_id"
+   FROM "studio"."game_session_participants" "participant"
+  WHERE (("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("left_at" IS NULL) AND (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'studio.games.read'::"text"))));
+
+
+ALTER VIEW "iam"."current_game_sessions" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "iam"."policy_acceptances" (
+    "user_id" "uuid" NOT NULL,
+    "policy_version_id" "uuid" NOT NULL,
+    "accepted_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "acceptance_source" "text" DEFAULT 'web'::"text" NOT NULL,
+    CONSTRAINT "policy_acceptances_source_check" CHECK (("acceptance_source" = ANY (ARRAY['web'::"text", 'native'::"text", 'migration'::"text", 'operator'::"text"])))
+);
+
+
+ALTER TABLE "iam"."policy_acceptances" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "iam"."policy_versions" (
+    "id" "uuid" DEFAULT (((("lpad"("to_hex"(((EXTRACT(epoch FROM "clock_timestamp"()) * (1000)::numeric))::bigint), 12, '0'::"text") || '7'::"text") || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 14, 3)) || "substr"("replace"(("gen_random_uuid"())::"text", '-'::"text", ''::"text"), 17, 16)))::"uuid" NOT NULL,
+    "product_key" "text" NOT NULL,
+    "policy_key" "text" NOT NULL,
+    "version" "text" NOT NULL,
+    "effective_at" timestamp with time zone NOT NULL,
+    "is_required" boolean DEFAULT true NOT NULL,
+    "retired_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "policy_versions_key_check" CHECK (("policy_key" ~ '^[a-z][a-z0-9_]*$'::"text")),
+    CONSTRAINT "policy_versions_retirement_check" CHECK ((("retired_at" IS NULL) OR ("retired_at" > "effective_at"))),
+    CONSTRAINT "policy_versions_version_check" CHECK ((NULLIF("btrim"("version"), ''::"text") IS NOT NULL))
+);
+
+
+ALTER TABLE "iam"."policy_versions" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "iam"."roles" (
+    "key" "text" NOT NULL,
+    "name" "text" NOT NULL,
+    "description" "text" DEFAULT ''::"text" NOT NULL,
+    "scope_type" "text" NOT NULL,
+    "product_key" "text",
+    "workforce_id" "uuid",
+    "is_system" boolean DEFAULT true NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "roles_key_check" CHECK (("key" ~ '^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$'::"text")),
+    CONSTRAINT "roles_name_check" CHECK ((NULLIF("btrim"("name"), ''::"text") IS NOT NULL)),
+    CONSTRAINT "roles_scope_check" CHECK (((("scope_type" = 'product'::"text") AND ("product_key" IS NOT NULL) AND ("workforce_id" IS NULL)) OR (("scope_type" = 'workforce'::"text") AND ("product_key" IS NULL) AND ("workforce_id" IS NOT NULL)))),
+    CONSTRAINT "roles_scope_type_check" CHECK (("scope_type" = ANY (ARRAY['product'::"text", 'workforce'::"text"])))
+);
+
+
+ALTER TABLE "iam"."roles" OWNER TO "postgres";
 
 
 ALTER TABLE ONLY "iam"."access_audit_events"
@@ -646,7 +695,13 @@ ALTER TABLE ONLY "iam"."workforces"
 ALTER TABLE "iam"."access_audit_events" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "access_audit_events_transaction_insert" ON "iam"."access_audit_events" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = 'admin'::"text") AND ("actor_user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("target_user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND ("source" = 'admin_web'::"text") AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+CREATE POLICY "access_audit_events_transaction_insert" ON "iam"."access_audit_events" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = 'admin'::"text") AND ("actor_user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("target_user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND ("source" = 'admin_web'::"text") AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.update'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.delete'::"text"))) AS "exists"))));
 
 
 
@@ -664,7 +719,9 @@ CREATE POLICY "policy_acceptances_insert_self" ON "iam"."policy_acceptances" FOR
 
 
 
-CREATE POLICY "policy_acceptances_select_self_or_access_reader" ON "iam"."policy_acceptances" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT "iam_private"."has_capability"('admin.access.read'::"text") AS "has_capability")));
+CREATE POLICY "policy_acceptances_select_self_or_access_reader" ON "iam"."policy_acceptances" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))) AS "has_capability")));
 
 
 
@@ -678,46 +735,104 @@ CREATE POLICY "policy_versions_select_authenticated" ON "iam"."policy_versions" 
 ALTER TABLE "iam"."product_memberships" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "product_memberships_backend_select" ON "iam"."product_memberships" FOR SELECT TO "jg_admin" USING (( SELECT "iam"."has_capability"('admin.users.read'::"text") AS "has_capability"));
+CREATE POLICY "product_memberships_backend_select" ON "iam"."product_memberships" FOR SELECT TO "jg_admin" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.read'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "product_memberships_select_self_or_access_reader" ON "iam"."product_memberships" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT "iam_private"."has_capability"('admin.access.read'::"text") AS "has_capability")));
+CREATE POLICY "product_memberships_provision_auth" ON "iam"."product_memberships" FOR INSERT TO "jg_auth", "jg_admin", "jg_studio" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("product_key" = 'auth'::"text")));
 
 
 
-CREATE POLICY "product_memberships_transaction_insert" ON "iam"."product_memberships" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+CREATE POLICY "product_memberships_provision_read_self" ON "iam"."product_memberships" FOR SELECT TO "jg_auth", "jg_admin", "jg_studio" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
 
 
 
-CREATE POLICY "product_memberships_transaction_select" ON "iam"."product_memberships" FOR SELECT TO "jg_admin" USING ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+CREATE POLICY "product_memberships_select_self_or_access_reader" ON "iam"."product_memberships" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "product_memberships_transaction_update" ON "iam"."product_memberships" FOR UPDATE TO "jg_admin" USING ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability")))) WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+CREATE POLICY "product_memberships_transaction_insert" ON "iam"."product_memberships" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.update'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.delete'::"text"))) AS "exists"))));
+
+
+
+CREATE POLICY "product_memberships_transaction_select" ON "iam"."product_memberships" FOR SELECT TO "jg_admin" USING ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.update'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.delete'::"text"))) AS "exists"))));
+
+
+
+CREATE POLICY "product_memberships_transaction_update" ON "iam"."product_memberships" FOR UPDATE TO "jg_admin" USING ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.update'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.delete'::"text"))) AS "exists")))) WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.update'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.delete'::"text"))) AS "exists"))));
 
 
 
 ALTER TABLE "iam"."product_role_assignments" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "product_role_assignments_backend_select" ON "iam"."product_role_assignments" FOR SELECT TO "jg_admin" USING (( SELECT "iam"."has_capability"('admin.users.read'::"text") AS "has_capability"));
+CREATE POLICY "product_role_assignments_backend_select" ON "iam"."product_role_assignments" FOR SELECT TO "jg_admin" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.read'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "product_role_assignments_select_self_or_access_reader" ON "iam"."product_role_assignments" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT "iam_private"."has_capability"('admin.access.read'::"text") AS "has_capability")));
+CREATE POLICY "product_role_assignments_select_self_or_access_reader" ON "iam"."product_role_assignments" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))) AS "has_capability")));
 
 
 
-CREATE POLICY "product_role_assignments_transaction_delete" ON "iam"."product_role_assignments" FOR DELETE TO "jg_admin" USING ((("product_key" = 'admin'::"text") AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+CREATE POLICY "product_role_assignments_transaction_delete" ON "iam"."product_role_assignments" FOR DELETE TO "jg_admin" USING ((("product_key" = 'admin'::"text") AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.update'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.delete'::"text"))) AS "exists"))));
 
 
 
-CREATE POLICY "product_role_assignments_transaction_insert" ON "iam"."product_role_assignments" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = 'admin'::"text") AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+CREATE POLICY "product_role_assignments_transaction_insert" ON "iam"."product_role_assignments" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = 'admin'::"text") AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.update'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.delete'::"text"))) AS "exists"))));
 
 
 
-CREATE POLICY "product_role_assignments_transaction_select" ON "iam"."product_role_assignments" FOR SELECT TO "jg_admin" USING ((("product_key" = 'admin'::"text") AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+CREATE POLICY "product_role_assignments_transaction_select" ON "iam"."product_role_assignments" FOR SELECT TO "jg_admin" USING ((("product_key" = 'admin'::"text") AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.update'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.delete'::"text"))) AS "exists"))));
 
 
 
@@ -731,11 +846,23 @@ CREATE POLICY "products_select_authenticated" ON "iam"."products" FOR SELECT TO 
 ALTER TABLE "iam"."profiles" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "profiles_backend_select" ON "iam"."profiles" FOR SELECT TO "jg_admin" USING (( SELECT "iam"."has_capability"('admin.users.read'::"text") AS "has_capability"));
+CREATE POLICY "profiles_backend_select" ON "iam"."profiles" FOR SELECT TO "jg_admin" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.read'::"text"))) AS "exists"));
 
 
 
-CREATE POLICY "profiles_select_self_or_user_reader" ON "iam"."profiles" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT "iam_private"."has_capability"('admin.users.read'::"text") AS "has_capability")));
+CREATE POLICY "profiles_provision_read_self" ON "iam"."profiles" FOR SELECT TO "jg_auth", "jg_admin", "jg_studio" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+
+
+
+CREATE POLICY "profiles_provision_self" ON "iam"."profiles" FOR INSERT TO "jg_auth", "jg_admin", "jg_studio" WITH CHECK (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+
+
+
+CREATE POLICY "profiles_select_self_or_user_reader" ON "iam"."profiles" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.read'::"text"))) AS "has_capability")));
 
 
 
@@ -760,14 +887,18 @@ CREATE POLICY "roles_select_authenticated" ON "iam"."roles" FOR SELECT TO "authe
 ALTER TABLE "iam"."workforce_memberships" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "workforce_memberships_select_self_or_access_reader" ON "iam"."workforce_memberships" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT "iam_private"."has_capability"('admin.access.read'::"text") AS "has_capability")));
+CREATE POLICY "workforce_memberships_select_self_or_access_reader" ON "iam"."workforce_memberships" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))) AS "has_capability")));
 
 
 
 ALTER TABLE "iam"."workforce_role_assignments" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "workforce_role_assignments_select_self_or_access_reader" ON "iam"."workforce_role_assignments" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT "iam_private"."has_capability"('admin.access.read'::"text") AS "has_capability")));
+CREATE POLICY "workforce_role_assignments_select_self_or_access_reader" ON "iam"."workforce_role_assignments" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))) AS "has_capability")));
 
 
 
@@ -776,7 +907,9 @@ ALTER TABLE "iam"."workforces" ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "workforces_select_members_or_access_reader" ON "iam"."workforces" FOR SELECT TO "authenticated" USING (((EXISTS ( SELECT 1
    FROM "iam"."workforce_memberships" "membership"
-  WHERE (("membership"."workforce_id" = "workforces"."id") AND ("membership"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("membership"."status" = 'active'::"text")))) OR ( SELECT "iam_private"."has_capability"('admin.access.read'::"text") AS "has_capability")));
+  WHERE (("membership"."workforce_id" = "workforces"."id") AND ("membership"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("membership"."status" = 'active'::"text")))) OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))) AS "has_capability")));
 
 
 
@@ -784,6 +917,7 @@ GRANT USAGE ON SCHEMA "iam" TO "authenticated";
 GRANT USAGE ON SCHEMA "iam" TO "service_role";
 GRANT USAGE ON SCHEMA "iam" TO "jg_studio";
 GRANT USAGE ON SCHEMA "iam" TO "jg_admin";
+GRANT USAGE ON SCHEMA "iam" TO "jg_auth";
 
 
 
@@ -818,18 +952,13 @@ GRANT INSERT ON TABLE "iam"."access_audit_events" TO "jg_admin";
 
 
 
+GRANT SELECT ON TABLE "iam"."admin_targets" TO "jg_admin";
+GRANT SELECT ON TABLE "iam"."admin_targets" TO "service_role";
+
+
+
 GRANT SELECT ON TABLE "iam"."capabilities" TO "authenticated";
 GRANT ALL ON TABLE "iam"."capabilities" TO "service_role";
-
-
-
-GRANT SELECT,INSERT ON TABLE "iam"."policy_acceptances" TO "authenticated";
-GRANT ALL ON TABLE "iam"."policy_acceptances" TO "service_role";
-
-
-
-GRANT SELECT ON TABLE "iam"."policy_versions" TO "authenticated";
-GRANT ALL ON TABLE "iam"."policy_versions" TO "service_role";
 
 
 
@@ -839,9 +968,15 @@ GRANT SELECT,INSERT,UPDATE ON TABLE "iam"."product_memberships" TO "jg_admin";
 
 
 
-GRANT SELECT ON TABLE "iam"."product_role_assignments" TO "authenticated";
-GRANT ALL ON TABLE "iam"."product_role_assignments" TO "service_role";
-GRANT SELECT,INSERT,DELETE ON TABLE "iam"."product_role_assignments" TO "jg_admin";
+GRANT INSERT("product_key") ON TABLE "iam"."product_memberships" TO "jg_admin";
+GRANT SELECT("product_key"),INSERT("product_key") ON TABLE "iam"."product_memberships" TO "jg_auth";
+GRANT SELECT("product_key"),INSERT("product_key") ON TABLE "iam"."product_memberships" TO "jg_studio";
+
+
+
+GRANT INSERT("user_id") ON TABLE "iam"."product_memberships" TO "jg_admin";
+GRANT SELECT("user_id"),INSERT("user_id") ON TABLE "iam"."product_memberships" TO "jg_auth";
+GRANT SELECT("user_id"),INSERT("user_id") ON TABLE "iam"."product_memberships" TO "jg_studio";
 
 
 
@@ -853,6 +988,12 @@ GRANT ALL ON TABLE "iam"."products" TO "service_role";
 GRANT SELECT ON TABLE "iam"."profiles" TO "authenticated";
 GRANT ALL ON TABLE "iam"."profiles" TO "service_role";
 GRANT SELECT ON TABLE "iam"."profiles" TO "jg_admin";
+
+
+
+GRANT INSERT("user_id") ON TABLE "iam"."profiles" TO "jg_admin";
+GRANT SELECT("user_id"),INSERT("user_id") ON TABLE "iam"."profiles" TO "jg_auth";
+GRANT SELECT("user_id"),INSERT("user_id") ON TABLE "iam"."profiles" TO "jg_studio";
 
 
 
@@ -884,13 +1025,26 @@ GRANT UPDATE("avatar_updated_at") ON TABLE "iam"."profiles" TO "authenticated";
 
 
 
+GRANT UPDATE("updated_at") ON TABLE "iam"."profiles" TO "authenticated";
+
+
+
+GRANT SELECT ON TABLE "iam"."current_products" TO "authenticated";
+GRANT SELECT ON TABLE "iam"."current_products" TO "service_role";
+GRANT SELECT ON TABLE "iam"."current_products" TO "jg_admin";
+GRANT SELECT ON TABLE "iam"."current_products" TO "jg_auth";
+GRANT SELECT ON TABLE "iam"."current_products" TO "jg_studio";
+
+
+
+GRANT SELECT ON TABLE "iam"."product_role_assignments" TO "authenticated";
+GRANT ALL ON TABLE "iam"."product_role_assignments" TO "service_role";
+GRANT SELECT,INSERT,DELETE ON TABLE "iam"."product_role_assignments" TO "jg_admin";
+
+
+
 GRANT SELECT ON TABLE "iam"."role_capabilities" TO "authenticated";
 GRANT ALL ON TABLE "iam"."role_capabilities" TO "service_role";
-
-
-
-GRANT SELECT ON TABLE "iam"."roles" TO "authenticated";
-GRANT ALL ON TABLE "iam"."roles" TO "service_role";
 
 
 
@@ -906,3 +1060,34 @@ GRANT ALL ON TABLE "iam"."workforce_role_assignments" TO "service_role";
 
 GRANT SELECT ON TABLE "iam"."workforces" TO "authenticated";
 GRANT ALL ON TABLE "iam"."workforces" TO "service_role";
+
+
+
+GRANT SELECT ON TABLE "iam"."current_capabilities" TO "authenticated";
+GRANT SELECT ON TABLE "iam"."current_capabilities" TO "service_role";
+GRANT SELECT ON TABLE "iam"."current_capabilities" TO "jg_admin";
+GRANT SELECT ON TABLE "iam"."current_capabilities" TO "jg_auth";
+GRANT SELECT ON TABLE "iam"."current_capabilities" TO "jg_studio";
+
+
+
+GRANT SELECT ON TABLE "iam"."current_game_sessions" TO "authenticated";
+GRANT SELECT ON TABLE "iam"."current_game_sessions" TO "service_role";
+GRANT SELECT ON TABLE "iam"."current_game_sessions" TO "jg_admin";
+GRANT SELECT ON TABLE "iam"."current_game_sessions" TO "jg_auth";
+GRANT SELECT ON TABLE "iam"."current_game_sessions" TO "jg_studio";
+
+
+
+GRANT SELECT,INSERT ON TABLE "iam"."policy_acceptances" TO "authenticated";
+GRANT ALL ON TABLE "iam"."policy_acceptances" TO "service_role";
+
+
+
+GRANT SELECT ON TABLE "iam"."policy_versions" TO "authenticated";
+GRANT ALL ON TABLE "iam"."policy_versions" TO "service_role";
+
+
+
+GRANT SELECT ON TABLE "iam"."roles" TO "authenticated";
+GRANT ALL ON TABLE "iam"."roles" TO "service_role";

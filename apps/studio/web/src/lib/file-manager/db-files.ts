@@ -1,5 +1,5 @@
-import { queryData } from "@jayantgoyal/web-auth/data";
-import { callStudioData as callData } from "@/lib/database/commands";
+import { queryData } from "@/lib/file-manager/data";
+import { runStudioCommand as callData } from "@/lib/database/commands";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   FileRecord,
@@ -101,7 +101,7 @@ export async function createFileRecord(
 
 /**
  * Soft delete a file (mark as deleted)
- * Uses the owner/capability-bound RPC to trash the complete subtree atomically.
+ * Uses the owner/capability-bound transaction to trash the complete subtree atomically.
  * @param supabase - Supabase client instance
  * @param fileId - File ID
  * @param userId - User ID
@@ -112,7 +112,7 @@ export async function deleteFile(
   fileId: string,
   userId: string,
 ): Promise<boolean> {
-  const { data: rpcData, error: rpcError } = await callData<boolean>(
+  const { data: commandData, error: commandError } = await callData<boolean>(
     supabase,
     "studio.soft_delete_file",
     {
@@ -121,8 +121,8 @@ export async function deleteFile(
     },
   );
 
-  if (rpcError) console.error("File deletion failed:", rpcError.code);
-  return !rpcError && rpcData === true;
+  if (commandError) console.error("File deletion failed:", commandError.code);
+  return !commandError && commandData === true;
 }
 
 /**

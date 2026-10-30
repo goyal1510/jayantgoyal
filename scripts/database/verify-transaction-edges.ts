@@ -3,13 +3,13 @@ import { verifyAccessCapabilities } from "./verify-command-permissions";
 import assert from "node:assert/strict";
 import { sql } from "drizzle-orm";
 import { createDatabase } from "@jayantgoyal/database/node";
-import { callStudioData } from "../../apps/studio/web/src/lib/database/commands";
+import { runStudioCommand } from "../../apps/studio/web/src/lib/database/commands";
 import { consumeRateLimit } from "../../apps/portfolio/web/src/lib/contact/rate-limit-data";
 import { saveSectionPresentation } from "../../apps/admin/web/src/lib/database/section-presentation";
 import { changeAdminAccess } from "../../packages/web/auth/src/access-data";
 import { withUserDatabase } from "../../packages/web/auth/src/database";
 
-type Client = Parameters<typeof callStudioData>[0];
+type Client = Parameters<typeof runStudioCommand>[0];
 /** Failure-path tests use real RLS and prove earlier writes roll back with late failures. */
 export async function verifyTransactionEdges(
   owner: ReturnType<typeof createDatabase>,
@@ -21,7 +21,7 @@ export async function verifyTransactionEdges(
 ) {
   use("studio");
   await verifyScratchpad(client, denied);
-  const board = await callStudioData<string>(
+  const board = await runStudioCommand<string>(
     client,
     "studio.create_scratchpad_board",
     { p_name: "Rollback fixture" },
@@ -47,7 +47,7 @@ export async function verifyTransactionEdges(
     p_due_time: null,
     p_due_timezone: null,
   };
-  const created = await callStudioData<{ id: string; updated_at: string }>(
+  const created = await runStudioCommand<{ id: string; updated_at: string }>(
     client,
     "studio.save_scratchpad_card",
     card,
@@ -59,10 +59,14 @@ export async function verifyTransactionEdges(
     p_expected: created.data!.updated_at,
     p_title: "Updated",
   };
-  const invalid = await callStudioData(client, "studio.save_scratchpad_card", {
-    ...update,
-    p_files: [target],
-  });
+  const invalid = await runStudioCommand(
+    client,
+    "studio.save_scratchpad_card",
+    {
+      ...update,
+      p_files: [target],
+    },
+  );
   assert.equal(invalid.error?.code, "22023");
   const [unchanged] = await owner.db.execute(
     sql`select title from studio.scratchpad_entries where id=${created.data!.id}::uuid`,
@@ -73,15 +77,16 @@ export async function verifyTransactionEdges(
     "Late attachment failure rolls back the card write",
   );
   const race = await Promise.all([
-    callStudioData(client, "studio.save_scratchpad_card", update),
-    callStudioData(client, "studio.save_scratchpad_card", update),
+    runStudioCommand(client, "studio.save_scratchpad_card", update),
+    runStudioCommand(client, "studio.save_scratchpad_card", update),
   ]);
   assert.equal(race.filter((r) => !r.error).length, 1);
   assert.equal(race.find((r) => r.error)?.error?.code, "40001");
   assert.ok(
-    (await callStudioData(denied, "studio.save_scratchpad_card", update)).error,
+    (await runStudioCommand(denied, "studio.save_scratchpad_card", update))
+      .error,
   );
-  const directory = await callStudioData<string>(
+  const directory = await runStudioCommand<string>(
     client,
     "studio.create_directory_path",
     { p_user_id: actor, p_directory_path: "/collision/child/" },
@@ -91,7 +96,7 @@ export async function verifyTransactionEdges(
   );
   assert.equal(
     (
-      await callStudioData(client, "studio.soft_delete_file", {
+      await runStudioCommand(client, "studio.soft_delete_file", {
         p_user_id: actor,
         p_file_id: parent!.parent_id,
       })
@@ -100,7 +105,7 @@ export async function verifyTransactionEdges(
   );
   assert.equal(
     (
-      await callStudioData(client, "studio.restore_file", {
+      await runStudioCommand(client, "studio.restore_file", {
         p_file_id: parent!.parent_id,
       })
     ).data,
@@ -116,7 +121,7 @@ export async function verifyTransactionEdges(
   assert.equal(count!.child_count, 1);
   assert.equal(
     (
-      await callStudioData(client, "studio.soft_delete_file", {
+      await runStudioCommand(client, "studio.soft_delete_file", {
         p_user_id: actor,
         p_file_id: parent!.parent_id,
       })
@@ -125,7 +130,7 @@ export async function verifyTransactionEdges(
   );
   assert.equal(
     (
-      await callStudioData(denied, "studio.restore_file", {
+      await runStudioCommand(denied, "studio.restore_file", {
         p_file_id: parent!.parent_id,
       })
     ).error?.code,
@@ -133,7 +138,7 @@ export async function verifyTransactionEdges(
   );
   assert.equal(
     (
-      await callStudioData(client, "studio.create_directory_path", {
+      await runStudioCommand(client, "studio.create_directory_path", {
         p_user_id: actor,
         p_directory_path: "/collision/",
       })
@@ -142,7 +147,7 @@ export async function verifyTransactionEdges(
   );
   assert.equal(
     (
-      await callStudioData(client, "studio.restore_file", {
+      await runStudioCommand(client, "studio.restore_file", {
         p_file_id: directory.data,
       })
     ).error?.code,

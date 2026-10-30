@@ -40,7 +40,7 @@ export const iamWorkforceRoleAssignments = iam
         for: "select",
         to: ["authenticated"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT iam_private.has_capability('admin.access.read'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT exists(select 1 from iam.current_capabilities where capability_key='admin.access.read'::text) AS has_capability))",
         ),
       }),
       primaryKey({

@@ -1,3 +1,4 @@
+import { provisionIdentity } from "./provision-identity";
 import { sql } from "drizzle-orm";
 import { createDatabase, type DatabaseOptions } from "./client";
 
@@ -61,13 +62,20 @@ export function createRlsDatabase(
             ? "authenticated"
             : "anon";
         await tx.execute(sql`select
-        set_config('role', ${transactionRole}, true),
+        set_config('role', ${identity ? login : transactionRole}, true),
         set_config('request.jwt.claims', ${JSON.stringify(identity ?? { role: "anon" })}, true),
         set_config('request.jwt.claim.sub', ${identity?.sub ?? ""}, true),
         set_config('request.jwt.claim.role', ${identity ? "authenticated" : "anon"}, true),
         set_config('statement_timeout', '10000', true),
         set_config('lock_timeout', '3000', true),
         set_config('search_path', '', true)`);
+        if (identity) {
+          await provisionIdentity(tx, identity.sub);
+          if (!backend)
+            await tx.execute(
+              sql`select set_config('role', ${transactionRole}, true)`,
+            );
+        }
         return work(tx);
       })
       .catch((error) => {
