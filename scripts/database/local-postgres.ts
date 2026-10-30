@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { removeBusinessFunctionsSql } from "./business-functions";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -82,7 +83,22 @@ export async function withLocalPostgres<T>(
       "studio",
       "portfolio",
     ]) {
-      sql(readFileSync(`supabase/schemas/${schema}.sql`, "utf8"));
+      const source =
+        options.transition === false
+          ? `drizzle/baseline/${schema}.sql`
+          : `supabase/schemas/${schema}.sql`;
+      const snapshot = readFileSync(source, "utf8");
+      if (options.transition === false) {
+        const manifest = JSON.parse(
+          readFileSync("drizzle/baseline/manifest.json", "utf8"),
+        );
+        if (
+          createHash("sha256").update(snapshot).digest("hex") !==
+          manifest.schemas[`${schema}.sql`]
+        )
+          throw new Error("Frozen migration baseline was modified.");
+      }
+      sql(snapshot);
     }
     // Global role/extension grants are absent from schema-scoped dumps. Reuse
     // the reviewed migration's native grants rather than duplicate their DDL.
@@ -110,21 +126,14 @@ export async function withLocalPostgres<T>(
     ]
       .map((name) => readFileSync(`drizzle/${name}.sql`, "utf8"))
       .join("\n");
-    // Schema dumps omit auth/extension/global grants. Reuse reviewed grants.
-    sql(
-      transition
-        .split("\n")
-        .filter((line) => line.startsWith("GRANT "))
-        .join("\n"),
-    );
-    if (options.transition === false) {
-      // Reconstruct the pre-handover policy state to test the real migration batch.
-      for (const match of transition.matchAll(
-        /CREATE POLICY ("[^"]+") ON ("[^"]+"\."[^"]+")/g,
-      ))
-        sql(`DROP POLICY IF EXISTS ${match[1]} ON ${match[2]}`);
-      sql("DROP FUNCTION IF EXISTS iam_private.admin_target_exists(uuid)");
-    } else {
+    if (options.transition !== false) {
+      // Current schema dumps omit auth/extension/global grants. Reuse reviewed grants.
+      sql(
+        transition
+          .split("\n")
+          .filter((line) => line.startsWith("GRANT "))
+          .join("\n"),
+      );
       sql(removeBusinessFunctionsSql);
     }
     return await run(url, (input) => {

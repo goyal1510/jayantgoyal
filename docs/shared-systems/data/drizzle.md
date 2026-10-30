@@ -184,8 +184,11 @@ The runner checks the exact frozen Supabase version history and the existing
 active migration queue. The runner checks every applied Drizzle hash and
 ordering, takes a transaction advisory lock, and uses Drizzle's migrator inside
 that transaction. Failed batches roll back, and concurrent deployments serialize.
-This baseline does not bootstrap an empty Supabase project. Local tests rebuild
-from canonical schema snapshots instead.
+The immutable `drizzle/baseline` schema fixtures reconstruct the pre-handover
+application database for full migration replay tests. Their hashes are checked
+before use. Current-runtime tests separately reconstruct canonical snapshots.
+These application-only fixtures do not bootstrap an empty Supabase project or
+replace its managed Auth/Storage schemas.
 
 Deploy additive permissions first, deploy the matching application code, and
 only then apply migrations removing obsolete functions. Database migrations

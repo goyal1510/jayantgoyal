@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
+import { readMigrationFiles } from "drizzle-orm/migrator";
 import { createDatabase } from "@jayantgoyal/database/node";
 import { runMigrations } from "./migrations";
 import { withLocalPostgres } from "./local-postgres";
 
 /** Exercise the actual migrator against disposable Postgres, including atomic failure. */
 async function main() {
+  const migrationCount = readMigrationFiles({
+    migrationsFolder: "drizzle",
+  }).length;
   await withLocalPostgres(
     async (url, execute) => {
       const a = createDatabase({ connectionString: url });
@@ -27,7 +31,7 @@ async function main() {
           await a.db.execute(
             sql`insert into supabase_migrations.schema_migrations values(${entry.file.split("_")[0]})`,
           );
-        assert.equal((await runMigrations(a, false)).pending, 3);
+        assert.equal((await runMigrations(a, false)).pending, migrationCount);
         assert.equal(
           (
             await a.db.execute(
@@ -62,7 +66,10 @@ async function main() {
           runMigrations(a, true),
           runMigrations(b, true),
         ]);
-        assert.deepEqual(concurrent.map((r) => r.changed).sort(), [0, 3]);
+        assert.deepEqual(concurrent.map((r) => r.changed).sort(), [
+          0,
+          migrationCount,
+        ]);
         assert.equal((await runMigrations(a, true)).pending, 0);
         await assert.rejects(
           a.db.transaction(async (tx) => {
