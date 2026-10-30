@@ -1149,7 +1149,31 @@ ALTER TABLE "portfolio"."linkedin_posts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "portfolio"."nav_items" ENABLE ROW LEVEL SECURITY;
 
 
+CREATE POLICY "nav_items_backend_insert" ON "portfolio"."nav_items" FOR INSERT TO "jg_admin" WITH CHECK (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "nav_items_backend_select" ON "portfolio"."nav_items" FOR SELECT TO "jg_admin" USING (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "nav_items_backend_update" ON "portfolio"."nav_items" FOR UPDATE TO "jg_admin" USING (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+
+
+
 ALTER TABLE "portfolio"."section_content" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "section_content_backend_insert" ON "portfolio"."section_content" FOR INSERT TO "jg_admin" WITH CHECK (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "section_content_backend_select" ON "portfolio"."section_content" FOR SELECT TO "jg_admin" USING (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "section_content_backend_update" ON "portfolio"."section_content" FOR UPDATE TO "jg_admin" USING (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam"."has_capability"('portfolio.content.update'::"text") AS "has_capability"));
+
 
 
 ALTER TABLE "portfolio"."skill_categories" ENABLE ROW LEVEL SECURITY;
@@ -1164,6 +1188,7 @@ ALTER TABLE "portfolio"."work" ENABLE ROW LEVEL SECURITY;
 GRANT USAGE ON SCHEMA "portfolio" TO "anon";
 GRANT USAGE ON SCHEMA "portfolio" TO "authenticated";
 GRANT USAGE ON SCHEMA "portfolio" TO "service_role";
+GRANT USAGE ON SCHEMA "portfolio" TO "jg_admin";
 
 
 
@@ -1195,6 +1220,7 @@ GRANT ALL ON FUNCTION "portfolio"."is_work_case_study_shape"("value" "jsonb") TO
 
 REVOKE ALL ON FUNCTION "portfolio"."save_section_presentation"("p_section_key" "text", "p_copy" "jsonb", "p_navigation" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "portfolio"."save_section_presentation"("p_section_key" "text", "p_copy" "jsonb", "p_navigation" "jsonb") TO "service_role";
+GRANT ALL ON FUNCTION "portfolio"."save_section_presentation"("p_section_key" "text", "p_copy" "jsonb", "p_navigation" "jsonb") TO "jg_admin";
 
 
 
@@ -1258,12 +1284,14 @@ GRANT SELECT,INSERT,UPDATE ON TABLE "portfolio"."linkedin_posts" TO "authenticat
 GRANT SELECT ON TABLE "portfolio"."nav_items" TO "anon";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "portfolio"."nav_items" TO "authenticated";
 GRANT ALL ON TABLE "portfolio"."nav_items" TO "service_role";
+GRANT SELECT,INSERT,UPDATE ON TABLE "portfolio"."nav_items" TO "jg_admin";
 
 
 
 GRANT SELECT ON TABLE "portfolio"."section_content" TO "anon";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "portfolio"."section_content" TO "authenticated";
 GRANT ALL ON TABLE "portfolio"."section_content" TO "service_role";
+GRANT SELECT,INSERT,UPDATE ON TABLE "portfolio"."section_content" TO "jg_admin";
 
 
 
@@ -1292,7 +1320,3 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "portfolio" GRANT SELECT,
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "portfolio" GRANT SELECT ON TABLES TO "anon";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "portfolio" GRANT SELECT ON TABLES TO "authenticated";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "portfolio" GRANT ALL ON TABLES TO "service_role";
-
-
-
-

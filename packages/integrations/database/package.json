@@ -1,0 +1,29 @@
+{
+  "name": "@jayantgoyal/database",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/server.ts",
+    "./schema": "./src/schema/index.ts",
+    "./node": "./src/node.ts"
+  },
+  "scripts": {
+    "build": "echo 'source package — nothing to compile'",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src --max-warnings 0"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "postgres": "4.0.0",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@jayantgoyal/eslint-config": "workspace:*",
+    "@jayantgoyal/typescript-config": "workspace:*",
+    "@types/node": "^22.15.30",
+    "eslint": "^9.39.1",
+    "typescript": "5.9.2",
+    "vitest": "^4.1.12"
+  }
+}

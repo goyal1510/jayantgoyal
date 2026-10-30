@@ -826,11 +826,19 @@ CREATE POLICY "policy_versions_select_authenticated" ON "iam"."policy_versions" 
 ALTER TABLE "iam"."product_memberships" ENABLE ROW LEVEL SECURITY;
 
 
+CREATE POLICY "product_memberships_backend_select" ON "iam"."product_memberships" FOR SELECT TO "jg_admin" USING (( SELECT "iam"."has_capability"('admin.users.read'::"text") AS "has_capability"));
+
+
+
 CREATE POLICY "product_memberships_select_self_or_access_reader" ON "iam"."product_memberships" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT "iam_private"."has_capability"('admin.access.read'::"text") AS "has_capability")));
 
 
 
 ALTER TABLE "iam"."product_role_assignments" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "product_role_assignments_backend_select" ON "iam"."product_role_assignments" FOR SELECT TO "jg_admin" USING (( SELECT "iam"."has_capability"('admin.users.read'::"text") AS "has_capability"));
+
 
 
 CREATE POLICY "product_role_assignments_select_self_or_access_reader" ON "iam"."product_role_assignments" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT "iam_private"."has_capability"('admin.access.read'::"text") AS "has_capability")));
@@ -845,6 +853,10 @@ CREATE POLICY "products_select_authenticated" ON "iam"."products" FOR SELECT TO 
 
 
 ALTER TABLE "iam"."profiles" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "profiles_backend_select" ON "iam"."profiles" FOR SELECT TO "jg_admin" USING (( SELECT "iam"."has_capability"('admin.users.read'::"text") AS "has_capability"));
+
 
 
 CREATE POLICY "profiles_select_self_or_user_reader" ON "iam"."profiles" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT "iam_private"."has_capability"('admin.users.read'::"text") AS "has_capability")));
@@ -894,6 +906,8 @@ CREATE POLICY "workforces_select_members_or_access_reader" ON "iam"."workforces"
 
 GRANT USAGE ON SCHEMA "iam" TO "authenticated";
 GRANT USAGE ON SCHEMA "iam" TO "service_role";
+GRANT USAGE ON SCHEMA "iam" TO "jg_studio";
+GRANT USAGE ON SCHEMA "iam" TO "jg_admin";
 
 
 
@@ -906,6 +920,8 @@ GRANT ALL ON FUNCTION "iam"."count_my_sessions"() TO "service_role";
 REVOKE ALL ON FUNCTION "iam"."has_capability"("p_capability_key" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "iam"."has_capability"("p_capability_key" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "iam"."has_capability"("p_capability_key" "text") TO "service_role";
+GRANT ALL ON FUNCTION "iam"."has_capability"("p_capability_key" "text") TO "jg_studio";
+GRANT ALL ON FUNCTION "iam"."has_capability"("p_capability_key" "text") TO "jg_admin";
 
 
 
@@ -923,11 +939,13 @@ GRANT ALL ON FUNCTION "iam"."list_my_capabilities"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "iam"."revoke_admin_access"("p_actor_user_id" "uuid", "p_target_user_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "iam"."revoke_admin_access"("p_actor_user_id" "uuid", "p_target_user_id" "uuid") TO "service_role";
+GRANT ALL ON FUNCTION "iam"."revoke_admin_access"("p_actor_user_id" "uuid", "p_target_user_id" "uuid") TO "jg_admin";
 
 
 
 REVOKE ALL ON FUNCTION "iam"."set_admin_access"("p_actor_user_id" "uuid", "p_target_user_id" "uuid", "p_role_key" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "iam"."set_admin_access"("p_actor_user_id" "uuid", "p_target_user_id" "uuid", "p_role_key" "text") TO "service_role";
+GRANT ALL ON FUNCTION "iam"."set_admin_access"("p_actor_user_id" "uuid", "p_target_user_id" "uuid", "p_role_key" "text") TO "jg_admin";
 
 
 
@@ -952,11 +970,13 @@ GRANT ALL ON TABLE "iam"."policy_versions" TO "service_role";
 
 GRANT SELECT ON TABLE "iam"."product_memberships" TO "authenticated";
 GRANT ALL ON TABLE "iam"."product_memberships" TO "service_role";
+GRANT SELECT ON TABLE "iam"."product_memberships" TO "jg_admin";
 
 
 
 GRANT SELECT ON TABLE "iam"."product_role_assignments" TO "authenticated";
 GRANT ALL ON TABLE "iam"."product_role_assignments" TO "service_role";
+GRANT SELECT ON TABLE "iam"."product_role_assignments" TO "jg_admin";
 
 
 
@@ -967,6 +987,7 @@ GRANT ALL ON TABLE "iam"."products" TO "service_role";
 
 GRANT SELECT ON TABLE "iam"."profiles" TO "authenticated";
 GRANT ALL ON TABLE "iam"."profiles" TO "service_role";
+GRANT SELECT ON TABLE "iam"."profiles" TO "jg_admin";
 
 
 
@@ -1020,7 +1041,3 @@ GRANT ALL ON TABLE "iam"."workforce_role_assignments" TO "service_role";
 
 GRANT SELECT ON TABLE "iam"."workforces" TO "authenticated";
 GRANT ALL ON TABLE "iam"."workforces" TO "service_role";
-
-
-
-

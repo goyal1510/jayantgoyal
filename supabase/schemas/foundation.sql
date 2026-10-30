@@ -90,6 +90,8 @@ ALTER FUNCTION "foundation"."uuid_v7"() OWNER TO "postgres";
 
 GRANT USAGE ON SCHEMA "foundation" TO "authenticated";
 GRANT USAGE ON SCHEMA "foundation" TO "service_role";
+GRANT USAGE ON SCHEMA "foundation" TO "jg_studio";
+GRANT USAGE ON SCHEMA "foundation" TO "jg_admin";
 
 
 
@@ -108,3 +110,5 @@ GRANT ALL ON FUNCTION "foundation"."set_updated_at"() TO "authenticated";
 REVOKE ALL ON FUNCTION "foundation"."uuid_v7"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "foundation"."uuid_v7"() TO "service_role";
 GRANT ALL ON FUNCTION "foundation"."uuid_v7"() TO "authenticated";
+GRANT ALL ON FUNCTION "foundation"."uuid_v7"() TO "jg_studio";
+GRANT ALL ON FUNCTION "foundation"."uuid_v7"() TO "jg_admin";
