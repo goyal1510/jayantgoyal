@@ -104,6 +104,11 @@ After the push:
 7. For provider changes, exercise only the affected safe read/action without
    exposing credentials in evidence.
 
+Production and Preview each require the owning app's restricted
+`APP_DATABASE_URL`. GitHub Quality's `PORTFOLIO_BUILD_DATABASE_URL` secret uses
+the restricted Portfolio login because public content is read during prerendering.
+Never use the root operator credential for either deployment or CI builds.
+
 ## Rollback
 
 Prefer reverting the responsible Git commit and letting all affected projects
