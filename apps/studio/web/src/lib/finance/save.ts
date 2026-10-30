@@ -1,3 +1,6 @@
+import { writeOwnedRecord, databaseFailure } from "@/lib/workspaces/database";
+import { withUserDatabase } from "@jayantgoyal/web-auth/database";
+import { studioFinanceSettings } from "@jayantgoyal/database/schema";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CURRENCIES } from "./money";
 import { date, minor } from "./validation";
@@ -14,57 +17,67 @@ export async function mutateFinance(
   let values: Record<string, unknown>;
   if (action === "settings.save") {
     const currency = choice(body.currency, CURRENCIES);
-    const { error } = await client
-      .schema("studio")
-      .from("finance_settings")
-      .upsert({
-        user_id: userId,
-        currency,
-        show_decimals: body.show_decimals !== false,
-        default_account_id: optionalUuid(body.default_account_id),
-        default_view: choice(body.default_view ?? "records", [
-          "records",
-          "accounts",
-          "categories",
-          "budgets",
-          "analysis",
-        ]),
-        date_format: choice(body.date_format ?? "dd/mm/yyyy", [
-          "dd/mm/yyyy",
-          "yyyy-mm-dd",
-        ]),
+    const values = {
+      user_id: userId,
+      currency,
+      show_decimals: body.show_decimals !== false,
+      default_account_id: optionalUuid(body.default_account_id),
+      default_view: choice(body.default_view ?? "records", [
+        "records",
+        "accounts",
+        "categories",
+        "budgets",
+        "analysis",
+      ]),
+      date_format: choice(body.date_format ?? "dd/mm/yyyy", [
+        "dd/mm/yyyy",
+        "yyyy-mm-dd",
+      ]),
+    };
+    try {
+      await withUserDatabase("studio", client, async (tx, verifiedId) => {
+        if (verifiedId !== userId) throw new Error("Unauthorized");
+        await tx
+          .insert(studioFinanceSettings)
+          .values(values)
+          .onConflictDoUpdate({
+            target: studioFinanceSettings.user_id,
+            set: values,
+          });
       });
-    return error;
+      return null;
+    } catch (error) {
+      return databaseFailure(error);
+    }
   }
   if (action === "record.delete" || action === "budget.delete") {
-    const { error } = await client
-      .schema("studio")
-      .from(
+    return (
+      await writeOwnedRecord(
+        client,
         action === "record.delete" ? "finance_transactions" : "finance_budgets",
+        "delete",
+        userId,
+        {},
+        uuid(body.id),
       )
-      .delete()
-      .eq("id", uuid(body.id))
-      .eq("user_id", userId)
-      .select("id")
-      .single();
-    return error;
+    ).error;
   }
   if (action === "account.archive" || action === "category.archive") {
-    const { error } = await client
-      .schema("studio")
-      .from(
+    return (
+      await writeOwnedRecord(
+        client,
         action === "account.archive"
           ? "finance_accounts"
           : "finance_categories",
+        "update",
+        userId,
+        { archived: body.archived === true },
+        uuid(body.id),
       )
-      .update({ archived: body.archived === true })
-      .eq("id", uuid(body.id))
-      .eq("user_id", userId)
-      .select("id")
-      .single();
-    return error;
+    ).error;
   }
-  if (typeof body.note === "string" && body.note.length > 2000) throw new Error("Notes must fit within 2,000 characters.");
+  if (typeof body.note === "string" && body.note.length > 2000)
+    throw new Error("Notes must fit within 2,000 characters.");
   const appearance = {
     icon: typeof body.icon === "string" ? text(body.icon, 40) : "wallet",
     color: choice(body.color ?? "sage", [
@@ -120,27 +133,14 @@ export async function mutateFinance(
     };
   } else throw new Error("Unsupported finance action.");
   const id = optionalUuid(body.id);
-  if (id) {
-    const { error } = await client
-      .schema("studio")
-      .from(table)
-      .update(values)
-      .eq("id", id)
-      .eq("user_id", userId)
-      .select("id")
-      .single();
-    return error;
-  }
+  if (id)
+    return (await writeOwnedRecord(client, table, "update", userId, values, id))
+      .error;
   const clientId = optionalUuid(body.client_id);
-  const { error } = await client
-    .schema("studio")
-    .from(table)
-    .insert({
+  return (
+    await writeOwnedRecord(client, table, "insert", userId, {
       ...values,
-      user_id: userId,
       ...(clientId ? { id: clientId } : {}),
     })
-    .select("id")
-    .single();
-  return error;
+  ).error;
 }

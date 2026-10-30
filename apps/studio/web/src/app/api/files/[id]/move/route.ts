@@ -1,3 +1,4 @@
+import { queryData } from "@jayantgoyal/web-auth/data";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -54,14 +55,19 @@ export async function POST(
           : `${targetPath}/`;
 
     // Get current file to check if it exists and belongs to user
-    const { data: file, error: fileError } = await supabase
-      .schema("studio")
-      .from("file_entries")
-      .select("*")
-      .eq("id", fileId)
-      .eq("user_id", user.id)
-      .eq("is_deleted", false)
-      .single();
+    const { data: file, error: fileError } = await queryData(
+      supabase,
+      "studio.file_entries",
+      {
+        select: "*",
+        one: "single",
+        filters: [
+          ["id", "eq", fileId],
+          ["user_id", "eq", user.id],
+          ["is_deleted", "eq", false],
+        ],
+      },
+    );
 
     if (fileError || !file) {
       return NextResponse.json({ error: "File not found" }, { status: 404 });
@@ -94,15 +100,20 @@ export async function POST(
     // Get the new parent directory ID
     let newParentId: string | null = null;
     if (normalizedTargetPath !== "/") {
-      const { data: parentDir } = await supabase
-        .schema("studio")
-        .from("file_entries")
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("file_path", normalizedTargetPath)
-        .eq("is_directory", true)
-        .eq("is_deleted", false)
-        .single();
+      const { data: parentDir } = await queryData(
+        supabase,
+        "studio.file_entries",
+        {
+          select: "id",
+          one: "single",
+          filters: [
+            ["user_id", "eq", user.id],
+            ["file_path", "eq", normalizedTargetPath],
+            ["is_directory", "eq", true],
+            ["is_deleted", "eq", false],
+          ],
+        },
+      );
 
       if (!parentDir) {
         return NextResponse.json(
@@ -113,15 +124,20 @@ export async function POST(
       newParentId = parentDir.id;
     } else {
       // Moving to root - get root directory ID
-      const { data: rootDir } = await supabase
-        .schema("studio")
-        .from("file_entries")
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("file_path", "/")
-        .eq("is_directory", true)
-        .eq("is_deleted", false)
-        .single();
+      const { data: rootDir } = await queryData(
+        supabase,
+        "studio.file_entries",
+        {
+          select: "id",
+          one: "single",
+          filters: [
+            ["user_id", "eq", user.id],
+            ["file_path", "eq", "/"],
+            ["is_directory", "eq", true],
+            ["is_deleted", "eq", false],
+          ],
+        },
+      );
 
       newParentId = rootDir?.id || null;
     }
@@ -131,16 +147,20 @@ export async function POST(
       normalizedTargetPath + file.file_name + (file.is_directory ? "/" : "");
 
     // Check if a file with the same name already exists at the destination
-    const { data: existingFile } = await supabase
-      .schema("studio")
-      .from("file_entries")
-      .select(
-        "id, file_name, file_path, display_name, size_bytes, updated_at, is_directory, storage_path",
-      )
-      .eq("user_id", user.id)
-      .eq("file_path", newFilePath)
-      .eq("is_deleted", false)
-      .single();
+    const { data: existingFile } = await queryData(
+      supabase,
+      "studio.file_entries",
+      {
+        select:
+          "id, file_name, file_path, display_name, size_bytes, updated_at, is_directory, storage_path",
+        one: "single",
+        filters: [
+          ["user_id", "eq", user.id],
+          ["file_path", "eq", newFilePath],
+          ["is_deleted", "eq", false],
+        ],
+      },
+    );
 
     let finalFilePath = newFilePath;
     let finalFileName = file.file_name;
@@ -149,12 +169,17 @@ export async function POST(
       // If overwrite is true, delete the existing file first
       if (overwrite) {
         // Hard delete the existing file
-        const { error: deleteError } = await supabase
-          .schema("studio")
-          .from("file_entries")
-          .delete()
-          .eq("id", existingFile.id)
-          .eq("user_id", user.id);
+        const { error: deleteError } = await queryData(
+          supabase,
+          "studio.file_entries",
+          {
+            operation: "delete",
+            filters: [
+              ["id", "eq", existingFile.id],
+              ["user_id", "eq", user.id],
+            ],
+          },
+        );
 
         if (deleteError) {
           console.error("Error deleting existing file:", deleteError);
@@ -193,14 +218,19 @@ export async function POST(
             finalFileName +
             (file.is_directory ? "/" : "");
 
-          const { data: checkFile } = await supabase
-            .schema("studio")
-            .from("file_entries")
-            .select("id")
-            .eq("user_id", user.id)
-            .eq("file_path", finalFilePath)
-            .eq("is_deleted", false)
-            .single();
+          const { data: checkFile } = await queryData(
+            supabase,
+            "studio.file_entries",
+            {
+              select: "id",
+              one: "single",
+              filters: [
+                ["user_id", "eq", user.id],
+                ["file_path", "eq", finalFilePath],
+                ["is_deleted", "eq", false],
+              ],
+            },
+          );
 
           if (!checkFile) break;
           counter++;
@@ -227,18 +257,24 @@ export async function POST(
     }
 
     // Move the file (update path and parent)
-    const { error: updateError } = await supabase
-      .schema("studio")
-      .from("file_entries")
-      .update({
-        file_path: finalFilePath,
-        file_name: finalFileName,
-        parent_id: newParentId,
-        display_name: null, // Clear display_name so UI shows file_name
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", fileId)
-      .eq("user_id", user.id);
+    const { error: updateError } = await queryData(
+      supabase,
+      "studio.file_entries",
+      {
+        operation: "update",
+        values: {
+          file_path: finalFilePath,
+          file_name: finalFileName,
+          parent_id: newParentId,
+          display_name: null, // Clear display_name so UI shows file_name
+          updated_at: new Date().toISOString(),
+        },
+        filters: [
+          ["id", "eq", fileId],
+          ["user_id", "eq", user.id],
+        ],
+      },
+    );
 
     if (updateError) {
       return NextResponse.json(
@@ -274,27 +310,30 @@ async function updateChildPaths(
   oldPath: string,
   newPath: string,
 ) {
-  const { data: children } = await supabase
-    .schema("studio")
-    .from("file_entries")
-    .select("id, file_path")
-    .eq("user_id", userId)
-    .like("file_path", `${oldPath}%`)
-    .neq("file_path", oldPath)
-    .eq("is_deleted", false);
+  const { data: children } = await queryData(supabase, "studio.file_entries", {
+    select: "id, file_path",
+    filters: [
+      ["user_id", "eq", userId],
+      ["file_path", "like", `${oldPath}%`],
+      ["file_path", "neq", oldPath],
+      ["is_deleted", "eq", false],
+    ],
+  });
 
   if (children && children.length > 0) {
     for (const child of children) {
       const newChildPath = child.file_path.replace(oldPath, newPath);
-      await supabase
-        .schema("studio")
-        .from("file_entries")
-        .update({
+      await queryData(supabase, "studio.file_entries", {
+        operation: "update",
+        values: {
           file_path: newChildPath,
           updated_at: new Date().toISOString(),
-        })
-        .eq("id", child.id)
-        .eq("user_id", userId);
+        },
+        filters: [
+          ["id", "eq", child.id],
+          ["user_id", "eq", userId],
+        ],
+      });
     }
   }
 }

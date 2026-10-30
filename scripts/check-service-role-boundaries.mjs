@@ -4,12 +4,13 @@ import { join } from "node:path";
 const root = process.cwd();
 const sourceRoots = [
   "apps/admin/web/src",
+  "apps/auth/web/src",
   "apps/studio/web/src",
   "apps/portfolio/web/src",
 ];
 const clientDirective = /^\s*["']use client["'];?/m;
 const serviceRolePattern =
-  /SUPABASE_SERVICE_ROLE_KEY|createSupabaseAdminClient|supabase\/admin|@jayantgoyal\/web-auth\/service-role/;
+  /SUPABASE_SERVICE_ROLE_KEY|createSupabaseAdminClient|supabase\/admin|@jayantgoyal\/web-auth\/service-role|@jayantgoyal\/web-auth\/(?:database|data|profile-data)|@jayantgoyal\/database(?:\/node)?["']/;
 const violations = [];
 
 function walk(directory) {

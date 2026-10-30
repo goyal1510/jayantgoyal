@@ -1,3 +1,4 @@
+import { backendQueryData } from "@jayantgoyal/web-auth/data";
 import { NextResponse, type NextRequest } from "next/server";
 
 import {
@@ -13,7 +14,6 @@ import {
   getOnlineSessionBundle,
   recordOnlineGameAction,
 } from "@/lib/games/online-sessions.server";
-import { createSupabaseServiceRoleClient } from "@jayantgoyal/web-auth/service-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function POST(
@@ -45,14 +45,19 @@ export async function POST(
     );
   }
 
-  const supabase = createSupabaseServiceRoleClient();
-  const { data: session, error: sessionError } = await supabase
-    .schema("studio")
-    .from("game_sessions")
-    .select("*")
-    .eq("room_code", roomCode)
-    .eq("game_slug", "dare-x")
-    .single();
+  const supabase = auth;
+  const { data: session, error: sessionError } = await backendQueryData(
+    supabase,
+    "studio.game_sessions",
+    {
+      select: "*",
+      one: "single",
+      filters: [
+        ["room_code", "eq", roomCode],
+        ["game_slug", "eq", "dare-x"],
+      ],
+    },
+  );
 
   if (sessionError || !session) {
     return NextResponse.json(
@@ -68,14 +73,19 @@ export async function POST(
     );
   }
 
-  const { data: participant } = await supabase
-    .schema("studio")
-    .from("game_session_participants")
-    .select("*")
-    .eq("session_id", session.id)
-    .eq("user_id", user.id)
-    .is("left_at", null)
-    .single();
+  const { data: participant } = await backendQueryData(
+    supabase,
+    "studio.game_session_participants",
+    {
+      select: "*",
+      one: "single",
+      filters: [
+        ["session_id", "eq", session.id],
+        ["user_id", "eq", user.id],
+        ["left_at", "is", null],
+      ],
+    },
+  );
 
   if (!participant) {
     return NextResponse.json(
@@ -92,13 +102,18 @@ export async function POST(
     );
   }
 
-  const { data: participants } = await supabase
-    .schema("studio")
-    .from("game_session_participants")
-    .select("id, display_name, seat")
-    .eq("session_id", session.id)
-    .is("left_at", null)
-    .order("joined_at", { ascending: true });
+  const { data: participants } = await backendQueryData(
+    supabase,
+    "studio.game_session_participants",
+    {
+      select: "id, display_name, seat",
+      filters: [
+        ["session_id", "eq", session.id],
+        ["left_at", "is", null],
+      ],
+      order: [["joined_at", true]],
+    },
+  );
 
   const activeParticipants = participants ?? [];
   const currentIndex = activeParticipants.findIndex(

@@ -26,7 +26,7 @@ Root `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `vitest.config.ts`,
 
 | Product   | Workspace                    | Path                 | Pages | Route handlers | Data/provider focus                              |
 | --------- | ---------------------------- | -------------------- | ----: | -------------: | ------------------------------------------------ |
-| Portfolio | `@jayantgoyal/portfolio-web` | `apps/portfolio/web` |     9 |             18 | Public CMS/Blog, contact, Resume, GitHub      |
+| Portfolio | `@jayantgoyal/portfolio-web` | `apps/portfolio/web` |     9 |             18 | Public CMS/Blog, contact, Resume, GitHub         |
 | Studio    | `@jayantgoyal/studio-web`    | `apps/studio/web`    |   115 |             35 | Public utilities plus account workspaces/games   |
 | Admin     | `@jayantgoyal/admin-web`     | `apps/admin/web`     |    25 |              7 | CMS and roles                                    |
 | Auth      | `@jayantgoyal/auth-web`      | `apps/auth/web`      |    15 |              3 | Entry, recovery, MFA, profile, providers, logout |
@@ -48,7 +48,7 @@ contracts. It has no Next.js/React runtime dependency.
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Foundation   | `@jayantgoyal/identity`                                                                                                                                   |
 | Web          | `@jayantgoyal/web-auth`, `@jayantgoyal/web-brand`, `@jayantgoyal/web-urls`, `@jayantgoyal/web-seo`, `@jayantgoyal/web-ui`, `@jayantgoyal/tailwind-config` |
-| Integrations | `@jayantgoyal/github`                                                                                                                                     |
+| Integrations | `@jayantgoyal/github`, `@jayantgoyal/database`                                                                                                            |
 | Tooling      | `@jayantgoyal/eslint-config`, `@jayantgoyal/typescript-config`                                                                                            |
 
 See the [package catalog](package-catalog.md) for consumers, dependencies, and
@@ -91,3 +91,6 @@ LinkedIn scripts remain manual tooling under `scripts/linkedin`. Their private
 Supabase queue, authenticated publishing, replacement, deletion, legacy
 backfill, and failure-recovery contracts are documented in [LinkedIn publishing
 operations](../operations/linkedin-publishing.md).
+
+Database query tooling lives in `scripts/database`; its package is
+`packages/integrations/database`. See the [Supabase guide](../shared-systems/data/README.md#drizzle-query-layer).

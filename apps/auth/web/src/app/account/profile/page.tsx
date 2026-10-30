@@ -1,3 +1,4 @@
+import { readOwnProfile } from "@jayantgoyal/web-auth/profile-data";
 import type { Metadata } from "next";
 
 import { AccountWorkspaceHeader } from "@/components/account/account-workspace-header";
@@ -25,16 +26,7 @@ export default async function AccountProfilePage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: profile } = user
-    ? await supabase
-        .schema("iam")
-        .from("profiles")
-        .select(
-          "first_name, last_name, avatar_url, avatar_mode, avatar_storage_path",
-        )
-        .eq("user_id", user.id)
-        .single()
-    : { data: null };
+  const profile = user ? await readOwnProfile(supabase) : null;
   const currentAvatarUrl = user
     ? await resolveProfileAvatar(supabase, user, profile ?? {})
     : null;

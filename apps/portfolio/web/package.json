@@ -32,7 +32,11 @@
     "recharts": "^3.7.0",
     "remark-gfm": "^4.0.1",
     "resend": "^6.17.2",
-    "world-atlas": "^2.0.2"
+    "world-atlas": "^2.0.2",
+    "@jayantgoyal/database": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "@jayantgoyal/web-auth": "workspace:*",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@jayantgoyal/eslint-config": "workspace:*",

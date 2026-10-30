@@ -33,7 +33,7 @@ vi.mock("./helpers", async () => {
 
   return {
     validateTable,
-    authorizeAndGetClient: authorizeAndGetClientMock,
+    authorizeAndGetDataClient: authorizeAndGetClientMock,
     getBlogAdminSelectColumns: () =>
       "id, title, slug, excerpt, content, cover_image, tags, is_visible, is_published, published_at, created_at, updated_at",
     validateBlogRequestBody,
@@ -41,6 +41,24 @@ vi.mock("./helpers", async () => {
     TABLES_WITH_SORT_ORDER: [],
   };
 });
+
+vi.mock("@/lib/content-data", () => ({
+  contentOperation: async (
+    client: ReturnType<typeof makeClient>,
+    table: string,
+    operation: string,
+    id: string | null,
+    body: unknown,
+  ) => {
+    const query = client.schema("portfolio").from(table);
+    if (operation === "create") return query.insert(body).select().single();
+    if (operation === "update")
+      return query.update(body).eq("id", id!).select().single();
+    if (operation === "delete") return query.delete().eq("id", id!);
+    if (id) return query.select().eq("id", id).single();
+    return query.select();
+  },
+}));
 
 import { GET, POST, PUT } from "./route";
 
@@ -67,9 +85,19 @@ function makeClient({
 } = {}) {
   const builder = {
     select: vi.fn(() => builder),
-    insert: vi.fn(() => builder),
-    update: vi.fn(() => builder),
-    eq: vi.fn(() => builder),
+    insert: vi.fn((payload?: unknown) => {
+      void payload;
+      return builder;
+    }),
+    update: vi.fn((payload?: unknown) => {
+      void payload;
+      return builder;
+    }),
+    eq: vi.fn((column?: string, value?: string) => {
+      void column;
+      void value;
+      return builder;
+    }),
     delete: vi.fn(() => builder),
     order: vi.fn(() => Promise.resolve(result)),
     single: vi.fn(() => Promise.resolve(result)),
@@ -78,7 +106,15 @@ function makeClient({
   };
 
   return {
-    schema: vi.fn(() => ({ from: vi.fn(() => builder) })),
+    schema: vi.fn((schema?: string) => {
+      void schema;
+      return {
+        from: vi.fn((table?: string) => {
+          void table;
+          return builder;
+        }),
+      };
+    }),
     builder,
   };
 }

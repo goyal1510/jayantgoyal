@@ -14,7 +14,10 @@
     "./redirects": "./src/redirects.ts",
     "./server": "./src/server.ts",
     "./service-role": "./src/service-role.ts",
-    "./surface": "./src/surface.ts"
+    "./surface": "./src/surface.ts",
+    "./database": "./src/database.ts",
+    "./profile-data": "./src/profile-data.ts",
+    "./data": "./src/data.ts"
   },
   "scripts": {
     "build": "echo 'source package — nothing to compile'",
@@ -24,7 +27,10 @@
   "dependencies": {
     "@jayantgoyal/identity": "workspace:*",
     "@supabase/ssr": "^0.12.3",
-    "@supabase/supabase-js": "^2.110.7"
+    "@supabase/supabase-js": "^2.110.7",
+    "@jayantgoyal/database": "workspace:*",
+    "server-only": "0.0.1",
+    "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
     "@jayantgoyal/eslint-config": "workspace:*",

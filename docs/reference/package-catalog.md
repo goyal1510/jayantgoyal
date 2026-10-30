@@ -134,14 +134,31 @@ manifests and export maps remain executable sources of truth.
 - Responsibility: strict base, Next.js, and React-library compiler settings.
 - Decision: remain tooling-shared. Client path aliases remain client-local.
 
+## Database integration
+
+`@jayantgoyal/database` at `packages/integrations/database` owns PostgreSQL
+connections, restricted RLS transactions, maintained Drizzle tables/policies,
+query relationships and SQL composition helpers. All four web clients and
+repository database tools consume it.
+
+- Public surface: server-only runtime, `./node` for operator scripts, and
+  `./schema` for maintained tables and relations.
+- Dependencies: pinned Drizzle ORM, Postgres.js and the server-only boundary.
+- Ownership: SQL mechanics and definitions; product validation and API policy
+  remain with product data modules. Web session verification lives in web auth.
+- Secret boundary: each app has a separate restricted login. Public queries run
+  as anon; private queries bind verified token claims to one transaction.
+- Verification: catalog/policy round-trips, exact-token verification tests,
+  real cross-app SQL workflows, RLS/revocation tests and performance checks.
+
 ## Application dependency summary
 
-| Application                  | Internal runtime packages                                     |
-| ---------------------------- | ------------------------------------------------------------- |
-| `@jayantgoyal/portfolio-web` | web brand, URLs, SEO; Portfolio contracts; GitHub             |
-| `@jayantgoyal/studio-web`    | web auth, brand, URLs, SEO, UI; GitHub                        |
-| `@jayantgoyal/admin-web`     | identity; web auth, brand, URLs, SEO, UI; Portfolio contracts |
-| `@jayantgoyal/auth-web`      | web auth, brand, URLs, SEO, UI                                |
+| Application                  | Internal runtime packages                                               |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `@jayantgoyal/portfolio-web` | web auth, brand, URLs, SEO; database; Portfolio contracts; GitHub       |
+| `@jayantgoyal/studio-web`    | web auth, brand, URLs, SEO, UI; database; GitHub                        |
+| `@jayantgoyal/admin-web`     | identity; web auth, brand, URLs, SEO, UI; database; Portfolio contracts |
+| `@jayantgoyal/auth-web`      | web auth, brand, URLs, SEO, UI; database                                |
 
 All applications also consume shared web styling and tooling configuration.
 No application imports another application's source.

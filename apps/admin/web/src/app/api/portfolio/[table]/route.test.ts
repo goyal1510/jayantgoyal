@@ -54,10 +54,40 @@ vi.mock("./helpers", async () => {
         table as keyof typeof PORTFOLIO_ADMIN_SELECT_COLUMNS
       ],
     validatePortfolioRequestBody,
-    authorizeAndGetClient: authorizeAndGetClientMock,
+    authorizeAndGetDataClient: authorizeAndGetClientMock,
     revalidatePortfolioPublicContent: revalidateMock,
   };
 });
+
+vi.mock("@/lib/content-data", () => ({
+  contentOperation: async (
+    client: ReturnType<typeof makeClient>,
+    table: string,
+    operation: string,
+    id: string | null,
+    body: unknown,
+  ) => {
+    const query = client.schema("portfolio").from(table);
+    if (operation === "create") return query.insert(body).select().single();
+    if (operation === "update")
+      return query.update(body).eq("id", id!).select().single();
+    if (operation === "delete") return query.delete().eq("id", id!);
+    if (id) return query.select().eq("id", id).single();
+    if (
+      [
+        "education",
+        "experience",
+        "skill_categories",
+        "skills",
+        "work",
+        "certificates",
+        "nav_items",
+      ].includes(table)
+    )
+      return query.select().order("sort_order", { ascending: true });
+    return query.select();
+  },
+}));
 
 import { DELETE, GET, POST, PUT } from "./route";
 
@@ -98,7 +128,15 @@ function makeClient({
   };
 
   return {
-    schema: vi.fn(() => ({ from: vi.fn(() => builder) })),
+    schema: vi.fn((schema?: string) => {
+      void schema;
+      return {
+        from: vi.fn((table?: string) => {
+          void table;
+          return builder;
+        }),
+      };
+    }),
     builder,
     operations,
   };

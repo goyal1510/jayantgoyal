@@ -140,38 +140,3 @@ export async function resolveProfileAvatar(
 
   return providerAvatarUrl(user) ?? nonBlank(profile.avatar_url);
 }
-
-/**
- * Provider names may prefill an empty profile once. Existing profile names
- * remain authoritative and are never overwritten by a later sign-in.
- */
-export async function syncProfileNamesFromIdentities(
-  supabase: SupabaseClient,
-  user: Pick<User, "id" | "identities">,
-) {
-  const metadata = profileMetadataFromIdentities(user);
-  if (!metadata.firstName && !metadata.lastName) return;
-
-  const { data: profile } = await supabase
-    .schema("iam")
-    .from("profiles")
-    .select("first_name, last_name")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (!profile) return;
-
-  const updates: Record<string, string> = {};
-  if (!profile.first_name && metadata.firstName) {
-    updates.first_name = metadata.firstName;
-  }
-  if (!profile.last_name && metadata.lastName) {
-    updates.last_name = metadata.lastName;
-  }
-  if (Object.keys(updates).length === 0) return;
-
-  await supabase
-    .schema("iam")
-    .from("profiles")
-    .update(updates)
-    .eq("user_id", user.id);
-}

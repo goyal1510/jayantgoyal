@@ -2,8 +2,9 @@ import { NextRequest } from "next/server";
 import { existsSync, readFileSync } from "node:fs";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { createRequestClientMock } = vi.hoisted(() => ({
+const { createRequestClientMock, checkCapabilityMock } = vi.hoisted(() => ({
   createRequestClientMock: vi.fn(),
+  checkCapabilityMock: vi.fn(),
 }));
 
 vi.mock("@jayantgoyal/web-auth/server", async () => {
@@ -15,6 +16,10 @@ vi.mock("@jayantgoyal/web-auth/server", async () => {
     createSupabaseRequestClient: createRequestClientMock,
   };
 });
+
+vi.mock("@jayantgoyal/web-auth/authorization", () => ({
+  checkCapability: checkCapabilityMock,
+}));
 
 import { GET as authCallback } from "./app/auth/callback/route";
 import buildRobotsPolicy from "./app/robots";
@@ -37,6 +42,12 @@ function useSupabaseScenario({
   hasVerifiedFactor = false,
   exchangeError = null,
 }: SupabaseScenario = {}) {
+  checkCapabilityMock.mockImplementation(async (_client, capability) => ({
+    allowed:
+      access === "full_access" ||
+      (access === "viewer" && capability === "admin.console.enter"),
+    error: null,
+  }));
   const supabase = {
     auth: {
       exchangeCodeForSession: vi

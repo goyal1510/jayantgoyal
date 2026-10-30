@@ -1,3 +1,4 @@
+import { readOwnProfile } from "@jayantgoyal/web-auth/profile-data";
 import { cookies } from "next/headers";
 
 import { AccountBreadcrumb } from "@/components/account/account-breadcrumb";
@@ -32,16 +33,7 @@ export default async function AccountLayout({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: profile } = user
-    ? await supabase
-        .schema("iam")
-        .from("profiles")
-        .select(
-          "first_name, last_name, avatar_url, avatar_mode, avatar_storage_path",
-        )
-        .eq("user_id", user.id)
-        .single()
-    : { data: null };
+  const profile = user ? await readOwnProfile(supabase) : null;
   const fullName = profileDisplayName(profile ?? {});
   const avatarUrl = user
     ? await resolveProfileAvatar(supabase, user, profile ?? {})

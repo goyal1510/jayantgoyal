@@ -1,4 +1,8 @@
 "use server";
+import {
+  readOwnProfile,
+  updateOwnProfile,
+} from "@jayantgoyal/web-auth/profile-data";
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -88,11 +92,10 @@ export async function updateProfileAction(
     return { error: "Complete multi-factor verification before continuing." };
   }
 
-  const { error } = await supabase
-    .schema("iam")
-    .from("profiles")
-    .update({ first_name: firstName, last_name: lastName })
-    .eq("user_id", user.id);
+  const { error } = await updateOwnProfile(supabase, {
+    first_name: firstName,
+    last_name: lastName,
+  });
   return error
     ? { error: "Unable to update your profile right now." }
     : { success: "Profile updated." };
@@ -143,12 +146,7 @@ export async function uploadAvatarAction(
     return { error: "Avatar images must be 5 MB or smaller." };
   }
 
-  const { data: currentProfile } = await auth.supabase
-    .schema("iam")
-    .from("profiles")
-    .select("avatar_storage_path")
-    .eq("user_id", auth.user.id)
-    .maybeSingle();
+  const currentProfile = await readOwnProfile(auth.supabase);
 
   const path = `${auth.user.id}/${randomUUID()}.${AVATAR_EXTENSIONS[file.type]}`;
   const bytes = Buffer.from(await file.arrayBuffer());
@@ -161,17 +159,13 @@ export async function uploadAvatarAction(
     });
   if (uploadError) return { error: "Unable to upload the avatar right now." };
 
-  const { error: profileError } = await auth.supabase
-    .schema("iam")
-    .from("profiles")
-    .update({
-      avatar_mode: "upload",
-      avatar_provider: null,
-      avatar_storage_path: path,
-      avatar_url: null,
-      avatar_updated_at: new Date().toISOString(),
-    })
-    .eq("user_id", auth.user.id);
+  const { error: profileError } = await updateOwnProfile(auth.supabase, {
+    avatar_mode: "upload",
+    avatar_provider: null,
+    avatar_storage_path: path,
+    avatar_url: null,
+    avatar_updated_at: new Date().toISOString(),
+  });
   if (profileError) {
     await auth.supabase.storage.from(PROFILE_AVATAR_BUCKET).remove([path]);
     return { error: "Unable to save the avatar right now." };
@@ -197,24 +191,15 @@ export async function removeAvatarAction(
   const auth = await requireProfileMutation();
   if ("error" in auth) return auth;
 
-  const { data: profile } = await auth.supabase
-    .schema("iam")
-    .from("profiles")
-    .select("avatar_storage_path")
-    .eq("user_id", auth.user.id)
-    .maybeSingle();
+  const profile = await readOwnProfile(auth.supabase);
 
-  const { error } = await auth.supabase
-    .schema("iam")
-    .from("profiles")
-    .update({
-      avatar_mode: "provider",
-      avatar_provider: null,
-      avatar_storage_path: null,
-      avatar_url: null,
-      avatar_updated_at: new Date().toISOString(),
-    })
-    .eq("user_id", auth.user.id);
+  const { error } = await updateOwnProfile(auth.supabase, {
+    avatar_mode: "provider",
+    avatar_provider: null,
+    avatar_storage_path: null,
+    avatar_url: null,
+    avatar_updated_at: new Date().toISOString(),
+  });
   if (error) return { error: "Unable to remove the avatar right now." };
 
   if (profile?.avatar_storage_path) {

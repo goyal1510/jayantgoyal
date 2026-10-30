@@ -1,27 +1,18 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import {
-  PORTFOLIO_BLOG_CMS_SELECT_COLUMNS,
-  validatePortfolioBlogWriteInput,
-} from "@jayantgoyal/portfolio-contracts";
-import { authorizeAndGetClient } from "../../portfolio/[table]/helpers";
+import { validatePortfolioBlogWriteInput } from "@jayantgoyal/portfolio-contracts";
+import { authorizeAndGetDataClient } from "../../portfolio/[table]/helpers";
 import { getPortfolioPublicRevalidationPaths } from "@/lib/portfolio-revalidation";
 
-export { authorizeAndGetClient };
+export { authorizeAndGetDataClient };
 
 const ALLOWED_TABLES = ["blog_posts"];
-
-export const TABLES_WITH_SORT_ORDER: string[] = [];
 
 export function validateTable(table: string) {
   if (!ALLOWED_TABLES.includes(table)) {
     return NextResponse.json({ error: "Invalid table" }, { status: 400 });
   }
   return null;
-}
-
-export function getBlogAdminSelectColumns() {
-  return PORTFOLIO_BLOG_CMS_SELECT_COLUMNS;
 }
 
 export function validateBlogRequestBody(

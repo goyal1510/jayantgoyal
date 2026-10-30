@@ -1,7 +1,15 @@
+import { queryData } from "@jayantgoyal/web-auth/data";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { DirectoryOperationError, normalizeDirectoryPath, directoryErrorResponse } from "@/lib/file-manager/directory-errors";
-import { listDirectory, createDirectoryPath } from "@/lib/file-manager/database";
+import {
+  DirectoryOperationError,
+  normalizeDirectoryPath,
+  directoryErrorResponse,
+} from "@/lib/file-manager/directory-errors";
+import {
+  listDirectory,
+  createDirectoryPath,
+} from "@/lib/file-manager/database";
 
 /**
  * GET /api/files
@@ -22,23 +30,34 @@ export async function GET(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     // Get query parameters
     const searchParams = request.nextUrl.searchParams;
     // URLSearchParams.get() already decodes the value, so we get the decoded path
     if (searchParams.get("trash") === "1") {
-      const { data, error } = await supabase.schema("studio").from("file_entries")
-        .select("id,file_path,file_name,display_name,mime_type,size_bytes,file_type,is_directory,child_count,created_at,updated_at")
-        .eq("user_id",user.id).eq("is_deleted",true).order("deleted_at",{ascending:false}).limit(200);
-      if(error) throw new DirectoryOperationError(error.code,"Unable to load trash.");
-      return NextResponse.json({ files:data ?? [], directoryPath:"/", count:data?.length ?? 0 });
+      const { data, error } = await queryData(supabase, "studio.file_entries", {
+        select:
+          "id,file_path,file_name,display_name,mime_type,size_bytes,file_type,is_directory,child_count,created_at,updated_at",
+        limit: 200,
+        filters: [
+          ["user_id", "eq", user.id],
+          ["is_deleted", "eq", true],
+        ],
+        order: [["deleted_at", false]],
+      });
+      if (error)
+        throw new DirectoryOperationError(error.code, "Unable to load trash.");
+      return NextResponse.json({
+        files: data ?? [],
+        directoryPath: "/",
+        count: data?.length ?? 0,
+      });
     }
-    const directoryPath = normalizeDirectoryPath(searchParams.get("path") || "/");
+    const directoryPath = normalizeDirectoryPath(
+      searchParams.get("path") || "/",
+    );
 
     const sortField = searchParams.get("sort") || "name";
     const sortOrder = searchParams.get("order") || "asc";
@@ -47,8 +66,10 @@ export async function GET(request: NextRequest) {
     const validSortFields = ["name", "date", "size", "type"];
     if (!validSortFields.includes(sortField)) {
       return NextResponse.json(
-        { error: `Invalid sort field. Must be one of: ${validSortFields.join(", ")}` },
-        { status: 400 }
+        {
+          error: `Invalid sort field. Must be one of: ${validSortFields.join(", ")}`,
+        },
+        { status: 400 },
       );
     }
 
@@ -56,15 +77,21 @@ export async function GET(request: NextRequest) {
     if (sortOrder !== "asc" && sortOrder !== "desc") {
       return NextResponse.json(
         { error: "Invalid sort order. Must be 'asc' or 'desc'" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     // List directory contents
     let files;
-    try { files = await listDirectory(supabase, user.id, directoryPath); }
-    catch (error) {
-      if (!(error instanceof DirectoryOperationError) || error.code !== "P0002" || directoryPath !== "/") throw error;
+    try {
+      files = await listDirectory(supabase, user.id, directoryPath);
+    } catch (error) {
+      if (
+        !(error instanceof DirectoryOperationError) ||
+        error.code !== "P0002" ||
+        directoryPath !== "/"
+      )
+        throw error;
       await createDirectoryPath(supabase, user.id, "/");
       files = await listDirectory(supabase, user.id, "/");
     }
@@ -73,13 +100,17 @@ export async function GET(request: NextRequest) {
     // Filter out any files/folders that have the same path as the current directory
     // This prevents showing a folder inside itself
     // The database function already filters by parent_id, but this is a safety check
-    files = files.filter(file => {
+    files = files.filter((file) => {
       // Normalize paths for comparison (ensure trailing slash)
-      const filePath = file.file_path.endsWith("/") ? file.file_path : file.file_path + "/"
-      const dirPath = directoryPath.endsWith("/") ? directoryPath : directoryPath + "/"
+      const filePath = file.file_path.endsWith("/")
+        ? file.file_path
+        : file.file_path + "/";
+      const dirPath = directoryPath.endsWith("/")
+        ? directoryPath
+        : directoryPath + "/";
       // File path should NOT equal directory path (can't show folder inside itself)
-      return filePath !== dirPath
-    })
+      return filePath !== dirPath;
+    });
 
     // Sort files
     const sortedFiles = [...files].sort((a, b) => {
@@ -92,13 +123,12 @@ export async function GET(request: NextRequest) {
       switch (sortField) {
         case "name":
           comparison = (a.display_name || a.file_name).localeCompare(
-            b.display_name || b.file_name
+            b.display_name || b.file_name,
           );
           break;
         case "date":
           comparison =
-            new Date(a.updated_at).getTime() -
-            new Date(b.updated_at).getTime();
+            new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime();
           break;
         case "size":
           comparison = (a.size_bytes || 0) - (b.size_bytes || 0);
@@ -118,6 +148,9 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     const failure = directoryErrorResponse(error);
-    return NextResponse.json({ error: failure.error }, { status: failure.status });
+    return NextResponse.json(
+      { error: failure.error },
+      { status: failure.status },
+    );
   }
 }

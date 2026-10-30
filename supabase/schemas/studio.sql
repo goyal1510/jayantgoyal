@@ -1856,13 +1856,53 @@ CREATE POLICY "game_results_select_participant" ON "studio"."game_session_result
 ALTER TABLE "studio"."game_session_moves" ENABLE ROW LEVEL SECURITY;
 
 
+CREATE POLICY "game_session_moves_backend_select" ON "studio"."game_session_moves" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.read'::"text") AS "has_capability"));
+
+
+
 ALTER TABLE "studio"."game_session_participants" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "game_session_participants_backend_delete" ON "studio"."game_session_participants" FOR DELETE TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "game_session_participants_backend_insert" ON "studio"."game_session_participants" FOR INSERT TO "jg_studio" WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "game_session_participants_backend_select" ON "studio"."game_session_participants" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.read'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "game_session_participants_backend_update" ON "studio"."game_session_participants" FOR UPDATE TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+
 
 
 ALTER TABLE "studio"."game_session_results" ENABLE ROW LEVEL SECURITY;
 
 
+CREATE POLICY "game_session_results_backend_select" ON "studio"."game_session_results" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.read'::"text") AS "has_capability"));
+
+
+
 ALTER TABLE "studio"."game_sessions" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "game_sessions_backend_delete" ON "studio"."game_sessions" FOR DELETE TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "game_sessions_backend_insert" ON "studio"."game_sessions" FOR INSERT TO "jg_studio" WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "game_sessions_backend_select" ON "studio"."game_sessions" FOR SELECT TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.read'::"text") AS "has_capability"));
+
+
+
+CREATE POLICY "game_sessions_backend_update" ON "studio"."game_sessions" FOR UPDATE TO "jg_studio" USING (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability")) WITH CHECK (( SELECT "iam"."has_capability"('studio.games.play'::"text") AS "has_capability"));
+
 
 
 CREATE POLICY "game_sessions_select_accessible" ON "studio"."game_sessions" FOR SELECT TO "authenticated" USING ((( SELECT "iam_private"."has_capability"('studio.games.read'::"text") AS "has_capability") AND (("created_by" = ( SELECT "auth"."uid"() AS "uid")) OR ("status" = 'waiting'::"studio"."game_session_status") OR ( SELECT "iam_private"."is_active_game_participant"("game_sessions"."id") AS "is_active_game_participant"))));
@@ -2060,11 +2100,13 @@ ALTER TABLE "studio"."workspace_preferences" ENABLE ROW LEVEL SECURITY;
 
 GRANT USAGE ON SCHEMA "studio" TO "authenticated";
 GRANT USAGE ON SCHEMA "studio" TO "service_role";
+GRANT USAGE ON SCHEMA "studio" TO "jg_studio";
 
 
 
 GRANT ALL ON TYPE "studio"."game_session_status" TO "authenticated";
 GRANT ALL ON TYPE "studio"."game_session_status" TO "service_role";
+GRANT ALL ON TYPE "studio"."game_session_status" TO "jg_studio";
 
 
 
@@ -2136,6 +2178,7 @@ REVOKE ALL ON FUNCTION "studio"."protect_scratchpad_structure"() FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION "studio"."record_game_action"("p_actor_user_id" "uuid", "p_session_id" "uuid", "p_participant_id" "uuid", "p_move_number" integer, "p_move_payload" "jsonb", "p_resulting_state" "jsonb", "p_next_turn_participant_id" "uuid", "p_winner_participant_id" "uuid", "p_session_status" "studio"."game_session_status", "p_completed_at" timestamp with time zone, "p_result_outcome" "text", "p_result_winner_participant_id" "uuid", "p_result_summary" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "studio"."record_game_action"("p_actor_user_id" "uuid", "p_session_id" "uuid", "p_participant_id" "uuid", "p_move_number" integer, "p_move_payload" "jsonb", "p_resulting_state" "jsonb", "p_next_turn_participant_id" "uuid", "p_winner_participant_id" "uuid", "p_session_status" "studio"."game_session_status", "p_completed_at" timestamp with time zone, "p_result_outcome" "text", "p_result_winner_participant_id" "uuid", "p_result_summary" "jsonb") TO "service_role";
+GRANT ALL ON FUNCTION "studio"."record_game_action"("p_actor_user_id" "uuid", "p_session_id" "uuid", "p_participant_id" "uuid", "p_move_number" integer, "p_move_payload" "jsonb", "p_resulting_state" "jsonb", "p_next_turn_participant_id" "uuid", "p_winner_participant_id" "uuid", "p_session_status" "studio"."game_session_status", "p_completed_at" timestamp with time zone, "p_result_outcome" "text", "p_result_winner_participant_id" "uuid", "p_result_summary" "jsonb") TO "jg_studio";
 
 
 
@@ -2216,21 +2259,25 @@ GRANT ALL ON TABLE "studio"."finance_transactions" TO "service_role";
 
 GRANT ALL ON TABLE "studio"."game_session_moves" TO "service_role";
 GRANT SELECT ON TABLE "studio"."game_session_moves" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."game_session_moves" TO "jg_studio";
 
 
 
 GRANT ALL ON TABLE "studio"."game_session_participants" TO "service_role";
 GRANT SELECT ON TABLE "studio"."game_session_participants" TO "authenticated";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."game_session_participants" TO "jg_studio";
 
 
 
 GRANT ALL ON TABLE "studio"."game_session_results" TO "service_role";
 GRANT SELECT ON TABLE "studio"."game_session_results" TO "authenticated";
+GRANT SELECT ON TABLE "studio"."game_session_results" TO "jg_studio";
 
 
 
 GRANT ALL ON TABLE "studio"."game_sessions" TO "service_role";
 GRANT SELECT ON TABLE "studio"."game_sessions" TO "authenticated";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."game_sessions" TO "jg_studio";
 
 
 

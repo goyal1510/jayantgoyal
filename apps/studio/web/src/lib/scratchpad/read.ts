@@ -1,155 +1,201 @@
+import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { and, asc, desc, eq, ilike, inArray, sql } from "drizzle-orm";
+import { selectedColumns, jsonRows, jsonObject } from "@jayantgoyal/database";
+import { withUserDatabase } from "@jayantgoyal/web-auth/database";
+import {
+  studioScratchpadBoards as boards,
+  studioWorkspacePreferences as prefs,
+  studioScratchpadEntries as cards,
+  studioScratchpadStatuses as statuses,
+  studioScratchpadTags as tags,
+  studioScratchpadCardTags as cardTags,
+  studioScratchpadLinks as links,
+  studioScratchpadAttachments as attachments,
+  studioFileEntries as files,
+} from "@jayantgoyal/database/schema";
 import { optionalUuid } from "@/lib/workspaces/validation";
 
-/** Fetches an owned page; failed secondary queries never become an empty workspace. */
-export async function readBoard(
+const fileFields =
+  "id,file_path,file_name,display_name,mime_type,size_bytes,file_type,is_directory,child_count,created_at,updated_at";
+
+/** An owner-scoped transaction loads the page and its bounded relations. */
+export function readBoard(
   client: SupabaseClient,
   userId: string,
   q: URLSearchParams,
 ) {
-  const db = client.schema("studio");
-  const boards = await db
-    .from("scratchpad_boards")
-    .select("id,name,is_default")
-    .eq("user_id", userId)
-    .order("created_at");
-  if (boards.error) throw boards.error;
-  const prefs = await db
-    .from("workspace_preferences")
-    .select("preferences")
-    .eq("user_id", userId)
-    .eq("surface", "scratchpad")
-    .maybeSingle();
-  if (prefs.error) throw prefs.error;
-  const requested = optionalUuid(q.get("board"));
-  const saved = prefs.data?.preferences?.selected_board;
-  const boardId =
-    requested ??
-    boards.data.find((b) => b.id === saved)?.id ??
-    boards.data.find((b) => b.is_default)?.id ??
-    boards.data[0]?.id ??
-    null;
-  if (boardId && !boards.data.some((b) => b.id === boardId))
-    throw new Error("Board not found.");
-  const page = Number(q.get("page") ?? 1);
-  if (!Number.isInteger(page) || page < 1 || page > 100000)
-    throw new Error("Invalid page.");
-  const base = {
-    userId,
-    boards: boards.data,
-    boardId,
-    preferences: prefs.data?.preferences ?? {},
-    page,
-  };
-  if (!boardId)
-    return {
-      ...base,
-      statuses: [],
-      tags: [],
-      cardTags: [],
-      cards: [],
-      links: [],
-      attachments: [],
-      files: [],
-      total: 0,
+  return withUserDatabase("studio", client, async (tx, id) => {
+    if (userId !== id) throw new Error("Unauthorized");
+    const [initial] = await tx
+      .select({
+        boards: jsonRows<{ id: string; name: string; is_default: boolean }>(
+          tx
+            .select({
+              id: boards.id,
+              name: boards.name,
+              is_default: boards.is_default,
+            })
+            .from(boards)
+            .where(eq(boards.user_id, id))
+            .orderBy(asc(boards.created_at)),
+        ),
+        preferences: jsonRows<{ preferences: Record<string, unknown> }>(
+          tx
+            .select({ preferences: prefs.preferences })
+            .from(prefs)
+            .where(and(eq(prefs.user_id, id), eq(prefs.surface, "scratchpad"))),
+        ),
+      })
+      .from(sql`(select 1) as root`);
+    if (!initial) throw new Error("Unable to load boards.");
+    const preferences = initial.preferences[0]?.preferences ?? {};
+    const requested = optionalUuid(q.get("board"));
+    const boardId =
+      requested ??
+      initial.boards.find((b) => b.id === preferences.selected_board)?.id ??
+      initial.boards.find((b) => b.is_default)?.id ??
+      initial.boards[0]?.id ??
+      null;
+    if (boardId && !initial.boards.some((b) => b.id === boardId))
+      throw new Error("Board not found.");
+    const page = Number(q.get("page") ?? 1);
+    if (!Number.isInteger(page) || page < 1 || page > 100000)
+      throw new Error("Invalid page.");
+    const base = {
+      userId: id,
+      boards: initial.boards,
+      boardId,
+      preferences,
+      page,
     };
-  const settingsOnly = q.get("settings") === "1";
-  let cards = db
-    .from("scratchpad_entries")
-    .select(
-      "id,board_id,status_id,due_date,due_time,due_timezone,title,content,entry_type,language,position,archived,created_at,updated_at",
-      { count: "exact" },
-    )
-    .eq("user_id", userId)
-    .eq("board_id", boardId)
-    .eq("archived", q.get("archived") === "1");
-  const search = q.get("q")?.trim();
-  if (search) {
-    if (search.length > 120) throw new Error("Search is too long.");
-    cards = cards.ilike("title", `%${search.replace(/[\\%_]/g, "\\$&")}%`);
-  }
-  const [statuses, tags, list, files] = await Promise.all([
-    db
-      .from("scratchpad_statuses")
-      .select("id,board_id,name,color,position")
-      .eq("user_id", userId)
-      .eq("board_id", boardId)
-      .order("position")
-      .order("id"),
-    db
-      .from("scratchpad_tags")
-      .select("id,board_id,name,color,icon,position")
-      .eq("user_id", userId)
-      .eq("board_id", boardId)
-      .order("position")
-      .order("id"),
-    settingsOnly
-      ? Promise.resolve({ data: [], count: 0, error: null })
-      : cards
-          .order("position")
-          .order("created_at", { ascending: false })
-          .order("id")
-          .range((page - 1) * 100, page * 100 - 1),
-    settingsOnly
-      ? Promise.resolve({ data: [], error: null })
-      : db
-          .from("file_entries")
-          .select(
-            "id,file_path,file_name,display_name,mime_type,size_bytes,file_type,is_directory,child_count,created_at,updated_at",
-          )
-          .eq("user_id", userId)
-          .eq("is_deleted", false)
-          .eq("is_directory", false)
-          .order("created_at", { ascending: false })
-          .limit(200),
-  ]);
-  for (const result of [statuses, tags, list, files])
-    if (result.error) throw result.error;
-  const ids = list.data!.map((c) => c.id);
-  let links: unknown[] = [],
-    attachments: unknown[] = [],
-    cardTags: unknown[] = [];
-  if (ids.length) {
-    const [l, a, t] = await Promise.all([
-      db
-        .from("scratchpad_links")
-        .select("entry_id,url")
-        .eq("user_id", userId)
-        .in("entry_id", ids),
-      db
-        .from("scratchpad_attachments")
-        .select(
-          "entry_id,file_id,file:file_entries(id,file_path,file_name,display_name,mime_type,size_bytes,file_type,is_directory,child_count,created_at,updated_at,is_deleted)",
-        )
-        .eq("user_id", userId)
-        .in("entry_id", ids),
-      db
-        .from("scratchpad_card_tags")
-        .select("entry_id,tag_id")
-        .eq("user_id", userId)
-        .in("entry_id", ids),
-    ]);
-    if (l.error || a.error || t.error) throw l.error ?? a.error ?? t.error;
-    cardTags = t.data ?? [];
-    links = l.data ?? [];
-    attachments = (a.data ?? []).map((item) => ({
-      ...item,
-      file:
-        item.file &&
-        (item.file as unknown as { is_deleted: boolean }).is_deleted
-          ? null
-          : item.file,
-    }));
-  }
-  return {
-    ...base,
-    statuses: statuses.data,
-    tags: tags.data,
-    cardTags,
-    cards: list.data,
-    links,
-    attachments,
-    files: files.data,
-    total: list.count ?? 0,
-  };
+    if (!boardId)
+      return {
+        ...base,
+        statuses: [],
+        tags: [],
+        cardTags: [],
+        cards: [],
+        links: [],
+        attachments: [],
+        files: [],
+        total: 0,
+      };
+    const settingsOnly = q.get("settings") === "1",
+      search = q.get("q")?.trim();
+    if (search && search.length > 120) throw new Error("Search is too long.");
+    const ownerBoard = and(
+      eq(cards.user_id, id),
+      eq(cards.board_id, boardId),
+      eq(cards.archived, q.get("archived") === "1"),
+      search
+        ? ilike(cards.title, `%${search.replace(/[\\%_]/g, "\\$&")}%`)
+        : undefined,
+    );
+    const cardQuery = tx
+      .select(
+        selectedColumns(
+          cards,
+          "id,board_id,status_id,due_date,due_time,due_timezone,title,content,entry_type,language,position,archived,created_at,updated_at",
+        ),
+      )
+      .from(cards)
+      .where(ownerBoard)
+      .orderBy(asc(cards.position), desc(cards.created_at), asc(cards.id))
+      .limit(100)
+      .offset((page - 1) * 100);
+    const [data] = await tx
+      .select({
+        statuses: jsonRows(
+          tx
+            .select(
+              selectedColumns(statuses, "id,board_id,name,color,position"),
+            )
+            .from(statuses)
+            .where(
+              and(eq(statuses.user_id, id), eq(statuses.board_id, boardId)),
+            )
+            .orderBy(asc(statuses.position), asc(statuses.id)),
+        ),
+        tags: jsonRows(
+          tx
+            .select(
+              selectedColumns(tags, "id,board_id,name,color,icon,position"),
+            )
+            .from(tags)
+            .where(and(eq(tags.user_id, id), eq(tags.board_id, boardId)))
+            .orderBy(asc(tags.position), asc(tags.id)),
+        ),
+        cards: settingsOnly
+          ? sql<{ id: string }[]>`'[]'::jsonb`
+          : jsonRows<{ id: string }>(cardQuery),
+        files: settingsOnly
+          ? sql<unknown[]>`'[]'::jsonb`
+          : jsonRows(
+              tx
+                .select(selectedColumns(files, fileFields))
+                .from(files)
+                .where(
+                  and(
+                    eq(files.user_id, id),
+                    eq(files.is_deleted, false),
+                    eq(files.is_directory, false),
+                  ),
+                )
+                .orderBy(desc(files.created_at))
+                .limit(200),
+            ),
+        total: settingsOnly
+          ? sql<number>`0`
+          : sql<number>`(select count(*)::integer from ${cards} where ${ownerBoard})`,
+      })
+      .from(sql`(select 1) as root`);
+    if (!data) throw new Error("Unable to load board.");
+    const ids = data.cards.map((c) => c.id);
+    if (!ids.length)
+      return { ...base, ...data, cardTags: [], links: [], attachments: [] };
+    const [related] = await tx
+      .select({
+        links: jsonRows(
+          tx
+            .select({ entry_id: links.entry_id, url: links.url })
+            .from(links)
+            .where(and(eq(links.user_id, id), inArray(links.entry_id, ids))),
+        ),
+        cardTags: jsonRows(
+          tx
+            .select({ entry_id: cardTags.entry_id, tag_id: cardTags.tag_id })
+            .from(cardTags)
+            .where(
+              and(eq(cardTags.user_id, id), inArray(cardTags.entry_id, ids)),
+            ),
+        ),
+        attachments: jsonRows(
+          tx
+            .select({
+              entry_id: attachments.entry_id,
+              file_id: attachments.file_id,
+              file: sql`case when ${files.id} is null then null else ${jsonObject(files, fileFields + ",is_deleted")} end`.as(
+                "file",
+              ),
+            })
+            .from(attachments)
+            .leftJoin(
+              files,
+              and(
+                eq(files.id, attachments.file_id),
+                eq(files.is_deleted, false),
+              ),
+            )
+            .where(
+              and(
+                eq(attachments.user_id, id),
+                inArray(attachments.entry_id, ids),
+              ),
+            ),
+        ),
+      })
+      .from(sql`(select 1) as root`);
+    return { ...base, ...data, ...related };
+  });
 }

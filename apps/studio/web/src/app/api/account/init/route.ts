@@ -1,3 +1,4 @@
+import { queryData } from "@jayantgoyal/web-auth/data";
 import { NextRequest, NextResponse } from "next/server";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -51,14 +52,12 @@ export async function GET(request: NextRequest) {
   }
 
   const [{ data: profile }, access, termsAccepted] = await Promise.all([
-    supabase
-      .schema("iam")
-      .from("profiles")
-      .select(
+    queryData(supabase, "iam.profiles", {
+      select:
         "first_name, last_name, avatar_url, avatar_mode, avatar_storage_path",
-      )
-      .eq("user_id", userId)
-      .single(),
+      one: "single",
+      filters: [["user_id", "eq", userId]],
+    }),
     checkProductAccess(supabase, "studio"),
     hasAcceptedStudioTerms(supabase, userId),
   ]);

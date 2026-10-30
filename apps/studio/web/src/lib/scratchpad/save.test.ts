@@ -1,6 +1,8 @@
 import { expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mutateBoard } from "./save";
+const { callMock } = vi.hoisted(() => ({ callMock: vi.fn() }));
+vi.mock("@jayantgoyal/web-auth/data", () => ({ callData: callMock }));
 const id = "00000000-0000-4000-8000-000000000001";
 const card = {
   action: "card.save",
@@ -15,7 +17,9 @@ const card = {
   tags: [],
 };
 function client() {
-  const rpc = vi.fn().mockResolvedValue({ data: { id }, error: null });
+  const rpc = callMock
+    .mockReset()
+    .mockResolvedValue({ data: { id }, error: null });
   return { rpc, db: { schema: () => ({ rpc }) } as unknown as SupabaseClient };
 }
 it("atomically sends card and owned attachment identifiers to the invoker RPC", async () => {
@@ -30,7 +34,8 @@ it("atomically sends card and owned attachment identifiers to the invoker RPC", 
     links: ["https://example.com", "https://example.com/"],
   });
   expect(rpc).toHaveBeenCalledWith(
-    "save_scratchpad_card",
+    db,
+    "studio.save_scratchpad_card",
     expect.objectContaining({
       p_id: null,
       p_board_id: id,

@@ -1,3 +1,4 @@
+import { queryData } from "@jayantgoyal/web-auth/data";
 import { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { updateFileMetadata, getFileByPath } from "@/lib/file-manager/database";
@@ -21,13 +22,14 @@ export async function handlePatchFile(
     return NextResponse.json({ error: "Invalid name" }, { status: 400 });
   }
 
-  const currentFile = await supabase
-    .schema("studio")
-    .from("file_entries")
-    .select("*")
-    .eq("id", fileId)
-    .eq("user_id", userId)
-    .single();
+  const currentFile = await queryData(supabase, "studio.file_entries", {
+    select: "*",
+    one: "single",
+    filters: [
+      ["id", "eq", fileId],
+      ["user_id", "eq", userId],
+    ],
+  });
 
   if (currentFile.error || !currentFile.data) {
     return NextResponse.json({ error: "File not found" }, { status: 404 });
@@ -83,29 +85,36 @@ async function handleRenameDirectory(
   }
 
   const oldPathPrefix = filePath;
-  const { data: children, error: childrenError } = await supabase
-    .schema("studio")
-    .from("file_entries")
-    .select("id, file_path")
-    .eq("user_id", userId)
-    .like("file_path", `${oldPathPrefix}%`)
-    .neq("id", fileId)
-    .eq("is_deleted", false);
+  const { data: children, error: childrenError } = await queryData(
+    supabase,
+    "studio.file_entries",
+    {
+      select: "id, file_path",
+      filters: [
+        ["user_id", "eq", userId],
+        ["file_path", "like", `${oldPathPrefix}%`],
+        ["id", "neq", fileId],
+        ["is_deleted", "eq", false],
+      ],
+    },
+  );
 
   if (childrenError) {
     console.error("Error fetching children:", childrenError);
   } else if (children && children.length > 0) {
     for (const child of children) {
       const newChildPath = child.file_path.replace(oldPathPrefix, newPath);
-      await supabase
-        .schema("studio")
-        .from("file_entries")
-        .update({
+      await queryData(supabase, "studio.file_entries", {
+        operation: "update",
+        values: {
           file_path: newChildPath,
           updated_at: new Date().toISOString(),
-        })
-        .eq("id", child.id)
-        .eq("user_id", userId);
+        },
+        filters: [
+          ["id", "eq", child.id],
+          ["user_id", "eq", userId],
+        ],
+      });
     }
   }
 

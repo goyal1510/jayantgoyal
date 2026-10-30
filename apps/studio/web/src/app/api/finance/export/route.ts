@@ -1,3 +1,4 @@
+import { callData } from "@jayantgoyal/web-auth/data";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getVerifiedRequestUserId } from "@/lib/auth/verified-request-user";
@@ -9,9 +10,11 @@ export async function GET(request: NextRequest) {
     const userId = await getVerifiedRequestUserId(request, client);
     if (!userId)
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const { data: collections, error } = await client
-      .schema("studio")
-      .rpc("finance_backup");
+    const { data: collections, error } = await callData(
+      client,
+      "studio.finance_backup",
+      {},
+    );
     if (error)
       return NextResponse.json(
         {

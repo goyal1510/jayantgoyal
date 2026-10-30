@@ -1,12 +1,13 @@
+import { backendQueryData } from "@jayantgoyal/web-auth/data";
 import { NextResponse, type NextRequest } from "next/server";
 
 import {
   getSeatForIndex,
+  isOnlineGameSlug,
   normalizeDisplayName,
   normalizeRoomCode,
 } from "@/lib/games/online-sessions";
 import { getOnlineSessionBundle } from "@/lib/games/online-sessions.server";
-import { createSupabaseServiceRoleClient } from "@jayantgoyal/web-auth/service-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function POST(
@@ -33,16 +34,15 @@ export async function POST(
     body?.displayName,
     user.email?.split("@")[0] ?? "Player",
   );
-  const supabase = createSupabaseServiceRoleClient();
+  const supabase = auth;
 
-  const { data: session, error: sessionError } = await supabase
-    .schema("studio")
-    .from("game_sessions")
-    .select("*")
-    .eq("room_code", roomCode)
-    .single();
+  const { data: session, error: sessionError } = await backendQueryData(
+    supabase,
+    "studio.game_sessions",
+    { select: "*", one: "single", filters: [["room_code", "eq", roomCode]] },
+  );
 
-  if (sessionError || !session) {
+  if (sessionError || !session || !isOnlineGameSlug(session.game_slug)) {
     return NextResponse.json({ error: "Session not found." }, { status: 404 });
   }
 
@@ -60,36 +60,43 @@ export async function POST(
     );
   }
 
-  const { data: existingParticipant } = await supabase
-    .schema("studio")
-    .from("game_session_participants")
-    .select("*")
-    .eq("session_id", session.id)
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const { data: existingParticipant } = await backendQueryData(
+    supabase,
+    "studio.game_session_participants",
+    {
+      select: "*",
+      one: "maybe",
+      filters: [
+        ["session_id", "eq", session.id],
+        ["user_id", "eq", user.id],
+      ],
+    },
+  );
 
   if (existingParticipant) {
-    await supabase
-      .schema("studio")
-      .from("game_session_participants")
-      .update({
+    await backendQueryData(supabase, "studio.game_session_participants", {
+      operation: "update",
+      values: {
         display_name: displayName,
         last_seen_at: new Date().toISOString(),
         left_at: null,
-      })
-      .eq("id", existingParticipant.id);
+      },
+      filters: [["id", "eq", existingParticipant.id]],
+    });
 
     const bundle = await getOnlineSessionBundle(supabase, session.id);
     return NextResponse.json({ session: bundle });
   }
 
-  const { data: activeParticipants, error: participantsError } = await supabase
-    .schema("studio")
-    .from("game_session_participants")
-    .select("seat")
-    .eq("session_id", session.id)
-    .is("left_at", null)
-    .order("joined_at", { ascending: true });
+  const { data: activeParticipants, error: participantsError } =
+    await backendQueryData(supabase, "studio.game_session_participants", {
+      select: "seat",
+      filters: [
+        ["session_id", "eq", session.id],
+        ["left_at", "is", null],
+      ],
+      order: [["joined_at", true]],
+    });
 
   if (participantsError) {
     console.error("Error loading game participants:", participantsError);
@@ -121,16 +128,20 @@ export async function POST(
     nextSeat = getSeatForIndex(session.game_slug, index);
   }
 
-  const { error: joinError } = await supabase
-    .schema("studio")
-    .from("game_session_participants")
-    .insert({
-      session_id: session.id,
-      user_id: user.id,
-      display_name: displayName,
-      seat: nextSeat,
-      is_host: false,
-    });
+  const { error: joinError } = await backendQueryData(
+    supabase,
+    "studio.game_session_participants",
+    {
+      operation: "insert",
+      values: {
+        session_id: session.id,
+        user_id: user.id,
+        display_name: displayName,
+        seat: nextSeat,
+        is_host: false,
+      },
+    },
+  );
 
   if (joinError) {
     console.error("Error joining game session:", joinError);
@@ -145,14 +156,14 @@ export async function POST(
       ? "active"
       : "waiting";
   if (nextStatus !== session.status) {
-    await supabase
-      .schema("studio")
-      .from("game_sessions")
-      .update({
+    await backendQueryData(supabase, "studio.game_sessions", {
+      operation: "update",
+      values: {
         status: nextStatus,
         started_at: nextStatus === "active" ? new Date().toISOString() : null,
-      })
-      .eq("id", session.id);
+      },
+      filters: [["id", "eq", session.id]],
+    });
   }
 
   const bundle = await getOnlineSessionBundle(supabase, session.id);

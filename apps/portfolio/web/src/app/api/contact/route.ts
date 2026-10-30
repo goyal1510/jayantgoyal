@@ -1,3 +1,4 @@
+import { callData } from "@jayantgoyal/web-auth/data";
 import { NextRequest, NextResponse } from "next/server";
 
 import { createContactRateLimitKey } from "@/lib/contact/rate-limit";
@@ -31,9 +32,11 @@ async function consumeContactRateLimit(request: NextRequest) {
   }
 
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .schema("portfolio")
-    .rpc("consume_contact_rate_limit", { p_key_hash: keyHash });
+  const { data, error } = await callData(
+    supabase,
+    "portfolio.consume_contact_rate_limit",
+    { p_key_hash: keyHash },
+  );
 
   if (error || typeof data !== "boolean") {
     console.error(

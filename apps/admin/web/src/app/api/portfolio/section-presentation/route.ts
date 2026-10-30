@@ -1,3 +1,4 @@
+import { callData } from "@jayantgoyal/web-auth/data";
 import { NextResponse } from "next/server";
 import {
   type PortfolioSectionPresentationInput,
@@ -6,7 +7,7 @@ import {
 } from "@jayantgoyal/portfolio-contracts";
 
 import {
-  authorizeAndGetClient,
+  authorizeAndGetDataClient,
   revalidatePortfolioPublicContent,
 } from "../[table]/helpers";
 import { ADMIN_CAPABILITIES } from "@/lib/access";
@@ -25,18 +26,21 @@ export async function PUT(request: Request) {
     if (validationErrors.length > 0) return invalidPayload(validationErrors);
 
     const input = body as PortfolioSectionPresentationInput;
-    const auth = await authorizeAndGetClient(
+    const auth = await authorizeAndGetDataClient(
       ADMIN_CAPABILITIES.portfolioUpdate,
     );
     if ("error" in auth) return auth.error;
 
-    const { data, error } = await auth.client
-      .schema("portfolio")
-      .rpc("save_section_presentation", {
+    const { data, error } = await callData(
+      auth.client,
+      "portfolio.save_section_presentation",
+      {
         p_section_key: input.section_key,
         p_copy: input.copy,
         p_navigation: input.navigation,
-      });
+      },
+      true,
+    );
 
     if (error || !data) {
       return NextResponse.json(
