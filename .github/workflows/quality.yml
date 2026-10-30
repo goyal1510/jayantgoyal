@@ -53,6 +53,9 @@ jobs:
       - name: Check service-role boundaries
         run: pnpm check:service-role
 
+      - name: Database transport boundaries
+        run: pnpm check:database-transport
+
       - name: Check source health
         run: pnpm check:source-health
 

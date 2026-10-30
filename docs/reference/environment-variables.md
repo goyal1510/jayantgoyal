@@ -5,14 +5,14 @@ clients. The `.env.example` files remain the executable contract.
 
 ## Shared Supabase and Auth variables
 
-| Variable                         | Clients                               | Exposure      | Purpose and missing behavior                                                                                      |
-| -------------------------------- | ------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`       | Portfolio, Studio, Admin, Auth       | public        | Supabase project origin. Required for canonical data/auth; product-specific public fallbacks are limited.         |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`  | Portfolio, Studio, Admin, Auth       | public        | RLS-bound anonymous key. It is not a service-role secret.                                                         |
-| `SUPABASE_SERVICE_ROLE_KEY`      | Studio, Admin                         | secret/server | Elevated operations after independent authorization. Never used by Portfolio/Auth or client modules.              |
-| `NEXT_PUBLIC_AUTH_SESSION_MODE`  | Studio, Admin, Auth                   | public        | `platform`, `compatibility`, or `legacy`; defaults to shared `platform`.                                          |
-| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` | Studio, Admin, Auth                   | public        | Optional validated `.localhost`/`.test` shared development domain; production domain is code-owned.               |
-| `NEXT_PUBLIC_AUTH_URL`           | Studio, Admin                         | public        | Canonical/local Auth entry origin; strict resolution falls back to canonical production or recognized local Auth. |
+| Variable                         | Clients                        | Exposure      | Purpose and missing behavior                                                                                      |
+| -------------------------------- | ------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`       | Portfolio, Studio, Admin, Auth | public        | Supabase project origin. Required for canonical data/auth; product-specific public fallbacks are limited.         |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`  | Portfolio, Studio, Admin, Auth | public        | RLS-bound anonymous key. It is not a service-role secret.                                                         |
+| `SUPABASE_SERVICE_ROLE_KEY`      | Studio, Admin                  | secret/server | Elevated operations after independent authorization. Never used by Portfolio/Auth or client modules.              |
+| `NEXT_PUBLIC_AUTH_SESSION_MODE`  | Studio, Admin, Auth            | public        | `platform`, `compatibility`, or `legacy`; defaults to shared `platform`.                                          |
+| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` | Studio, Admin, Auth            | public        | Optional validated `.localhost`/`.test` shared development domain; production domain is code-owned.               |
+| `NEXT_PUBLIC_AUTH_URL`           | Studio, Admin                  | public        | Canonical/local Auth entry origin; strict resolution falls back to canonical production or recognized local Auth. |
 
 ## Application origin variables
 
@@ -52,17 +52,19 @@ treated as unavailable and uses the static/CMS Resume fallback.
 
 ## Studio variables
 
-| Variable                          | Exposure            | Requirement/fallback                                                                  |
-| --------------------------------- | ------------------- | ------------------------------------------------------------------------------------- |
-| `WORDLE_SEED_SECRET`              | secret/server       | Protects deterministic online Wordle seed selection; required for secure online play. |
+| Variable             | Exposure      | Requirement/fallback                                                                  |
+| -------------------- | ------------- | ------------------------------------------------------------------------------------- |
+| `WORDLE_SEED_SECRET` | secret/server | Protects deterministic online Wordle seed selection; required for secure online play. |
 
 Studio's service-role key is reserved for server-only, independently authorized
-operations. User workspace CRUD should use the session client and RLS.
+Auth administration operations. Application queries and atomic SQL routines use
+the verified session and restricted database login with RLS; Storage uses the session client.
 
 ## Admin variables
 
-Admin's service-role key supports Portfolio/Blog/IAM operations only after a
-live capability check.
+Admin's service-role key supports Auth administration and Storage operations only
+after a live capability check. Content, IAM and section-presentation database
+operations use its restricted database login and request authorization.
 
 ## Auth-only variables
 
@@ -100,3 +102,30 @@ If a secret may have been exposed, rotate/revoke it at the provider first,
 update only consuming environments, redeploy affected clients, and inspect logs
 and Git history without printing the value. Removing a secret from the latest
 commit does not remove it from history or provider validity.
+
+## Database operator variables
+
+Root `.env.database.example` documents operator-only `DATABASE_URL` for
+restricted-login provisioning and explicit read-only PostgreSQL metadata checks. Optional
+`DATABASE_CA_FILE` selects a trusted database CA certificate PEM. Copy the template only to
+ignored `.env.database.local`; it is not a web client environment contract.
+`ORM_TEST_POSTGRES_BIN` optionally selects local PostgreSQL binaries for the
+disposable ORM checks. The default local checks do not read a hosted URL.
+
+For where to obtain the PostgreSQL role/password, choose a connection mode, and
+verify the connection, see [Drizzle setup and usage](../shared-systems/data/drizzle.md).
+
+## Application PostgreSQL variables
+
+All four clients consume their own server-only `APP_DATABASE_URL`. Use the
+owning role (`jg_portfolio`, `jg_studio`, `jg_admin`, `jg_auth`), never a shared
+owner/service-role URL. `pnpm db:credentials:provision <product>` uses the root
+operator connection to provision a restricted login and writes only that app's
+ignored `.env.local`.
+These credentials must also be installed separately in each app's deployment
+secret manager before deploying the migrated server code.
+
+Optional `APP_DATABASE_CA_PEM` overrides the reviewed bundled Supabase root CA.
+Both certificate and hostname verification remain enabled. The normal Supabase
+HTTP/session environment remains required for Auth, Storage and Realtime.
+See [Drizzle and Supabase](../shared-systems/data/drizzle.md).

@@ -40,19 +40,20 @@ rather than maintaining a flat hard-coded list of packages.
 
 ## Current shared packages
 
-| Package                            | Ownership                                              |
-| ---------------------------------- | ------------------------------------------------------ |
-| `@jayantgoyal/identity`            | Framework-neutral person and product identity          |
-| `@jayantgoyal/web-brand`           | Web-facing labels, descriptions, and asset paths       |
-| `@jayantgoyal/web-urls`            | Canonical origins, host checks, and URL construction   |
-| `@jayantgoyal/web-seo`             | Next.js metadata, manifests, and indexability helpers  |
-| `@jayantgoyal/web-auth`            | Supabase SSR and shared web session/auth contracts     |
-| `@jayantgoyal/web-ui`              | Studio/Admin/Auth React components and app shell       |
-| `@jayantgoyal/portfolio-contracts` | Portfolio CMS types, validation, and presentation data |
-| `@jayantgoyal/github`              | GitHub provider clients and statistics                 |
-| `@jayantgoyal/tailwind-config`     | Shared web styles and PostCSS configuration            |
-| `@jayantgoyal/eslint-config`       | Shared lint rules                                      |
-| `@jayantgoyal/typescript-config`   | Shared strict compiler configuration                   |
+| Package                            | Ownership                                               |
+| ---------------------------------- | ------------------------------------------------------- |
+| `@jayantgoyal/identity`            | Framework-neutral person and product identity           |
+| `@jayantgoyal/web-brand`           | Web-facing labels, descriptions, and asset paths        |
+| `@jayantgoyal/web-urls`            | Canonical origins, host checks, and URL construction    |
+| `@jayantgoyal/web-seo`             | Next.js metadata, manifests, and indexability helpers   |
+| `@jayantgoyal/web-auth`            | Supabase SSR and shared web session/auth contracts      |
+| `@jayantgoyal/web-ui`              | Studio/Admin/Auth React components and app shell        |
+| `@jayantgoyal/portfolio-contracts` | Portfolio CMS types, validation, and presentation data  |
+| `@jayantgoyal/database`            | Node PostgreSQL adapter and maintained table/RLS schema |
+| `@jayantgoyal/github`              | GitHub provider clients and statistics                  |
+| `@jayantgoyal/tailwind-config`     | Shared web styles and PostCSS configuration             |
+| `@jayantgoyal/eslint-config`       | Shared lint rules                                       |
+| `@jayantgoyal/typescript-config`   | Shared strict compiler configuration                    |
 
 Portfolio intentionally does not consume the shared application shell. Its
 public editorial design remains product-owned.

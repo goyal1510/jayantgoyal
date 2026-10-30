@@ -1,0 +1,224 @@
+# Drizzle and Supabase
+
+Drizzle is the server SQL layer and the authoring source for application tables
+and RLS policies. Supabase hosts PostgreSQL and continues to own Auth, Storage,
+Realtime, and the Data API. Every database change is applied through the existing
+Supabase migration workflow. There is no Drizzle deployment ledger.
+
+## Ownership
+
+| Concern                                                                                                                        | Authoritative source                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Columns, defaults, primary/unique keys, application foreign keys, checks, indexes                                              | `packages/integrations/database/src/schema`                                                     |
+| RLS enabled state and application-table policies                                                                               | The same Drizzle definitions, using `enableRLS()` and `pgPolicy()`                              |
+| Query relationships                                                                                                            | Drizzle `relations()`; foreign keys separately enforce integrity                                |
+| Functions/RPCs, triggers, grants, database roles, references to managed `auth.users`, Storage policies, publication membership | Reviewed forward SQL migrations                                                                 |
+| Applied database versions                                                                                                      | Supabase migration history only                                                                 |
+| Deployed schema inventory and disposable local reconstruction                                                                  | Refreshed `supabase/schemas/*.sql` snapshots; these are outputs, not a second authoring surface |
+| Users and sessions                                                                                                             | Supabase Auth                                                                                   |
+| Product membership, capabilities and role assignments                                                                          | Existing IAM tables and authorized IAM operations                                               |
+
+The maintained schema covers all 49 application tables and 421 columns in
+`iam`, `studio`, and `portfolio`. `foundation` and `iam_private` supply private
+SQL helper functions. Both are reconstructed in local verification and remain
+outside Data API exposure. Schema filters do not set API exposure or permissions.
+
+Drizzle policy expressions call the existing live IAM predicates. Defining a
+policy does not assign a user a capability. IAM membership, capability and
+resource ownership checks continue to be evaluated in PostgreSQL.
+
+## Application structure
+
+Product data modules own their queries and API projections. The database package
+owns connection mechanics, maintained definitions and SQL composition; it does
+not import product or web code. `@jayantgoyal/web-auth/database` verifies web
+sessions and supplies the request-scoped transaction.
+
+| Product   | Drizzle consumers                                                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Portfolio | Editorial content, published Blog reads and contact rate limiting                                                          |
+| Admin     | Portfolio/Blog CRUD, overview/workspaces, presentation, category relations and IAM commands                                                            |
+| Auth      | Account profile/security/layout reads, profile metadata writes and callback profile synchronization                                                                    |
+| Studio    | Preferences, Finance/export, Scratchpad atomic commands, games, file metadata, terms, tool usage and typing results |
+
+API URLs, methods, request validation, response projections, cache tags and
+permissions remain product-owned. Browsers still call the existing API routes
+and Server Actions. The database credential never reaches the browser.
+
+All application table queries and SQL routine calls use the server-only Drizzle
+boundary. Supabase remains responsible for Auth/session/provider APIs, Storage
+object operations, and Realtime subscriptions. File metadata queries use Drizzle;
+the surrounding Storage compensation flow stays in the owning file API.
+
+The shared server `data` module binds allowlisted schema tables/columns and SQL
+routine arguments through Drizzle. It preserves the existing result envelopes
+and JSON numeric representation. Product routes retain their validation and
+response projections. `check:database-transport` prevents new application
+Supabase Data API calls; SQL routines remain atomic PostgreSQL functions.
+
+## Request identity and restricted connections
+
+Each application uses its own login: `jg_portfolio`, `jg_studio`, `jg_admin`, or
+`jg_auth`. They do not own tables, inherit object privileges, have superuser or
+BYPASSRLS privileges, or belong to `service_role`. Portfolio can assume `anon`;
+the other applications can assume `authenticated`.
+
+Private requests follow this sequence:
+
+1. Obtain the session token from the existing Supabase SSR request client.
+2. Verify that exact token with live `getUser(token)` and verified
+   `getClaims(token)`. Require matching subjects, the `authenticated` role and
+   an unexpired token. Proxy headers and request/body IDs cannot establish SQL
+   identity. Signed assurance and session claims are retained.
+3. Start a transaction using the owning application's restricted credential.
+4. Validate the connection role, then use `SET LOCAL ROLE authenticated` and
+   transaction-local JWT claims, statement timeout and lock timeout.
+5. Execute the product query under RLS and live IAM state.
+6. Commit or roll back. Role and claims disappear before pool reuse.
+
+Public Portfolio queries always run as `anon`, even with an administrator's
+browser cookie. Ordinary traffic never uses the owner or service role. Admin's
+existing elevated platform commands retain live capability checks before
+creating a service-role client.
+
+Game server operations and privileged Admin database commands use the owning
+login directly inside a verified-identity transaction. These logins receive only
+explicit table/function grants. Their table policies check live games or Admin
+capabilities; browser `authenticated`/`anon` roles receive no additional grants.
+Routine actor parameters must match the verified subject. No application login
+owns tables, bypasses RLS, or can assume `service_role` or another app's login.
+
+The database login is a trusted backend credential: its role membership permits
+assuming authenticated request contexts. Protect it like an application secret;
+RLS does not make a stolen backend credential safe.
+
+Pools are lazy, process-scoped, bounded to one connection by default, and use
+`prepare: false` for Supavisor transaction pooling. Hosted TLS verifies the chain
+and hostname. The public Supabase Root 2021 CA is bundled for Supabase database
+hosts, with its source, fingerprint and expiry in `src/supabase-ca.ts`. Override
+it with reviewed `APP_DATABASE_CA_PEM` when necessary; never disable verification.
+
+## Provision an application's credential
+
+Use the pinned Node/pnpm versions and the personal Supabase CLI login. The
+canonical project is `jayantgoyal` (`orwfvyditlguqvxvztkw`). The restricted-login
+migration must already be applied through `pnpm db:migrations:apply`.
+
+```bash
+pnpm db:credentials:provision portfolio
+pnpm db:credentials:provision studio
+pnpm db:credentials:provision admin
+pnpm db:credentials:provision auth
+```
+
+Each invocation reads the updated operator `DATABASE_URL` from root
+`.env.database.local`, checks that it targets the personal project, and uses it
+to set a random 256-bit password for one new restricted login. Use the exact
+session-pooler hostname in the root URL when provisioning. The app receives its
+own role/password on port 6543, written only to its ignored, owner-readable
+`.env.local`. No secret is printed or passed as a command argument.
+
+The command refuses to overwrite an existing configured URL or reset a role
+that already has a password, even when the local file is missing. Rotation is a
+separate operator operation: generate a new role password, update that app's
+local/deployed secret, redeploy/restart its processes, and close old pools.
+A PostgreSQL role password is different from an anon key, API service-role key
+or CLI token. Do not reset the shared owner password to provision an app.
+
+For deployment, add each app's own `APP_DATABASE_URL` to that app's server-only
+hosting environment before deploying this code. Copy secrets through the
+hosting secret manager, never a PR, terminal output or chat. The local
+provisioning command does not update Vercel settings or deploy applications.
+Existing Supabase HTTP/session variables remain required.
+
+On Vercel, configure `APP_DATABASE_URL` separately for each app project and
+intended deployment environment, then redeploy. Vercel does not load your local
+`.env.database.local` or app `.env.local` files. The Supabase CA is bundled in
+the server adapter; no Downloads path or `DATABASE_CA_FILE` is needed on Vercel.
+An optional `APP_DATABASE_CA_PEM` override must contain the certificate text,
+never a filesystem path. The root owner credential stays local to operator
+tooling and must not be added to the app projects.
+
+## Evolve the database
+
+For a table, constraint, index or application RLS policy:
+
+```bash
+# Edit the maintained TypeScript definition, then:
+pnpm db:generate descriptive_change_name
+pnpm db:schema:check
+# Review the generated supabase/migrations/<version>_<name>.sql.
+# Add coordinated SQL-only grants/functions/triggers/platform changes as needed.
+# Validate the exact migration on disposable local PostgreSQL before hosted apply.
+pnpm db:migrations:check
+pnpm db:migrations:apply
+```
+
+`db:generate` runs offline. It compares Drizzle definitions with the last
+reviewed checkpoint, creates the migration through `supabase migration new`,
+and saves the new schema checkpoint under `supabase/drizzle`. Both belong in
+the same review. It never connects to a database or applies SQL. Review locks,
+destructive changes, backfills, RLS, grants and deployment ordering yourself.
+New exposed tables need explicit grants and reviewed policies; generation does
+not decide access for you.
+
+For SQL-only changes, use `supabase migration new <name>` and author the reviewed
+SQL directly. Apply it through the same Supabase workflow. Never use Drizzle
+`push`, `migrate`, or introspection to overwrite maintained definitions.
+
+`supabase/drizzle/00000000000000.json` is an offline baseline of existing
+application objects, including complete policies. It contains no runnable
+baseline migration and creates no existing hosted tables. Later checkpoints are
+SQL-generation inputs, not records of deployed versions. Supabase alone tracks
+applied versions. Historical applied migrations must never be rewritten.
+
+Refresh affected canonical SQL snapshots after a hosted apply. For pending
+changes, validate the proposed SQL against a disposable database reconstructed
+from the deployed snapshots before refreshing them. Do not replace hosted
+snapshots with synthetic local test dumps. Historical migration replay from
+zero remains unsupported because the oldest retained migration assumes
+predecessor objects.
+
+## Verification
+
+```bash
+pnpm db:schema:check
+pnpm test:db:schema:local
+pnpm db:orm:check
+pnpm db:orm:check --linked
+pnpm test:db:orm:local
+pnpm test:db:workflows:local
+pnpm test:db:performance:local
+pnpm test:db:read-only:linked
+```
+
+Local checks discover Homebrew PostgreSQL 17 or common Linux installations;
+`ORM_TEST_POSTGRES_BIN` can override the binary directory. They never use a
+hosted URL. `test:db:schema:local` rebuilds maintained DDL in disposable
+PostgreSQL and compares PostgreSQL's catalog for columns, keys, checks, indexes,
+RLS enabled state and policies. It also generates, applies and queries a
+representative additive change locally. Platform references and SQL-only objects
+remain outside Drizzle generation.
+
+`test:db:workflows:local` invokes real data modules from all four applications
+with synthetic Auth responses and real restricted SQL roles. It checks CRUD,
+relations, public/draft filtering, ownership, live IAM revocation, denied users,
+rollback and pooled identity reset. These fixtures are not a Supabase Auth
+server; exact-token verification failures are covered separately by unit tests.
+
+The performance command uses 40 warmed samples on the same disposable database
+and pool settings. It compares old independent query structures with the new
+combined SQL, including transaction/role/claims overhead. It excludes Auth/HTTP
+network latency, hosted pooler latency, CDN caching and browser rendering, so it
+must not be reported as production response time.
+
+`db:orm:check --linked` uses an isolated CLI link and reads column metadata
+only. `test:db:read-only:linked` checks the four restricted logins, denies
+service-role assumption, and reads real public Portfolio content. It does not
+write hosted application records. `test:db:linked` remains a separate remote
+write test requiring explicit authorization.
+
+.env.database.local is the operator-only source for administrative credentials.
+The apps never load that owner password. Operator metadata access uses root `.env.database.local`, copied
+from `.env.database.example`, with `DATABASE_URL` and an optional
+`DATABASE_CA_FILE`. These values are not shared application secrets.

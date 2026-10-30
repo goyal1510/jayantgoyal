@@ -12,7 +12,7 @@ canonical hosted project is `jayantgoyal` with reference
 | `iam`         | Profiles, product/workforce access, roles, capabilities, policy, audit |
 | `iam_private` | Private authorization predicates and provisioning helpers              |
 | `studio`      | Studio workspaces, games, personalization, and file metadata           |
-| `portfolio`   | Portfolio CMS, Blog, LinkedIn planning, and contact-abuse state     |
+| `portfolio`   | Portfolio CMS, Blog, LinkedIn planning, and contact-abuse state        |
 
 Canonical storage buckets are `studio-files`, `portfolio-assets`, and
 `profile-avatars`. Code must select the intended schema explicitly, handle
@@ -48,13 +48,13 @@ exists now.
 
 ## Runtime access modes
 
-| Mode                   | Credential                       | Boundary                                                      |
-| ---------------------- | -------------------------------- | ------------------------------------------------------------- |
-| Public content read    | Supabase anonymous key           | Public RLS policies and explicit selected columns             |
-| User-owned workspace   | Authenticated session            | `auth.uid()` RLS plus route/object validation                 |
-| Admin content write    | Authenticated Admin membership   | Operation capability plus table/payload allowlists            |
-| Service-role operation | Server-only service-role key     | Live user and capability authorization before client creation |
-| Storage upload/read    | User/admin session or signed URL | Bucket policy, object ownership, MIME/size/path validation    |
+| Mode                   | Credential                                | Boundary                                                      |
+| ---------------------- | ----------------------------------------- | ------------------------------------------------------------- |
+| Public content read    | Restricted Portfolio login assuming `anon` | Public RLS policies and explicit selected columns             |
+| User-owned workspace   | Verified session and restricted app login | `auth.uid()` RLS plus route/object validation                 |
+| Admin content write    | Authenticated Admin membership            | Operation capability plus table/payload allowlists            |
+| Service-role operation | Server-only service-role key              | Live user and capability authorization before client creation |
+| Storage upload/read    | User/admin session or signed URL          | Bucket policy, object ownership, MIME/size/path validation    |
 
 The service role bypasses RLS and is therefore never a substitute for an
 authorization check. Portfolio and Auth do not use it.
@@ -119,3 +119,17 @@ snapshots. Establishing a reset-safe baseline requires a separately reviewed
 migration-history strategy; never edit already-applied history to hide this
 drift. Auth redirects cover the four local web clients; anonymous sign-in and
 TOTP configuration must remain aligned with the product flows they exercise.
+
+## Drizzle schema and application data
+
+Drizzle definitions own application table DDL and RLS policies. SQL migrations
+own grants, database roles, functions, triggers and Supabase platform objects.
+Drizzle generates reviewed SQL into `supabase/migrations`; the existing
+Supabase workflow is the only apply path and deployment ledger.
+
+All application database queries and atomic SQL routine calls use Drizzle through
+the restricted connection and verified-request transaction boundary. Supabase
+Auth, Storage and Realtime retain their platform clients. Transactional routines
+remain in PostgreSQL and are invoked through Drizzle.
+See [Drizzle and Supabase](drizzle.md) for the exact consumer inventory, credential
+provisioning, local/hosted verification and schema evolution commands.

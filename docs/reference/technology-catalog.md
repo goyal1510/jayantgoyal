@@ -11,7 +11,8 @@ every future client.
 | Styling               | Tailwind CSS v4, product CSS, Radix UI, CVA                 |
 | State and interaction | React state, Zustand persistence, Framer Motion             |
 | Data and identity     | Supabase Auth, Postgres, Realtime, Storage, SSR clients     |
-| Content               | Supabase Portfolio/Blog, React Markdown, Remark GFM      |
+| SQL query tooling     | Drizzle ORM, Postgres.js; Supabase SQL owns migrations      |
+| Content               | Supabase Portfolio/Blog, React Markdown, Remark GFM         |
 | Testing               | Vitest, strict type checks, ESLint, structural Node scripts |
 | Deployment            | Four independent Vercel projects from one Git repository    |
 | Providers             | GitHub, Resend, Google, Vercel                              |
