@@ -100,6 +100,39 @@ export async function verifyTransactionEdges(
   );
   assert.equal(
     (
+      await callStudioData(client, "studio.restore_file", {
+        p_file_id: parent!.parent_id,
+      })
+    ).data,
+    true,
+  );
+  const [restored] = await owner.db.execute(
+    sql`select is_deleted from studio.file_entries where id=${directory.data}::uuid`,
+  );
+  assert.equal(restored!.is_deleted, false);
+  const [count] = await owner.db.execute(
+    sql`select child_count from studio.file_entries where id=${parent!.parent_id}::uuid`,
+  );
+  assert.equal(count!.child_count, 1);
+  assert.equal(
+    (
+      await callStudioData(client, "studio.soft_delete_file", {
+        p_user_id: actor,
+        p_file_id: parent!.parent_id,
+      })
+    ).data,
+    true,
+  );
+  assert.equal(
+    (
+      await callStudioData(denied, "studio.restore_file", {
+        p_file_id: parent!.parent_id,
+      })
+    ).error?.code,
+    "P0002",
+  );
+  assert.equal(
+    (
       await callStudioData(client, "studio.create_directory_path", {
         p_user_id: actor,
         p_directory_path: "/collision/",

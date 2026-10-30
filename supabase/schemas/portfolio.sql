@@ -19,89 +19,6 @@ CREATE SCHEMA IF NOT EXISTS "portfolio";
 ALTER SCHEMA "portfolio" OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "portfolio"."consume_contact_rate_limit"("p_key_hash" "text") RETURNS boolean
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $_$
-declare
-  now_at timestamptz := pg_catalog.clock_timestamp();
-  current_attempts integer;
-begin
-  if p_key_hash !~ '^[a-f0-9]{64}$' then
-    raise exception 'Invalid contact rate-limit key';
-  end if;
-
-  insert into portfolio.contact_rate_limits (
-    key_hash,
-    attempts,
-    reset_at,
-    updated_at
-  )
-  values (
-    p_key_hash,
-    1,
-    now_at + interval '15 minutes',
-    now_at
-  )
-  on conflict (key_hash) do update
-  set
-    attempts = case
-      when portfolio.contact_rate_limits.reset_at <= now_at then 1
-      when portfolio.contact_rate_limits.attempts >= 5 then 6
-      else portfolio.contact_rate_limits.attempts + 1
-    end,
-    reset_at = case
-      when portfolio.contact_rate_limits.reset_at <= now_at
-        then now_at + interval '15 minutes'
-      else portfolio.contact_rate_limits.reset_at
-    end,
-    updated_at = now_at
-  returning attempts into current_attempts;
-
-  return current_attempts <= 5;
-end;
-$_$;
-
-
-ALTER FUNCTION "portfolio"."consume_contact_rate_limit"("p_key_hash" "text") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "portfolio"."experience_total"() RETURNS TABLE("total_months" integer)
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-WITH included AS (
-  SELECT daterange(
-    start_date,
-    least(coalesce(end_date + 1, (now() AT TIME ZONE 'UTC')::date), (now() AT TIME ZONE 'UTC')::date),
-    '[)'
-  ) AS working_days
-  FROM portfolio.experience
-  WHERE count_in_experience
-    AND start_date < (now() AT TIME ZONE 'UTC')::date
-), merged AS (
-  SELECT unnest(range_agg(working_days)) AS working_days FROM included
-), elapsed AS (
-  SELECT min(lower(working_days)) AS first_day,
-    coalesce(sum(upper(working_days) - lower(working_days)), 0)::integer AS days
-  FROM merged
-)
-SELECT coalesce(
-  extract(year FROM age((first_day + days)::timestamp, first_day::timestamp))::integer * 12 +
-  extract(month FROM age((first_day + days)::timestamp, first_day::timestamp))::integer,
-  0
-) AS total_months
-FROM elapsed;
-$$;
-
-
-ALTER FUNCTION "portfolio"."experience_total"() OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "portfolio"."experience_total"() IS 'Intentional public read-only career duration aggregate. Includes count_in_experience intervals independently of timeline visibility, merges overlaps, excludes gaps/future days, includes closed end dates and accrues ongoing work through UTC today. Converts accumulated days to completed calendar months from the first included start. Returns only total_months and never hidden records. No caller authorization is required for this public aggregate; underlying records retain their own RLS.';
-
-
-
 CREATE OR REPLACE FUNCTION "portfolio"."is_complete_work_case_study"("value" "jsonb") RETURNS boolean
     LANGUAGE "sql" IMMUTABLE
     SET "search_path" TO ''
@@ -202,90 +119,6 @@ $$;
 
 
 ALTER FUNCTION "portfolio"."is_work_case_study_shape"("value" "jsonb") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "portfolio"."save_section_presentation"("p_section_key" "text", "p_copy" "jsonb", "p_navigation" "jsonb" DEFAULT NULL::"jsonb") RETURNS "jsonb"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-declare
-  saved_copy portfolio.section_content%rowtype;
-  saved_navigation portfolio.nav_items%rowtype;
-  copy_labels jsonb := coalesce(p_copy -> 'labels', '{}'::jsonb);
-begin
-  if jsonb_typeof(copy_labels) <> 'object' then
-    raise exception 'section labels must be a JSON object';
-  end if;
-
-  insert into portfolio.section_content (
-    section_key,
-    eyebrow,
-    headline,
-    accent,
-    description,
-    supporting_text,
-    labels,
-    is_visible
-  )
-  values (
-    p_section_key,
-    p_copy ->> 'eyebrow',
-    p_copy ->> 'headline',
-    p_copy ->> 'accent',
-    p_copy ->> 'description',
-    p_copy ->> 'supporting_text',
-    copy_labels,
-    (p_copy ->> 'is_visible')::boolean
-  )
-  on conflict (section_key) do update
-  set
-    eyebrow = excluded.eyebrow,
-    headline = excluded.headline,
-    accent = excluded.accent,
-    description = excluded.description,
-    supporting_text = excluded.supporting_text,
-    labels = excluded.labels,
-    is_visible = excluded.is_visible
-  returning * into saved_copy;
-
-  if p_navigation is not null and p_navigation <> 'null'::jsonb then
-    insert into portfolio.nav_items (
-      section_id,
-      label,
-      note,
-      sort_order,
-      is_visible
-    )
-    values (
-      p_section_key,
-      p_navigation ->> 'label',
-      p_navigation ->> 'note',
-      (p_navigation ->> 'sort_order')::integer,
-      (p_navigation ->> 'is_visible')::boolean
-    )
-    on conflict (section_id) do update
-    set
-      label = excluded.label,
-      note = excluded.note,
-      sort_order = excluded.sort_order,
-      is_visible = excluded.is_visible
-    returning * into saved_navigation;
-  end if;
-
-  return jsonb_build_object(
-    'sectionContent',
-    to_jsonb(saved_copy),
-    'navigation',
-    case
-      when saved_navigation.id is null then null
-      else to_jsonb(saved_navigation)
-    end
-  );
-end;
-$$;
-
-
-ALTER FUNCTION "portfolio"."save_section_presentation"("p_section_key" "text", "p_copy" "jsonb", "p_navigation" "jsonb") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "portfolio"."update_updated_at_column"() RETURNS "trigger"
@@ -1209,20 +1042,6 @@ GRANT USAGE ON SCHEMA "portfolio" TO "jg_portfolio";
 
 
 
-REVOKE ALL ON FUNCTION "portfolio"."consume_contact_rate_limit"("p_key_hash" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "portfolio"."consume_contact_rate_limit"("p_key_hash" "text") TO "anon";
-GRANT ALL ON FUNCTION "portfolio"."consume_contact_rate_limit"("p_key_hash" "text") TO "authenticated";
-GRANT ALL ON FUNCTION "portfolio"."consume_contact_rate_limit"("p_key_hash" "text") TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "portfolio"."experience_total"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "portfolio"."experience_total"() TO "anon";
-GRANT ALL ON FUNCTION "portfolio"."experience_total"() TO "authenticated";
-GRANT ALL ON FUNCTION "portfolio"."experience_total"() TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "portfolio"."is_complete_work_case_study"("value" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "portfolio"."is_complete_work_case_study"("value" "jsonb") TO "authenticated";
 GRANT ALL ON FUNCTION "portfolio"."is_complete_work_case_study"("value" "jsonb") TO "service_role";
@@ -1232,12 +1051,6 @@ GRANT ALL ON FUNCTION "portfolio"."is_complete_work_case_study"("value" "jsonb")
 REVOKE ALL ON FUNCTION "portfolio"."is_work_case_study_shape"("value" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "portfolio"."is_work_case_study_shape"("value" "jsonb") TO "authenticated";
 GRANT ALL ON FUNCTION "portfolio"."is_work_case_study_shape"("value" "jsonb") TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "portfolio"."save_section_presentation"("p_section_key" "text", "p_copy" "jsonb", "p_navigation" "jsonb") FROM PUBLIC;
-GRANT ALL ON FUNCTION "portfolio"."save_section_presentation"("p_section_key" "text", "p_copy" "jsonb", "p_navigation" "jsonb") TO "service_role";
-GRANT ALL ON FUNCTION "portfolio"."save_section_presentation"("p_section_key" "text", "p_copy" "jsonb", "p_navigation" "jsonb") TO "jg_admin";
 
 
 
