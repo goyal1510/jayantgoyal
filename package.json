@@ -16,16 +16,16 @@
     "check:seo": "vitest run packages/web/seo/src/index.test.ts apps/studio/web/src/seo-remediation.test.ts",
     "check:source-health": "node scripts/check-source-health.mjs",
     "check:service-role": "node scripts/check-service-role-boundaries.mjs",
-    "db:migrations:apply": "node scripts/supabase/migration-workflow.mjs --apply",
-    "db:migrations:check": "node scripts/supabase/migration-workflow.mjs --check",
+    "db:migrations:apply": "tsx scripts/database/migrate.ts --apply",
+    "db:migrations:check": "tsx scripts/database/migrate.ts --check",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "check-types": "turbo run check-types && tsc -p scripts/database/tsconfig.json",
     "test": "vitest run",
-    "test:db:linked": "node scripts/verify-database-boundaries.mjs",
+    "test:db:linked": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/studio/web/tsconfig.json scripts/verify-database-boundaries.mjs",
     "test:watch": "vitest",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "test:db:local:studio": "node scripts/verify-studio-workspaces-local.mjs",
+    "test:db:local:studio": "pnpm test:db:remaining:local",
     "db:orm:check": "tsx scripts/database/check.ts",
     "test:db:orm:local": "tsx scripts/database/verify-local.ts",
     "db:generate": "tsx scripts/database/generate.ts",
@@ -36,6 +36,7 @@
     "db:credentials:provision": "tsx scripts/database/provision.ts",
     "test:db:read-only:linked": "NODE_OPTIONS=--conditions=react-server tsx scripts/database/smoke-linked.ts",
     "check:database-transport": "node scripts/check-database-transport.mjs",
+    "test:db:migrations:local": "tsx scripts/database/verify-migrations.ts",
     "test:db:remaining:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/studio/web/tsconfig.json scripts/database/verify-remaining.ts"
   },
   "devDependencies": {
@@ -52,7 +53,8 @@
     "drizzle-orm": "0.45.4",
     "@types/node": "^22.15.30",
     "@jayantgoyal/portfolio-contracts": "workspace:*",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "@supabase/supabase-js": "^2.110.7"
   },
   "pnpm": {
     "overrides": {

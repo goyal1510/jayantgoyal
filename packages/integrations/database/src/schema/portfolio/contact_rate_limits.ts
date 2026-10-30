@@ -5,6 +5,7 @@ import {
   index,
   integer,
   primaryKey,
+  pgPolicy,
   text,
   timestamp,
   type PgTableExtraConfigValue,
@@ -29,6 +30,26 @@ export const portfolioContactRateLimits = portfolio
         .default(sql.raw("now()")),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("contact_rate_limits_transaction_select", {
+        as: "permissive",
+        for: "select",
+        to: ["jg_portfolio"],
+        using: sql.raw("true"),
+      }),
+      pgPolicy("contact_rate_limits_transaction_insert", {
+        as: "permissive",
+        for: "insert",
+        to: ["jg_portfolio"],
+        withCheck: sql.raw("true"),
+      }),
+      pgPolicy("contact_rate_limits_transaction_update", {
+        as: "permissive",
+        for: "update",
+        to: ["jg_portfolio"],
+        using: sql.raw("true"),
+        withCheck: sql.raw("true"),
+      }),
+
       primaryKey({
         name: "contact_rate_limits_pkey",
         columns: [t["key_hash"]],

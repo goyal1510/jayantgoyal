@@ -35,6 +35,20 @@ export const studioGameSessionMoves = studio
         .default(sql.raw("now()")),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("game_session_moves_transaction_select", {
+        as: "permissive",
+        for: "select",
+        to: ["jg_studio"],
+        using: sql.raw("(select iam.has_capability('studio.games.play'))"),
+      }),
+
+      pgPolicy("game_session_moves_transaction_insert", {
+        as: "permissive",
+        for: "insert",
+        to: ["jg_studio"],
+        withCheck: sql.raw("(select iam.has_capability('studio.games.play'))"),
+      }),
+
       pgPolicy("game_session_moves_backend_select", {
         as: "permissive",
         for: "select",

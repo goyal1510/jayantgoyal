@@ -51,7 +51,7 @@ export function createRlsDatabase(
           );
         }
         if (backend) {
-          if (!identity || !["admin", "studio"].includes(options.product))
+          if (!["admin", "studio", "portfolio"].includes(options.product))
             throw new Error("Invalid backend boundary.");
           await tx.execute(sql`set local role ${sql.identifier(login)}`);
         } else if (identity) {

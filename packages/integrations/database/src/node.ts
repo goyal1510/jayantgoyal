@@ -1,4 +1,5 @@
 export { createDatabase } from "./client";
+export { databaseError, requireCapability } from "./authorization";
 export {
   createRlsDatabase,
   type DatabaseTransaction,

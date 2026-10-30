@@ -102,3 +102,10 @@ export async function withBackendDatabase<T>(
   const identity = await verifyDatabaseIdentity(client);
   return database(product).run(identity, (tx) => work(tx, identity.sub), true);
 }
+
+/** Server-only public abuse control; ordinary public reads still assume anon. */
+export function withPublicBackendDatabase<T>(
+  work: (tx: DatabaseTransaction) => Promise<T>,
+) {
+  return database("portfolio").run(null, work, true);
+}

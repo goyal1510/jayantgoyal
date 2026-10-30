@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { removeBusinessFunctionsSql } from "./business-functions";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
@@ -7,12 +9,15 @@ import { join } from "node:path";
 /** Runs against a fresh loopback-only PostgreSQL cluster, never a hosted URL. */
 export async function withLocalPostgres<T>(
   run: (url: string, executeSql: (sql: string) => void) => Promise<T>,
+  options: { transition?: boolean } = {},
 ): Promise<T> {
   const bin =
     process.env.ORM_TEST_POSTGRES_BIN ??
     [
       "/opt/homebrew/opt/postgresql@17/bin",
+      "/usr/lib/postgresql/18/bin",
       "/usr/lib/postgresql/17/bin",
+      "/usr/lib/postgresql/16/bin",
       "/usr/lib/postgresql/15/bin",
     ].find((path) => existsSync(join(path, "initdb")));
   if (!bin)
@@ -78,7 +83,22 @@ export async function withLocalPostgres<T>(
       "studio",
       "portfolio",
     ]) {
-      sql(readFileSync(`supabase/schemas/${schema}.sql`, "utf8"));
+      const source =
+        options.transition === false
+          ? `drizzle/baseline/${schema}.sql`
+          : `supabase/schemas/${schema}.sql`;
+      const snapshot = readFileSync(source, "utf8");
+      if (options.transition === false) {
+        const manifest = JSON.parse(
+          readFileSync("drizzle/baseline/manifest.json", "utf8"),
+        );
+        if (
+          createHash("sha256").update(snapshot).digest("hex") !==
+          manifest.schemas[`${schema}.sql`]
+        )
+          throw new Error("Frozen migration baseline was modified.");
+      }
+      sql(snapshot);
     }
     // Global role/extension grants are absent from schema-scoped dumps. Reuse
     // the reviewed migration's native grants rather than duplicate their DDL.
@@ -87,7 +107,35 @@ export async function withLocalPostgres<T>(
       "utf8",
     ).split("-- Trusted backend logins")[1];
     if (grants)
-      sql("-- Trusted backend logins" + grants.replace("COMMIT;", ""));
+      sql(
+        "-- Trusted backend logins" +
+          grants
+            .replace("COMMIT;", "")
+            .split("\n")
+            .filter(
+              (line) =>
+                !/^GRANT EXECUTE ON FUNCTION (portfolio.save_section|iam.set_admin|studio.record_game)/.test(
+                  line,
+                ),
+            )
+            .join("\n"),
+      );
+    const transition = [
+      "0001_business_transaction_permissions",
+      "0002_experience_aggregate_permission",
+    ]
+      .map((name) => readFileSync(`drizzle/${name}.sql`, "utf8"))
+      .join("\n");
+    if (options.transition !== false) {
+      // Current schema dumps omit auth/extension/global grants. Reuse reviewed grants.
+      sql(
+        transition
+          .split("\n")
+          .filter((line) => line.startsWith("GRANT "))
+          .join("\n"),
+      );
+      sql(removeBusinessFunctionsSql);
+    }
     return await run(url, (input) => {
       sql(input);
     });

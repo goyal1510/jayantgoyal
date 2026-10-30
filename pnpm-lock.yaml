@@ -52,6 +52,9 @@ importers:
       '@next/bundle-analyzer':
         specifier: 16.4.2
         version: 16.4.2
+      '@supabase/supabase-js':
+        specifier: ^2.110.7
+        version: 2.110.7
       '@types/node':
         specifier: ^22.15.30
         version: 22.18.12
@@ -291,9 +294,6 @@ importers:
       '@radix-ui/react-select':
         specifier: 2.2.6
         version: 2.2.6(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
-      '@supabase/supabase-js':
-        specifier: ^2.110.7
-        version: 2.110.7
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(postgres@4.0.0)

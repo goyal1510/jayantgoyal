@@ -798,6 +798,10 @@ ALTER TABLE ONLY "iam"."workforces"
 ALTER TABLE "iam"."access_audit_events" ENABLE ROW LEVEL SECURITY;
 
 
+CREATE POLICY "access_audit_events_transaction_insert" ON "iam"."access_audit_events" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = 'admin'::"text") AND ("actor_user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("target_user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND ("source" = 'admin_web'::"text") AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+
+
+
 ALTER TABLE "iam"."capabilities" ENABLE ROW LEVEL SECURITY;
 
 
@@ -834,6 +838,18 @@ CREATE POLICY "product_memberships_select_self_or_access_reader" ON "iam"."produ
 
 
 
+CREATE POLICY "product_memberships_transaction_insert" ON "iam"."product_memberships" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+
+
+
+CREATE POLICY "product_memberships_transaction_select" ON "iam"."product_memberships" FOR SELECT TO "jg_admin" USING ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+
+
+
+CREATE POLICY "product_memberships_transaction_update" ON "iam"."product_memberships" FOR UPDATE TO "jg_admin" USING ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability")))) WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+
+
+
 ALTER TABLE "iam"."product_role_assignments" ENABLE ROW LEVEL SECURITY;
 
 
@@ -842,6 +858,18 @@ CREATE POLICY "product_role_assignments_backend_select" ON "iam"."product_role_a
 
 
 CREATE POLICY "product_role_assignments_select_self_or_access_reader" ON "iam"."product_role_assignments" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT "iam_private"."has_capability"('admin.access.read'::"text") AS "has_capability")));
+
+
+
+CREATE POLICY "product_role_assignments_transaction_delete" ON "iam"."product_role_assignments" FOR DELETE TO "jg_admin" USING ((("product_key" = 'admin'::"text") AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+
+
+
+CREATE POLICY "product_role_assignments_transaction_insert" ON "iam"."product_role_assignments" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = 'admin'::"text") AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
+
+
+
+CREATE POLICY "product_role_assignments_transaction_select" ON "iam"."product_role_assignments" FOR SELECT TO "jg_admin" USING ((("product_key" = 'admin'::"text") AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT "iam"."has_capability"('admin.users.create'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.update'::"text") AS "has_capability") OR ( SELECT "iam"."has_capability"('admin.users.delete'::"text") AS "has_capability"))));
 
 
 
@@ -950,6 +978,7 @@ GRANT ALL ON FUNCTION "iam"."set_admin_access"("p_actor_user_id" "uuid", "p_targ
 
 
 GRANT ALL ON TABLE "iam"."access_audit_events" TO "service_role";
+GRANT INSERT ON TABLE "iam"."access_audit_events" TO "jg_admin";
 
 
 
@@ -970,13 +999,13 @@ GRANT ALL ON TABLE "iam"."policy_versions" TO "service_role";
 
 GRANT SELECT ON TABLE "iam"."product_memberships" TO "authenticated";
 GRANT ALL ON TABLE "iam"."product_memberships" TO "service_role";
-GRANT SELECT ON TABLE "iam"."product_memberships" TO "jg_admin";
+GRANT SELECT,INSERT,UPDATE ON TABLE "iam"."product_memberships" TO "jg_admin";
 
 
 
 GRANT SELECT ON TABLE "iam"."product_role_assignments" TO "authenticated";
 GRANT ALL ON TABLE "iam"."product_role_assignments" TO "service_role";
-GRANT SELECT ON TABLE "iam"."product_role_assignments" TO "jg_admin";
+GRANT SELECT,INSERT,DELETE ON TABLE "iam"."product_role_assignments" TO "jg_admin";
 
 
 

@@ -47,8 +47,8 @@ Studio access require explicit active memberships and assignments.
 is granted separately through `operations.owner`.
 
 Caller-facing helpers are `has_product_access`, `has_capability`,
-`list_my_capabilities`, and `count_my_sessions`. `set_admin_access` and
-`revoke_admin_access` are service-role-only transactional commands that
+`list_my_capabilities`, and `count_my_sessions`. Admin access grant and
+revoke transactions are restricted Admin-backend commands that
 re-authorize the actor and write an audit event.
 
 `iam_private` contains the caller-bound and trusted predicates used by RLS, the
@@ -70,8 +70,8 @@ part of the Data API schema list.
 Composite owner foreign keys and validation triggers bind every account,
 destination and category to the same owner, prohibit hierarchy cycles and
 preserve category-kind/currency invariants. Account balances and category
-actuals are derived by `finance_overview`; transfers are excluded from monthly
-income and spending. `finance_backup` uses a single stable database snapshot.
+actuals are derived by the Studio Drizzle overview query; transfers are excluded from monthly
+income and spending. The Drizzle Finance export uses a single stable database snapshot.
 The cash-denomination calculator tables and capabilities are removed.
 
 ### Personal boards
@@ -126,7 +126,7 @@ operations use the Storage API.
 | `studio.tool_history`              | Recent user tool use                              |
 
 `game_session_status` is `waiting`, `active`, `completed`, or `abandoned`.
-`record_game_action` locks the session, validates capability, participant,
+The Studio game-action transaction locks the session, validates capability, participant,
 turn, ordering, next participant, winner, and result, then commits the
 transition atomically. `scratchpad_entries` is explicitly published through
 `supabase_realtime`.
@@ -148,7 +148,7 @@ participant attributes through RLS.
 | `portfolio.work`                                         | Work summaries, links, images, and case studies                                            |
 | `portfolio.nav_items`                                    | Ordered public section navigation                                                          |
 | `portfolio.section_content`                              | Presentation copy and named chrome labels for known sections, including Home and Analytics |
-| `portfolio.blog_posts`                                | Portfolio-owned Blog publication and editorial content                                  |
+| `portfolio.blog_posts`                                   | Portfolio-owned Blog publication and editorial content                                     |
 | `portfolio.linkedin_posts`                               | Private LinkedIn queue and publication lifecycle ledger                                    |
 
 Public policies expose only the intended visible data. Admin reads use
@@ -159,39 +159,35 @@ capabilities. The same operation split protects `portfolio-assets` mutations.
 non-null `count_in_experience` boolean (default false). Included intervals
 require a finite start date; end dates are inclusive and cannot precede the
 start. Null starts are retained only for unconfirmed historical periods.
-`portfolio.experience_total()` is a deliberately public read-only RPC: its only
-output is `total_months`. The stable security-definer function has a fixed empty
-search path, no arguments, and explicit EXECUTE grants rather than PUBLIC
-execution. It aggregates
-all included intervals, even hidden career entries, without publishing those
-records. Overlaps count once, gaps and future days do not count, and ongoing
-work accrues through the UTC date. The function performs no mutations and returns no career records.
-Direct career reads retain visibility RLS; Admin mutations retain capability
-checks. The local SQL regression is `supabase/tests/portfolio-experience.sql`
-and must run only against a disposable local database.
+The Portfolio server aggregates all included intervals through Drizzle, including
+hidden career entries, and returns only `total_months`. The restricted backend
+login can read only the three aggregation columns. Anonymous career reads
+retain visibility RLS. Overlaps count once, gaps and future days do not count,
+and ongoing work accrues through the UTC date. Admin writes retain capability
+checks. Disposable PostgreSQL tests exercise these invariants.
 
 The LinkedIn ledger has no anonymous grants or public-read policy. Authenticated
 operators use the existing Portfolio read/create/update capabilities. Rows are
 retained across replacement and deletion so the publication record is durable;
 planned timestamps do not imply an automatic scheduler.
 
-`save_section_presentation` atomically saves presentation and navigation data.
+The Admin Drizzle presentation transaction atomically saves presentation and navigation data.
 Case-study and JSON helper functions enforce the Portfolio contract at the
 database boundary.
 
 ### Contact abuse state
 
 `portfolio.contact_rate_limits` stores a secret-keyed hash, request count, and reset
-time. `consume_contact_rate_limit` performs the atomic public contact decision;
+time. The Portfolio Drizzle rate-limit transaction performs the atomic public contact decision;
 the endpoint fails closed when it is unavailable.
 
 ## Storage buckets
 
-| Bucket             | Visibility               | Owner     | Current use                                        |
-| ------------------ | ------------------------ | --------- | -------------------------------------------------- |
-| `studio-files`     | Private                  | Studio    | User-owned File Manager objects                    |
+| Bucket             | Visibility               | Owner     | Current use                                     |
+| ------------------ | ------------------------ | --------- | ----------------------------------------------- |
+| `studio-files`     | Private                  | Studio    | User-owned File Manager objects                 |
 | `portfolio-assets` | Public read, Admin write | Portfolio | Work, credential, Blog cover, and Resume assets |
-| `profile-avatars`  | Private                  | IAM/Auth  | User avatar uploads under user-ID prefixes         |
+| `profile-avatars`  | Private                  | IAM/Auth  | User avatar uploads under user-ID prefixes      |
 
 Bucket policies and application validation are both required. A public bucket
 does not authorize uploads. Uploads must validate owner, path, MIME type, size,

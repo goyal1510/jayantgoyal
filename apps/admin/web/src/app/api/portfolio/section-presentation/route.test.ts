@@ -14,7 +14,9 @@ vi.mock("../[table]/helpers", () => ({
   revalidatePortfolioPublicContent: revalidateMock,
 }));
 
-vi.mock("@jayantgoyal/web-auth/data", () => ({ callData: callMock }));
+vi.mock("@/lib/database/section-presentation", () => ({
+  saveSectionPresentation: callMock,
+}));
 
 import { PUT } from "./route";
 
@@ -110,16 +112,11 @@ describe("Admin section presentation route", () => {
     expect(authorizeAndGetDataClientMock).toHaveBeenCalledWith(
       "portfolio.content.update",
     );
-    expect(rpcClient.rpc).toHaveBeenCalledWith(
-      rpcClient.client,
-      "portfolio.save_section_presentation",
-      {
-        p_section_key: "about",
-        p_copy: validCopy,
-        p_navigation: validNavigation,
-      },
-      true,
-    );
+    expect(rpcClient.rpc).toHaveBeenCalledWith(rpcClient.client, {
+      p_section_key: "about",
+      p_copy: validCopy,
+      p_navigation: validNavigation,
+    });
     expect(revalidateMock).toHaveBeenCalledOnce();
   });
 
@@ -144,16 +141,11 @@ describe("Admin section presentation route", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(rpcClient.rpc).toHaveBeenCalledWith(
-      rpcClient.client,
-      "portfolio.save_section_presentation",
-      {
-        p_section_key: "hero",
-        p_copy: validCopy,
-        p_navigation: null,
-      },
-      true,
-    );
+    expect(rpcClient.rpc).toHaveBeenCalledWith(rpcClient.client, {
+      p_section_key: "hero",
+      p_copy: validCopy,
+      p_navigation: null,
+    });
   });
 
   it("does not revalidate when the transaction fails", async () => {

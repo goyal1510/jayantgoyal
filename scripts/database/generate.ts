@@ -1,52 +1,59 @@
-import { execFileSync } from "node:child_process";
-import { readdirSync, writeFileSync, unlinkSync } from "node:fs";
+import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { checkpointDirectory, schemaChanges } from "./schema-state";
 
+/** Generate reviewed SQL and a Kit-compatible journal; custom SQL uses the same ledger. */
 async function main() {
   const check = process.argv[2] === "--check";
-  const name = process.argv[2];
+  const custom = process.argv[2] === "--custom";
+  const name = process.argv[custom ? 3 : 2];
   if (!check && (!name || !/^[a-z][a-z0-9_]+$/.test(name)))
-    throw new Error("Usage: pnpm db:generate <change_name>|--check");
+    throw new Error("Usage: pnpm db:generate [--custom] <change_name>|--check");
   const { current, statements } = await schemaChanges();
-  if (!statements.length) {
+  if (custom && statements.length)
+    throw new Error(
+      "Generate pending schema changes before a custom migration.",
+    );
+  if (!statements.length && !custom) {
     console.log("Maintained Drizzle schema matches its reviewed checkpoint.");
     return;
   }
   if (check)
     throw new Error(
-      "Uncheckpointed schema changes: run pnpm db:generate <change_name> and review the SQL.",
+      "Uncheckpointed schema changes: run pnpm db:generate <change_name> and review SQL.",
     );
-  const before = new Set(readdirSync("supabase/migrations"));
-  execFileSync("supabase", ["migration", "new", name!], { stdio: "pipe" });
-  const files = readdirSync("supabase/migrations").filter(
-    (f) => !before.has(f),
-  );
-  if (files.length !== 1)
-    throw new Error("Expected exactly one newly created Supabase migration.");
-  const file = files[0]!;
+  const journalPath = `${checkpointDirectory}/_journal.json`;
+  const journal = JSON.parse(readFileSync(journalPath, "utf8"));
+  const idx = journal.entries.length;
+  const prefix = String(idx).padStart(4, "0");
+  const tag = `${prefix}_${name}`;
+  const file = `drizzle/${tag}.sql`;
+  const snapshot = `${checkpointDirectory}/${prefix}_snapshot.json`;
+  const when = Math.max(Date.now(), journal.entries.at(-1).when + 1);
+  const created: string[] = [];
   try {
     writeFileSync(
-      `supabase/migrations/${file}`,
-      "-- Generated from maintained Drizzle tables. Review SQL and append required security DDL.\nBEGIN;\n" +
-        statements.join("\n") +
-        "\nCOMMIT;\n",
-    );
-    writeFileSync(
-      `${checkpointDirectory}/${file.split("_")[0]}.json`,
-      JSON.stringify(current, null, 2) + "\n",
+      file,
+      custom
+        ? "-- Add reviewed SQL here. Do not add BEGIN/COMMIT; the migrator owns the transaction.\n"
+        : statements.join("\n--> statement-breakpoint\n") + "\n",
       { flag: "wx" },
     );
+    created.push(file);
+    writeFileSync(snapshot, JSON.stringify(current, null, 2) + "\n", {
+      flag: "wx",
+    });
+    created.push(snapshot);
+    journal.entries.push({ idx, version: "7", when, tag, breakpoints: true });
+    writeFileSync(journalPath, JSON.stringify(journal, null, 2) + "\n");
   } catch (error) {
-    unlinkSync(`supabase/migrations/${file}`);
+    for (const path of created) unlinkSync(path);
     throw error;
   }
   console.log(
-    `Created supabase/migrations/${file}. Review destructive statements, backfills, grants, RLS and platform references before applying.`,
+    `Created ${file}. Review grants, RLS, backfills and destructive changes before applying.`,
   );
 }
 void main().catch((error) => {
-  console.error(
-    error instanceof Error ? error.message : "Schema generation failed.",
-  );
+  console.error(error instanceof Error ? error.message : "Generation failed.");
   process.exitCode = 1;
 });

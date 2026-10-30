@@ -6,6 +6,7 @@ import {
   index,
   jsonb,
   primaryKey,
+  pgPolicy,
   text,
   timestamp,
   type PgTableExtraConfigValue,
@@ -38,6 +39,15 @@ export const iamAccessAuditEvents = iam
         .default(sql.raw("now()")),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("access_audit_events_transaction_insert", {
+        as: "permissive",
+        for: "insert",
+        to: ["jg_admin"],
+        withCheck: sql.raw(
+          "product_key='admin' and actor_user_id=(select auth.uid()) and target_user_id <> (select auth.uid()) and source='admin_web' and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+        ),
+      }),
+
       primaryKey({ name: "access_audit_events_pkey", columns: [t["id"]] }),
       check(
         "access_audit_events_action_check",

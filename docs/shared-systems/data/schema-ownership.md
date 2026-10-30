@@ -4,7 +4,7 @@ This page defines the deployed Supabase ownership model and the rules for
 evolving it. Canonical schema snapshots and the linked project describe deployed behavior.
 Maintained Drizzle definitions author tables, constraints, indexes and table RLS
 policies; forward SQL migrations author functions, triggers, grants and platform
-objects. Both use the single Supabase migration workflow described in
+objects. Both use the single Drizzle migration workflow described in
 [Drizzle and Supabase](drizzle.md).
 
 The Supabase normalization uses the existing `jayantgoyal` project

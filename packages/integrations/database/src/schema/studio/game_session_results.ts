@@ -34,6 +34,27 @@ export const studioGameSessionResults = studio
         .default(sql.raw("now()")),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("game_session_results_transaction_select", {
+        as: "permissive",
+        for: "select",
+        to: ["jg_studio"],
+        using: sql.raw("(select iam.has_capability('studio.games.play'))"),
+      }),
+
+      pgPolicy("game_session_results_transaction_insert", {
+        as: "permissive",
+        for: "insert",
+        to: ["jg_studio"],
+        withCheck: sql.raw("(select iam.has_capability('studio.games.play'))"),
+      }),
+      pgPolicy("game_session_results_transaction_update", {
+        as: "permissive",
+        for: "update",
+        to: ["jg_studio"],
+        using: sql.raw("(select iam.has_capability('studio.games.play'))"),
+        withCheck: sql.raw("(select iam.has_capability('studio.games.play'))"),
+      }),
+
       pgPolicy("game_session_results_backend_select", {
         as: "permissive",
         for: "select",

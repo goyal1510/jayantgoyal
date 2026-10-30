@@ -2,8 +2,8 @@
 
 Drizzle is the server SQL layer and the authoring source for application tables
 and RLS policies. Supabase hosts PostgreSQL and continues to own Auth, Storage,
-Realtime, and the Data API. Every database change is applied through the existing
-Supabase migration workflow. There is no Drizzle deployment ledger.
+Realtime, and the Data API. Drizzle generates and applies all new database
+migrations, including reviewed SQL for grants, triggers and platform policies.
 
 ## Ownership
 
@@ -13,7 +13,7 @@ Supabase migration workflow. There is no Drizzle deployment ledger.
 | RLS enabled state and application-table policies                                                                               | The same Drizzle definitions, using `enableRLS()` and `pgPolicy()`                              |
 | Query relationships                                                                                                            | Drizzle `relations()`; foreign keys separately enforce integrity                                |
 | Functions/RPCs, triggers, grants, database roles, references to managed `auth.users`, Storage policies, publication membership | Reviewed forward SQL migrations                                                                 |
-| Applied database versions                                                                                                      | Supabase migration history only                                                                 |
+| Applied database versions                                                                                                      | `drizzle.__drizzle_migrations` for new changes; frozen Supabase history for the baseline        |
 | Deployed schema inventory and disposable local reconstruction                                                                  | Refreshed `supabase/schemas/*.sql` snapshots; these are outputs, not a second authoring surface |
 | Users and sessions                                                                                                             | Supabase Auth                                                                                   |
 | Product membership, capabilities and role assignments                                                                          | Existing IAM tables and authorized IAM operations                                               |
@@ -34,18 +34,18 @@ owns connection mechanics, maintained definitions and SQL composition; it does
 not import product or web code. `@jayantgoyal/web-auth/database` verifies web
 sessions and supplies the request-scoped transaction.
 
-| Product   | Drizzle consumers                                                                                                                           |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Portfolio | Editorial content, published Blog reads and contact rate limiting                                                          |
-| Admin     | Portfolio/Blog CRUD, overview/workspaces, presentation, category relations and IAM commands                                                            |
-| Auth      | Account profile/security/layout reads, profile metadata writes and callback profile synchronization                                                                    |
+| Product   | Drizzle consumers                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| Portfolio | Editorial content, published Blog reads and contact rate limiting                                                   |
+| Admin     | Portfolio/Blog CRUD, overview/workspaces, presentation, category relations and IAM commands                         |
+| Auth      | Account profile/security/layout reads, profile metadata writes and callback profile synchronization                 |
 | Studio    | Preferences, Finance/export, Scratchpad atomic commands, games, file metadata, terms, tool usage and typing results |
 
 API URLs, methods, request validation, response projections, cache tags and
 permissions remain product-owned. Browsers still call the existing API routes
 and Server Actions. The database credential never reaches the browser.
 
-All application table queries and SQL routine calls use the server-only Drizzle
+All application table queries and business commands use the server-only Drizzle
 boundary. Supabase remains responsible for Auth/session/provider APIs, Storage
 object operations, and Realtime subscriptions. File metadata queries use Drizzle;
 the surrounding Storage compensation flow stays in the owning file API.
@@ -54,7 +54,8 @@ The shared server `data` module binds allowlisted schema tables/columns and SQL
 routine arguments through Drizzle. It preserves the existing result envelopes
 and JSON numeric representation. Product routes retain their validation and
 response projections. `check:database-transport` prevents new application
-Supabase Data API calls; SQL routines remain atomic PostgreSQL functions.
+Supabase Data API calls; business commands use product-owned Drizzle transactions. Only security predicates
+and database integrity/trigger helpers remain SQL functions.
 
 ## Request identity and restricted connections
 
@@ -76,8 +77,10 @@ Private requests follow this sequence:
 5. Execute the product query under RLS and live IAM state.
 6. Commit or roll back. Role and claims disappear before pool reuse.
 
-Public Portfolio queries always run as `anon`, even with an administrator's
-browser cookie. Ordinary traffic never uses the owner or service role. Admin's
+Public Portfolio row queries always run as `anon`, even with an administrator's
+browser cookie. Experience aggregation uses a separate backend transaction with
+column-only access to career dates and the inclusion flag; it returns only a total.
+Contact abuse counters use the same restricted Portfolio role. Ordinary traffic never uses the owner or service role. Admin's
 existing elevated platform commands retain live capability checks before
 creating a service-role client.
 
@@ -85,7 +88,7 @@ Game server operations and privileged Admin database commands use the owning
 login directly inside a verified-identity transaction. These logins receive only
 explicit table/function grants. Their table policies check live games or Admin
 capabilities; browser `authenticated`/`anon` roles receive no additional grants.
-Routine actor parameters must match the verified subject. No application login
+Command actor parameters must match the verified subject. No application login
 owns tables, bypasses RLS, or can assume `service_role` or another app's login.
 
 The database login is a trusted backend credential: its role membership permits
@@ -147,30 +150,50 @@ For a table, constraint, index or application RLS policy:
 # Edit the maintained TypeScript definition, then:
 pnpm db:generate descriptive_change_name
 pnpm db:schema:check
-# Review the generated supabase/migrations/<version>_<name>.sql.
+# Review the generated drizzle/<sequence>_<name>.sql.
 # Add coordinated SQL-only grants/functions/triggers/platform changes as needed.
 # Validate the exact migration on disposable local PostgreSQL before hosted apply.
 pnpm db:migrations:check
 pnpm db:migrations:apply
 ```
 
-`db:generate` runs offline. It compares Drizzle definitions with the last
-reviewed checkpoint, creates the migration through `supabase migration new`,
-and saves the new schema checkpoint under `supabase/drizzle`. Both belong in
-the same review. It never connects to a database or applies SQL. Review locks,
-destructive changes, backfills, RLS, grants and deployment ordering yourself.
-New exposed tables need explicit grants and reviewed policies; generation does
-not decide access for you.
+`db:generate` runs offline and compares maintained definitions against the latest
+`drizzle/meta/*_snapshot.json`. It creates SQL under `drizzle/` and updates the
+Kit-compatible journal. Review SQL, locks, backfills and deployment ordering.
+New exposed tables need explicit grants and policies; generation does not
+choose access for you.
 
-For SQL-only changes, use `supabase migration new <name>` and author the reviewed
-SQL directly. Apply it through the same Supabase workflow. Never use Drizzle
-`push`, `migrate`, or introspection to overwrite maintained definitions.
+For SQL-only changes (grants, triggers, security helpers, Storage policies or
+Realtime publication membership):
 
-`supabase/drizzle/00000000000000.json` is an offline baseline of existing
-application objects, including complete policies. It contains no runnable
-baseline migration and creates no existing hosted tables. Later checkpoints are
-SQL-generation inputs, not records of deployed versions. Supabase alone tracks
-applied versions. Historical applied migrations must never be rewritten.
+```bash
+pnpm db:generate --custom descriptive_change_name
+# Write reviewed SQL into the new drizzle/*.sql file.
+pnpm db:migrations:check
+pnpm db:migrations:apply
+```
+
+Do not add `BEGIN`/`COMMIT` to migration files: the runner owns the transaction.
+Do not run `drizzle-kit push` or a separate Supabase migration apply.
+
+The first Drizzle migration is a no-op baseline for this existing database.
+The runner checks the exact frozen Supabase version history and the existing
+49-table baseline before initializing its ledger. It never replays the old SQL.
+`drizzle/legacy-history.json` freezes every old migration filename and hash;
+`supabase/migrations` is retained unchanged for provenance. It is no longer an
+active migration queue. The runner checks every applied Drizzle hash and
+ordering, takes a transaction advisory lock, and uses Drizzle's migrator inside
+that transaction. Failed batches roll back, and concurrent deployments serialize.
+The immutable `drizzle/baseline` schema fixtures reconstruct the pre-handover
+application database for full migration replay tests. Their hashes are checked
+before use. Current-runtime tests separately reconstruct canonical snapshots.
+These application-only fixtures do not bootstrap an empty Supabase project or
+replace its managed Auth/Storage schemas.
+
+Deploy additive permissions first, deploy the matching application code, and
+only then apply migrations removing obsolete functions. Database migrations
+are operator tasks, not Vercel build hooks. App runtime credentials cannot
+apply migrations.
 
 Refresh affected canonical SQL snapshots after a hosted apply. For pending
 changes, validate the proposed SQL against a disposable database reconstructed
@@ -189,6 +212,8 @@ pnpm db:orm:check --linked
 pnpm test:db:orm:local
 pnpm test:db:workflows:local
 pnpm test:db:performance:local
+pnpm test:db:remaining:local --benchmark
+pnpm test:db:migrations:local
 pnpm test:db:read-only:linked
 ```
 

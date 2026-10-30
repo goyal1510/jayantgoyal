@@ -1,4 +1,4 @@
-import { callData } from "@jayantgoyal/web-auth/data";
+import { callStudioData as callData } from "@/lib/database/commands";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
