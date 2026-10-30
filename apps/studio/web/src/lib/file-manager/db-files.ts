@@ -1,4 +1,5 @@
-import { callData, queryData } from "@jayantgoyal/web-auth/data";
+import { queryData } from "@jayantgoyal/web-auth/data";
+import { callStudioData as callData } from "@/lib/database/commands";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   FileRecord,

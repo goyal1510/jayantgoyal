@@ -1,4 +1,5 @@
 import "server-only";
+import { readExperienceTotal } from "./experience-data";
 import { asc, eq, sql } from "drizzle-orm";
 import {
   jsonRows,
@@ -60,7 +61,7 @@ function single(data: unknown[]) {
 }
 
 /** Public content uses anon RLS and a single statement, preserving explicit fields. */
-export function readPublicPortfolio(shellOnly = false) {
+function readPortfolioContent(shellOnly = false) {
   return withPublicDatabase(async (tx) => {
     const queries = {
       ...shellQueries(tx),
@@ -96,7 +97,6 @@ export function readPublicPortfolio(shellOnly = false) {
                 .where(eq(experience.is_visible, true))
                 .orderBy(asc(experience.sort_order)),
             ),
-            experienceTotalResult: sql`(select to_jsonb(t) from portfolio.experience_total() t)`,
             categoriesResult: jsonRows(
               tx
                 .select(
@@ -177,4 +177,14 @@ export function readPublicContactEmail() {
       throw new Error("Portfolio contact recipient is missing");
     return rows[0].email;
   });
+}
+
+/** Public rows retain anon RLS; only the aggregate uses the restricted server role. */
+export async function readPublicPortfolio(shellOnly = false) {
+  const [content, experience] = await Promise.all([
+    readPortfolioContent(shellOnly),
+    shellOnly ? null : readExperienceTotal(),
+  ]);
+  if (experience) content.experienceTotalResult = result(experience);
+  return content;
 }

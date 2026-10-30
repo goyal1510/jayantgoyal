@@ -17,6 +17,7 @@
     "./surface": "./src/surface.ts",
     "./database": "./src/database.ts",
     "./profile-data": "./src/profile-data.ts",
+    "./access-data": "./src/access-data.ts",
     "./data": "./src/data.ts"
   },
   "scripts": {

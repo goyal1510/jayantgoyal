@@ -7,6 +7,7 @@ import {
   type ApplicationRow,
   type TableOperation,
   type ApplicationRoutine,
+  type DatabaseTransaction,
 } from "@jayantgoyal/database";
 import {
   withUserDatabase,
@@ -28,6 +29,20 @@ function failure(error: unknown): DataError {
     code: e?.code ?? "XX000",
     message: "Unable to complete database operation.",
   };
+}
+
+/** Execute product-owned business logic atomically under verified identity and RLS. */
+export async function runData<T>(
+  client: SupabaseClient,
+  work: (tx: DatabaseTransaction, userId: string) => Promise<T>,
+  backend = false,
+): Promise<DataResult<T>> {
+  try {
+    const run = backend ? withBackendDatabase : withUserDatabase;
+    return { data: await run(configuredProduct(), client, work), error: null };
+  } catch (error) {
+    return { data: null, error: failure(error) };
+  }
 }
 type Rows<K extends ApplicationTable, O extends TableOperation> = O extends {
   one: "single";
@@ -90,14 +105,11 @@ export async function callData<T = unknown>(
           throw new Error("Routine actor differs from verified identity.");
       return executeRoutine(tx, name, supplied);
     };
-    const data =
-      name === "portfolio.consume_contact_rate_limit"
-        ? await withPublicDatabase(work)
-        : await (backend ? withBackendDatabase : withUserDatabase)(
-            configuredProduct(),
-            client!,
-            work,
-          );
+    const data = await (backend ? withBackendDatabase : withUserDatabase)(
+      configuredProduct(),
+      client!,
+      work,
+    );
     return { data: data as T, error: null };
   } catch (error) {
     return { data: null, error: failure(error) };

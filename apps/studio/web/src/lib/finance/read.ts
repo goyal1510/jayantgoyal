@@ -10,9 +10,9 @@ import {
 import { withUserDatabase } from "@jayantgoyal/web-auth/database";
 import { optionalUuid } from "@/lib/workspaces/validation";
 import { categorySubtree } from "./categories";
-import type { FinanceCategory } from "./types";
+import { financeOverview } from "./overview";
 
-/** Existing overview RPC stays authoritative; SQL filtering/count/paging stays in PG. */
+/** Overview aggregation, filtering, counts and paging remain in PostgreSQL through Drizzle. */
 export function readFinance(
   client: SupabaseClient,
   userId: string,
@@ -24,10 +24,7 @@ export function readFinance(
     if (userId !== id) throw new Error("Unauthorized");
     const [overview] = await tx
       .select({
-        data: sql<{
-          categories: FinanceCategory[];
-          accounts: unknown[];
-        }>`studio.finance_overview(${period}::date)`,
+        data: financeOverview(period),
       })
       .from(sql`(select 1) as root`);
     if (!overview) throw new Error("Finance is unavailable.");

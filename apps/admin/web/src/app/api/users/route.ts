@@ -1,4 +1,5 @@
-import { callData, backendQueryData } from "@jayantgoyal/web-auth/data";
+import { changeAdminAccess } from "@jayantgoyal/web-auth/access-data";
+import { backendQueryData } from "@jayantgoyal/web-auth/data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 
@@ -54,15 +55,14 @@ async function saveAssignment({
     return { error: "You cannot change your own Admin access.", status: 409 };
   }
 
-  const { error } = await callData(
+  const { error } = await changeAdminAccess(
     await createSupabaseServerClient(),
-    "iam.set_admin_access",
+    "grant",
     {
       p_actor_user_id: actorUserId,
       p_target_user_id: targetUserId,
       p_role_key: role,
     },
-    true,
   );
   if (error) return { error: error.message, status: 500 };
 
@@ -89,19 +89,14 @@ export async function GET() {
       select: "*",
       order: [["created_at", false]],
     }),
-    backendQueryData(
-      access.supabase,
-      "iam.product_role_assignments",
-      {
-        select: "user_id, role_key",
-        filters: [["product_key", "eq", "admin"]],
-      },
-    ),
-    backendQueryData(
-      access.supabase,
-      "iam.product_memberships",
-      { select: "user_id, status", filters: [["product_key", "eq", "admin"]] },
-    ),
+    backendQueryData(access.supabase, "iam.product_role_assignments", {
+      select: "user_id, role_key",
+      filters: [["product_key", "eq", "admin"]],
+    }),
+    backendQueryData(access.supabase, "iam.product_memberships", {
+      select: "user_id, status",
+      filters: [["product_key", "eq", "admin"]],
+    }),
     adminClient.auth.admin.listUsers(),
   ]);
 
@@ -242,14 +237,13 @@ export async function DELETE(request: Request) {
     );
   }
 
-  const { error } = await callData(
+  const { error } = await changeAdminAccess(
     await createSupabaseServerClient(),
-    "iam.revoke_admin_access",
+    "revoke",
     {
       p_actor_user_id: access.user.id,
       p_target_user_id: body.user_id,
     },
-    true,
   );
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
