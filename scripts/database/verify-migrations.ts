@@ -1,3 +1,4 @@
+import { businessFunctions } from "./business-functions";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
@@ -71,6 +72,17 @@ async function main() {
           migrationCount,
         ]);
         assert.equal((await runMigrations(a, true)).pending, 0);
+        const remaining = await a.db.execute(
+          sql`select count(*)::int as n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname||'.'||p.proname in (${sql.join(
+            businessFunctions.map((name) => sql`${name}`),
+            sql`, `,
+          )})`,
+        );
+        assert.equal(
+          remaining[0]!.n,
+          0,
+          "Business routines must be retired by the migration queue",
+        );
         await assert.rejects(
           a.db.transaction(async (tx) => {
             await tx.execute(sql`set local role authenticated`);

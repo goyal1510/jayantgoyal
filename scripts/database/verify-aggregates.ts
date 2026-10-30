@@ -71,6 +71,12 @@ export async function verifyAggregates(
       tx.execute(sql`select * from portfolio.contact_rate_limits`),
     ),
   );
+  for (const invalid of [
+    sql`insert into portfolio.experience(company,role,count_in_experience) values('Invalid','Engineer',true)`,
+    sql`insert into portfolio.experience(company,role,start_date,end_date) values('Invalid','Engineer','2025-03-03','2025-03-02')`,
+    sql`insert into portfolio.experience(company,role,start_date) values('Invalid','Engineer','infinity')`,
+  ])
+    await assert.rejects(owner.db.execute(invalid));
   await reset();
 
   use("studio");
@@ -96,6 +102,15 @@ export async function verifyAggregates(
     await tx.execute(
       sql`insert into studio.finance_transactions(user_id,kind,account_id,destination_id,amount_minor,occurred_on) values(auth.uid(),'transfer',${bank!.id}::uuid,${cash!.id}::uuid,10000,'2026-10-12')`,
     );
+    for (const invalid of [
+      sql`delete from studio.finance_settings where user_id=auth.uid()`,
+      sql`update studio.finance_categories set parent_id=${grocery!.id}::uuid where id=${food!.id}::uuid`,
+      sql`update studio.finance_settings set currency='EUR' where user_id=auth.uid()`,
+      sql`insert into studio.finance_transactions(user_id,kind,account_id,destination_id,amount_minor,occurred_on) values(auth.uid(),'transfer',${bank!.id}::uuid,${bank!.id}::uuid,100,'2026-10-12')`,
+    ])
+      await assert.rejects(
+        tx.transaction((savepoint) => savepoint.execute(invalid)),
+      );
     const [row] = await tx.execute(
       sql`select ${financeOverview("2026-10-01")} as value`,
     );

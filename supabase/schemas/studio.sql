@@ -30,280 +30,6 @@ CREATE TYPE "studio"."game_session_status" AS ENUM (
 ALTER TYPE "studio"."game_session_status" OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "studio"."assert_file_actor"("p_user_id" "uuid") RETURNS "void"
-    LANGUAGE "plpgsql" STABLE
-    SET "search_path" TO ''
-    AS $$
-begin
-  if (select auth.uid()) is null
-    or p_user_id is distinct from (select auth.uid()) then
-    raise exception using
-      errcode = '42501',
-      message = 'The file operation is not owned by the authenticated user';
-  end if;
-
-  if not (select iam_private.has_capability('studio.files.read')) then
-    raise exception using
-      errcode = '42501',
-      message = 'Studio file access is not assigned';
-  end if;
-end;
-$$;
-
-
-ALTER FUNCTION "studio"."assert_file_actor"("p_user_id" "uuid") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."create_directory_path"("p_user_id" "uuid", "p_directory_path" "text") RETURNS "uuid"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-declare
-  path_parts text[];
-  current_path text := '/';
-  parent_entry_id uuid;
-  directory_entry_id uuid;
-  part text;
-begin
-  perform studio.assert_file_actor(p_user_id);
-
-  if not (select iam_private.has_capability('studio.files.create')) then
-    raise exception using errcode = '42501', message = 'Studio file creation is not assigned';
-  end if;
-
-  path_parts := string_to_array(trim(both '/' from p_directory_path), '/');
-
-  insert into studio.file_entries (
-    user_id,
-    bucket_id,
-    storage_path,
-    original_filename,
-    file_path,
-    file_name,
-    display_name,
-    mime_type,
-    file_type,
-    is_directory,
-    parent_id
-  )
-  values (
-    p_user_id,
-    'studio-files',
-    null,
-    null,
-    '/',
-    '',
-    'Root',
-    'inode/directory',
-    'directory',
-    true,
-    null
-  )
-  on conflict (user_id, file_path, is_deleted)
-    where not is_deleted do nothing;
-
-  select entry.id
-  into parent_entry_id
-  from studio.file_entries entry
-  where entry.user_id = p_user_id
-    and entry.file_path = '/'
-    and not entry.is_deleted;
-
-  if p_directory_path in ('', '/')
-    or array_length(path_parts, 1) is null then
-    return parent_entry_id;
-  end if;
-
-  foreach part in array path_parts loop
-    if nullif(btrim(part), '') is null then
-      raise exception using errcode = '22023', message = 'Directory path contains an empty segment';
-    end if;
-
-    current_path := current_path || part || '/';
-    insert into studio.file_entries (
-      user_id,
-      bucket_id,
-      storage_path,
-      original_filename,
-      file_path,
-      file_name,
-      display_name,
-      mime_type,
-      file_type,
-      is_directory,
-      parent_id
-    )
-    values (
-      p_user_id,
-      'studio-files',
-      null,
-      null,
-      current_path,
-      part,
-      part,
-      'inode/directory',
-      'directory',
-      true,
-      parent_entry_id
-    )
-    on conflict (user_id, file_path, is_deleted)
-      where not is_deleted
-    do update set updated_at = now()
-    returning id into directory_entry_id;
-
-    parent_entry_id := directory_entry_id;
-  end loop;
-
-  return parent_entry_id;
-end;
-$$;
-
-
-ALTER FUNCTION "studio"."create_directory_path"("p_user_id" "uuid", "p_directory_path" "text") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."create_scratchpad_board"("p_name" "text") RETURNS "uuid"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-declare result uuid;
-begin
- if (select auth.uid()) is null or not (select iam_private.has_capability('studio.scratchpad.create')) then raise exception using errcode='42501',message='Board creation is not assigned';end if;
- perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text,0));
- insert into studio.scratchpad_boards(user_id,name,is_default) values(auth.uid(),p_name,not exists(select 1 from studio.scratchpad_boards where user_id=auth.uid())) returning id into result;
- insert into studio.scratchpad_statuses(user_id,board_id,name,color,position)
- select auth.uid(),result,status.name,status.color,status.position from(values('Inbox','sage',0),('In progress','blue',100),('Done','lavender',200)) status(name,color,position);
- return result;
-end $$;
-
-
-ALTER FUNCTION "studio"."create_scratchpad_board"("p_name" "text") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."finance_backup"() RETURNS "jsonb"
-    LANGUAGE "plpgsql" STABLE
-    SET "search_path" TO ''
-    AS $_$
-declare resource text;size bigint;begin
- if auth.uid() is null or not iam_private.has_capability('studio.finance.read') then raise exception using errcode='42501',message='Finance read access is not assigned';end if;
- foreach resource in array array['finance_accounts','finance_categories','finance_transactions','finance_budgets','finance_settings'] loop
-   execute format('select count(*) from studio.%I where user_id=$1',resource) into size using auth.uid();
-   if size>100000 then raise exception using errcode='54000',message='This export is too large; export filtered record pages instead';end if;
- end loop;
- return jsonb_build_object(
- 'finance_accounts',coalesce((select jsonb_agg(to_jsonb(item) order by id) from studio.finance_accounts item where user_id=auth.uid()),'[]'::jsonb),
- 'finance_categories',coalesce((select jsonb_agg(to_jsonb(item) order by id) from studio.finance_categories item where user_id=auth.uid()),'[]'::jsonb),
- 'finance_transactions',coalesce((select jsonb_agg(to_jsonb(item) order by id) from studio.finance_transactions item where user_id=auth.uid()),'[]'::jsonb),
- 'finance_budgets',coalesce((select jsonb_agg(to_jsonb(item) order by id) from studio.finance_budgets item where user_id=auth.uid()),'[]'::jsonb),
- 'finance_settings',coalesce((select jsonb_agg(to_jsonb(item)) from studio.finance_settings item where user_id=auth.uid()),'[]'::jsonb));
-end $_$;
-
-
-ALTER FUNCTION "studio"."finance_backup"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."finance_overview"("p_month" "date") RETURNS "jsonb"
-    LANGUAGE "sql" STABLE
-    SET "search_path" TO ''
-    AS $$
-with recursive tree as (
- select id ancestor,id descendant,user_id from studio.finance_categories where user_id=(select auth.uid())
- union all select tree.ancestor,child.id,tree.user_id from tree join studio.finance_categories child on child.parent_id=tree.descendant and child.user_id=tree.user_id
-), month_records as (
- select * from studio.finance_transactions where user_id=(select auth.uid())
- and occurred_on>=date_trunc('month',p_month)::date and occurred_on<(date_trunc('month',p_month)+interval '1 month')::date
-), category_totals as (
- select tree.ancestor,sum(record.amount_minor)::text total from tree join month_records record on record.category_id=tree.descendant group by tree.ancestor
-)
-select jsonb_build_object(
- 'accounts',coalesce((select jsonb_agg(to_jsonb(account)||jsonb_build_object('balance_minor',(
-   account.opening_minor+coalesce((select sum(case when record.kind='income' then record.amount_minor else -record.amount_minor end) from studio.finance_transactions record where record.user_id=account.user_id and record.account_id=account.id),0)
-   +coalesce((select sum(amount_minor) from studio.finance_transactions record where record.user_id=account.user_id and record.destination_id=account.id),0)
- )::text) order by account.created_at) from studio.finance_accounts account where account.user_id=(select auth.uid())),'[]'::jsonb),
- 'categories',coalesce((select jsonb_agg(to_jsonb(category)||jsonb_build_object('actual_minor',coalesce(total.total,'0')) order by category.position,category.name) from studio.finance_categories category left join category_totals total on total.ancestor=category.id where category.user_id=(select auth.uid())),'[]'::jsonb),
- 'expense_minor',coalesce((select sum(amount_minor)::text from month_records where kind='expense'),'0'),
- 'income_minor',coalesce((select sum(amount_minor)::text from month_records where kind='income'),'0')
-);
-$$;
-
-
-ALTER FUNCTION "studio"."finance_overview"("p_month" "date") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."generate_storage_path"("p_user_id" "uuid", "p_file_name" "text") RETURNS "text"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $_$
-declare
-  file_extension text;
-begin
-  perform studio.assert_file_actor(p_user_id);
-  file_extension := substring(p_file_name from '\.([^\.]+)$');
-
-  return p_user_id::text || '/' || extensions.gen_random_uuid()::text
-    || case
-      when file_extension is not null then '.' || file_extension
-      else ''
-    end;
-end;
-$_$;
-
-
-ALTER FUNCTION "studio"."generate_storage_path"("p_user_id" "uuid", "p_file_name" "text") OWNER TO "postgres";
-
-SET default_tablespace = '';
-
-SET default_table_access_method = "heap";
-
-
-CREATE TABLE IF NOT EXISTS "studio"."file_entries" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
-    "bucket_id" "text" DEFAULT 'studio-files'::"text" NOT NULL,
-    "storage_path" "text",
-    "original_filename" "text",
-    "display_name" "text",
-    "mime_type" "text" NOT NULL,
-    "size_bytes" bigint DEFAULT 0 NOT NULL,
-    "file_path" "text" NOT NULL,
-    "file_name" "text" NOT NULL,
-    "is_directory" boolean DEFAULT false NOT NULL,
-    "child_count" integer DEFAULT 0 NOT NULL,
-    "file_type" "text" NOT NULL,
-    "user_id" "uuid" NOT NULL,
-    "parent_id" "uuid",
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "deleted_at" timestamp with time zone,
-    "is_deleted" boolean DEFAULT false NOT NULL,
-    CONSTRAINT "file_entries_child_count_check" CHECK (("child_count" >= 0)),
-    CONSTRAINT "file_entries_deletion_state_check" CHECK (("is_deleted" = ("deleted_at" IS NOT NULL))),
-    CONSTRAINT "file_entries_size_check" CHECK (("size_bytes" >= 0))
-);
-
-
-ALTER TABLE "studio"."file_entries" OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."get_file_by_path"("p_user_id" "uuid", "p_file_path" "text") RETURNS SETOF "studio"."file_entries"
-    LANGUAGE "plpgsql" STABLE
-    SET "search_path" TO ''
-    AS $$
-begin
-  perform studio.assert_file_actor(p_user_id);
-
-  return query
-  select entry.*
-  from studio.file_entries entry
-  where entry.user_id = p_user_id
-    and entry.file_path = p_file_path
-    and not entry.is_deleted;
-end;
-$$;
-
-
-ALTER FUNCTION "studio"."get_file_by_path"("p_user_id" "uuid", "p_file_path" "text") OWNER TO "postgres";
-
-
 CREATE OR REPLACE FUNCTION "studio"."handle_soft_delete"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO ''
@@ -339,52 +65,6 @@ end $$;
 ALTER FUNCTION "studio"."initialize_finance_settings"() OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "studio"."list_directory"("p_user_id" "uuid", "p_directory_path" "text" DEFAULT '/'::"text") RETURNS TABLE("id" "uuid", "file_path" "text", "file_name" "text", "display_name" "text", "mime_type" "text", "size_bytes" bigint, "file_type" "text", "is_directory" boolean, "child_count" integer, "created_at" timestamp with time zone, "updated_at" timestamp with time zone)
-    LANGUAGE "plpgsql" STABLE
-    SET "search_path" TO ''
-    AS $$
-declare
-  directory_id uuid;
-begin
-  perform studio.assert_file_actor(p_user_id);
-
-  select entry.id
-  into directory_id
-  from studio.file_entries entry
-  where entry.user_id = p_user_id
-    and entry.file_path = p_directory_path
-    and entry.is_directory
-    and not entry.is_deleted;
-
-  if directory_id is null then
-    raise exception using errcode = 'P0002', message = 'Directory not found';
-  end if;
-
-  return query
-  select
-    entry.id,
-    entry.file_path,
-    entry.file_name,
-    entry.display_name,
-    entry.mime_type,
-    entry.size_bytes,
-    entry.file_type,
-    entry.is_directory,
-    entry.child_count,
-    entry.created_at,
-    entry.updated_at
-  from studio.file_entries entry
-  where entry.user_id = p_user_id
-    and entry.parent_id = directory_id
-    and not entry.is_deleted
-  order by entry.is_directory desc, entry.file_name;
-end;
-$$;
-
-
-ALTER FUNCTION "studio"."list_directory"("p_user_id" "uuid", "p_directory_path" "text") OWNER TO "postgres";
-
-
 CREATE OR REPLACE FUNCTION "studio"."protect_scratchpad_structure"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO ''
@@ -403,278 +83,6 @@ end $$;
 
 
 ALTER FUNCTION "studio"."protect_scratchpad_structure"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."record_game_action"("p_actor_user_id" "uuid", "p_session_id" "uuid", "p_participant_id" "uuid", "p_move_number" integer, "p_move_payload" "jsonb", "p_resulting_state" "jsonb", "p_next_turn_participant_id" "uuid", "p_winner_participant_id" "uuid", "p_session_status" "studio"."game_session_status", "p_completed_at" timestamp with time zone, "p_result_outcome" "text" DEFAULT NULL::"text", "p_result_winner_participant_id" "uuid" DEFAULT NULL::"uuid", "p_result_summary" "jsonb" DEFAULT NULL::"jsonb") RETURNS integer
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-declare
-  current_session studio.game_sessions%rowtype;
-  next_move_number integer;
-begin
-  if not iam_private.user_has_capability(
-    p_actor_user_id,
-    'studio.games.play'
-  ) then
-    raise exception using errcode = '42501', message = 'Studio game access is not assigned';
-  end if;
-
-  select session.*
-  into current_session
-  from studio.game_sessions session
-  where session.id = p_session_id
-  for update;
-
-  if not found then
-    raise exception using errcode = 'P0002', message = 'Game session not found';
-  end if;
-
-  if current_session.status <> 'active'::studio.game_session_status then
-    raise exception using errcode = 'P0001', message = 'Game session is no longer active';
-  end if;
-
-  if not exists (
-    select 1
-    from studio.game_session_participants participant
-    where participant.id = p_participant_id
-      and participant.session_id = p_session_id
-      and participant.user_id = p_actor_user_id
-      and participant.left_at is null
-  ) then
-    raise exception using errcode = '42501', message = 'Actor is not the active participant';
-  end if;
-
-  if p_next_turn_participant_id is not null and not exists (
-    select 1
-    from studio.game_session_participants participant
-    where participant.id = p_next_turn_participant_id
-      and participant.session_id = p_session_id
-      and participant.left_at is null
-  ) then
-    raise exception using errcode = '23503', message = 'Next participant does not belong to this session';
-  end if;
-
-  if p_winner_participant_id is not null and not exists (
-    select 1
-    from studio.game_session_participants participant
-    where participant.id = p_winner_participant_id
-      and participant.session_id = p_session_id
-  ) then
-    raise exception using errcode = '23503', message = 'Winner does not belong to this session';
-  end if;
-
-  if p_result_winner_participant_id is not null and not exists (
-    select 1
-    from studio.game_session_participants participant
-    where participant.id = p_result_winner_participant_id
-      and participant.session_id = p_session_id
-  ) then
-    raise exception using errcode = '23503', message = 'Result winner does not belong to this session';
-  end if;
-
-  select coalesce(max(move.move_number), 0) + 1
-  into next_move_number
-  from studio.game_session_moves move
-  where move.session_id = p_session_id;
-
-  if p_move_number <> next_move_number then
-    raise exception using
-      errcode = 'P0001',
-      message = 'Game state changed before this action was committed';
-  end if;
-
-  insert into studio.game_session_moves (
-    session_id,
-    participant_id,
-    move_number,
-    move_payload,
-    resulting_state
-  )
-  values (
-    p_session_id,
-    p_participant_id,
-    p_move_number,
-    p_move_payload,
-    p_resulting_state
-  );
-
-  if p_result_outcome is not null then
-    insert into studio.game_session_results (
-      session_id,
-      winner_participant_id,
-      outcome,
-      summary
-    )
-    values (
-      p_session_id,
-      p_result_winner_participant_id,
-      p_result_outcome,
-      coalesce(p_result_summary, '{}'::jsonb)
-    )
-    on conflict (session_id) do update
-      set winner_participant_id = excluded.winner_participant_id,
-          outcome = excluded.outcome,
-          summary = excluded.summary;
-  end if;
-
-  update studio.game_sessions
-  set state = p_resulting_state,
-      current_turn_participant_id = p_next_turn_participant_id,
-      winner_participant_id = p_winner_participant_id,
-      status = p_session_status,
-      completed_at = p_completed_at
-  where id = p_session_id;
-
-  return p_move_number;
-end;
-$$;
-
-
-ALTER FUNCTION "studio"."record_game_action"("p_actor_user_id" "uuid", "p_session_id" "uuid", "p_participant_id" "uuid", "p_move_number" integer, "p_move_payload" "jsonb", "p_resulting_state" "jsonb", "p_next_turn_participant_id" "uuid", "p_winner_participant_id" "uuid", "p_session_status" "studio"."game_session_status", "p_completed_at" timestamp with time zone, "p_result_outcome" "text", "p_result_winner_participant_id" "uuid", "p_result_summary" "jsonb") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."restore_file"("p_file_id" "uuid") RETURNS boolean
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-declare
-  item studio.file_entries;
-  affected_ids uuid[];
-begin
-  perform studio.assert_file_actor((select auth.uid()));
-  if not (select iam_private.has_capability('studio.files.update')) then
-    raise exception using errcode='42501', message='Studio file restoration is not assigned';
-  end if;
-  select * into item from studio.file_entries
-  where id=p_file_id and user_id=(select auth.uid()) and is_deleted for update;
-  if not found then raise exception using errcode='P0002', message='Deleted entry not found'; end if;
-
-  with recursive ancestors as (
-    select id,parent_id from studio.file_entries where id=item.id and user_id=item.user_id
-    union
-    select parent.id,parent.parent_id from studio.file_entries parent join ancestors child on child.parent_id=parent.id
-    where parent.user_id=item.user_id
-  )
-  select array_agg(distinct id) into affected_ids from (
-    select id from ancestors
-    union
-    select id from studio.file_entries where user_id=item.user_id and item.is_directory
-      and is_deleted and deleted_at=item.deleted_at
-      and left(file_path,length(item.file_path))=item.file_path
-  ) selected;
-
-  -- A live-path conflict aborts the complete restore, including ancestors.
-  update studio.file_entries set is_deleted=false,deleted_at=null,updated_at=now()
-  where user_id=item.user_id and id=any(affected_ids);
-  update studio.file_entries parent set child_count=(
-    select count(*) from studio.file_entries child where child.parent_id=parent.id and not child.is_deleted
-  ),updated_at=now()
-  where parent.user_id=item.user_id and parent.is_directory and (
-    parent.id=any(affected_ids) or parent.id in (select parent_id from studio.file_entries where id=any(affected_ids))
-  );
-  return true;
-end;
-$$;
-
-
-ALTER FUNCTION "studio"."restore_file"("p_file_id" "uuid") OWNER TO "postgres";
-
-
-CREATE TABLE IF NOT EXISTS "studio"."scratchpad_entries" (
-    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
-    "user_id" "uuid" NOT NULL,
-    "content" "text" NOT NULL,
-    "entry_type" "text" NOT NULL,
-    "language" "text",
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "board_id" "uuid" NOT NULL,
-    "status_id" "uuid" NOT NULL,
-    "title" "text" DEFAULT 'Untitled'::"text" NOT NULL,
-    "position" integer DEFAULT 0 NOT NULL,
-    "archived" boolean DEFAULT false NOT NULL,
-    "due_date" "date",
-    "due_time" time(0) without time zone,
-    "due_timezone" "text",
-    CONSTRAINT "scratchpad_due_fields_check" CHECK (((("due_time" IS NULL) AND ("due_timezone" IS NULL)) OR (("due_time" IS NOT NULL) AND ("due_date" IS NOT NULL) AND ("due_timezone" IS NOT NULL) AND (("length"("due_timezone") >= 1) AND ("length"("due_timezone") <= 100))))),
-    CONSTRAINT "scratchpad_entries_title_check" CHECK ((("length"("btrim"("title")) >= 1) AND ("length"("btrim"("title")) <= 140))),
-    CONSTRAINT "scratchpad_entries_type_check" CHECK (("entry_type" = ANY (ARRAY['text'::"text", 'code'::"text"])))
-);
-
-ALTER TABLE ONLY "studio"."scratchpad_entries" REPLICA IDENTITY FULL;
-
-
-ALTER TABLE "studio"."scratchpad_entries" OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[], "p_tags" "uuid"[], "p_due_date" "date", "p_due_time" time without time zone, "p_due_timezone" "text") RETURNS "studio"."scratchpad_entries"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-declare result studio.scratchpad_entries; existing studio.scratchpad_entries; link text;
-begin
- if auth.uid() is null then raise exception using errcode='42501',message='Authentication required';end if;
- if length(p_title)>140 or length(p_content)>100000 or p_entry_type not in('text','code') or length(coalesce(p_language,''))>40 or p_position<0 then raise exception using errcode='22023',message='Invalid card fields';end if;
- if p_links is null or jsonb_typeof(p_links)<>'array' or jsonb_array_length(p_links)>20 or coalesce(array_length(p_files,1),0)>20 or coalesce(array_length(p_tags,1),0)>20 then raise exception using errcode='22023',message='Use up to 20 links, files and tags';end if;
- if p_due_time is not null and (p_due_date is null or p_due_timezone is null or not exists(select 1 from pg_catalog.pg_timezone_names where name=p_due_timezone)) then raise exception using errcode='22023',message='A due time needs a date and valid time zone';end if;
- if exists(select 1 from unnest(p_tags) as requested(tag_id) where not exists(select 1 from studio.scratchpad_tags tag where tag.id=requested.tag_id and tag.board_id=p_board_id and tag.user_id=auth.uid())) then raise exception using errcode='22023',message='Tags must belong to this board';end if;
- if p_id is null or p_expected is null then
-   if not iam_private.has_capability('studio.scratchpad.create') then raise exception using errcode='42501',message='Card creation is not assigned';end if;
-   insert into studio.scratchpad_entries(id,user_id,board_id,status_id,title,content,entry_type,language,position,due_date,due_time,due_timezone)
-   values(coalesce(p_id,foundation.uuid_v7()),auth.uid(),p_board_id,p_status_id,p_title,p_content,p_entry_type,case when p_entry_type='code' then p_language else null end,p_position,p_due_date,p_due_time,case when p_due_time is not null then p_due_timezone else null end) returning * into result;
- else
-   if not iam_private.has_capability('studio.scratchpad.update') then raise exception using errcode='42501',message='Card updates are not assigned';end if;
-   select * into existing from studio.scratchpad_entries where id=p_id and user_id=auth.uid() for update;
-   if not found then raise exception using errcode='P0002',message='Card not found';end if;
-   if existing.updated_at is distinct from p_expected then raise exception using errcode='40001',message='This card changed on another device. Reload before saving';end if;
-   update studio.scratchpad_entries set board_id=p_board_id,status_id=p_status_id,title=p_title,content=p_content,entry_type=p_entry_type,
-   language=case when p_entry_type='code' then p_language else null end,position=p_position,updated_at=now(),due_date=p_due_date,due_time=p_due_time,due_timezone=case when p_due_time is not null then p_due_timezone else null end
-   where id=p_id and user_id=auth.uid() returning * into result;
- end if;
- if exists(select 1 from unnest(p_files) as requested(file_id) where not exists(select 1 from studio.file_entries file where file.id=requested.file_id and file.user_id=auth.uid() and not file.is_deleted and not file.is_directory)) then raise exception using errcode='22023',message='Attachments must be active files owned by you';end if;
- delete from studio.scratchpad_links where entry_id=result.id and user_id=auth.uid();
- for link in select jsonb_array_elements_text(p_links) loop
-   insert into studio.scratchpad_links(user_id,entry_id,url) values(auth.uid(),result.id,link);
- end loop;
- delete from studio.scratchpad_attachments where entry_id=result.id and user_id=auth.uid();
- insert into studio.scratchpad_attachments(user_id,entry_id,file_id) select auth.uid(),result.id,id from(select distinct unnest(p_files) id) files;
- delete from studio.scratchpad_card_tags where entry_id=result.id and user_id=auth.uid();
- insert into studio.scratchpad_card_tags(user_id,board_id,entry_id,tag_id) select auth.uid(),result.board_id,result.id,id from(select distinct unnest(p_tags) id) tags;
- return result;
-end $$;
-
-
-ALTER FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[], "p_tags" "uuid"[], "p_due_date" "date", "p_due_time" time without time zone, "p_due_timezone" "text") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "studio"."soft_delete_file"("p_file_id" "uuid", "p_user_id" "uuid") RETURNS boolean
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-declare item studio.file_entries;
-begin
-  perform studio.assert_file_actor(p_user_id);
-  if not (select iam_private.has_capability('studio.files.delete')) then
-    raise exception using errcode='42501', message='Studio file deletion is not assigned';
-  end if;
-  select * into item from studio.file_entries where id=p_file_id and user_id=p_user_id and not is_deleted for update;
-  if not found then return false; end if;
-  if item.file_path='/' then raise exception using errcode='22023',message='The root folder cannot be deleted'; end if;
-  with recursive descendants as (
-    select id from studio.file_entries where id=item.id and user_id=p_user_id
-    union
-    select child.id from studio.file_entries child join descendants parent on child.parent_id=parent.id
-    where child.user_id=p_user_id
-  )
-  update studio.file_entries set is_deleted=true,deleted_at=now(),updated_at=now()
-  where user_id=p_user_id and not is_deleted and id in(select id from descendants);
-  return true;
-end;
-$$;
-
-
-ALTER FUNCTION "studio"."soft_delete_file"("p_file_id" "uuid", "p_user_id" "uuid") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "studio"."update_parent_child_count"() RETURNS "trigger"
@@ -800,6 +208,38 @@ end $$;
 
 
 ALTER FUNCTION "studio"."validate_finance_record"() OWNER TO "postgres";
+
+SET default_tablespace = '';
+
+SET default_table_access_method = "heap";
+
+
+CREATE TABLE IF NOT EXISTS "studio"."file_entries" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "bucket_id" "text" DEFAULT 'studio-files'::"text" NOT NULL,
+    "storage_path" "text",
+    "original_filename" "text",
+    "display_name" "text",
+    "mime_type" "text" NOT NULL,
+    "size_bytes" bigint DEFAULT 0 NOT NULL,
+    "file_path" "text" NOT NULL,
+    "file_name" "text" NOT NULL,
+    "is_directory" boolean DEFAULT false NOT NULL,
+    "child_count" integer DEFAULT 0 NOT NULL,
+    "file_type" "text" NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "parent_id" "uuid",
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "deleted_at" timestamp with time zone,
+    "is_deleted" boolean DEFAULT false NOT NULL,
+    CONSTRAINT "file_entries_child_count_check" CHECK (("child_count" >= 0)),
+    CONSTRAINT "file_entries_deletion_state_check" CHECK (("is_deleted" = ("deleted_at" IS NOT NULL))),
+    CONSTRAINT "file_entries_size_check" CHECK (("size_bytes" >= 0))
+);
+
+
+ALTER TABLE "studio"."file_entries" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."file_type_categories" (
@@ -1016,6 +456,33 @@ ALTER TABLE ONLY "studio"."scratchpad_card_tags" REPLICA IDENTITY FULL;
 
 
 ALTER TABLE "studio"."scratchpad_card_tags" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "studio"."scratchpad_entries" (
+    "id" "uuid" DEFAULT "foundation"."uuid_v7"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "content" "text" NOT NULL,
+    "entry_type" "text" NOT NULL,
+    "language" "text",
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "board_id" "uuid" NOT NULL,
+    "status_id" "uuid" NOT NULL,
+    "title" "text" DEFAULT 'Untitled'::"text" NOT NULL,
+    "position" integer DEFAULT 0 NOT NULL,
+    "archived" boolean DEFAULT false NOT NULL,
+    "due_date" "date",
+    "due_time" time(0) without time zone,
+    "due_timezone" "text",
+    CONSTRAINT "scratchpad_due_fields_check" CHECK (((("due_time" IS NULL) AND ("due_timezone" IS NULL)) OR (("due_time" IS NOT NULL) AND ("due_date" IS NOT NULL) AND ("due_timezone" IS NOT NULL) AND (("length"("due_timezone") >= 1) AND ("length"("due_timezone") <= 100))))),
+    CONSTRAINT "scratchpad_entries_title_check" CHECK ((("length"("btrim"("title")) >= 1) AND ("length"("btrim"("title")) <= 140))),
+    CONSTRAINT "scratchpad_entries_type_check" CHECK (("entry_type" = ANY (ARRAY['text'::"text", 'code'::"text"])))
+);
+
+ALTER TABLE ONLY "studio"."scratchpad_entries" REPLICA IDENTITY FULL;
+
+
+ALTER TABLE "studio"."scratchpad_entries" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "studio"."scratchpad_links" (
@@ -2138,53 +1605,6 @@ GRANT ALL ON TYPE "studio"."game_session_status" TO "jg_studio";
 
 
 
-REVOKE ALL ON FUNCTION "studio"."assert_file_actor"("p_user_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."assert_file_actor"("p_user_id" "uuid") TO "authenticated";
-GRANT ALL ON FUNCTION "studio"."assert_file_actor"("p_user_id" "uuid") TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "studio"."create_directory_path"("p_user_id" "uuid", "p_directory_path" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."create_directory_path"("p_user_id" "uuid", "p_directory_path" "text") TO "service_role";
-GRANT ALL ON FUNCTION "studio"."create_directory_path"("p_user_id" "uuid", "p_directory_path" "text") TO "authenticated";
-
-
-
-REVOKE ALL ON FUNCTION "studio"."create_scratchpad_board"("p_name" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."create_scratchpad_board"("p_name" "text") TO "authenticated";
-GRANT ALL ON FUNCTION "studio"."create_scratchpad_board"("p_name" "text") TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "studio"."finance_backup"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."finance_backup"() TO "authenticated";
-GRANT ALL ON FUNCTION "studio"."finance_backup"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "studio"."finance_overview"("p_month" "date") FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."finance_overview"("p_month" "date") TO "authenticated";
-GRANT ALL ON FUNCTION "studio"."finance_overview"("p_month" "date") TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "studio"."generate_storage_path"("p_user_id" "uuid", "p_file_name" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."generate_storage_path"("p_user_id" "uuid", "p_file_name" "text") TO "authenticated";
-GRANT ALL ON FUNCTION "studio"."generate_storage_path"("p_user_id" "uuid", "p_file_name" "text") TO "service_role";
-
-
-
-GRANT ALL ON TABLE "studio"."file_entries" TO "service_role";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."file_entries" TO "authenticated";
-
-
-
-REVOKE ALL ON FUNCTION "studio"."get_file_by_path"("p_user_id" "uuid", "p_file_path" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."get_file_by_path"("p_user_id" "uuid", "p_file_path" "text") TO "service_role";
-GRANT ALL ON FUNCTION "studio"."get_file_by_path"("p_user_id" "uuid", "p_file_path" "text") TO "authenticated";
-
-
-
 REVOKE ALL ON FUNCTION "studio"."handle_soft_delete"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "studio"."handle_soft_delete"() TO "service_role";
 
@@ -2194,42 +1614,7 @@ REVOKE ALL ON FUNCTION "studio"."initialize_finance_settings"() FROM PUBLIC;
 
 
 
-REVOKE ALL ON FUNCTION "studio"."list_directory"("p_user_id" "uuid", "p_directory_path" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."list_directory"("p_user_id" "uuid", "p_directory_path" "text") TO "service_role";
-GRANT ALL ON FUNCTION "studio"."list_directory"("p_user_id" "uuid", "p_directory_path" "text") TO "authenticated";
-
-
-
 REVOKE ALL ON FUNCTION "studio"."protect_scratchpad_structure"() FROM PUBLIC;
-
-
-
-REVOKE ALL ON FUNCTION "studio"."record_game_action"("p_actor_user_id" "uuid", "p_session_id" "uuid", "p_participant_id" "uuid", "p_move_number" integer, "p_move_payload" "jsonb", "p_resulting_state" "jsonb", "p_next_turn_participant_id" "uuid", "p_winner_participant_id" "uuid", "p_session_status" "studio"."game_session_status", "p_completed_at" timestamp with time zone, "p_result_outcome" "text", "p_result_winner_participant_id" "uuid", "p_result_summary" "jsonb") FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."record_game_action"("p_actor_user_id" "uuid", "p_session_id" "uuid", "p_participant_id" "uuid", "p_move_number" integer, "p_move_payload" "jsonb", "p_resulting_state" "jsonb", "p_next_turn_participant_id" "uuid", "p_winner_participant_id" "uuid", "p_session_status" "studio"."game_session_status", "p_completed_at" timestamp with time zone, "p_result_outcome" "text", "p_result_winner_participant_id" "uuid", "p_result_summary" "jsonb") TO "service_role";
-GRANT ALL ON FUNCTION "studio"."record_game_action"("p_actor_user_id" "uuid", "p_session_id" "uuid", "p_participant_id" "uuid", "p_move_number" integer, "p_move_payload" "jsonb", "p_resulting_state" "jsonb", "p_next_turn_participant_id" "uuid", "p_winner_participant_id" "uuid", "p_session_status" "studio"."game_session_status", "p_completed_at" timestamp with time zone, "p_result_outcome" "text", "p_result_winner_participant_id" "uuid", "p_result_summary" "jsonb") TO "jg_studio";
-
-
-
-REVOKE ALL ON FUNCTION "studio"."restore_file"("p_file_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."restore_file"("p_file_id" "uuid") TO "authenticated";
-GRANT ALL ON FUNCTION "studio"."restore_file"("p_file_id" "uuid") TO "service_role";
-
-
-
-GRANT ALL ON TABLE "studio"."scratchpad_entries" TO "service_role";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_entries" TO "authenticated";
-
-
-
-REVOKE ALL ON FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[], "p_tags" "uuid"[], "p_due_date" "date", "p_due_time" time without time zone, "p_due_timezone" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[], "p_tags" "uuid"[], "p_due_date" "date", "p_due_time" time without time zone, "p_due_timezone" "text") TO "authenticated";
-GRANT ALL ON FUNCTION "studio"."save_scratchpad_card"("p_id" "uuid", "p_board_id" "uuid", "p_status_id" "uuid", "p_title" "text", "p_content" "text", "p_entry_type" "text", "p_language" "text", "p_position" integer, "p_expected" timestamp with time zone, "p_links" "jsonb", "p_files" "uuid"[], "p_tags" "uuid"[], "p_due_date" "date", "p_due_time" time without time zone, "p_due_timezone" "text") TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "studio"."soft_delete_file"("p_file_id" "uuid", "p_user_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "studio"."soft_delete_file"("p_file_id" "uuid", "p_user_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "studio"."soft_delete_file"("p_file_id" "uuid", "p_user_id" "uuid") TO "authenticated";
 
 
 
@@ -2252,6 +1637,11 @@ REVOKE ALL ON FUNCTION "studio"."validate_finance_currency"() FROM PUBLIC;
 
 
 REVOKE ALL ON FUNCTION "studio"."validate_finance_record"() FROM PUBLIC;
+
+
+
+GRANT ALL ON TABLE "studio"."file_entries" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."file_entries" TO "authenticated";
 
 
 
@@ -2321,6 +1711,11 @@ GRANT ALL ON TABLE "studio"."scratchpad_boards" TO "service_role";
 
 GRANT SELECT,INSERT,DELETE ON TABLE "studio"."scratchpad_card_tags" TO "authenticated";
 GRANT ALL ON TABLE "studio"."scratchpad_card_tags" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "studio"."scratchpad_entries" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "studio"."scratchpad_entries" TO "authenticated";
 
 
 

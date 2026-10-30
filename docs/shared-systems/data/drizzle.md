@@ -55,7 +55,10 @@ routine arguments through Drizzle. It preserves the existing result envelopes
 and JSON numeric representation. Product routes retain their validation and
 response projections. `check:database-transport` prevents new application
 Supabase Data API calls; business commands use product-owned Drizzle transactions. Only security predicates
-and database integrity/trigger helpers remain SQL functions.
+and database integrity/trigger helpers remain SQL functions. The 16 former
+business routines and their unused file-actor helper are retired. Rolling back
+to application code that calls those routines requires restoring their reviewed
+definitions from the frozen baseline before deploying that older code.
 
 ## Request identity and restricted connections
 

@@ -22,6 +22,13 @@
       "when": 1793359300197,
       "tag": "0002_experience_aggregate_permission",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793361437844,
+      "tag": "0003_retire_business_functions",
+      "breakpoints": true
     }
   ]
 }

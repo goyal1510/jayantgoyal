@@ -9,7 +9,7 @@ are not current APIs.
 | Schema        | Tables | Owner             | Default access model                                      |
 | ------------- | -----: | ----------------- | --------------------------------------------------------- |
 | `foundation`  |      0 | Shared data layer | Private primitives                                        |
-| `iam`         |     13 | Cross-product IAM | Intentional self/read RPCs; privileged service operations |
+| `iam`         |     13 | Cross-product IAM | Security predicates; restricted backend operations        |
 | `iam_private` |      0 | Cross-product IAM | Private RLS and trusted authorization helpers             |
 | `studio`      |     22 | Studio            | Active membership, capabilities, and resource attributes  |
 | `portfolio`   |     14 | Portfolio         | Selected public reads; capability-authorized Admin writes |
