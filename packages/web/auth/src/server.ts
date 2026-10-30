@@ -1,3 +1,4 @@
+import { reuseRequestAuth } from "./request-auth";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
 import {
@@ -125,11 +126,7 @@ export async function promoteLegacySession({
     error: platformUserError,
   } = await platformClient.auth.getUser();
 
-  if (
-    platformUserError ||
-    !platformUser ||
-    platformUser.id !== legacyUser.id
-  ) {
+  if (platformUserError || !platformUser || platformUser.id !== legacyUser.id) {
     return "valid-unpromoted";
   }
 
@@ -151,20 +148,22 @@ function createRequestClient({
   responseHeaders: WritableHeaders;
   cookieOptions?: SessionCookieOptions;
 }) {
-  return createServerClient(supabaseUrl, supabaseAnonKey, {
-    ...(cookieOptions ? { cookieOptions } : {}),
-    cookies: {
-      getAll: () => requestCookies.getAll(),
-      setAll(cookies, headers) {
-        writeAuthResponse({
-          cookies,
-          headers,
-          cookieStore: responseCookies,
-          responseHeaders,
-        });
+  return reuseRequestAuth(
+    createServerClient(supabaseUrl, supabaseAnonKey, {
+      ...(cookieOptions ? { cookieOptions } : {}),
+      cookies: {
+        getAll: () => requestCookies.getAll(),
+        setAll(cookies, headers) {
+          writeAuthResponse({
+            cookies,
+            headers,
+            cookieStore: responseCookies,
+            responseHeaders,
+          });
+        },
       },
-    },
-  });
+    }),
+  );
 }
 
 export async function createSupabaseRequestClient({
@@ -274,20 +273,22 @@ export function createSupabaseServerComponentClient(
     }
   }
 
-  return createServerClient(supabaseUrl, supabaseAnonKey, {
-    ...(cookieOptions ? { cookieOptions } : {}),
-    cookies: {
-      getAll: () => cookieValues,
-      setAll(cookies) {
-        try {
-          cookies.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-          });
-        } catch {
-          // Server Components can expose a read-only cookie store. Proxy refresh
-          // remains responsible for committing refreshed cookies and headers.
-        }
+  return reuseRequestAuth(
+    createServerClient(supabaseUrl, supabaseAnonKey, {
+      ...(cookieOptions ? { cookieOptions } : {}),
+      cookies: {
+        getAll: () => cookieValues,
+        setAll(cookies) {
+          try {
+            cookies.forEach(({ name, value, options }) => {
+              cookieStore.set(name, value, options);
+            });
+          } catch {
+            // Server Components can expose a read-only cookie store. Proxy refresh
+            // remains responsible for committing refreshed cookies and headers.
+          }
+        },
       },
-    },
-  });
+    }),
+  );
 }

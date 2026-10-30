@@ -50,16 +50,18 @@ export function createRlsDatabase(
             "Application database login must be restricted and must not own application tables.",
           );
         }
-        if (backend) {
-          if (!["admin", "studio", "portfolio"].includes(options.product))
-            throw new Error("Invalid backend boundary.");
-          await tx.execute(sql`set local role ${sql.identifier(login)}`);
-        } else if (identity) {
-          await tx.execute(sql`set local role authenticated`);
-        } else {
-          await tx.execute(sql`set local role anon`);
-        }
+        if (
+          backend &&
+          !["admin", "studio", "portfolio"].includes(options.product)
+        )
+          throw new Error("Invalid backend boundary.");
+        const transactionRole = backend
+          ? login
+          : identity
+            ? "authenticated"
+            : "anon";
         await tx.execute(sql`select
+        set_config('role', ${transactionRole}, true),
         set_config('request.jwt.claims', ${JSON.stringify(identity ?? { role: "anon" })}, true),
         set_config('request.jwt.claim.sub', ${identity?.sub ?? ""}, true),
         set_config('request.jwt.claim.role', ${identity ? "authenticated" : "anon"}, true),

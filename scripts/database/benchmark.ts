@@ -5,18 +5,22 @@ import { readPreferences } from "../../apps/studio/web/src/lib/workspaces/prefer
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
 import { asc, eq, sql } from "drizzle-orm";
-import { selectedColumns } from "@jayantgoyal/database/node";
+import { selectedColumns, executeTable } from "@jayantgoyal/database/node";
 import * as schema from "@jayantgoyal/database/schema";
 import {
   withPublicDatabase,
   withUserDatabase,
 } from "../../packages/web/auth/src/database";
 import { readPublicPortfolio } from "../../apps/portfolio/web/src/lib/portfolio/database";
-import { readWorkspace } from "../../apps/admin/web/src/lib/content-data";
+import {
+  readWorkspace,
+  readOverview,
+} from "../../apps/admin/web/src/lib/content-data";
 import { readOwnProfile } from "../../packages/web/auth/src/profile-data";
 import {
   PORTFOLIO_SELECT_COLUMNS,
   PORTFOLIO_ADMIN_SELECT_COLUMNS,
+  PORTFOLIO_BLOG_CMS_SELECT_COLUMNS,
 } from "@jayantgoyal/portfolio-contracts";
 
 type Client = Parameters<typeof readOwnProfile>[0];
@@ -111,6 +115,50 @@ export async function benchmarkWorkflows(client: Client) {
       }
       return Promise.all(reads);
     });
+  const overviewBefore = () =>
+    Promise.all(
+      (
+        [
+          "hero",
+          "about",
+          "skills",
+          "experience",
+          "work",
+          "contact",
+          "blog_posts",
+          "section_content",
+          "nav_items",
+        ] as const
+      ).map(async (name) => ({
+        data: await withUserDatabase("admin", client, (tx) =>
+          executeTable(tx, `portfolio.${name}`, {
+            select:
+              name === "blog_posts"
+                ? PORTFOLIO_BLOG_CMS_SELECT_COLUMNS
+                : PORTFOLIO_ADMIN_SELECT_COLUMNS[name],
+            ...(["hero", "about", "contact"].includes(name)
+              ? { one: "maybe" as const }
+              : {}),
+          }),
+        ),
+        error: null,
+      })),
+    );
+  const overview = await readOverview(client);
+  assert.deepEqual(
+    overview,
+    await overviewBefore(),
+    "Batched overview must preserve all nine result envelopes.",
+  );
+  const overviewResult = {
+    workflow: "Admin Portfolio overview",
+    transactions_before: 9,
+    transactions_after: 1,
+    data_statements_before: 9,
+    data_statements_after: 1,
+    before: await samples(overviewBefore),
+    after: await samples(() => readOverview(client)),
+  };
   const publicResult = {
     workflow: "Portfolio home",
     data_statements_before: 12,
@@ -172,6 +220,7 @@ export async function benchmarkWorkflows(client: Client) {
   };
   for (const row of [
     publicResult,
+    overviewResult,
     adminResult,
     authResult,
     studioBoard,

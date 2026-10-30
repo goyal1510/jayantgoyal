@@ -21,6 +21,21 @@ the local `.nvmrc`; verify its deployed runtime has the security update and
 redeploy affected projects after runtime or dependency updates. A local Node
 upgrade does not patch an existing production deployment.
 
+## Function region
+
+Each client's committed `vercel.json` pins functions to Mumbai (`bom1`), near
+Supabase's `ap-south-1` database. Keep the Vercel project default function region
+at `bom1` too. This applies to new deployments; verify all four production
+aliases reference a READY deployment of the merged commit with `bom1` regions.
+The build region and CDN edge location are separate from the function region.
+
+Request-created Supabase clients reuse live token verification only within that
+request and invalidate it on session changes. IAM decisions and RLS remain live
+inside database transactions; no cross-request authorization cache is used.
+Admin batches overview tables and shell profile/capabilities; Auth reuses its
+profile read between layouts and pages within one RSC request. The shared
+transaction setup combines role and claims configuration for all four clients.
+
 ## Project contract
 
 Each project must keep:

@@ -1,17 +1,12 @@
-import { checkCapability } from "@jayantgoyal/web-auth/authorization";
-
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { readAdminShell } from "@/lib/shell-data";
 
 export default async function PortfolioAdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createSupabaseServerClient();
-  const mutationAccess = await checkCapability(
-    supabase,
-    "portfolio.content.update",
-  );
+  const { profile } = await readAdminShell();
+  const mutationAccess = { allowed: profile?.canUpdate === true };
 
   return (
     <div className="space-y-4">

@@ -16,8 +16,6 @@ export const ADMIN_CAPABILITIES = {
   portfolioDelete: "portfolio.content.delete",
 } as const satisfies Record<string, CapabilityKey>;
 
-export type AdminAccessLevel = "viewer" | "full_access";
-
 /** Authenticate the request and evaluate one live IAM capability. */
 export async function authorizeAdminCapability(capability: CapabilityKey) {
   const supabase = await createSupabaseServerClient();
@@ -35,14 +33,4 @@ export async function authorizeAdminCapability(capability: CapabilityKey) {
   }
 
   return { authorized: true as const, user, supabase };
-}
-
-export async function getAdminAccessLevel(
-  supabase: Parameters<typeof checkCapability>[0],
-): Promise<AdminAccessLevel> {
-  const mutationAccess = await checkCapability(
-    supabase,
-    ADMIN_CAPABILITIES.portfolioUpdate,
-  );
-  return mutationAccess.allowed ? "full_access" : "viewer";
 }

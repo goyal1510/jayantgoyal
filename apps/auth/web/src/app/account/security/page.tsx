@@ -1,4 +1,4 @@
-import { readOwnProfile } from "@jayantgoyal/web-auth/profile-data";
+import { readOwnProfile } from "@/lib/account-profile";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
