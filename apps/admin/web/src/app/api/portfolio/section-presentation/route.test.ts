@@ -1,15 +1,20 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { authorizeAndGetClientMock, revalidateMock } = vi.hoisted(() => ({
-  authorizeAndGetClientMock: vi.fn(),
-  revalidateMock: vi.fn(),
-}));
+const { authorizeAndGetDataClientMock, revalidateMock, callMock } = vi.hoisted(
+  () => ({
+    authorizeAndGetDataClientMock: vi.fn(),
+    revalidateMock: vi.fn(),
+    callMock: vi.fn(),
+  }),
+);
 
 vi.mock("../[table]/helpers", () => ({
-  authorizeAndGetClient: authorizeAndGetClientMock,
+  authorizeAndGetDataClient: authorizeAndGetDataClientMock,
   revalidatePortfolioPublicContent: revalidateMock,
 }));
+
+vi.mock("@jayantgoyal/web-auth/data", () => ({ callData: callMock }));
 
 import { PUT } from "./route";
 
@@ -50,7 +55,7 @@ function makeRpcClient(result: {
   data: unknown;
   error: { message: string } | null;
 }) {
-  const rpc = vi.fn().mockResolvedValue(result);
+  const rpc = callMock.mockResolvedValue(result);
   const schema = vi.fn(() => ({ rpc }));
   return { client: { schema }, schema, rpc };
 }
@@ -73,7 +78,7 @@ describe("Admin section presentation route", () => {
         "navigation is required",
       ]),
     );
-    expect(authorizeAndGetClientMock).not.toHaveBeenCalled();
+    expect(authorizeAndGetDataClientMock).not.toHaveBeenCalled();
   });
 
   it("saves copy and navigation through one transactional RPC", async () => {
@@ -86,7 +91,7 @@ describe("Admin section presentation route", () => {
       },
     };
     const rpcClient = makeRpcClient({ data: saved, error: null });
-    authorizeAndGetClientMock.mockResolvedValue({
+    authorizeAndGetDataClientMock.mockResolvedValue({
       client: rpcClient.client,
     });
 
@@ -102,15 +107,19 @@ describe("Admin section presentation route", () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ data: saved });
-    expect(authorizeAndGetClientMock).toHaveBeenCalledWith(
+    expect(authorizeAndGetDataClientMock).toHaveBeenCalledWith(
       "portfolio.content.update",
     );
-    expect(rpcClient.schema).toHaveBeenCalledWith("portfolio");
-    expect(rpcClient.rpc).toHaveBeenCalledWith("save_section_presentation", {
-      p_section_key: "about",
-      p_copy: validCopy,
-      p_navigation: validNavigation,
-    });
+    expect(rpcClient.rpc).toHaveBeenCalledWith(
+      rpcClient.client,
+      "portfolio.save_section_presentation",
+      {
+        p_section_key: "about",
+        p_copy: validCopy,
+        p_navigation: validNavigation,
+      },
+      true,
+    );
     expect(revalidateMock).toHaveBeenCalledOnce();
   });
 
@@ -120,7 +129,7 @@ describe("Admin section presentation route", () => {
       navigation: null,
     };
     const rpcClient = makeRpcClient({ data: saved, error: null });
-    authorizeAndGetClientMock.mockResolvedValue({
+    authorizeAndGetDataClientMock.mockResolvedValue({
       client: rpcClient.client,
     });
 
@@ -135,11 +144,16 @@ describe("Admin section presentation route", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(rpcClient.rpc).toHaveBeenCalledWith("save_section_presentation", {
-      p_section_key: "hero",
-      p_copy: validCopy,
-      p_navigation: null,
-    });
+    expect(rpcClient.rpc).toHaveBeenCalledWith(
+      rpcClient.client,
+      "portfolio.save_section_presentation",
+      {
+        p_section_key: "hero",
+        p_copy: validCopy,
+        p_navigation: null,
+      },
+      true,
+    );
   });
 
   it("does not revalidate when the transaction fails", async () => {
@@ -147,7 +161,7 @@ describe("Admin section presentation route", () => {
       data: null,
       error: { message: "transaction failed" },
     });
-    authorizeAndGetClientMock.mockResolvedValue({
+    authorizeAndGetDataClientMock.mockResolvedValue({
       client: rpcClient.client,
     });
 

@@ -7,7 +7,7 @@ import {
 
 import { resolveAuthReturnTarget } from "@/lib/auth/returns";
 import { classifyAuthCallback } from "@/lib/auth/callback";
-import { syncProfileNamesFromIdentities } from "@jayantgoyal/web-auth/profile";
+import { syncProfileNamesFromIdentities } from "@jayantgoyal/web-auth/profile-data";
 
 function noStore(response: NextResponse) {
   response.headers.set("Cache-Control", "private, no-store, max-age=0");

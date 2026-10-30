@@ -1,3 +1,4 @@
+import { queryData } from "@jayantgoyal/web-auth/data";
 import { NextResponse } from "next/server";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -28,15 +29,20 @@ export async function POST() {
     );
   }
 
-  const { data: policy, error: policyError } = await supabase
-    .schema("iam")
-    .from("policy_versions")
-    .select("id")
-    .eq("product_key", "studio")
-    .eq("policy_key", STUDIO_TERMS_POLICY_KEY)
-    .eq("version", STUDIO_TERMS_VERSION)
-    .is("retired_at", null)
-    .single();
+  const { data: policy, error: policyError } = await queryData(
+    supabase,
+    "iam.policy_versions",
+    {
+      select: "id",
+      one: "single",
+      filters: [
+        ["product_key", "eq", "studio"],
+        ["policy_key", "eq", STUDIO_TERMS_POLICY_KEY],
+        ["version", "eq", STUDIO_TERMS_VERSION],
+        ["retired_at", "is", null],
+      ],
+    },
+  );
 
   if (policyError || !policy) {
     return NextResponse.json(
@@ -45,17 +51,20 @@ export async function POST() {
     );
   }
 
-  const { error: acceptanceError } = await supabase
-    .schema("iam")
-    .from("policy_acceptances")
-    .upsert(
-      {
+  const { error: acceptanceError } = await queryData(
+    supabase,
+    "iam.policy_acceptances",
+    {
+      operation: "upsert",
+      values: {
         user_id: user.id,
         policy_version_id: policy.id,
         acceptance_source: "web",
       },
-      { onConflict: "user_id,policy_version_id", ignoreDuplicates: true },
-    );
+      conflict: "user_id,policy_version_id",
+      ignoreDuplicates: true,
+    },
+  );
 
   if (acceptanceError) {
     return NextResponse.json(

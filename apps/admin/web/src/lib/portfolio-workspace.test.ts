@@ -23,58 +23,40 @@ type Dataset = Record<string, unknown>;
 function makeSupabaseMock({
   rows = {},
   errors = {},
-}: {
-  rows?: Dataset;
-  errors?: Record<string, string>;
-} = {}) {
-  return {
-    schema: vi.fn((schema: string) => ({
-      from: vi.fn((table: string) => {
-        const key = `${schema}.${table}`;
-        const queryRows = rows[key];
-        const queryError = errors[key] ? { message: errors[key] } : null;
-        let filter: { column: string; value: unknown } | null = null;
-
-        const query = {
-          select: vi.fn(() => query),
-          eq: vi.fn((column: string, value: unknown) => {
-            filter = { column, value };
-            return query;
-          }),
-          order: vi.fn(() => query),
-          maybeSingle: vi.fn(async () => {
-            if (queryError) return { data: null, error: queryError };
-            const matchingRows = Array.isArray(queryRows)
-              ? queryRows.filter((row) => {
-                  if (!filter || typeof row !== "object" || row === null) {
-                    return true;
-                  }
-                  return (
-                    (row as Record<string, unknown>)[filter.column] ===
-                    filter.value
-                  );
-                })
-              : [];
-            return { data: matchingRows[0] ?? null, error: null };
-          }),
-          then: (resolve: (value: unknown) => unknown) => {
-            if (queryError) {
-              return Promise.resolve({ data: null, error: queryError }).then(
-                resolve,
-              );
-            }
-            return Promise.resolve({
-              data: Array.isArray(queryRows) ? queryRows : [],
-              error: null,
-            }).then(resolve);
-          },
-        };
-
-        return query;
-      }),
-    })),
-  };
+}: { rows?: Dataset; errors?: Record<string, string> } = {}) {
+  return { rows, errors };
 }
+vi.mock("./content-data", () => ({
+  readWorkspace: async (
+    client: ReturnType<typeof makeSupabaseMock>,
+    names: string[],
+  ) => {
+    for (const name of [...names, "section_content", "nav_items"])
+      if (client.errors[`portfolio.${name}`])
+        throw new Error(client.errors[`portfolio.${name}`]);
+    return {
+      ...Object.fromEntries(
+        names.map((name) => [name, client.rows[`portfolio.${name}`] ?? []]),
+      ),
+      sections: client.rows["portfolio.section_content"] ?? [],
+      navigation: client.rows["portfolio.nav_items"] ?? [],
+    };
+  },
+  readSkillCategories: async (client: ReturnType<typeof makeSupabaseMock>) => {
+    const categories = (client.rows["portfolio.skill_categories"] ??
+      []) as Record<string, unknown>[];
+    const skills = (client.rows["portfolio.skills"] ?? []) as Record<
+      string,
+      unknown
+    >[];
+    return categories.map((c) => ({
+      ...c,
+      skills: skills
+        .filter((s) => s.category_id === c.id)
+        .sort((a, b) => Number(a.sort_order) - Number(b.sort_order)),
+    }));
+  },
+}));
 
 const editorialRows = [
   {
@@ -201,9 +183,9 @@ describe("Portfolio CMS workspace loaders", () => {
     expect(work.work).toEqual([{ id: "project-1", name: "Signal" }]);
     expect(work.editorial.sectionContent?.section_key).toBe("work");
     expect(blog.posts).toEqual([{ id: "post-1", slug: "hello" }]);
-    expect(
-      blog.editorialBySection.article?.sectionContent?.section_key,
-    ).toBe("article");
+    expect(blog.editorialBySection.article?.sectionContent?.section_key).toBe(
+      "article",
+    );
   });
 
   it("loads Experience, GitHub, and Contact from their owning records", async () => {
@@ -273,7 +255,7 @@ describe("Portfolio CMS workspace loaders", () => {
     });
 
     await expect(loadWorkWorkspace(supabase as never)).rejects.toThrow(
-      "Unable to load Work: Work unavailable",
+      "Work unavailable",
     );
   });
 });

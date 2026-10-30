@@ -7,30 +7,26 @@ import {
   listMyCapabilities,
 } from "./authorization";
 
+const { callMock } = vi.hoisted(() => ({ callMock: vi.fn() }));
+vi.mock("./data", () => ({ callData: callMock }));
 function createClient(result: {
   data: unknown;
   error: { message: string } | null;
 }) {
-  const rpc = vi.fn().mockResolvedValue(result);
-  const schema = vi.fn().mockReturnValue({ rpc });
-
-  return {
-    client: { schema } as unknown as SupabaseClient,
-    rpc,
-    schema,
-  };
+  const client = {} as SupabaseClient;
+  callMock.mockReset().mockResolvedValue(result);
+  return { client, rpc: callMock };
 }
 
 describe("IAM authorization helpers", () => {
   it("evaluates a live dot-based capability in the IAM schema", async () => {
-    const { client, rpc, schema } = createClient({ data: true, error: null });
+    const { client, rpc } = createClient({ data: true, error: null });
 
     await expect(checkCapability(client, "admin.users.read")).resolves.toEqual({
       allowed: true,
       error: null,
     });
-    expect(schema).toHaveBeenCalledWith("iam");
-    expect(rpc).toHaveBeenCalledWith("has_capability", {
+    expect(rpc).toHaveBeenCalledWith(client, "iam.has_capability", {
       p_capability_key: "admin.users.read",
     });
   });
@@ -56,7 +52,7 @@ describe("IAM authorization helpers", () => {
       allowed: false,
       error: null,
     });
-    expect(rpc).toHaveBeenCalledWith("has_product_access", {
+    expect(rpc).toHaveBeenCalledWith(client, "iam.has_product_access", {
       p_product_key: "studio",
     });
   });

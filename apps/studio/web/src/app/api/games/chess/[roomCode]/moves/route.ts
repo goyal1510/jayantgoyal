@@ -1,3 +1,4 @@
+import { backendQueryData } from "@jayantgoyal/web-auth/data";
 import { Chess } from "chess.js";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -18,7 +19,6 @@ import {
   getOnlineSessionBundle,
   recordOnlineGameAction,
 } from "@/lib/games/online-sessions.server";
-import { createSupabaseServiceRoleClient } from "@jayantgoyal/web-auth/service-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function POST(
@@ -54,14 +54,19 @@ export async function POST(
     );
   }
 
-  const supabase = createSupabaseServiceRoleClient();
-  const { data: session, error: sessionError } = await supabase
-    .schema("studio")
-    .from("game_sessions")
-    .select("*")
-    .eq("room_code", roomCode)
-    .eq("game_slug", "chess")
-    .single();
+  const supabase = auth;
+  const { data: session, error: sessionError } = await backendQueryData(
+    supabase,
+    "studio.game_sessions",
+    {
+      select: "*",
+      one: "single",
+      filters: [
+        ["room_code", "eq", roomCode],
+        ["game_slug", "eq", "chess"],
+      ],
+    },
+  );
 
   if (sessionError || !session) {
     return NextResponse.json(
@@ -77,14 +82,19 @@ export async function POST(
     );
   }
 
-  const { data: participant } = await supabase
-    .schema("studio")
-    .from("game_session_participants")
-    .select("*")
-    .eq("session_id", session.id)
-    .eq("user_id", user.id)
-    .is("left_at", null)
-    .single();
+  const { data: participant } = await backendQueryData(
+    supabase,
+    "studio.game_session_participants",
+    {
+      select: "*",
+      one: "single",
+      filters: [
+        ["session_id", "eq", session.id],
+        ["user_id", "eq", user.id],
+        ["left_at", "is", null],
+      ],
+    },
+  );
 
   if (!participant) {
     return NextResponse.json(
@@ -126,14 +136,19 @@ export async function POST(
   }
 
   const nextSeat = colorToSeat(chess.turn());
-  const { data: nextParticipant } = await supabase
-    .schema("studio")
-    .from("game_session_participants")
-    .select("id")
-    .eq("session_id", session.id)
-    .eq("seat", nextSeat)
-    .is("left_at", null)
-    .maybeSingle();
+  const { data: nextParticipant } = await backendQueryData(
+    supabase,
+    "studio.game_session_participants",
+    {
+      select: "id",
+      one: "maybe",
+      filters: [
+        ["session_id", "eq", session.id],
+        ["seat", "eq", nextSeat],
+        ["left_at", "is", null],
+      ],
+    },
+  );
 
   const resultingState = createChessState(chess, {
     from: move.from,

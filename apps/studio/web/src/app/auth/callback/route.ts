@@ -6,7 +6,7 @@ import {
   copyAuthCacheHeaders,
   createSupabaseRequestClient,
 } from "@jayantgoyal/web-auth/server";
-import { syncProfileNamesFromIdentities } from "@jayantgoyal/web-auth/profile";
+import { syncProfileNamesFromIdentities } from "@jayantgoyal/web-auth/profile-data";
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);

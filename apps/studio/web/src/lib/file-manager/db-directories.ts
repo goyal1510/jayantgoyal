@@ -1,4 +1,8 @@
-import { DirectoryOperationError, normalizeDirectoryPath } from "./directory-errors";
+import { callData } from "@jayantgoyal/web-auth/data";
+import {
+  DirectoryOperationError,
+  normalizeDirectoryPath,
+} from "./directory-errors";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   DirectoryListingItem,
@@ -18,16 +22,21 @@ export async function createDirectoryPath(
   userId: string,
   directoryPath: string,
 ): Promise<string | null> {
-  const { data, error } = await supabase
-    .schema("studio")
-    .rpc("create_directory_path", {
+  const { data, error } = await callData<string>(
+    supabase,
+    "studio.create_directory_path",
+    {
       p_user_id: userId,
       p_directory_path: normalizeDirectoryPath(directoryPath),
-    } as CreateDirectoryPathParams);
+    } as CreateDirectoryPathParams,
+  );
 
   if (error) {
     console.error("Error creating directory path:", error);
-    throw new DirectoryOperationError(error.code, "Directory operation failed.");
+    throw new DirectoryOperationError(
+      error.code,
+      "Directory operation failed.",
+    );
   }
 
   return data;
@@ -45,16 +54,21 @@ export async function listDirectory(
   userId: string,
   directoryPath: string = "/",
 ): Promise<DirectoryListingItem[] | null> {
-  const { data, error } = await supabase
-    .schema("studio")
-    .rpc("list_directory", {
+  const { data, error } = await callData<DirectoryListingItem[]>(
+    supabase,
+    "studio.list_directory",
+    {
       p_user_id: userId,
       p_directory_path: normalizeDirectoryPath(directoryPath),
-    } as ListDirectoryParams);
+    } as ListDirectoryParams,
+  );
 
   if (error) {
     console.error("Error listing directory:", error);
-    throw new DirectoryOperationError(error.code, "Directory operation failed.");
+    throw new DirectoryOperationError(
+      error.code,
+      "Directory operation failed.",
+    );
   }
 
   return data;

@@ -1,3 +1,4 @@
+import { backendQueryData } from "@jayantgoyal/web-auth/data";
 import { NextResponse, type NextRequest } from "next/server";
 
 import {
@@ -10,7 +11,6 @@ import {
   getOnlineSessionBundle,
   recordOnlineGameAction,
 } from "@/lib/games/online-sessions.server";
-import { createSupabaseServiceRoleClient } from "@jayantgoyal/web-auth/service-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function POST(
@@ -60,13 +60,12 @@ export async function POST(
     );
   }
 
-  const supabase = createSupabaseServiceRoleClient();
-  const { data: session, error: sessionError } = await supabase
-    .schema("studio")
-    .from("game_sessions")
-    .select("*")
-    .eq("room_code", roomCode)
-    .single();
+  const supabase = auth;
+  const { data: session, error: sessionError } = await backendQueryData(
+    supabase,
+    "studio.game_sessions",
+    { select: "*", one: "single", filters: [["room_code", "eq", roomCode]] },
+  );
 
   if (sessionError || !session) {
     return NextResponse.json({ error: "Session not found." }, { status: 404 });
@@ -79,14 +78,19 @@ export async function POST(
     );
   }
 
-  const { data: participant } = await supabase
-    .schema("studio")
-    .from("game_session_participants")
-    .select("*")
-    .eq("session_id", session.id)
-    .eq("user_id", user.id)
-    .is("left_at", null)
-    .single();
+  const { data: participant } = await backendQueryData(
+    supabase,
+    "studio.game_session_participants",
+    {
+      select: "*",
+      one: "single",
+      filters: [
+        ["session_id", "eq", session.id],
+        ["user_id", "eq", user.id],
+        ["left_at", "is", null],
+      ],
+    },
+  );
 
   if (!participant) {
     return NextResponse.json(
@@ -106,14 +110,19 @@ export async function POST(
   }
 
   if (nextParticipantId) {
-    const { data: nextParticipant } = await supabase
-      .schema("studio")
-      .from("game_session_participants")
-      .select("id")
-      .eq("id", nextParticipantId)
-      .eq("session_id", session.id)
-      .is("left_at", null)
-      .maybeSingle();
+    const { data: nextParticipant } = await backendQueryData(
+      supabase,
+      "studio.game_session_participants",
+      {
+        select: "id",
+        one: "maybe",
+        filters: [
+          ["id", "eq", nextParticipantId],
+          ["session_id", "eq", session.id],
+          ["left_at", "is", null],
+        ],
+      },
+    );
 
     if (!nextParticipant) {
       return NextResponse.json(
@@ -135,13 +144,18 @@ export async function POST(
 
   if (completed) {
     if (winnerParticipantId) {
-      const { data: winnerParticipant } = await supabase
-        .schema("studio")
-        .from("game_session_participants")
-        .select("id")
-        .eq("id", winnerParticipantId)
-        .eq("session_id", session.id)
-        .maybeSingle();
+      const { data: winnerParticipant } = await backendQueryData(
+        supabase,
+        "studio.game_session_participants",
+        {
+          select: "id",
+          one: "maybe",
+          filters: [
+            ["id", "eq", winnerParticipantId],
+            ["session_id", "eq", session.id],
+          ],
+        },
+      );
 
       if (!winnerParticipant) {
         return NextResponse.json(
@@ -153,12 +167,12 @@ export async function POST(
   }
 
   const sessionUpdate = {
-    state: resultingState ?? session.state,
+    state: resultingState ?? asJsonObject(session.state),
     current_turn_participant_id: completed ? null : nextParticipantId,
     winner_participant_id: completed
       ? winnerParticipantId
       : session.winner_participant_id,
-    status: completed ? "completed" : session.status,
+    status: completed ? ("completed" as const) : session.status,
     completed_at: completed ? new Date().toISOString() : session.completed_at,
   };
 
@@ -168,7 +182,7 @@ export async function POST(
     participantId: participant.id,
     moveNumber,
     movePayload,
-    resultingState: resultingState ?? session.state,
+    resultingState: resultingState ?? asJsonObject(session.state),
     nextTurnParticipantId: sessionUpdate.current_turn_participant_id,
     winnerParticipantId: sessionUpdate.winner_participant_id,
     sessionStatus: sessionUpdate.status,

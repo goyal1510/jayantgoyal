@@ -1,3 +1,4 @@
+import { callData, queryData } from "@jayantgoyal/web-auth/data";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   FileRecord,
@@ -18,12 +19,14 @@ export async function getFileByPath(
   userId: string,
   filePath: string,
 ): Promise<FileRecord | null> {
-  const { data, error } = await supabase
-    .schema("studio")
-    .rpc("get_file_by_path", {
+  const { data, error } = await callData<FileRecord[]>(
+    supabase,
+    "studio.get_file_by_path",
+    {
       p_user_id: userId,
       p_file_path: filePath,
-    } as GetFileByPathParams);
+    } as GetFileByPathParams,
+  );
 
   if (error) {
     console.error("Error getting file by path:", error);
@@ -45,12 +48,14 @@ export async function generateStoragePath(
   userId: string,
   fileName: string,
 ): Promise<string | null> {
-  const { data, error } = await supabase
-    .schema("studio")
-    .rpc("generate_storage_path", {
+  const { data, error } = await callData<string>(
+    supabase,
+    "studio.generate_storage_path",
+    {
       p_user_id: userId,
       p_file_name: fileName,
-    } as GenerateStoragePathParams);
+    } as GenerateStoragePathParams,
+  );
 
   if (error) {
     console.error("Error generating storage path:", error);
@@ -72,25 +77,25 @@ export async function createFileRecord(
   userId: string,
   fileData: CreateFileData,
 ): Promise<FileRecord | null> {
-  const { data, error } = await supabase
-    .schema("studio")
-    .from("file_entries")
-    .insert({
+  const { data, error } = await queryData(supabase, "studio.file_entries", {
+    operation: "insert",
+    values: {
       ...fileData,
       user_id: userId,
       bucket_id: fileData.bucket_id || "studio-files",
       is_directory: false,
       is_deleted: false,
-    })
-    .select()
-    .single();
+    },
+    select: "*",
+    one: "single",
+  });
 
   if (error) {
     console.error("Error creating file record:", error);
     return null;
   }
 
-  return data;
+  return data as FileRecord;
 }
 
 /**
@@ -106,12 +111,14 @@ export async function deleteFile(
   fileId: string,
   userId: string,
 ): Promise<boolean> {
-  const { data: rpcData, error: rpcError } = await supabase
-    .schema("studio")
-    .rpc("soft_delete_file", {
+  const { data: rpcData, error: rpcError } = await callData<boolean>(
+    supabase,
+    "studio.soft_delete_file",
+    {
       p_file_id: fileId,
       p_user_id: userId,
-    });
+    },
+  );
 
   if (rpcError) console.error("File deletion failed:", rpcError.code);
   return !rpcError && rpcData === true;
@@ -133,22 +140,24 @@ export async function updateFileMetadata(
     Pick<FileRecord, "display_name" | "file_name" | "file_path">
   >,
 ): Promise<FileRecord | null> {
-  const { data, error } = await supabase
-    .schema("studio")
-    .from("file_entries")
-    .update({
+  const { data, error } = await queryData(supabase, "studio.file_entries", {
+    operation: "update",
+    values: {
       ...updates,
       updated_at: new Date().toISOString(),
-    })
-    .eq("id", fileId)
-    .eq("user_id", userId)
-    .select()
-    .single();
+    },
+    select: "*",
+    one: "single",
+    filters: [
+      ["id", "eq", fileId],
+      ["user_id", "eq", userId],
+    ],
+  });
 
   if (error) {
     console.error("Error updating file metadata:", error);
     return null;
   }
 
-  return data;
+  return data as FileRecord;
 }

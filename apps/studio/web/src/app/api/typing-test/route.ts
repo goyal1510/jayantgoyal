@@ -1,3 +1,4 @@
+import { readTypingResults, saveTypingResult } from "@/lib/games/typing-data";
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -22,19 +23,11 @@ export async function GET(request: NextRequest) {
       : 20;
 
   const from = (page - 1) * pageSize;
-  const to = from + pageSize - 1;
-
   const {
     data: results,
     error,
     count,
-  } = await supabase
-    .schema("studio")
-    .from("typing_test_results")
-    .select("*", { count: "exact" })
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .range(from, to);
+  } = await readTypingResults(supabase, from, pageSize);
 
   if (error) {
     console.error("Error fetching typing test results:", error);
@@ -90,20 +83,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { data: result, error } = await supabase
-    .schema("studio")
-    .from("typing_test_results")
-    .insert({
-      user_id: user.id,
-      wpm: Math.round(wpm),
-      accuracy: Math.round(accuracy * 100) / 100,
-      duration_seconds: Math.round(duration_seconds),
-      total_characters,
-      correct_characters,
-      text_length,
-    })
-    .select()
-    .single();
+  const { data: result, error } = await saveTypingResult(supabase, {
+    wpm: Math.round(wpm),
+    accuracy: String(Math.round(accuracy * 100) / 100),
+    duration_seconds: Math.round(duration_seconds),
+    total_characters,
+    correct_characters,
+    text_length,
+  });
 
   if (error) {
     console.error("Error saving typing test result:", error);

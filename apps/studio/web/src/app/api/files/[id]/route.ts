@@ -1,3 +1,4 @@
+import { queryData } from "@jayantgoyal/web-auth/data";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { deleteFile } from "@/lib/file-manager/database";
@@ -21,14 +22,19 @@ export async function GET(
 
     const { id: fileId } = await params;
 
-    const { data: file, error: fileError } = await supabase
-      .schema("studio")
-      .from("file_entries")
-      .select("*")
-      .eq("id", fileId)
-      .eq("user_id", user.id)
-      .eq("is_deleted", false)
-      .single();
+    const { data: file, error: fileError } = await queryData(
+      supabase,
+      "studio.file_entries",
+      {
+        select: "*",
+        one: "single",
+        filters: [
+          ["id", "eq", fileId],
+          ["user_id", "eq", user.id],
+          ["is_deleted", "eq", false],
+        ],
+      },
+    );
 
     if (fileError || !file) {
       return NextResponse.json({ error: "File not found" }, { status: 404 });
@@ -50,6 +56,11 @@ export async function GET(
       });
     }
 
+    if (!file.storage_path)
+      return NextResponse.json(
+        { error: "File storage path unavailable." },
+        { status: 500 },
+      );
     const { data: signedUrlData, error: signedUrlError } =
       await supabase.storage
         .from("studio-files")
@@ -135,13 +146,14 @@ export async function DELETE(
 
     const { id: fileId } = await params;
 
-    const file = await supabase
-      .schema("studio")
-      .from("file_entries")
-      .select("*")
-      .eq("id", fileId)
-      .eq("user_id", user.id)
-      .single();
+    const file = await queryData(supabase, "studio.file_entries", {
+      select: "*",
+      one: "single",
+      filters: [
+        ["id", "eq", fileId],
+        ["user_id", "eq", user.id],
+      ],
+    });
 
     if (file.error || !file.data) {
       return NextResponse.json({ error: "File not found" }, { status: 404 });

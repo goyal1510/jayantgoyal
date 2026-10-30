@@ -1,3 +1,5 @@
+import { callData } from "@jayantgoyal/web-auth/data";
+import { writeOwnedRecord } from "@/lib/workspaces/database";
 import { dueFields } from "./due";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { choice, optionalUuid, text, uuid } from "@/lib/workspaces/validation";
@@ -26,10 +28,11 @@ export async function mutateBoard(
   data: { id?: string } | string | null;
   error: { code: string; message: string } | null;
 }> {
-  const db = client.schema("studio"),
-    action = body.action;
+  const action = body.action;
   if (action === "board.create")
-    return db.rpc("create_scratchpad_board", { p_name: text(body.name) });
+    return callData<string>(client, "studio.create_scratchpad_board", {
+      p_name: text(body.name),
+    });
   if (action === "card.save") {
     const links = body.links,
       files = body.files,
@@ -63,7 +66,7 @@ export async function mutateBoard(
       throw new Error("Content must fit within 100,000 characters.");
     const id = optionalUuid(body.id);
     const due = dueFields(body);
-    return db.rpc("save_scratchpad_card", {
+    return callData<{ id: string }>(client, "studio.save_scratchpad_card", {
       p_id: id ?? optionalUuid(body.client_id),
       p_board_id: uuid(body.board_id),
       p_status_id: uuid(body.status_id),
@@ -88,24 +91,27 @@ export async function mutateBoard(
             status_id: uuid(body.status_id),
           }
         : { archived: body.archived === true };
-    return db
-      .from("scratchpad_entries")
-      .update({ ...values, updated_at: new Date().toISOString() })
-      .eq("id", uuid(body.id))
-      .eq("user_id", userId)
-      .eq("updated_at", expected(body.expected))
-      .select("id")
-      .single();
+    return writeOwnedRecord(
+      client,
+      "scratchpad_entries",
+      "update",
+      userId,
+      { ...values, updated_at: new Date().toISOString() },
+      uuid(body.id),
+      expected(body.expected),
+    );
   }
   if (action === "card.delete")
-    return db
-      .from("scratchpad_entries")
-      .delete()
-      .eq("id", uuid(body.id))
-      .eq("user_id", userId)
-      .eq("updated_at", expected(body.expected))
-      .select("id")
-      .single();
+    return writeOwnedRecord(
+      client,
+      "scratchpad_entries",
+      "delete",
+      userId,
+      {},
+      uuid(body.id),
+      expected(body.expected),
+    );
+
   const [entity, operation] =
     typeof action === "string" ? action.split(".") : [];
   if (
@@ -121,13 +127,7 @@ export async function mutateBoard(
         : "scratchpad_tags";
   const id = optionalUuid(body.id);
   if (operation === "delete")
-    return db
-      .from(table)
-      .delete()
-      .eq("id", uuid(id))
-      .eq("user_id", userId)
-      .select("id")
-      .single();
+    return writeOwnedRecord(client, table, "delete", userId, {}, uuid(id));
   const values: Record<string, unknown> = { name: text(body.name) };
   if (entity !== "board") {
     values.board_id = uuid(body.board_id);
@@ -141,19 +141,8 @@ export async function mutateBoard(
     values.position = position(body.position ?? 0);
     if (entity === "tag") values.icon = text(body.icon ?? "folder", 40);
   }
-  if (id)
-    return db
-      .from(table)
-      .update(values)
-      .eq("id", id)
-      .eq("user_id", userId)
-      .select("id")
-      .single();
+  if (id) return writeOwnedRecord(client, table, "update", userId, values, id);
   if (entity === "board")
     throw new Error("Use board creation to initialize statuses.");
-  return db
-    .from(table)
-    .insert({ ...values, user_id: userId })
-    .select("id")
-    .single();
+  return writeOwnedRecord(client, table, "insert", userId, values);
 }

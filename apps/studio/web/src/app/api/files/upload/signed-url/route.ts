@@ -1,3 +1,4 @@
+import { queryData } from "@jayantgoyal/web-auth/data";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -178,12 +179,17 @@ export async function POST(request: NextRequest) {
             .remove([existingFile.storage_path]);
         }
         // Hard delete the existing record
-        const { error: deleteError } = await supabase
-          .schema("studio")
-          .from("file_entries")
-          .delete()
-          .eq("id", existingFile.id)
-          .eq("user_id", user.id);
+        const { error: deleteError } = await queryData(
+          supabase,
+          "studio.file_entries",
+          {
+            operation: "delete",
+            filters: [
+              ["id", "eq", existingFile.id],
+              ["user_id", "eq", user.id],
+            ],
+          },
+        );
 
         if (deleteError) {
           console.error("Error deleting existing file:", deleteError);

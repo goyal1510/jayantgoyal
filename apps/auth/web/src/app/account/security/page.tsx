@@ -1,3 +1,4 @@
+import { readOwnProfile } from "@jayantgoyal/web-auth/profile-data";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -33,12 +34,7 @@ export default async function AccountSecurityPage() {
   const [{ data: factors }, { data: profile }] = await Promise.all([
     supabase.auth.mfa.listFactors(),
     user
-      ? supabase
-          .schema("iam")
-          .from("profiles")
-          .select("first_name, last_name")
-          .eq("user_id", user.id)
-          .single()
+      ? readOwnProfile(supabase).then((data) => ({ data }))
       : Promise.resolve({ data: null }),
   ]);
   const hasVerifiedMfa = Boolean(
