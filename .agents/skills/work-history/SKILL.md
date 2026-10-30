@@ -7,11 +7,32 @@ description: Maintain separate office/company and personal monthly work records 
 
 Keep a reusable record of what the user actually worked on. Reuse the existing audit and collect new or changed evidence instead of re-auditing all history on every request.
 
+## Final visible structure
+
+Use the existing personal Notion workspace and keep Office and Personal as separate top-level pages:
+
+```text
+Workspace
+  Office
+    Company name
+      Work
+        Year
+          Month
+  Personal
+    Work
+      Year
+        Month
+```
+
+The month is the main writing page, with product/application headings and work bullets. Date headings inside a month are optional; do not automatically create daily pages. Do not insert an extra Work History, Company or Employers container above or between these levels.
+
+Do not create evidence, attribution, audit or metadata pages in Notion during setup, refresh, export, or onboarding another company. Keep source ledgers, corrections and coverage in private local backing files. A removed page must stay removed: do not recreate it under a new name, restore it from Trash, or use an archived page binding as an update target. Only change this if the user explicitly requests that specific page. Requests to update work history or prepare a salary review are not permission to create those pages.
+
 ## Find the existing record
 
 Read `~/.codex/work-history/config.json` when present, or use an explicitly supplied record root. This machine-local configuration points to the private data folder, Notion workspace/root and active scope/company. Use `Office -> Company name -> Work -> Year -> Month` and `Personal -> Work -> Year -> Month` in Notion and local records. Do not store personal evidence, account bindings or machine-specific paths in this skill's source files.
 
-Resolve office or personal scope first. Never mix the sources, corrections or records of those scopes. Read the company/personal profile, applicable attribution corrections, coverage manifest and requested month files first. Do not create visible evidence or attribution pages in Notion by default; keep that backing information in private local files and honor any removed-page preference. The data layout and event fields are in [references/storage.md](references/storage.md). Create a new company under Office when the user changes companies; never rename or merge the previous employer's record into the new company. For a user-requested naming correction, rename the existing record in place and retain an alias plus its page bindings; do not create a duplicate company. Do not guess employment dates from audit coverage.
+Resolve office or personal scope first. Never mix the sources, corrections or records of those scopes. Read the company/personal profile, applicable attribution corrections, coverage manifest and requested month files first. The data layout and event fields are in [references/storage.md](references/storage.md). Create a new company under Office when the user changes companies; never rename or merge the previous employer's record into the new company. For a user-requested naming correction, rename the existing record in place and retain an alias plus its page bindings; do not create a duplicate company. Do not guess employment dates from audit coverage.
 
 For normal updates, read the existing Notion month page before writing. Notion is the editable source of truth once connected; Markdown files are dated local/export snapshots. Preserve mobile edits. If Notion is unavailable, label local changes pending sync rather than claiming the cloud is current. If bindings are missing, find the existing Office/Personal roots and their Work pages before creating another.
 
@@ -25,6 +46,7 @@ For normal updates, read the existing Notion month page before writing. Notion i
 - Preserve open, merged, closed-unmerged, superseded, reverted, gated and deployment status. A merged plan or disabled foundation is not a live feature. Record unresolved attribution and missing coverage privately; omit unsupported claims from shareable summaries.
 - Keep source links and evidence status with the employer's private evidence record. Do not copy credentials, patient data, raw clinical payloads or raw private conversations into notes, Notion, skill source or exports.
 - Update only the relevant employer/months. Fetch Notion pages first, preserve child pages and human edits, and use targeted changes. Never replace a whole hierarchy or erase earlier notes to make regeneration easier. Follow the connected Notion tool's content syntax and private-page rules. No publishing, invitations, permission changes or outbound email/Slack are implied.
+- Before creating pages, check the proposed titles and parents against the final visible structure. On a routine refresh, create only missing requested company/Work/year/month pages; do not add supporting metadata pages or repopulate removed ones.
 - Advance a coverage checkpoint only after its scope completed successfully. Keep partial checks explicit. Revisit recently updated PRs so late merges/reviews on older work are included; a last-SHA checkpoint alone is insufficient.
 
 ## Write in the user's voice
