@@ -2,17 +2,14 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   executeTable,
-  executeRoutine,
   type ApplicationTable,
   type ApplicationRow,
   type TableOperation,
-  type ApplicationRoutine,
   type DatabaseTransaction,
 } from "@jayantgoyal/database";
 import {
   withUserDatabase,
   withBackendDatabase,
-  withPublicDatabase,
   configuredProduct,
 } from "./database";
 
@@ -85,33 +82,4 @@ export function backendQueryData<
   O extends TableOperation,
 >(client: SupabaseClient, table: K, options: O) {
   return query(client, table, options, true);
-}
-
-/** Calls a reviewed atomic SQL routine via Drizzle, never the HTTP Data API. */
-export async function callData<T = unknown>(
-  client: SupabaseClient | null,
-  name: ApplicationRoutine,
-  args: object = {},
-  backend = false,
-): Promise<DataResult<T>> {
-  try {
-    const work = (
-      tx: Parameters<Parameters<typeof withPublicDatabase>[0]>[0],
-      userId?: string,
-    ) => {
-      const supplied = args as Record<string, unknown>;
-      for (const key of ["p_actor_user_id", "p_user_id"])
-        if (Object.hasOwn(supplied, key) && supplied[key] !== userId)
-          throw new Error("Routine actor differs from verified identity.");
-      return executeRoutine(tx, name, supplied);
-    };
-    const data = await (backend ? withBackendDatabase : withUserDatabase)(
-      configuredProduct(),
-      client!,
-      work,
-    );
-    return { data: data as T, error: null };
-  } catch (error) {
-    return { data: null, error: failure(error) };
-  }
 }

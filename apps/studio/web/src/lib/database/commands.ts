@@ -21,7 +21,7 @@ const commands = [
 ] as const;
 type Command = (typeof commands)[number];
 /** Internal command names preserve call-site contracts; no business SQL function is invoked. */
-export function callStudioData<T = unknown>(
+export function runStudioCommand<T = unknown>(
   client: SupabaseClient,
   name: Command,
   args: object = {},
@@ -70,6 +70,13 @@ export function callStudioData<T = unknown>(
       } else result = await fileCommand(tx, user, name, a);
       return result as T;
     },
-    backend,
+    backend ||
+      [
+        "studio.create_directory_path",
+        "studio.restore_file",
+        "studio.soft_delete_file",
+        "studio.create_scratchpad_board",
+        "studio.save_scratchpad_card",
+      ].includes(name),
   );
 }

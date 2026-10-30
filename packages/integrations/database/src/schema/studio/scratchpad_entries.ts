@@ -1,3 +1,4 @@
+import { uuidV7Default } from "../expressions";
 // Maintained table DDL. SQL migrations own grants, triggers, helpers and auth references.
 import { sql } from "drizzle-orm";
 import {
@@ -24,7 +25,7 @@ export const studioScratchpadEntries = studio
   .table(
     "scratchpad_entries",
     {
-      id: uuid("id").notNull().default(sql.raw("foundation.uuid_v7()")),
+      id: uuid("id").notNull().default(uuidV7Default),
       user_id: uuid("user_id").notNull(),
       content: text("content").notNull(),
       entry_type: text("entry_type").notNull(),
@@ -40,7 +41,8 @@ export const studioScratchpadEntries = studio
         mode: "string",
       })
         .notNull()
-        .default(sql.raw("now()")),
+        .default(sql.raw("now()"))
+        .$onUpdateFn(() => sql`now()`),
       board_id: uuid("board_id").notNull(),
       status_id: uuid("status_id").notNull(),
       title: text("title").notNull().default(sql.raw("'Untitled'::text")),
@@ -54,36 +56,36 @@ export const studioScratchpadEntries = studio
       pgPolicy("scratchpad_delete_owned", {
         as: "permissive",
         for: "delete",
-        to: ["authenticated"],
+        to: ["authenticated", "jg_studio"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.scratchpad.delete'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.scratchpad.delete'::text) AS has_capability))",
         ),
       }),
       pgPolicy("scratchpad_insert_owned", {
         as: "permissive",
         for: "insert",
-        to: ["authenticated"],
+        to: ["authenticated", "jg_studio"],
         withCheck: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.scratchpad.create'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.scratchpad.create'::text) AS has_capability))",
         ),
       }),
       pgPolicy("scratchpad_select_owned", {
         as: "permissive",
         for: "select",
-        to: ["authenticated"],
+        to: ["authenticated", "jg_studio"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.scratchpad.read'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.scratchpad.read'::text) AS has_capability))",
         ),
       }),
       pgPolicy("scratchpad_update_owned", {
         as: "permissive",
         for: "update",
-        to: ["authenticated"],
+        to: ["authenticated", "jg_studio"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.scratchpad.update'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.scratchpad.update'::text) AS has_capability))",
         ),
         withCheck: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.scratchpad.update'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.scratchpad.update'::text) AS has_capability))",
         ),
       }),
       primaryKey({ name: "scratchpad_entries_pkey", columns: [t["id"]] }),

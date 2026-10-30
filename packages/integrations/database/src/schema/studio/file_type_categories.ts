@@ -30,15 +30,17 @@ export const studioFileTypeCategories = studio
       updated_at: timestamp("updated_at", {
         withTimezone: true,
         mode: "string",
-      }).default(sql.raw("now()")),
+      })
+        .default(sql.raw("now()"))
+        .$onUpdateFn(() => sql`now()`),
     },
     (t): PgTableExtraConfigValue[] => [
       pgPolicy("file_type_categories_select_members", {
         as: "permissive",
         for: "select",
-        to: ["authenticated"],
+        to: ["authenticated", "jg_studio"],
         using: sql.raw(
-          "( SELECT iam_private.has_capability('studio.files.read'::text) AS has_capability)",
+          "( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.files.read'::text) AS has_capability)",
         ),
       }),
       primaryKey({

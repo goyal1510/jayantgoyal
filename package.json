@@ -37,7 +37,10 @@
     "test:db:read-only:linked": "NODE_OPTIONS=--conditions=react-server tsx scripts/database/smoke-linked.ts",
     "check:database-transport": "node scripts/check-database-transport.mjs",
     "test:db:migrations:local": "tsx scripts/database/verify-migrations.ts",
-    "test:db:remaining:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/studio/web/tsconfig.json scripts/database/verify-remaining.ts"
+    "test:db:remaining:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/studio/web/tsconfig.json scripts/database/verify-remaining.ts",
+    "test:db:provisioning:local": "tsx scripts/database/verify-provisioning.ts",
+    "test:db:constraints:local": "tsx scripts/database/verify-native-constraints.ts",
+    "test:db:retirement:local": "DB_TEST_WITHOUT_FUNCTIONS=1 pnpm test:db:workflows:local && DB_TEST_WITHOUT_FUNCTIONS=1 pnpm test:db:remaining:local"
   },
   "devDependencies": {
     "@next/bundle-analyzer": "16.4.2",

@@ -30,9 +30,37 @@ export function currentSchema(previous = latestCheckpoint()) {
 
 /** Drizzle generates SQL offline; the Drizzle migration workflow applies it. */
 export function orderStatements(statements: string[]) {
-  // Kit emits some FKs before the unique indexes they reference.
+  // Views must follow tables but precede policies that read them. Order view dependencies.
+  const views = statements.filter((s) => s.startsWith("CREATE VIEW"));
+  const orderedViews: string[] = [];
+  while (views.length) {
+    const index = views.findIndex(
+      (candidate) =>
+        !views.some(
+          (other) =>
+            other !== candidate &&
+            (() => {
+              const match = /^CREATE VIEW "([^"]+)"\."([^"]+)"/.exec(other);
+              return (
+                match &&
+                (candidate.includes(`${match[1]}.${match[2]}`) ||
+                  candidate.includes(`"${match[1]}"."${match[2]}"`))
+              );
+            })(),
+        ),
+    );
+    if (index < 0) throw new Error("Circular view dependency.");
+    orderedViews.push(views.splice(index, 1)[0]!);
+  }
   return [
-    ...statements.filter((s) => !s.includes(" FOREIGN KEY ")),
+    ...statements.filter(
+      (s) =>
+        !s.startsWith("CREATE VIEW") &&
+        !s.includes(" POLICY ") &&
+        !s.includes(" FOREIGN KEY "),
+    ),
+    ...orderedViews,
+    ...statements.filter((s) => s.includes(" POLICY ")),
     ...statements.filter((s) => s.includes(" FOREIGN KEY ")),
   ];
 }

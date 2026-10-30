@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { sql } from "drizzle-orm";
-import { withUserDatabase } from "../../packages/web/auth/src/database";
-import { callStudioData } from "../../apps/studio/web/src/lib/database/commands";
+import {
+  withUserDatabase,
+  withBackendDatabase,
+} from "../../packages/web/auth/src/database";
+import { runStudioCommand } from "../../apps/studio/web/src/lib/database/commands";
 
-type Client = Parameters<typeof callStudioData>[0];
+type Client = Parameters<typeof runStudioCommand>[0];
 type Card = {
   id: string;
   updated_at: string;
@@ -13,19 +16,19 @@ type Card = {
 };
 /** Preserve tag/deadline replacement, FK ownership and protected board invariants. */
 export async function verifyScratchpad(client: Client, denied: Client) {
-  const board = await callStudioData<string>(
+  const board = await runStudioCommand<string>(
     client,
     "studio.create_scratchpad_board",
     { p_name: "Tag fixture" },
   );
-  const other = await callStudioData<string>(
+  const other = await runStudioCommand<string>(
     client,
     "studio.create_scratchpad_board",
     { p_name: "Other tag fixture" },
   );
   assert.equal(board.error, null);
   assert.equal(other.error, null);
-  const { status, tags, otherTag } = await withUserDatabase(
+  const { status, tags, otherTag } = await withBackendDatabase(
     "studio",
     client,
     async (tx) => {
@@ -62,7 +65,7 @@ export async function verifyScratchpad(client: Client, denied: Client) {
     p_due_time: "09:30",
     p_due_timezone: "Asia/Kolkata",
   };
-  const saved = await callStudioData<Card>(
+  const saved = await runStudioCommand<Card>(
     client,
     "studio.save_scratchpad_card",
     args,
@@ -83,7 +86,7 @@ export async function verifyScratchpad(client: Client, denied: Client) {
         )[0]!.n,
     );
   assert.equal(await tagCount(), 2);
-  const updated = await callStudioData<Card>(
+  const updated = await runStudioCommand<Card>(
     client,
     "studio.save_scratchpad_card",
     {
@@ -105,7 +108,7 @@ export async function verifyScratchpad(client: Client, denied: Client) {
   ]) {
     assert.equal(
       (
-        await callStudioData(client, "studio.save_scratchpad_card", {
+        await runStudioCommand(client, "studio.save_scratchpad_card", {
           ...args,
           p_id: updated.data!.id,
           p_expected: updated.data!.updated_at,
@@ -136,7 +139,7 @@ export async function verifyScratchpad(client: Client, denied: Client) {
     ),
   );
   assert.equal(hidden.length, 0);
-  await withUserDatabase("studio", client, (tx) =>
+  await withBackendDatabase("studio", client, (tx) =>
     tx.execute(
       sql`delete from studio.scratchpad_tags where id=${tags[1]}::uuid`,
     ),

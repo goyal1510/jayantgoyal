@@ -48,15 +48,28 @@ export const iamProductMemberships = iam
         mode: "string",
       })
         .notNull()
-        .default(sql.raw("now()")),
+        .default(sql.raw("now()"))
+        .$onUpdateFn(() => sql`now()`),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("product_memberships_provision_read_self", {
+        for: "select",
+        to: ["jg_admin", "jg_auth", "jg_studio"],
+        using: sql.raw("user_id = (select auth.uid())"),
+      }),
+      pgPolicy("product_memberships_provision_auth", {
+        for: "insert",
+        to: ["jg_admin", "jg_auth", "jg_studio"],
+        withCheck: sql.raw(
+          "user_id = (select auth.uid()) and product_key = 'auth'",
+        ),
+      }),
       pgPolicy("product_memberships_transaction_select", {
         as: "permissive",
         for: "select",
         to: ["jg_admin"],
         using: sql.raw(
-          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
       pgPolicy("product_memberships_transaction_insert", {
@@ -64,7 +77,7 @@ export const iamProductMemberships = iam
         for: "insert",
         to: ["jg_admin"],
         withCheck: sql.raw(
-          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
       pgPolicy("product_memberships_transaction_update", {
@@ -72,10 +85,10 @@ export const iamProductMemberships = iam
         for: "update",
         to: ["jg_admin"],
         using: sql.raw(
-          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
         withCheck: sql.raw(
-          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select iam.has_capability('admin.users.create')) or (select iam.has_capability('admin.users.update')) or (select iam.has_capability('admin.users.delete')))",
+          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
 
@@ -83,7 +96,9 @@ export const iamProductMemberships = iam
         as: "permissive",
         for: "select",
         to: ["jg_admin"],
-        using: sql.raw("(select iam.has_capability('admin.users.read'::text))"),
+        using: sql.raw(
+          "(select exists(select 1 from iam.current_capabilities where capability_key='admin.users.read'::text))",
+        ),
       }),
 
       pgPolicy("product_memberships_select_self_or_access_reader", {
@@ -91,7 +106,7 @@ export const iamProductMemberships = iam
         for: "select",
         to: ["authenticated"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT iam_private.has_capability('admin.access.read'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT exists(select 1 from iam.current_capabilities where capability_key='admin.access.read'::text) AS has_capability))",
         ),
       }),
       primaryKey({

@@ -1,3 +1,4 @@
+import { uuidV7Default } from "../expressions";
 // Maintained table DDL. SQL migrations own grants, triggers, helpers and auth references.
 import { sql } from "drizzle-orm";
 import {
@@ -22,7 +23,7 @@ export const studioFileEntries = studio
   .table(
     "file_entries",
     {
-      id: uuid("id").notNull().default(sql.raw("foundation.uuid_v7()")),
+      id: uuid("id").notNull().default(uuidV7Default),
       bucket_id: text("bucket_id")
         .notNull()
         .default(sql.raw("'studio-files'::text")),
@@ -51,7 +52,8 @@ export const studioFileEntries = studio
         mode: "string",
       })
         .notNull()
-        .default(sql.raw("now()")),
+        .default(sql.raw("now()"))
+        .$onUpdateFn(() => sql`now()`),
       deleted_at: timestamp("deleted_at", {
         withTimezone: true,
         mode: "string",
@@ -62,36 +64,36 @@ export const studioFileEntries = studio
       pgPolicy("file_entries_delete_owned", {
         as: "permissive",
         for: "delete",
-        to: ["authenticated"],
+        to: ["authenticated", "jg_studio"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.files.delete'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.files.delete'::text) AS has_capability))",
         ),
       }),
       pgPolicy("file_entries_insert_owned", {
         as: "permissive",
         for: "insert",
-        to: ["authenticated"],
+        to: ["authenticated", "jg_studio"],
         withCheck: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.files.create'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.files.create'::text) AS has_capability))",
         ),
       }),
       pgPolicy("file_entries_select_owned", {
         as: "permissive",
         for: "select",
-        to: ["authenticated"],
+        to: ["authenticated", "jg_studio"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.files.read'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.files.read'::text) AS has_capability))",
         ),
       }),
       pgPolicy("file_entries_update_owned", {
         as: "permissive",
         for: "update",
-        to: ["authenticated"],
+        to: ["authenticated", "jg_studio"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.files.update'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.files.update'::text) AS has_capability))",
         ),
         withCheck: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.files.update'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.files.update'::text) AS has_capability))",
         ),
       }),
       primaryKey({ name: "file_entries_pkey", columns: [t["id"]] }),

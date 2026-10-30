@@ -1,3 +1,4 @@
+import { uuidV7Default } from "../expressions";
 // Maintained table DDL. SQL migrations own grants, triggers, helpers and auth references.
 import { sql } from "drizzle-orm";
 import {
@@ -17,7 +18,7 @@ export const studioToolFavorites = studio
   .table(
     "tool_favorites",
     {
-      id: uuid("id").notNull().default(sql.raw("foundation.uuid_v7()")),
+      id: uuid("id").notNull().default(uuidV7Default),
       user_id: uuid("user_id").notNull(),
       tool_id: text("tool_id").notNull(),
       created_at: timestamp("created_at", {
@@ -33,7 +34,7 @@ export const studioToolFavorites = studio
         for: "delete",
         to: ["authenticated"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.tools.delete'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.tools.delete'::text) AS has_capability))",
         ),
       }),
       pgPolicy("tool_favorites_insert_owned", {
@@ -41,7 +42,7 @@ export const studioToolFavorites = studio
         for: "insert",
         to: ["authenticated"],
         withCheck: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.tools.create'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.tools.create'::text) AS has_capability))",
         ),
       }),
       pgPolicy("tool_favorites_select_owned", {
@@ -49,7 +50,7 @@ export const studioToolFavorites = studio
         for: "select",
         to: ["authenticated"],
         using: sql.raw(
-          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT iam_private.has_capability('studio.tools.read'::text) AS has_capability))",
+          "((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT exists(select 1 from iam.current_capabilities where capability_key='studio.tools.read'::text) AS has_capability))",
         ),
       }),
       primaryKey({ name: "tool_favorites_pkey", columns: [t["id"]] }),

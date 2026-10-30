@@ -24,8 +24,8 @@ export const readAdminShell = cache(async () => {
           avatar_url: iamProfiles.avatar_url,
           avatar_mode: iamProfiles.avatar_mode,
           avatar_storage_path: iamProfiles.avatar_storage_path,
-          canEnter: sql<boolean>`iam.has_capability('admin.console.enter')`,
-          canUpdate: sql<boolean>`iam.has_capability('portfolio.content.update')`,
+          canEnter: sql<boolean>`exists(select 1 from iam.current_capabilities where capability_key='admin.console.enter')`,
+          canUpdate: sql<boolean>`exists(select 1 from iam.current_capabilities where capability_key='portfolio.content.update')`,
         })
         .from(iamProfiles)
         .where(eq(iamProfiles.user_id, id));

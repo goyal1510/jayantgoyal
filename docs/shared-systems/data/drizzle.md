@@ -250,3 +250,28 @@ write test requiring explicit authorization.
 The apps never load that owner password. Operator metadata access uses root `.env.database.local`, copied
 from `.env.database.example`, with `DATABASE_URL` and an optional
 `DATABASE_CA_FILE`. These values are not shared application secrets.
+
+## Drizzle authorization and integrity
+
+Caller-filtered IAM views provide live product access, capabilities and game
+participation to maintained Drizzle RLS policies. These security-barrier views
+use the owner's read privileges to avoid recursive IAM policies; every result
+is filtered by the verified caller. The backend-only Admin target lookup
+exposes UUIDs only and is not granted to browser roles.
+
+Studio file, finance and Scratchpad mutations use the restricted Studio login
+with the same ownership and capability policies. Product transactions validate
+MIME types, currency and category relationships, protect board structure, and
+maintain file child counts. Native PostgreSQL expressions implement UUIDv7
+defaults and JSON/array checks. Drizzle supplies update timestamps.
+
+The verified request transaction provisions missing IAM profiles and Auth
+memberships with conflict-safe inserts. It never updates an existing profile
+or membership and cannot reactivate suspended or revoked access. This also
+covers accounts created in the Supabase dashboard on their first app request.
+
+`pnpm test:db:constraints:local` compares native expressions with the frozen
+legacy implementations. `pnpm test:db:provisioning:local` checks concurrent
+provisioning and revocation. `pnpm test:db:retirement:local` runs product
+workflows with custom application functions and their triggers removed and
+browser mutation grants revoked in disposable PostgreSQL.

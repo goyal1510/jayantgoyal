@@ -8,27 +8,29 @@ import {
 } from "./authorization";
 
 const { callMock } = vi.hoisted(() => ({ callMock: vi.fn() }));
-vi.mock("./data", () => ({ callData: callMock }));
+vi.mock("./access-queries", () => ({
+  readCapability: callMock,
+  readProductAccess: callMock,
+  readCapabilities: callMock,
+}));
 function createClient(result: {
   data: unknown;
   error: { message: string } | null;
 }) {
   const client = {} as SupabaseClient;
   callMock.mockReset().mockResolvedValue(result);
-  return { client, rpc: callMock };
+  return { client, query: callMock };
 }
 
 describe("IAM authorization helpers", () => {
   it("evaluates a live dot-based capability in the IAM schema", async () => {
-    const { client, rpc } = createClient({ data: true, error: null });
+    const { client, query } = createClient({ data: true, error: null });
 
     await expect(checkCapability(client, "admin.users.read")).resolves.toEqual({
       allowed: true,
       error: null,
     });
-    expect(rpc).toHaveBeenCalledWith(client, "iam.has_capability", {
-      p_capability_key: "admin.users.read",
-    });
+    expect(query).toHaveBeenCalledWith(client, "admin.users.read");
   });
 
   it("fails closed when capability evaluation returns an error", async () => {
@@ -46,15 +48,13 @@ describe("IAM authorization helpers", () => {
   });
 
   it("keeps product entry separate from operation capabilities", async () => {
-    const { client, rpc } = createClient({ data: false, error: null });
+    const { client, query } = createClient({ data: false, error: null });
 
     await expect(checkProductAccess(client, "studio")).resolves.toEqual({
       allowed: false,
       error: null,
     });
-    expect(rpc).toHaveBeenCalledWith(client, "iam.has_product_access", {
-      p_product_key: "studio",
-    });
+    expect(query).toHaveBeenCalledWith(client, "studio");
   });
 
   it("returns the current capability set for authorized UI shaping", async () => {
