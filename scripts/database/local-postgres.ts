@@ -94,6 +94,11 @@ export async function withLocalPostgres<T>(
         throw new Error("Frozen migration baseline was modified.");
       sql(snapshot);
     }
+    // Schema-scoped dumps omit the application provisioning trigger on auth.users.
+    // Include it in the frozen baseline so retirement proves this dependency is removed.
+    sql(
+      "create trigger on_auth_user_created after insert on auth.users for each row execute function iam_private.handle_new_user()",
+    );
     // Global role/extension grants are absent from schema-scoped dumps. Reuse
     // the reviewed migration's native grants rather than duplicate their DDL.
     const grants = readFileSync(
@@ -122,13 +127,6 @@ export async function withLocalPostgres<T>(
       for (const entry of journal.entries)
         sql(readFileSync(`drizzle/${entry.tag}.sql`, "utf8"));
     }
-    if (process.env.DB_TEST_WITHOUT_FUNCTIONS === "1")
-      sql(
-        readFileSync(
-          "scripts/database/retire-application-functions.sql",
-          "utf8",
-        ),
-      );
     return await run(url, (input) => {
       sql(input);
     });

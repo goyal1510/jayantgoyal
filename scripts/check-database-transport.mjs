@@ -1,4 +1,4 @@
-import { businessFunctions } from "./database/business-functions.ts";
+import { retiredFunctions } from "./database/retired-functions.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -11,7 +11,7 @@ function check(directory) {
     else if (/\.[cm]?[jt]sx?$/.test(path) && !path.includes(".test.")) {
       const text = readFileSync(path, "utf8");
       if (
-        businessFunctions.some((name) =>
+        retiredFunctions.some((name) =>
           new RegExp("\\b" + name.replace(".", "\\.") + "\\s*\\(").test(text),
         )
       )
@@ -33,5 +33,5 @@ if (errors.length) {
   process.exitCode = 1;
 } else
   console.log(
-    "Database transport clean: no application Supabase Data API calls or business SQL function calls.",
+    "Database transport clean: no application Supabase Data API calls or custom application SQL function calls.",
   );

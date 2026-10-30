@@ -3,7 +3,7 @@
 This page defines the deployed Supabase ownership model and the rules for
 evolving it. Canonical schema snapshots and the linked project describe deployed behavior.
 Maintained Drizzle definitions author tables, constraints, indexes and table RLS
-policies; forward SQL migrations author functions, triggers, grants and platform
+policies and views; forward SQL migrations author grants and platform
 objects. Both use the single Drizzle migration workflow described in
 [Drizzle and Supabase](drizzle.md).
 
@@ -17,9 +17,9 @@ The project contains five application schemas:
 
 | Physical schema | Tables | Current contents                                                    |
 | --------------- | -----: | ------------------------------------------------------------------- |
-| `foundation`    |      0 | Private reusable UUID, timestamp, and validation helpers            |
+| `foundation`    |      0 | Empty private legacy namespace                                      |
 | `iam`           |     13 | Profiles, access, workforce, roles, capabilities, policy, and audit |
-| `iam_private`   |      0 | Private authorization, provisioning, and RLS predicates             |
+| `iam_private`   |      0 | Empty private legacy namespace                                      |
 | `studio`        |     22 | Studio workspaces, games, personalization, and file metadata        |
 | `portfolio`     |     14 | Portfolio, Blog, LinkedIn planning, and contact-abuse state         |
 
@@ -29,9 +29,9 @@ The predecessor `jg_account` and `jg_app` schemas no longer exist.
 
 | Schema        | Responsibility                                                                                                           | Data API posture                                                                          |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `foundation`  | Reused database primitives such as UUID and validation helpers                                                           | Private; never an exposed schema                                                          |
+| `foundation`  | Empty legacy namespace; shared expressions live in Drizzle                                                               | Private; never an exposed schema                                                          |
 | `iam`         | Canonical profiles, product entitlements, workforce membership, roles, capabilities, policy acceptance, and access audit | Expose only intentional self-service/read operations; privileged mutation remains trusted |
-| `iam_private` | Caller-bound and trusted authorization predicates used by RLS and transactional commands                                 | Private; never a Data API schema                                                          |
+| `iam_private` | Empty legacy namespace; authorization views live in IAM                                                                  | Private; never a Data API schema                                                          |
 | `studio`      | Studio tools, workspaces, games, personalization, and Studio file metadata                                               | RLS-protected operations with IAM product/capability checks                               |
 | `portfolio`   | Portfolio and Blog content, private LinkedIn publication planning, and abuse-control state                               | Selected public reads and capability-authorized Admin writes                              |
 
@@ -105,52 +105,9 @@ Both have the same current read/create/update/delete product capabilities;
 workforce ownership transfer remains a separate audited capability granted only
 through `operations.owner`.
 
-## Retired IAM predecessor mapping
+## Structural invariants
 
-| Current object                   | Target                                   | Required change                                                                                                                    |
-| -------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `jg_account.profiles`            | `iam.profiles`                           | Use `user_id` as the identity key; remove the surrogate account role contract; retain canonical names and avatar state.            |
-| `jg_account.user_role`           | IAM roles, capabilities, and assignments | Privileged users were backfilled into explicit Admin and Portfolio capability assignments; the enum was removed.                   |
-| `profiles.terms_accepted*`       | `iam.policy_acceptances`                 | Existing acceptance was converted into an explicit document/version record before the boolean fields were removed.                 |
-| `jg_account.is_admin()`          | IAM capability evaluation                | Replace global role checks with a caller-bound capability predicate.                                                               |
-| `jg_account.count_my_sessions()` | `iam.count_my_sessions()`                | Keep caller-bound session counting; do not expose another user's session lookup.                                                   |
-| `jg_account.handle_new_user()`   | `iam_private.handle_new_user()`          | Provision exactly one IAM profile and Auth membership from `auth.users`; preserve a repair/backfill check for existing identities. |
-| `jg_account.handle_updated_at()` | `foundation.set_updated_at()`            | Consolidate the genuinely reused trigger primitive.                                                                                |
-
-The retired global `super_admin` value does not imply automatic read access to
-product-owned private content. Emergency or operator control-plane
-capabilities are explicit, MFA-protected where appropriate, and audited.
-
-## Retired `jg_app` ownership mapping
-
-The cutover split the mixed predecessor schema by actual owner:
-
-| Current object                    | Target                                | Decision                                                                             |
-| --------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------ |
-| `jg_app.uuid_v7()`                | `foundation.uuid_v7()`                | Move; currently reused by Studio and Portfolio.                                      |
-| `jg_app.update_updated_at()`      | `foundation.set_updated_at()`         | Move and give the trigger responsibility an explicit name.                           |
-| `jg_app.is_nonblank_text_array()` | `foundation.is_nonblank_text_array()` | Move; currently used by cross-product constraints.                                   |
-| `jg_app.blog_posts`               | `portfolio.blog_posts`                | Move with policies, indexes, triggers, Admin APIs, Portfolio readers, and contracts. |
-| `file_manager_files`              | `studio.file_entries`                 | Represent both files and directories without colliding with Storage objects.         |
-| `file_manager_type_categories`    | `studio.file_type_categories`         | Remove the redundant manager prefix.                                                 |
-| `game_hub_sessions`               | `studio.game_sessions`                | Remove the UI-surface term from the domain table.                                    |
-| `game_hub_session_participants`   | `studio.game_session_participants`    | Preserve the session relationship.                                                   |
-| `game_hub_session_moves`          | `studio.game_session_moves`           | Preserve ordered action ownership.                                                   |
-| `game_hub_session_results`        | `studio.game_session_results`         | Preserve the one-result-per-session rule.                                            |
-| `game_hub_typing_speed_results`   | `studio.typing_test_results`          | Move the single-user capability out of the online-game aggregate name.               |
-| `scratchpad_entries`              | `studio.scratchpad_entries`           | Keep the accepted product vocabulary.                                                |
-| `tool_favorites`                  | `studio.tool_favorites`               | Keep.                                                                                |
-| `tool_history`                    | `studio.tool_history`                 | Keep.                                                                                |
-| `game_hub_session_status`         | `studio.game_session_status`          | Rename with the aggregate.                                                           |
-| `record_game_hub_action()`        | Studio Drizzle game transaction         | Replace the SQL routine with a trusted transaction bound to an authorized actor.          |
-
-Table, constraint, index, trigger, policy, function, RPC, TypeScript contract,
-test, and Realtime names must move together. Historical applied migrations are
-not edited.
-
-## Required structural corrections
-
-The cutover is also a data-integrity and authorization correction:
+Application schema changes preserve these invariants:
 
 - Make owner and required parent foreign keys non-null where the application
   already requires them.
@@ -163,8 +120,8 @@ The cutover is also a data-integrity and authorization correction:
   their equivalence and the partial unique index for active file paths.
 - Remove file version fields that are not backed by a real version aggregate;
   do not preserve placeholder capability in the schema.
-- Bind client-callable RPCs to `auth.uid()` rather than accepting a caller-
-  supplied `p_user_id`. Keep privileged multi-row commands server-only.
+- Bind Drizzle transactions to verified identity and `auth.uid()`. Keep
+  privileged multi-row commands server-only.
 - Prevent game participants from directly rewriting authoritative session
   state. Ordered game transitions go through the transactional command.
 - Define participant visibility consistently so joined players can read the
@@ -189,9 +146,9 @@ The current rules are:
    `WITH CHECK` for ownership-preserving updates.
 4. Do not grant Studio persistence to `anon`; public browser-local tools do not
    need database DML.
-5. Keep security-definer authorization helpers outside exposed schemas, with a
-   fixed empty `search_path`, explicit caller checks, and revoked public
-   execution.
+5. Keep permission views caller-filtered and protected by security barriers and
+   explicit grants. Their owner read privileges deliberately avoid recursive
+   IAM RLS; never expose unfiltered private rows to browser roles.
 6. Require current database membership/capability state for revocation-
    sensitive actions. JWT claims may be navigation hints but are not the sole
    authority because they remain stale until refresh.

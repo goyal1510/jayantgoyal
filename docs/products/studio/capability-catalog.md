@@ -156,7 +156,7 @@ entered secrets are suitable for production key management.
 
 The common online data model stores a session, participants, ordered moves,
 results, state, turn owner, status, and completion. Game-specific route handlers
-validate payload and rules, then use the shared server module/database RPC to
+validate payload and rules, then use the product-owned Drizzle transaction to
 record the transition atomically.
 
 ## Account workspace flows

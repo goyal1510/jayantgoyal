@@ -23,6 +23,10 @@ const structure = sql`
  select 'column',n.nspname,t.relname,a.attname,format_type(a.atttypid,a.atttypmod)||'|'||a.attnotnull||'|'||coalesce(pg_get_expr(d.adbin,d.adrelid),'')
  from pg_attribute a join pg_class t on t.oid=a.attrelid join pg_namespace n on n.oid=t.relnamespace left join pg_attrdef d on d.adrelid=t.oid and d.adnum=a.attnum
  where n.nspname in ('iam','studio','portfolio') and t.relkind='r' and a.attnum>0 and not a.attisdropped
+ union all
+ select 'view',n.nspname,c.relname,c.relname,pg_get_viewdef(c.oid)||'|'||coalesce(c.reloptions::text,'')
+ from pg_class c join pg_namespace n on n.oid=c.relnamespace
+ where n.nspname in ('iam','studio','portfolio') and c.relkind='v'
  order by kind,schema,"table",name`;
 
 /** Rebuilds table DDL only in a disposable database and compares PG's own catalog. */

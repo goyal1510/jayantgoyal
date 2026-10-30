@@ -3,27 +3,27 @@
 Drizzle is the server SQL layer and the authoring source for application tables
 and RLS policies. Supabase hosts PostgreSQL and continues to own Auth, Storage,
 Realtime, and the Data API. Drizzle generates and applies all new database
-migrations, including reviewed SQL for grants, triggers and platform policies.
+migrations, including reviewed SQL for grants and platform policies.
 
 ## Ownership
 
-| Concern                                                                                                                        | Authoritative source                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Columns, defaults, primary/unique keys, application foreign keys, checks, indexes                                              | `packages/integrations/database/src/schema`                                                     |
-| RLS enabled state and application-table policies                                                                               | The same Drizzle definitions, using `enableRLS()` and `pgPolicy()`                              |
-| Query relationships                                                                                                            | Drizzle `relations()`; foreign keys separately enforce integrity                                |
-| Functions/RPCs, triggers, grants, database roles, references to managed `auth.users`, Storage policies, publication membership | Reviewed forward SQL migrations                                                                 |
-| Applied database versions                                                                                                      | `drizzle.__drizzle_migrations` for new changes; frozen Supabase history for the baseline        |
-| Deployed schema inventory and disposable local reconstruction                                                                  | Refreshed `supabase/schemas/*.sql` snapshots; these are outputs, not a second authoring surface |
-| Users and sessions                                                                                                             | Supabase Auth                                                                                   |
-| Product membership, capabilities and role assignments                                                                          | Existing IAM tables and authorized IAM operations                                               |
+| Concern                                                                                              | Authoritative source                                                                            |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Columns, defaults, primary/unique keys, application foreign keys, checks, indexes                    | `packages/integrations/database/src/schema`                                                     |
+| RLS enabled state and application-table policies                                                     | The same Drizzle definitions, using `enableRLS()` and `pgPolicy()`                              |
+| Query relationships                                                                                  | Drizzle `relations()`; foreign keys separately enforce integrity                                |
+| Grants, database roles, references to managed `auth.users`, Storage policies, publication membership | Reviewed forward SQL migrations                                                                 |
+| Applied database versions                                                                            | `drizzle.__drizzle_migrations` for new changes; frozen Supabase history for the baseline        |
+| Deployed schema inventory and disposable local reconstruction                                        | Refreshed `supabase/schemas/*.sql` snapshots; these are outputs, not a second authoring surface |
+| Users and sessions                                                                                   | Supabase Auth                                                                                   |
+| Product membership, capabilities and role assignments                                                | Existing IAM tables and authorized IAM operations                                               |
 
 The maintained schema covers all 49 application tables and 421 columns in
-`iam`, `studio`, and `portfolio`. `foundation` and `iam_private` supply private
-SQL helper functions. Both are reconstructed in local verification and remain
-outside Data API exposure. Schema filters do not set API exposure or permissions.
+`iam`, `studio`, and `portfolio`. `foundation` and `iam_private` are empty private
+legacy namespaces. No custom application SQL functions or triggers remain.
+Schema filters do not set API exposure or permissions.
 
-Drizzle policy expressions call the existing live IAM predicates. Defining a
+Drizzle policy expressions query caller-filtered IAM permission views. Defining a
 policy does not assign a user a capability. IAM membership, capability and
 resource ownership checks continue to be evaluated in PostgreSQL.
 
@@ -50,15 +50,18 @@ boundary. Supabase remains responsible for Auth/session/provider APIs, Storage
 object operations, and Realtime subscriptions. File metadata queries use Drizzle;
 the surrounding Storage compensation flow stays in the owning file API.
 
-The shared server `data` module binds allowlisted schema tables/columns and SQL
-routine arguments through Drizzle. It preserves the existing result envelopes
+The shared server `data` module binds allowlisted schema tables/columns and product transaction
+arguments through Drizzle. It preserves the existing result envelopes
 and JSON numeric representation. Product routes retain their validation and
 response projections. `check:database-transport` prevents new application
-Supabase Data API calls; business commands use product-owned Drizzle transactions. Only security predicates
-and database integrity/trigger helpers remain SQL functions. The 16 former
-business routines and their unused file-actor helper are retired. Rolling back
-to application code that calls those routines requires restoring their reviewed
-definitions from the frozen baseline before deploying that older code.
+Supabase Data API calls and custom application function calls. Business commands,
+validation and first-request account provisioning use product-owned Drizzle
+transactions. Direct browser mutations on trigger-dependent Studio tables are
+revoked so callers cannot bypass those transaction checks. Supabase-managed
+Auth, Storage and Realtime functions remain platform-owned.
+
+Rolling back to application code that depends on retired routines or triggers
+requires a reviewed forward migration restoring those dependencies first.
 
 ## Request identity and restricted connections
 
@@ -154,7 +157,7 @@ For a table, constraint, index or application RLS policy:
 pnpm db:generate descriptive_change_name
 pnpm db:schema:check
 # Review the generated drizzle/<sequence>_<name>.sql.
-# Add coordinated SQL-only grants/functions/triggers/platform changes as needed.
+# Add coordinated SQL-only grants/platform changes as needed.
 # Validate the exact migration on disposable local PostgreSQL before hosted apply.
 pnpm db:migrations:check
 pnpm db:migrations:apply
@@ -166,7 +169,7 @@ Kit-compatible journal. Review SQL, locks, backfills and deployment ordering.
 New exposed tables need explicit grants and policies; generation does not
 choose access for you.
 
-For SQL-only changes (grants, triggers, security helpers, Storage policies or
+For SQL-only changes (grants, Storage policies or
 Realtime publication membership):
 
 ```bash

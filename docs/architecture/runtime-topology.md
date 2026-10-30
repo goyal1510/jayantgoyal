@@ -71,7 +71,7 @@ Browser with shared session cookie
      → live Studio product membership
      → MFA, recovery-mode, and versioned terms middleware
   → account workspace or API
-  → capability- and owner-scoped studio query / RPC / Storage operation
+  → capability- and owner-scoped Studio Drizzle transaction / Storage operation
   → response or Realtime update
 ```
 
@@ -102,7 +102,7 @@ Preview and local hosts use safer host/local behavior.
 Browser
   → Admin proxy authenticates session
   → MFA assurance check
-  → iam.has_capability('admin.console.enter')
+  → Drizzle check of the caller's admin.console.enter capability
   → Admin page or route handler
   → route-specific product.resource.action capability
   → RLS query or server-only service-role/provider call
@@ -120,7 +120,7 @@ Portfolio mutation operations.
 | Supabase identities and factors | Auth              | Supabase Auth APIs with user session          |
 | `iam.profiles` and access data  | Cross-product IAM | Self/read policies; trusted access mutations  |
 | `portfolio.*`                   | Portfolio         | Public reads; capability-authorized writes    |
-| `portfolio.blog_posts`       | Portfolio         | Published reads; capability-authorized writes |
+| `portfolio.blog_posts`          | Portfolio         | Published reads; capability-authorized writes |
 | `studio.*` tables               | Studio            | Capability- and owner-scoped RLS/APIs         |
 | `portfolio-assets`              | Portfolio         | Public reads; Admin-authorized writes         |
 | `studio-files`                  | Studio            | Private capability- and owner-scoped access   |

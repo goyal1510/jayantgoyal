@@ -8,17 +8,16 @@ are not current APIs.
 
 | Schema        | Tables | Owner             | Default access model                                      |
 | ------------- | -----: | ----------------- | --------------------------------------------------------- |
-| `foundation`  |      0 | Shared data layer | Private primitives                                        |
-| `iam`         |     13 | Cross-product IAM | Security predicates; restricted backend operations        |
-| `iam_private` |      0 | Cross-product IAM | Private RLS and trusted authorization helpers             |
+| `foundation`  |      0 | Shared data layer | Empty private namespace                                   |
+| `iam`         |     13 | Cross-product IAM | Permission views; restricted backend operations           |
+| `iam_private` |      0 | Cross-product IAM | Empty private namespace                                   |
 | `studio`      |     22 | Studio            | Active membership, capabilities, and resource attributes  |
 | `portfolio`   |     14 | Portfolio         | Selected public reads; capability-authorized Admin writes |
 
 ## Foundation
 
-`foundation` contains no product data. Its three private helpers are
-`uuid_v7`, `set_updated_at`, and `is_nonblank_text_array`. Product schemas may
-depend on them; native or web clients do not query this schema.
+`foundation` is an empty private legacy namespace. Native expressions in the
+Drizzle schema own UUID defaults and array checks; Drizzle writes timestamps.
 
 ## IAM
 
@@ -41,19 +40,21 @@ sessions. IAM owns ecosystem identity and authorization state.
 | `iam.policy_acceptances`         | Acceptance of an exact policy version                               |
 | `iam.access_audit_events`        | Append-only evidence for privileged access changes                  |
 
-New Auth users receive an IAM profile and Auth membership only. Admin and
+On the first verified app request, new Auth users receive an IAM profile and
+Auth membership only. Admin and
 Studio access require explicit active memberships and assignments.
 `admin.full_access` covers current product CRUD; workforce ownership transfer
 is granted separately through `operations.owner`.
 
-Caller-facing helpers are `has_product_access`, `has_capability`,
-`list_my_capabilities`, and `count_my_sessions`. Admin access grant and
-revoke transactions are restricted Admin-backend commands that
+Admin access grant and revoke transactions are restricted Admin-backend commands that
 re-authorize the actor and write an audit event.
 
-`iam_private` contains the caller-bound and trusted predicates used by RLS, the
-new-user provisioning trigger, and the active-game-participant check. It is not
-part of the Data API schema list.
+IAM permission views expose only the verified caller's effective products,
+capabilities and game sessions. The Admin-only target lookup exposes UUIDs.
+`iam_private` and `foundation` are empty private legacy namespaces. No custom
+application functions or triggers remain. A verified Drizzle transaction creates
+missing profiles and Auth memberships on first app use without reactivating
+revoked or suspended records.
 
 ## Studio
 
@@ -67,7 +68,7 @@ part of the Data API schema list.
 | `studio.finance_transactions` | Exact integer amounts, account transfers, dates and notes   |
 | `studio.finance_budgets`      | Monthly overall/category spending limits and income targets |
 
-Composite owner foreign keys and validation triggers bind every account,
+Composite owner foreign keys and Drizzle transaction validation bind every account,
 destination and category to the same owner, prohibit hierarchy cycles and
 preserve category-kind/currency invariants. Account balances and category
 actuals are derived by the Studio Drizzle overview query; transfers are excluded from monthly
@@ -172,8 +173,8 @@ retained across replacement and deletion so the publication record is durable;
 planned timestamps do not imply an automatic scheduler.
 
 The Admin Drizzle presentation transaction atomically saves presentation and navigation data.
-Case-study and JSON helper functions enforce the Portfolio contract at the
-database boundary.
+Native JSON/array CHECK expressions in the maintained Drizzle schema enforce
+the Portfolio contract at the database boundary.
 
 ### Contact abuse state
 

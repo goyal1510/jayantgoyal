@@ -74,7 +74,7 @@ RLS:
 
 - Expense Tracker: exact account balances, income/expenses/transfers, nested categories,
   monthly budgets, account preferences, and a full JSON backup;
-- File Manager: metadata/RPCs plus private Storage objects and signed uploads;
+- File Manager: Drizzle metadata transactions plus private Storage objects and signed uploads;
 - Sync Scratchpad: private Kanban boards, custom status columns and multiple tags, note/code cards,
   links, direct uploads shared with File Manager, drag-and-drop, preferences, and Realtime updates;
 - Game Hub: sessions, participants, ordered moves, results, and typing scores;
@@ -99,7 +99,7 @@ operations use the user's RLS-bound session.
 
 Private files use signed upload/complete flows and the `studio-files` bucket.
 Online game actions validate session membership, turn/order rules, and current
-state before the database RPC records an action. Provider secrets and the
+state before the Drizzle transaction records an action. Provider secrets and the
 Wordle seed secret must never reach client bundles.
 
 ## Change checklist

@@ -28,7 +28,7 @@ async function main() {
         ) => Promise<T>,
       ) =>
         connection.db.transaction(async (tx) => {
-          await tx.execute(sql`set local role authenticated`);
+          await tx.execute(sql`set local role jg_studio`);
           await tx.execute(
             sql`select set_config('request.jwt.claim.sub', ${id}, true)`,
           );
