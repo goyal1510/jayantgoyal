@@ -1,4 +1,4 @@
-import { queryData } from "@jayantgoyal/web-auth/data";
+import { readAdminShell } from "@/lib/shell-data";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -19,8 +19,6 @@ import {
   resolveProfileAvatar,
 } from "@jayantgoyal/web-auth/profile";
 import type { UserRole } from "@/lib/types";
-import { checkCapability } from "@jayantgoyal/web-auth/authorization";
-import { getAdminAccessLevel } from "@/lib/access";
 
 export default async function AdminLayout({
   children,
@@ -34,27 +32,10 @@ export default async function AdminLayout({
     width: cookieStore.get(SIDEBAR_WIDTH_COOKIE_NAME)?.value,
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/welcome");
-  }
-
-  const { data: profile } = await queryData(supabase, "iam.profiles", {
-    select:
-      "first_name, last_name, avatar_url, avatar_mode, avatar_storage_path",
-    one: "single",
-    filters: [["user_id", "eq", user.id]],
-  });
-
-  const entryDecision = await checkCapability(supabase, "admin.console.enter");
-  if (!profile || !entryDecision.allowed) {
-    redirect("/unauthorized");
-  }
-
-  const accessLevel = await getAdminAccessLevel(supabase);
+  const { user, profile } = await readAdminShell();
+  if (!user) redirect("/welcome");
+  if (!profile?.canEnter) redirect("/unauthorized");
+  const accessLevel = profile.canUpdate ? "full_access" : "viewer";
 
   const fullName = profileDisplayName(profile, "User");
   const avatarUrl = await resolveProfileAvatar(supabase, user, profile);

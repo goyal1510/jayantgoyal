@@ -182,3 +182,49 @@ export function readSkillCategories(client: SupabaseClient) {
     }),
   );
 }
+
+/** The overview's nine tables share one verified identity, transaction and query. */
+export function readOverview(client: SupabaseClient) {
+  return withUserDatabase("admin", client, async (tx) => {
+    const names = [
+      "hero",
+      "about",
+      "skills",
+      "experience",
+      "work",
+      "contact",
+      "blog_posts",
+      "section_content",
+      "nav_items",
+    ] as const;
+    const fields = Object.fromEntries(
+      names.map((name) => [name, jsonRows(readQuery(tx, name))]),
+    );
+    const [row] = await tx.select(fields).from(sql`(select 1) as root`);
+    const many = (name: (typeof names)[number]) => ({
+      data: row![name] as Record<string, unknown>[],
+      error: null,
+    });
+    const maybe = (name: (typeof names)[number]) => {
+      const rows = many(name).data;
+      return {
+        data: rows.length === 1 ? rows[0]! : null,
+        error:
+          rows.length > 1
+            ? { message: "Cannot coerce the result to a single JSON object" }
+            : null,
+      };
+    };
+    return [
+      maybe("hero"),
+      maybe("about"),
+      many("skills"),
+      many("experience"),
+      many("work"),
+      maybe("contact"),
+      many("blog_posts"),
+      many("section_content"),
+      many("nav_items"),
+    ] as const;
+  });
+}

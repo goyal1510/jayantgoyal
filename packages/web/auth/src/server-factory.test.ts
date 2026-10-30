@@ -28,12 +28,16 @@ function createClient({
   userId?: string | null;
   session?: { access_token: string; refresh_token: string } | null;
 } = {}) {
+  const getUserRequest = vi.fn().mockResolvedValue({
+    data: { user: userId ? { id: userId } : null },
+    error: null,
+  });
   return {
+    getUserRequest,
     auth: {
-      getUser: vi.fn().mockResolvedValue({
-        data: { user: userId ? { id: userId } : null },
-        error: null,
-      }),
+      onAuthStateChange: vi.fn(),
+      getClaims: vi.fn().mockResolvedValue({ data: null, error: null }),
+      getUser: getUserRequest,
       getSession: vi.fn().mockResolvedValue({
         data: { session },
         error: null,
@@ -147,12 +151,12 @@ describe("createSupabaseRequestClient session selection", () => {
     });
 
     expect(result).toBe(platformClient);
-    expect(legacyClient.auth.getUser).toHaveBeenCalledOnce();
+    expect(legacyClient.getUserRequest).toHaveBeenCalledOnce();
     expect(platformClient.auth.setSession).toHaveBeenCalledWith({
       access_token: "synthetic-access-token",
       refresh_token: "synthetic-refresh-token",
     });
-    expect(platformClient.auth.getUser).toHaveBeenCalledOnce();
+    expect(platformClient.getUserRequest).toHaveBeenCalledOnce();
   });
 
   it("keeps concurrent Studio/Admin promotions isolated when one transfer loses a refresh race", async () => {
@@ -213,8 +217,8 @@ describe("createSupabaseRequestClient session selection", () => {
     expect(concurrentGetUser).toHaveBeenCalledTimes(2);
     expect(studioResult).toBe(studioPlatformClient);
     expect(adminResult).toBe(adminLegacyClient);
-    expect(studioPlatformClient.auth.getUser).toHaveBeenCalledOnce();
-    expect(adminPlatformClient.auth.getUser).not.toHaveBeenCalled();
+    expect(studioPlatformClient.getUserRequest).toHaveBeenCalledOnce();
+    expect(adminPlatformClient.getUserRequest).not.toHaveBeenCalled();
   });
 });
 
@@ -269,9 +273,7 @@ describe("createSupabaseServerComponentClient session selection", () => {
 
     createSupabaseServerComponentClient(
       {
-        getAll: () => [
-          { name: "sb-project-ref-auth-token", value: "legacy" },
-        ],
+        getAll: () => [{ name: "sb-project-ref-auth-token", value: "legacy" }],
         set: vi.fn(),
       },
       { hostname: "auth.jayantgoyal.com", sessionMode: "platform" },
