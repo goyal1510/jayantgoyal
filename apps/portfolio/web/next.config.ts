@@ -3,6 +3,7 @@ import { applicationOrigin } from "@jayantgoyal/web-urls";
 import { createRequire } from "node:module";
 
 import { PORTFOLIO_AGENT_LINK_HEADER } from "./src/lib/agent-discovery";
+import { RETIRED_BLOG_SLUGS } from "./src/lib/blog/links";
 
 const STUDIO_URL = applicationOrigin(
   "studio",
@@ -119,11 +120,7 @@ const nextConfig: NextConfig = {
         destination: "/blog",
         permanent: true,
       },
-      ...[
-        "how-i-built-a-live-resume-download-with-google-docs-next-js-and-vercel",
-        "fixing-google-indexing-seo",
-        "introducing-jayantgoyal-com",
-      ].flatMap((slug) => [
+      ...RETIRED_BLOG_SLUGS.flatMap((slug) => [
         {
           source: `/blog/${slug}`,
           destination: "/blog",

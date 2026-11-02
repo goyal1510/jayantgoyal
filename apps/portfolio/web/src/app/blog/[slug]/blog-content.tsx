@@ -12,6 +12,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { EditorialSubpageHeader } from "@/components/editorial/subpage-header";
 import { formatEditorialDate } from "@/lib/blog/date";
+import { canonicalEditorialHref } from "@/lib/blog/links";
 import type {
   PortfolioNavigationItem,
   PortfolioSectionContent,
@@ -108,10 +109,12 @@ const markdownComponents: Components = {
   h4: ({ children }) => <h4>{children}</h4>,
   p: ({ children }) => <p>{children}</p>,
   a: ({ href, children }) => {
-    const isExternal = href?.startsWith("http");
+    const destination = canonicalEditorialHref(href);
+    const isExternal =
+      destination?.startsWith("http") || destination?.startsWith("//");
     return (
       <a
-        href={href}
+        href={destination}
         target={isExternal ? "_blank" : undefined}
         rel={isExternal ? "noopener noreferrer" : undefined}
       >
