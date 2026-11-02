@@ -8,12 +8,19 @@
 
 .editorial-article__reading-meta {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px 22px;
   margin-top: 28px;
   color: var(--folio-muted);
   font-size: 0.66rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.editorial-article__reading-meta a,
+.editorial-article__facts dd a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .editorial-article__reading-meta span + span {

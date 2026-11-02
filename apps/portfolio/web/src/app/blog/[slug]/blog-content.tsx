@@ -227,6 +227,12 @@ export function BlogContent({
             <div className="editorial-article__summary">
               {post.excerpt ? <p>{post.excerpt}</p> : null}
               <div className="editorial-article__reading-meta">
+                <span>
+                  By{" "}
+                  <Link href="/about" rel="author">
+                    {profileName}
+                  </Link>
+                </span>
                 <span>{readingMinutes} min read</span>
                 <span>{wordCount.toLocaleString("en-US")} words</span>
               </div>
@@ -287,7 +293,11 @@ export function BlogContent({
               <dl>
                 <div>
                   <dt>Written by</dt>
-                  <dd>{profileName}</dd>
+                  <dd>
+                    <Link href="/about" rel="author">
+                      {profileName}
+                    </Link>
+                  </dd>
                 </div>
                 <div>
                   <dt>Reading time</dt>
@@ -311,9 +321,14 @@ export function BlogContent({
             </span>
             <h2>{articleContent.headline}</h2>
             <p>{articleContent.description}</p>
-            <Link href="/contact">
-              {contactCta} <ArrowUpRight aria-hidden="true" />
-            </Link>
+            <div className="editorial-article__signoff-actions">
+              <Link href="/work">
+                Explore my case studies <ArrowUpRight aria-hidden="true" />
+              </Link>
+              <Link href="/contact">
+                {contactCta} <ArrowUpRight aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
           {nextPost ? (
