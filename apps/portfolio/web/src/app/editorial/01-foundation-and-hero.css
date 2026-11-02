@@ -274,14 +274,6 @@ main footer[id] {
   line-height: 0.84;
 }
 
-.hero__name {
-  display: block;
-  margin-bottom: 20px;
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-}
-
 .hero__type h1 em {
   color: var(--signal);
   font-family: var(--font-serif), serif;
