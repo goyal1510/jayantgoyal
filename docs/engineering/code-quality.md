@@ -46,6 +46,15 @@ commenting confusing code.
 
 ## General engineering rules
 
+The root pnpm override resolves vulnerable `minimatch` versions to 11.0.1.
+Its checked-in patch preserves the callable CommonJS and default ESM imports
+used by ESLint 9, its config loaders, and React rules; matching still uses the
+fixed upstream implementation. Modern named exports remain available to
+TypeScript ESLint. `scripts/minimatch-compat.test.mjs` checks these import
+contracts and bounded preprocessing of repeated globstar-parent patterns.
+Remove the compatibility patch when all consumers support modern exports;
+do not suppress the dependency audit to accommodate older versions.
+
 - Keep one direction of dependency: clients depend on packages, never on other
   clients.
 - Validate external input and handle every provider/database error.
