@@ -53,11 +53,8 @@ export default async function AboutPage() {
 
       <section className="shell editorial-page-hero editorial-about-hero">
         <div>
-          <h1>About {portfolio.profile.name}</h1>
-          <p>
-            {portfolio.profile.role}. {about.headline}
-          </p>
-          <p>{sectionContent.about.description}</p>
+          <h1>About Me</h1>
+          <p>{about.headline}</p>
         </div>
       </section>
 

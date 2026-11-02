@@ -50,6 +50,13 @@
       "when": 1793610314995,
       "tag": "0006_refresh_engineering_stories",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793614071302,
+      "tag": "0007_simplify_about_intro",
+      "breakpoints": true
     }
   ]
 }
