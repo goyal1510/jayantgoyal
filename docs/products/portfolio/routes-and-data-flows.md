@@ -211,3 +211,8 @@ one coherent change.
 
 Legacy `/writing` and `/writing/[slug]` URLs permanently redirect to `/blog`
 and `/blog/[slug]`. Published article slugs and IDs are preserved.
+Blog and case-study Markdown render legacy links directly to `/blog` routes,
+including absolute links on canonical Portfolio hosts. Query strings and
+fragments survive normalization; external websites are not rewritten. Retired
+article destinations use the same slug registry as the permanent redirects.
+The stored CMS prose is preserved, so existing drafts also benefit when published.

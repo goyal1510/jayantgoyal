@@ -3,6 +3,7 @@
 import type { Components } from "react-markdown";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { canonicalEditorialHref } from "@/lib/blog/links";
 
 import { getMermaidSource } from "@/components/editorial/markdown-code";
 import { MermaidDiagram } from "@/components/editorial/mermaid-diagram";
@@ -15,10 +16,12 @@ const markdownComponents: Components = {
   strong: ({ children }) => <strong>{children}</strong>,
   em: ({ children }) => <em>{children}</em>,
   a: ({ href, children }) => {
-    const isExternal = href?.startsWith("http");
+    const destination = canonicalEditorialHref(href);
+    const isExternal =
+      destination?.startsWith("http") || destination?.startsWith("//");
     return (
       <a
-        href={href}
+        href={destination}
         target={isExternal ? "_blank" : undefined}
         rel={isExternal ? "noopener noreferrer" : undefined}
       >
