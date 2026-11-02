@@ -43,6 +43,13 @@
       "when": 1793370092214,
       "tag": "0005_retire_application_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793610314995,
+      "tag": "0006_refresh_engineering_stories",
+      "breakpoints": true
     }
   ]
 }
