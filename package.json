@@ -63,9 +63,6 @@
     "overrides": {
       "zod@>=4 <4.6.6": "4.6.6",
       "flatted@3.3.3": "3.4.2",
-      "minimatch@3.1.2": "3.1.5",
-      "minimatch@9.0.5": "9.0.9",
-      "minimatch@10.1.1": "10.2.5",
       "next": "16.4.2",
       "path-to-regexp@8.2.0": "8.4.2",
       "path-to-regexp@8.3.0": "8.4.2",
@@ -86,10 +83,12 @@
       "@humanfs/node@<0.16.8": "0.16.8",
       "vite@>=8 <8.1.6": "8.1.6",
       "@next/eslint-plugin-next@16.4.2>fast-glob": "-",
-      "@esbuild-kit/core-utils>esbuild": "0.28.1"
+      "@esbuild-kit/core-utils>esbuild": "0.28.1",
+      "minimatch@<11.0.1": "11.0.1"
     },
     "patchedDependencies": {
-      "@next/eslint-plugin-next@16.4.2": "patches/@next__eslint-plugin-next@16.4.2.patch"
+      "@next/eslint-plugin-next@16.4.2": "patches/@next__eslint-plugin-next@16.4.2.patch",
+      "minimatch@11.0.1": "patches/minimatch@11.0.1.patch"
     },
     "packageExtensions": {
       "@next/eslint-plugin-next@16.4.2": {
