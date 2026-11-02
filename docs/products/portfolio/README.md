@@ -63,7 +63,7 @@ own `section_content` keys, not on Hero or Activity. Query failures and missing 
 surface as errors rather than using duplicated static content.
 
 Public person identity is deliberately not CMS content. The shared identity
-registry supplies `Jayant` to the public view model, and the SEO title is
+registry supplies `Jayant Goyal` to the public view model, and the SEO title is
 derived from that identity plus the CMS-owned role. Admin can still edit the
 role, headline, current title, availability, Resume URL, GitHub username, and
 SEO description. It cannot edit the public name or a duplicate SEO title.
@@ -186,3 +186,14 @@ data, sitemap coverage, structured data, robots/indexability behavior, and the
 route catalog. For CMS changes, update the Portfolio contract, Admin editor,
 migration/schema snapshots, validation, loader mapping, and both products'
 documentation together.
+
+## Search identity and publication dates
+
+The homepage heading includes the canonical person name alongside the CMS hero
+headline. About identifies the person explicitly and supplies ProfilePage markup.
+Home, About and article authors share the stable `/#person` identity; article
+author links point to `/about`. JSON-LD escapes CMS text for safe HTML embedding.
+
+Sitemap and article metadata normalize known publication/update timestamps to
+ISO 8601. Sitemap entries without reliable content modification dates omit
+`lastmod`; deployments and request times must not fabricate content freshness.

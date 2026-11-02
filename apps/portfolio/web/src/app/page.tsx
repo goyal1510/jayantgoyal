@@ -3,12 +3,9 @@ import type { Metadata } from "next";
 import { PortfolioExperience } from "@/components/editorial/portfolio-experience";
 import { getPublishedBlogPreviews } from "@/lib/blog/editorial-queries";
 import { getEditorialPortfolioData } from "@/lib/portfolio/editorial-server";
-import {
-  DEFAULT_OG_IMAGE,
-  DEFAULT_OG_IMAGE_METADATA,
-  PERSON_NAME,
-  SITE_URL,
-} from "@/lib/seo/config";
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_METADATA } from "@/lib/seo/config";
+
+import { buildPersonJsonLd, serializeJsonLd } from "@/lib/seo/structured-data";
 
 export const revalidate = 60;
 
@@ -47,21 +44,13 @@ export default async function PortfolioPage() {
     getEditorialPortfolioData(),
     getPublishedBlogPreviews(),
   ]);
-  const personJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: PERSON_NAME,
-    url: SITE_URL,
-    jobTitle: portfolio.profile.role,
-    image: new URL(DEFAULT_OG_IMAGE, SITE_URL).toString(),
-    sameAs: portfolio.profile.socials.map((social) => social.href),
-  };
+  const personJsonLd = buildPersonJsonLd(portfolio.profile);
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(personJsonLd) }}
       />
       <PortfolioExperience data={portfolio} blogPosts={publishedPosts} />
     </>

@@ -3,14 +3,13 @@ import { notFound } from "next/navigation";
 
 import { buildPublicArticleMetadata } from "@jayantgoyal/web-seo";
 
-import {
-  getBlogPostBySlug,
-  getPublishedBlogPosts,
-} from "@/lib/blog/queries";
+import { getBlogPostBySlug, getPublishedBlogPosts } from "@/lib/blog/queries";
 import { getPortfolioShellData } from "@/lib/portfolio/editorial-server";
 import { DEFAULT_OG_IMAGE, PERSON_NAME, SITE_URL } from "@/lib/seo/config";
 
 import { BlogContent } from "./blog-content";
+
+import { normalizeSeoDate, serializeJsonLd } from "@/lib/seo/structured-data";
 
 export const revalidate = 60;
 
@@ -36,8 +35,8 @@ export async function generateMetadata({
     description: post.excerpt ?? "",
     pathname: `/blog/${slug}`,
     image: post.cover_image ?? DEFAULT_OG_IMAGE,
-    publishedTime: post.published_at ?? undefined,
-    modifiedTime: post.updated_at,
+    publishedTime: normalizeSeoDate(post.published_at),
+    modifiedTime: normalizeSeoDate(post.updated_at),
   });
 }
 
@@ -68,9 +67,14 @@ export default async function BlogPostPage({
     headline: post.title,
     description: post.excerpt,
     image: post.cover_image,
-    datePublished: post.published_at,
-    dateModified: post.updated_at,
-    author: { "@type": "Person", name: PERSON_NAME, url: SITE_URL },
+    datePublished: normalizeSeoDate(post.published_at),
+    dateModified: normalizeSeoDate(post.updated_at),
+    author: {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: PERSON_NAME,
+      url: `${SITE_URL}/about`,
+    },
     mainEntityOfPage: `${SITE_URL}/blog/${slug}`,
   };
 
@@ -78,7 +82,7 @@ export default async function BlogPostPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }}
       />
       <BlogContent
         post={post}
