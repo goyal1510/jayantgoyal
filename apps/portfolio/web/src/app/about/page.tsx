@@ -7,7 +7,8 @@ import { EditorialCtaBand } from "@/components/editorial/editorial-cta-band";
 import { EditorialSubpageHeader } from "@/components/editorial/subpage-header";
 import { ResumePreloader } from "@/components/editorial/resume-preloader";
 import { getEditorialPortfolioData } from "@/lib/portfolio/editorial-server";
-import { buildPublicPageMetadata } from "@/lib/seo/config";
+import { buildPersonJsonLd, serializeJsonLd } from "@/lib/seo/structured-data";
+import { SITE_URL, buildPublicPageMetadata } from "@/lib/seo/config";
 
 export const revalidate = 60;
 
@@ -29,6 +30,19 @@ export default async function AboutPage() {
 
   return (
     <main className="editorial-page editorial-about-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd({
+            "@context": "https://schema.org",
+            "@type": "ProfilePage",
+            "@id": `${SITE_URL}/about#profile`,
+            url: `${SITE_URL}/about`,
+            name: `About ${portfolio.profile.name}`,
+            mainEntity: buildPersonJsonLd(portfolio.profile),
+          }),
+        }}
+      />
       <ResumePreloader />
       <EditorialSubpageHeader
         brandLabel={portfolio.profile.name}
@@ -39,7 +53,10 @@ export default async function AboutPage() {
 
       <section className="shell editorial-page-hero editorial-about-hero">
         <div>
-          <h1>{about.headline}</h1>
+          <h1>About {portfolio.profile.name}</h1>
+          <p>
+            {portfolio.profile.role}. {about.headline}
+          </p>
           <p>{sectionContent.about.description}</p>
         </div>
       </section>

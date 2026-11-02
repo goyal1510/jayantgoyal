@@ -233,6 +233,7 @@ export function PortfolioExperience({
                 {sectionContent.hero.eyebrow}
               </span>
               <h1>
+                <span className="hero__name">{profile.name}</span>{" "}
                 <HeroHeadline headline={profile.headline} />
               </h1>
               <p>{profile.introduction}</p>
