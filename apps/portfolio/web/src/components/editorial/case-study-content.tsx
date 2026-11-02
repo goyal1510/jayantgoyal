@@ -165,6 +165,12 @@ export function CaseStudyContent({
             <div className="editorial-article__summary">
               <p>{project.summary}</p>
               <div className="editorial-article__reading-meta">
+                <span>
+                  By{" "}
+                  <Link href="/about" rel="author">
+                    {brandLabel}
+                  </Link>
+                </span>
                 <span>End-to-end case study</span>
               </div>
               <ul aria-label="Technologies">

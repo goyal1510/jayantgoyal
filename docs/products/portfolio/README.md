@@ -193,6 +193,9 @@ The homepage heading includes the canonical person name alongside the CMS hero
 headline. About identifies the person explicitly and supplies ProfilePage markup.
 Home, About and article authors share the stable `/#person` identity; article
 author links point to `/about`. JSON-LD escapes CMS text for safe HTML embedding.
+Blog posts and case studies display linked author bylines. Published case studies
+also provide Article markup using that same person identity, and article closing
+links connect technical writing to the work archive.
 
 Sitemap and article metadata normalize known publication/update timestamps to
 ISO 8601. Sitemap entries without reliable content modification dates omit

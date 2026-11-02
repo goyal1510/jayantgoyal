@@ -1,5 +1,31 @@
 import { DEFAULT_OG_IMAGE, PERSON_NAME, SITE_URL } from "./config";
 
+/** Describe the published study itself, without inventing dates or product ratings. */
+export function buildCaseStudyJsonLd(project: {
+  id: string;
+  title: string;
+  summary: string;
+  image: string;
+}) {
+  const url = `${SITE_URL}/work/${project.id}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: project.title,
+    description: project.summary,
+    image: new URL(project.image || DEFAULT_OG_IMAGE, SITE_URL).toString(),
+    url,
+    mainEntityOfPage: url,
+    author: {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: PERSON_NAME,
+      url: `${SITE_URL}/about`,
+    },
+  };
+}
+
 /** One identity connects the homepage, author biography and published articles. */
 export function buildPersonJsonLd(profile: {
   role: string;
