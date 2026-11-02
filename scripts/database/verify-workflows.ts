@@ -366,8 +366,16 @@ async function main() {
       assert.equal(published.error, null);
       process.env.APP_DATABASE_URL = applicationUrl(url, "portfolio");
       const posts = await readPublishedPosts();
-      assert.equal(posts.length, 1);
-      assert.equal(posts[0]?.slug, "published");
+      // Content migrations may seed other posts; assert the fixtures' visibility.
+      assert.equal(posts.filter((post) => post.slug === "published").length, 1);
+      assert.equal(
+        posts.some((post) => post.slug === "local-draft"),
+        false,
+      );
+      assert.equal(
+        (await readPublishedPost("published"))?.content,
+        "Public content",
+      );
       assert.equal(await readPublishedPost("local-draft"), null);
       const publicData = await readPublicPortfolio();
       assert.ok(publicData.heroResult.data);
