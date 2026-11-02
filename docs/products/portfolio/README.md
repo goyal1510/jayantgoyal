@@ -189,8 +189,9 @@ documentation together.
 
 ## Search identity and publication dates
 
-The homepage heading includes the canonical person name alongside the CMS hero
-headline. About identifies the person explicitly and supplies ProfilePage markup.
+The homepage heading uses the CMS hero headline; the canonical person name stays
+in the logo, metadata and structured data. About identifies the person explicitly
+and supplies ProfilePage markup.
 Home, About and article authors share the stable `/#person` identity; article
 author links point to `/about`. JSON-LD escapes CMS text for safe HTML embedding.
 Blog posts and case studies display linked author bylines. Published case studies
