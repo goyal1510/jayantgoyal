@@ -78,8 +78,10 @@ Private requests follow this sequence:
    an unexpired token. Proxy headers and request/body IDs cannot establish SQL
    identity. Signed assurance and session claims are retained.
 3. Start a transaction using the owning application's restricted credential.
-4. Validate the connection role, then use `SET LOCAL ROLE authenticated` and
-   transaction-local JWT claims, statement timeout and lock timeout.
+4. Check the live connection role and install transaction-local JWT claims,
+   statement timeout and lock timeout in one SQL call. Reject unsafe logins before
+   application data access. Provision missing identity records under the restricted
+   app role, then use `SET LOCAL ROLE authenticated` for ordinary user queries.
 5. Execute the product query under RLS and live IAM state.
 6. Commit or roll back. Role and claims disappear before pool reuse.
 
@@ -269,12 +271,14 @@ maintain file child counts. Native PostgreSQL expressions implement UUIDv7
 defaults and JSON/array checks. Drizzle supplies update timestamps.
 
 The verified request transaction provisions missing IAM profiles and Auth
-memberships with conflict-safe inserts. It never updates an existing profile
+memberships with conflict-safe inserts. Role safety and permissions are checked
+on every transaction without a process cache. It never updates an existing profile
 or membership and cannot reactivate suspended or revoked access. This also
 covers accounts created in the Supabase dashboard on their first app request.
 
 `pnpm test:db:constraints:local` compares native expressions with the frozen
 legacy implementations. `pnpm test:db:provisioning:local` checks concurrent
-provisioning and revocation. `pnpm test:db:retirement:local` runs product
+provisioning, partial-record repair, rollback, live login privilege changes, and
+revocation. `pnpm test:db:retirement:local` runs product
 workflows with custom application functions and their triggers removed and
 browser mutation grants revoked in disposable PostgreSQL.

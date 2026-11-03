@@ -25,6 +25,80 @@ async function main() {
         sql`select (select count(*)::int from iam.profiles) as profiles,(select count(*)::int from iam.product_memberships) as memberships`,
       );
       assert.deepEqual({ ...counts }, { profiles: 1, memberships: 1 });
+      // Missing halves are repaired, but a failed first request leaves neither row.
+      await owner.db.execute(
+        sql`delete from iam.product_memberships where user_id=${id}`,
+      );
+      await pools[0]!.run(identity, async () => {});
+      await owner.db.execute(sql`delete from iam.profiles where user_id=${id}`);
+      await pools[0]!.run(identity, async () => {});
+      const [repaired] = await owner.db.execute(sql`
+        select (select count(*)::int from iam.profiles where user_id=${id}) as profiles,
+        (select count(*)::int from iam.product_memberships where user_id=${id}) as memberships`);
+      assert.deepEqual({ ...repaired }, { profiles: 1, memberships: 1 });
+      const secondId = "00000000-0000-4000-8000-000000000002";
+      await owner.db.execute(
+        sql`insert into auth.users(id) values (${secondId})`,
+      );
+      await assert.rejects(
+        pools[0]!.run({ sub: secondId, role: "authenticated" }, async () => {
+          throw new Error("rollback provisioning");
+        }),
+        /rollback provisioning/,
+      );
+      const [rolledBack] = await owner.db.execute(sql`
+        select (select count(*)::int from iam.profiles where user_id=${secondId}) as profiles,
+        (select count(*)::int from iam.product_memberships where user_id=${secondId}) as memberships`);
+      assert.deepEqual({ ...rolledBack }, { profiles: 0, memberships: 0 });
+      await pools[0]!.run(identity, async (tx) => {
+        const [claims] = await tx.execute(
+          sql`select auth.uid() as id,current_user as role`,
+        );
+        assert.deepEqual({ ...claims }, { id, role: "authenticated" });
+      });
+
+      // Reusing a warm pool must still detect newly elevated login privileges.
+      let reached = false;
+      const wrongAddress = new URL(url);
+      wrongAddress.username = "jg_studio";
+      for (const connectionString of [url, wrongAddress.href]) {
+        const wrongPool = createRlsDatabase({
+          product: "auth",
+          connectionString,
+        });
+        try {
+          await assert.rejects(
+            wrongPool.run(identity, async () => {
+              reached = true;
+            }),
+          );
+          assert.equal(reached, false);
+        } finally {
+          await wrongPool.close();
+        }
+      }
+      for (const change of [
+        ["alter role jg_auth bypassrls", "alter role jg_auth nobypassrls"],
+        ["grant service_role to jg_auth", "revoke service_role from jg_auth"],
+        [
+          "create table iam.wrapper_owner_probe(id int); alter table iam.wrapper_owner_probe owner to jg_auth",
+          "drop table iam.wrapper_owner_probe",
+        ],
+        ["alter role jg_auth superuser", "alter role jg_auth nosuperuser"],
+      ]) {
+        execute(change[0]!);
+        try {
+          await assert.rejects(
+            pools[0]!.run(identity, async () => {
+              reached = true;
+            }),
+          );
+          assert.equal(reached, false);
+        } finally {
+          execute(change[1]!);
+        }
+        await pools[0]!.run(identity, async () => {});
+      }
       await owner.db.execute(
         sql`update iam.profiles set status='suspended',first_name='Keep' where user_id=${id}`,
       );
@@ -58,7 +132,7 @@ async function main() {
         }),
       );
       console.log(
-        "Provisioning passed: concurrent app requests, one profile/auth membership, revoked/suspended state preserved, browser inserts denied.",
+        "Provisioning passed: concurrent requests, partial provisioning repair, rollback, live privilege escalation rejection, revoked/suspended state preserved, browser inserts denied.",
       );
     } finally {
       await Promise.all(pools.map((pool) => pool.close()));
