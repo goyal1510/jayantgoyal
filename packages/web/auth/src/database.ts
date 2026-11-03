@@ -25,10 +25,16 @@ function database(product: RuntimeProduct) {
   return pool;
 }
 
+const pendingIdentities = new WeakMap<
+  SupabaseClient,
+  Map<string, Promise<DatabaseIdentity>>
+>();
+
 /**
  * getSession supplies a token, not trusted identity. Both Auth's live getUser
  * and signature-verified getClaims validate that exact token before SQL sees it.
- * Cache this promise only within a request, never in a global user cache.
+ * Concurrent checks share only in-flight work for the same client and token.
+ * Completed results and failures are never cached; subsequent operations reverify.
  */
 export async function verifyDatabaseIdentity(
   client: SupabaseClient,
@@ -37,6 +43,26 @@ export async function verifyDatabaseIdentity(
   if (session.error || !session.data.session?.access_token)
     throw new Error("Unauthorized");
   const token = session.data.session.access_token;
+  let pending = pendingIdentities.get(client);
+  if (!pending) {
+    pending = new Map();
+    pendingIdentities.set(client, pending);
+  }
+  let verification = pending.get(token);
+  if (!verification) {
+    verification = verifyToken(client, token).finally(() => {
+      pending.delete(token);
+    });
+    pending.set(token, verification);
+  }
+  return verification;
+}
+
+/** Share only in-flight work; never retain a verified identity after completion. */
+async function verifyToken(
+  client: SupabaseClient,
+  token: string,
+): Promise<DatabaseIdentity> {
   const [user, claims] = await Promise.all([
     client.auth.getUser(token),
     client.auth.getClaims(token),

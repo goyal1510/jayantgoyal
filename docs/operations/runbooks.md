@@ -136,3 +136,24 @@ archived QA evidence.
 5. Push directly to `main` only when explicitly requested; otherwise push the
    reviewed feature branch.
 6. Verify GitHub Quality, affected Vercel projects, and production smoke routes.
+
+## Database latency or transaction failure
+
+1. Filter the affected Vercel project's runtime logs for `database.transaction`.
+   Check product, mode, duration, outcome and SQLSTATE; never paste raw SQL,
+   connection strings, request payloads or tokens into logs.
+2. These events cover failed transactions and successes of at least 500 ms.
+   They include pool wait and commit but exclude token verification. Do not
+   calculate overall p95 or error rates from this filtered stream. A slow login
+   without these events needs Auth/network investigation.
+3. Confirm the deployment runs in `bom1` and uses its restricted transaction
+   pooler credential. Check Supabase connection utilization, lock waits and slow
+   query statistics. Do not increase application pool limits blindly.
+4. For SQLSTATE `55P03`, inspect lock contention; for `57014`, investigate query
+   timeouts; for `40001`/`40P01`, inspect concurrent write ordering. Do not retry a
+   whole callback blindly: it may also perform external side effects.
+5. Reproduce with `pnpm test:db:performance:local` and the relevant workflow
+   checks. Review query plans under the same restricted role and identity.
+   Local timing excludes hosted Auth/network latency and is not a production SLO.
+6. Keep permissions live when optimizing. If a release regresses latency,
+   revert the application change and redeploy; never bypass RLS to recover speed.

@@ -76,7 +76,9 @@ Private requests follow this sequence:
 2. Verify that exact token with live `getUser(token)` and verified
    `getClaims(token)`. Require matching subjects, the `authenticated` role and
    an unexpired token. Proxy headers and request/body IDs cannot establish SQL
-   identity. Signed assurance and session claims are retained.
+   identity. Signed assurance and session claims are retained. Concurrent checks
+   for the same client/token share only their in-flight verification; success and
+   failure results are removed immediately, and later operations verify again.
 3. Start a transaction using the owning application's restricted credential.
 4. Check the live connection role and install transaction-local JWT claims,
    statement timeout and lock timeout in one SQL call. Reject unsafe logins before
@@ -282,3 +284,19 @@ provisioning, partial-record repair, rollback, live login privilege changes, and
 revocation. `pnpm test:db:retirement:local` runs product
 workflows with custom application functions and their triggers removed and
 browser mutation grants revoked in disposable PostgreSQL.
+
+## Runtime diagnostics
+
+The shared transaction wrapper emits `database.transaction` JSON warnings for
+failed transactions and successful transactions taking at least 500 ms. Fields
+are limited to product, access mode, outcome, duration and a validated SQLSTATE.
+SQL, bind values, user IDs, tokens, results and error messages are excluded.
+Duration includes pool wait, transaction setup, callback work and commit/rollback;
+it excludes the preceding Supabase token verification. Logging failures never
+change the transaction result. These filtered logs are diagnostic events, not a
+complete latency distribution. See the database latency runbook for triage.
+
+CI runs the seven-workflow local performance benchmark with its 100 ms p95 smoke
+budget. This excludes hosted network/Auth latency. Migration replay also rejects
+new application functions and triggers, including names outside the retired list,
+while retaining provider-owned and extension routines.
