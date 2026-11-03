@@ -1,3 +1,4 @@
+import { observeTransaction } from "./transaction-observation";
 import { provisionIdentity } from "./provision-identity";
 import { sql } from "drizzle-orm";
 import { createDatabase, type DatabaseOptions } from "./client";
@@ -23,7 +24,7 @@ export function createRlsDatabase(
 ) {
   const connection = createDatabase(options);
   const login = `jg_${options.product}`;
-  async function run<T>(
+  async function execute<T>(
     identity: DatabaseIdentity | null,
     work: (tx: DatabaseTransaction) => Promise<T>,
     backend = false,
@@ -96,6 +97,17 @@ export function createRlsDatabase(
           });
         throw error;
       });
+  }
+  function run<T>(
+    identity: DatabaseIdentity | null,
+    work: (tx: DatabaseTransaction) => Promise<T>,
+    backend = false,
+  ) {
+    return observeTransaction(
+      options.product,
+      backend ? "backend" : identity ? "user" : "public",
+      () => execute(identity, work, backend),
+    );
   }
   return { run, close: connection.close };
 }

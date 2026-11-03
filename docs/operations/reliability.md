@@ -2,7 +2,8 @@
 
 Reliability currently comes from explicit error handling, Supabase policy,
 provider isolation, regression tests, CI, and independent Vercel deployments.
-There is no centralized observability platform or formal SLO system in the
+Shared Drizzle transactions emit redacted slow/failure diagnostics to runtime
+logs. There is no centralized observability platform or formal SLO system in the
 repository today.
 
 ## Current expectations

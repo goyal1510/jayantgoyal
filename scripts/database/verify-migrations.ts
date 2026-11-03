@@ -1,4 +1,3 @@
-import { retiredFunctions } from "./retired-functions";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
@@ -6,6 +5,33 @@ import { readMigrationFiles } from "drizzle-orm/migrator";
 import { createDatabase } from "@jayantgoyal/database/node";
 import { runMigrations } from "./migrations";
 import { withLocalPostgres } from "./local-postgres";
+
+/** Application behavior stays in Drizzle; provider and extension routines are excluded. */
+async function assertNoApplicationRoutines(
+  connection: ReturnType<typeof createDatabase>,
+) {
+  const routines = await connection.db.execute(sql`
+    select n.nspname,p.proname from pg_proc p
+    join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname in ('foundation','iam','iam_private','studio','portfolio','public')
+      and not exists(select 1 from pg_depend d where d.classid='pg_proc'::regclass
+        and d.objid=p.oid and d.deptype='e')`);
+  assert.equal(
+    routines.length,
+    0,
+    "Application routines must not be reintroduced",
+  );
+  const triggers = await connection.db.execute(sql`
+    select t.tgname from pg_trigger t join pg_class c on c.oid=t.tgrelid
+    join pg_namespace n on n.oid=c.relnamespace
+    where not t.tgisinternal
+      and n.nspname in ('foundation','iam','iam_private','studio','portfolio')`);
+  assert.equal(
+    triggers.length,
+    0,
+    "Application triggers must not be reintroduced",
+  );
+}
 
 /** Exercise the actual migrator against disposable Postgres, including atomic failure. */
 async function main() {
@@ -72,17 +98,25 @@ async function main() {
           migrationCount,
         ]);
         assert.equal((await runMigrations(a, true)).pending, 0);
-        const remaining = await a.db.execute(
-          sql`select count(*)::int as n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname||'.'||p.proname in (${sql.join(
-            retiredFunctions.map((name) => sql`${name}`),
-            sql`, `,
-          )})`,
+        await assertNoApplicationRoutines(a);
+        // Catch new names too, not just the functions retired during migration.
+        execute(
+          "create function studio.unexpected_business_logic() returns int language sql as $$ select 1 $$",
         );
-        assert.equal(
-          remaining[0]!.n,
-          0,
-          "Application routines must be retired by the migration queue",
+        await assert.rejects(
+          assertNoApplicationRoutines(a),
+          /Application routines/,
         );
+        execute("drop function studio.unexpected_business_logic()");
+        execute(
+          "create trigger unexpected_business_trigger before update on iam.profiles for each row execute function pg_catalog.suppress_redundant_updates_trigger()",
+        );
+        await assert.rejects(
+          assertNoApplicationRoutines(a),
+          /Application triggers/,
+        );
+        execute("drop trigger unexpected_business_trigger on iam.profiles");
+        await assertNoApplicationRoutines(a);
         await assert.rejects(
           a.db.transaction(async (tx) => {
             await tx.execute(sql`set local role authenticated`);
