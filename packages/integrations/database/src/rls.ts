@@ -33,11 +33,30 @@ export function createRlsDatabase(
     }
     return connection.db
       .transaction(async (tx) => {
+        if (
+          backend &&
+          !["admin", "studio", "portfolio"].includes(options.product)
+        )
+          throw new Error("Invalid backend boundary.");
+        const transactionRole = backend
+          ? login
+          : identity
+            ? "authenticated"
+            : "anon";
+        // Validate the live login and install transaction-local settings in one round trip.
+        // No application data is accessed until the returned role passes validation.
         const [role] = await tx.execute(sql`
         select r.rolname, r.rolsuper, r.rolbypassrls,
           pg_has_role(session_user, 'service_role', 'MEMBER') as elevated,
           exists(select 1 from pg_class c where c.relowner=r.oid and c.relkind='r' and c.relnamespace in
-            (select oid from pg_namespace where nspname in ('iam','studio','portfolio'))) as owns_tables
+            (select oid from pg_namespace where nspname in ('iam','studio','portfolio'))) as owns_tables,
+        set_config('role', ${identity ? login : transactionRole}, true),
+        set_config('request.jwt.claims', ${JSON.stringify(identity ?? { role: "anon" })}, true),
+        set_config('request.jwt.claim.sub', ${identity?.sub ?? ""}, true),
+        set_config('request.jwt.claim.role', ${identity ? "authenticated" : "anon"}, true),
+        set_config('statement_timeout', '10000', true),
+        set_config('lock_timeout', '3000', true),
+        set_config('search_path', '', true)
         from pg_roles r where r.rolname=session_user`);
         if (
           !role ||
@@ -51,24 +70,6 @@ export function createRlsDatabase(
             "Application database login must be restricted and must not own application tables.",
           );
         }
-        if (
-          backend &&
-          !["admin", "studio", "portfolio"].includes(options.product)
-        )
-          throw new Error("Invalid backend boundary.");
-        const transactionRole = backend
-          ? login
-          : identity
-            ? "authenticated"
-            : "anon";
-        await tx.execute(sql`select
-        set_config('role', ${identity ? login : transactionRole}, true),
-        set_config('request.jwt.claims', ${JSON.stringify(identity ?? { role: "anon" })}, true),
-        set_config('request.jwt.claim.sub', ${identity?.sub ?? ""}, true),
-        set_config('request.jwt.claim.role', ${identity ? "authenticated" : "anon"}, true),
-        set_config('statement_timeout', '10000', true),
-        set_config('lock_timeout', '3000', true),
-        set_config('search_path', '', true)`);
         if (identity) {
           await provisionIdentity(tx, identity.sub);
           if (!backend)
