@@ -119,12 +119,14 @@ authorized account, and review them for private data before publication.
 
 ## Cross-application launcher
 
-`@jayantgoyal/web-ui/apps-launcher` supplies the same nine-dot navigation control
+Constella (`@jayantgoyal/web-ui/apps-launcher`) supplies the same nine-dot navigation control
 in Portfolio's editorial header, Studio and Admin's top bars, Admin's denied
 page, and Auth's entry/account headers. It links to Studio, Portfolio, Blog,
 Account, and Admin, highlights the current destination, and preserves the
 current page as Account's return target. Blog stays within Portfolio. Portfolio
 uses its editorial colors without importing the application shell or stylesheet.
+The square launcher button sits at the right edge of each header, including
+Portfolio's home and subpage headers on mobile. The panel title is centered.
 
 Opening the panel fetches `GET /api/apps` from the configured Auth origin with
 credentials. The endpoint verifies the live user and `admin.console.enter`

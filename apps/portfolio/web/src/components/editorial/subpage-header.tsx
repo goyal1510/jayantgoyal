@@ -1,5 +1,6 @@
 import { ArrowDown } from "lucide-react";
 import Link from "next/link";
+import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 
 import { PortfolioNavigation } from "@/components/editorial/portfolio-navigation";
 import type {
@@ -32,16 +33,19 @@ export function EditorialSubpageHeader({
           items={navigation}
           contact={contact}
         />
-        <Link
-          className="editorial-subpage-header__contact"
-          href="/contact"
-          data-analytics-event="contact_intent"
-          data-analytics-source="subpage_header"
-          data-analytics-destination="contact_form"
-        >
-          {contact?.accent || contact?.supportingText || "Get in touch"}{" "}
-          <ArrowDown aria-hidden="true" />
-        </Link>
+        <div className="portfolio-header-actions">
+          <Link
+            className="editorial-subpage-header__contact"
+            href="/contact"
+            data-analytics-event="contact_intent"
+            data-analytics-source="subpage_header"
+            data-analytics-destination="contact_form"
+          >
+            {contact?.accent || contact?.supportingText || "Get in touch"}{" "}
+            <ArrowDown aria-hidden="true" />
+          </Link>
+          <AppsLauncher currentApp="portfolio" editorial />
+        </div>
       </div>
     </header>
   );

@@ -170,11 +170,11 @@ export function AppsLauncher({
           variant="ghost"
           size="icon"
           className={cn(
-            "rounded-full",
+            "size-10 rounded-none",
             editorial && "text-[var(--ink)] hover:bg-[var(--paper-deep)]",
           )}
-          aria-label="Apps"
-          title="Apps"
+          aria-label="Constella"
+          title="Constella"
         >
           <Grip className="size-5" aria-hidden="true" />
         </Button>
@@ -186,9 +186,11 @@ export function AppsLauncher({
           editorial &&
             "border-[var(--line)] bg-[var(--paper-bright)] text-[var(--ink)]",
         )}
-        aria-label="Apps"
+        aria-label="Constella"
       >
-        <h2 className="px-3 pb-3 pt-1 text-sm font-semibold">Apps</h2>
+        <h2 className="px-3 pb-3 pt-1 text-center text-sm font-semibold">
+          Constella
+        </h2>
         <nav
           aria-label="Applications"
           className={cn(

@@ -4,6 +4,33 @@
   align-items: center;
 }
 
+.portfolio-header-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .portfolio-header-actions .header-contact,
+  .portfolio-header-actions .editorial-subpage-header__contact {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .site-header__inner,
+  .editorial-subpage-header__inner {
+    gap: 8px;
+  }
+
+  .site-header .monogram--long-name,
+  .editorial-subpage-header .monogram--long-name {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+  }
+}
+
 .color-theme-toggle,
 .scroll-to-top {
   padding: 0;

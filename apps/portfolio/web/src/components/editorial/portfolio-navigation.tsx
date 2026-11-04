@@ -1,7 +1,5 @@
 "use client";
 
-import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
-
 import { ArrowDownRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -79,6 +77,15 @@ export function PortfolioNavigation({
       setMenuOpen(false);
       window.requestAnimationFrame(() => toggleRef.current?.focus());
     };
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !menuRef.current?.contains(event.target) &&
+        !toggleRef.current?.contains(event.target)
+      ) {
+        setMenuOpen(false);
+      }
+    };
     const keepFocusInMenu = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
 
@@ -102,6 +109,7 @@ export function PortfolioNavigation({
     desktopQuery.addEventListener("change", closeOnDesktop);
     window.addEventListener("keydown", closeOnEscape);
     window.addEventListener("keydown", keepFocusInMenu);
+    window.addEventListener("pointerdown", closeOnOutsidePointer);
 
     return () => {
       window.cancelAnimationFrame(focusFrame);
@@ -109,6 +117,7 @@ export function PortfolioNavigation({
       desktopQuery.removeEventListener("change", closeOnDesktop);
       window.removeEventListener("keydown", closeOnEscape);
       window.removeEventListener("keydown", keepFocusInMenu);
+      window.removeEventListener("pointerdown", closeOnOutsidePointer);
     };
   }, [menuOpen]);
 
@@ -136,7 +145,6 @@ export function PortfolioNavigation({
           ))}
         </div>
         <ColorThemeToggle />
-        <AppsLauncher currentApp="portfolio" editorial />
         <button
           ref={toggleRef}
           type="button"

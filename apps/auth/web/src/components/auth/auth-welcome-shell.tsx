@@ -11,13 +11,13 @@ export function AuthWelcomeShell({ children }: { children: ReactNode }) {
   return (
     <main className="min-h-svh bg-[#0f1012] text-[#f5f1e9]">
       <div className="grid min-h-svh lg:grid-cols-[minmax(0,1.12fr)_minmax(420px,0.88fr)]">
-        <section className="relative isolate min-h-[430px] overflow-hidden bg-[#111214] sm:min-h-[500px] lg:min-h-0">
+        <section className="relative isolate hidden overflow-hidden bg-[#111214] lg:block">
           <Image
             src="/assets/auth-welcome-art.png"
             alt=""
             fill
-            priority
-            sizes="(min-width: 1024px) 58vw, 100vw"
+            loading="lazy"
+            sizes="(min-width: 1024px) 58vw, 0px"
             className="absolute inset-0 size-full object-cover object-[68%_50%] opacity-90"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0d0e10]/80 via-[#0d0e10]/10 to-[#0d0e10]/95" />
@@ -37,8 +37,14 @@ export function AuthWelcomeShell({ children }: { children: ReactNode }) {
           </div>
         </section>
 
-        <section className="flex min-h-[620px] flex-col bg-[#f4efe6] text-[#1a1a1c] dark:bg-[#191a1d] dark:text-[#f5f1e9]">
+        <section className="flex min-h-svh flex-col bg-[#f4efe6] text-[#1a1a1c] dark:bg-[#191a1d] dark:text-[#f5f1e9] lg:min-h-[620px]">
           <header className="flex items-center justify-end gap-2 px-6 py-6 sm:px-10 sm:py-8 lg:px-12">
+            <Link
+              href={PERSON_BRAND.canonicalUrl}
+              className="mr-auto font-serif text-xl lg:hidden"
+            >
+              {PERSON_BRAND.name}
+            </Link>
             <ThemeMenu />
             <AppsLauncher currentApp="auth" />
           </header>

@@ -1,5 +1,6 @@
 import { getSectionLabel } from "@jayantgoyal/portfolio-contracts";
 import { PERSON_BRAND } from "@jayantgoyal/web-brand";
+import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import Link from "next/link";
 
@@ -216,11 +217,14 @@ export function PortfolioExperience({
             items={visibleNavigation}
             contact={sectionContent.contact}
           />
-          {sectionContent.contact.isVisible ? (
-            <Link className="header-contact" href="/contact">
-              Start a conversation <ArrowDown aria-hidden="true" />
-            </Link>
-          ) : null}
+          <div className="portfolio-header-actions">
+            {sectionContent.contact.isVisible ? (
+              <Link className="header-contact" href="/contact">
+                Start a conversation <ArrowDown aria-hidden="true" />
+              </Link>
+            ) : null}
+            <AppsLauncher currentApp="portfolio" editorial />
+          </div>
         </div>
       </header>
       <div id="page-content" tabIndex={-1} />
@@ -301,10 +305,7 @@ export function PortfolioExperience({
         />
       ) : null}
       {sectionContent.blog.isVisible ? (
-        <BlogSection
-          blogPosts={blogPosts}
-          content={sectionContent.blog}
-        />
+        <BlogSection blogPosts={blogPosts} content={sectionContent.blog} />
       ) : null}
 
       {sectionContent.contact.isVisible ? (
