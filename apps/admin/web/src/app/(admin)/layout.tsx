@@ -1,3 +1,4 @@
+import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 import { readAdminShell } from "@/lib/shell-data";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -57,6 +58,7 @@ export default async function AdminLayout({
           actions={
             <>
               <AdminCommandPalette role={authUser.role} />
+              <AppsLauncher currentApp="admin" />
             </>
           }
         />

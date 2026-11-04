@@ -1,3 +1,4 @@
+import { resolveAuthApplicationOrigin } from "@jayantgoyal/web-auth/entry";
 import type { NextConfig } from "next";
 import { applicationOrigin } from "@jayantgoyal/web-urls";
 
@@ -171,7 +172,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https://avatars.githubusercontent.com https://*.githubusercontent.com https://*.googleusercontent.com https://*.supabase.co https://api.qrserver.com",
-              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.google-analytics.com https://api.resend.com",
+              `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.google-analytics.com https://api.resend.com ${resolveAuthApplicationOrigin()}`,
               "frame-src 'none'",
               "object-src 'none'",
               "base-uri 'self'",

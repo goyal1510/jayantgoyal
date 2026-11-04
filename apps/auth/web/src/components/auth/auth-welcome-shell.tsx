@@ -1,3 +1,4 @@
+import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -37,8 +38,9 @@ export function AuthWelcomeShell({ children }: { children: ReactNode }) {
         </section>
 
         <section className="flex min-h-[620px] flex-col bg-[#f4efe6] text-[#1a1a1c] dark:bg-[#191a1d] dark:text-[#f5f1e9]">
-          <header className="flex justify-end px-6 py-6 sm:px-10 sm:py-8 lg:px-12">
+          <header className="flex items-center justify-end gap-2 px-6 py-6 sm:px-10 sm:py-8 lg:px-12">
             <ThemeMenu />
+            <AppsLauncher currentApp="auth" />
           </header>
 
           <div className="flex flex-1 items-center justify-center px-6 py-10 sm:px-10 lg:px-12">

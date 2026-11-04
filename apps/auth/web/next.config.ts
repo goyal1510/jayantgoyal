@@ -1,3 +1,4 @@
+import { resolveAuthApplicationOrigin } from "@jayantgoyal/web-auth/entry";
 import type { NextConfig } from "next";
 
 const localCookieDomain = process.env.NEXT_PUBLIC_AUTH_COOKIE_DOMAIN?.trim()
@@ -30,7 +31,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
       "img-src 'self' data: blob: https://avatars.githubusercontent.com https://*.githubusercontent.com https://*.googleusercontent.com https://*.supabase.co",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      `connect-src 'self' https://*.supabase.co wss://*.supabase.co ${resolveAuthApplicationOrigin()}`,
       "frame-src 'none'",
       "object-src 'none'",
       "base-uri 'self'",

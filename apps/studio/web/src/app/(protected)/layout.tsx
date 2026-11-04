@@ -22,6 +22,7 @@ import { AuthGateWrapper } from "@/components/auth/auth-gate";
 import { LazyCommandPalette } from "@/components/providers/lazy-components";
 import { AuthToast } from "@/components/auth/auth-toast";
 import { DynamicBreadcrumbJsonLd } from "@/components/seo/dynamic-breadcrumb-jsonld";
+import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 
 export default async function ProtectedLayout({
   children,
@@ -63,6 +64,7 @@ export default async function ProtectedLayout({
             actions={
               <>
                 <LazyCommandPalette />
+                <AppsLauncher currentApp="studio" />
               </>
             }
           />

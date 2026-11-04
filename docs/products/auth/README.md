@@ -113,3 +113,6 @@ Any auth change must test safe returns, callback errors, cookie modes, Preview
 host behavior, MFA/recovery interaction, recent-sign-in behavior, logout scope,
 and Studio/Admin entry integration. Update the Auth flow and shared session
 documents together when the cross-product contract changes.
+
+The shared Apps launcher provides cross-application navigation; see the
+[shared navigation contract](../../shared-systems/design-and-brand/README.md).

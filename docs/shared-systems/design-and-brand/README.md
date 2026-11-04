@@ -116,3 +116,28 @@ authorized account, and review them for private data before publication.
 4. Run `pnpm check:brand-assets`, client metadata tests, and affected builds.
 5. For a future native client, generate native formats from the identity source
    without treating web paths as a cross-platform API.
+
+## Cross-application launcher
+
+`@jayantgoyal/web-ui/apps-launcher` supplies the same nine-dot navigation control
+in Portfolio's editorial header, Studio and Admin's top bars, Admin's denied
+page, and Auth's entry/account headers. It links to Studio, Portfolio, Blog,
+Account, and Admin, highlights the current destination, and preserves the
+current page as Account's return target. Blog stays within Portfolio. Portfolio
+uses its editorial colors without importing the application shell or stylesheet.
+
+Opening the panel fetches `GET /api/apps` from the configured Auth origin with
+credentials. The endpoint verifies the live user and `admin.console.enter`
+capability. Signed-out visitors and authorized users see Admin; authenticated
+users without access do not. Pending, failed, or malformed access responses hide
+Admin. Refocusing an open launcher refreshes the hint, and cancelled/older
+responses cannot update a closed or newer panel. No account data is fetched on
+initial page render, preserving Portfolio's public rendering/cache behavior.
+
+Auth permits credentialed reads only from exact first-party origins, supported
+local origins, and explicitly configured Preview return origins; other origins
+are rejected before identity lookup. Responses remain private/no-store and
+preserve refreshed session cookies. The launcher is discovery only: Admin still
+enforces admission and privileged capabilities. CSP permits the resolved Auth
+origin for the lookup; destination links use each client's public origin
+configuration with canonical fallbacks.

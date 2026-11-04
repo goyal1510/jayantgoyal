@@ -47,7 +47,7 @@ rather than maintaining a flat hard-coded list of packages.
 | `@jayantgoyal/web-urls`            | Canonical origins, host checks, and URL construction    |
 | `@jayantgoyal/web-seo`             | Next.js metadata, manifests, and indexability helpers   |
 | `@jayantgoyal/web-auth`            | Supabase SSR and shared web session/auth contracts      |
-| `@jayantgoyal/web-ui`              | Studio/Admin/Auth React components and app shell        |
+| `@jayantgoyal/web-ui`              | Shared launcher plus Studio/Admin/Auth components and shell        |
 | `@jayantgoyal/portfolio-contracts` | Portfolio CMS types, validation, and presentation data  |
 | `@jayantgoyal/database`            | Node PostgreSQL adapter and maintained table/RLS schema |
 | `@jayantgoyal/github`              | GitHub provider clients and statistics                  |
