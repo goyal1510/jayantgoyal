@@ -25,6 +25,7 @@ function copyAuthState(source: NextResponse, target: NextResponse) {
 
 export default async function proxy(request: NextRequest) {
   if (
+    request.nextUrl.pathname === "/api/apps" ||
     request.nextUrl.pathname === "/callback" ||
     request.nextUrl.pathname === "/auth/callback" ||
     request.nextUrl.pathname === "/callback/auth/callback"
