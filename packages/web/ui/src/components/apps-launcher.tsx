@@ -170,7 +170,7 @@ export function AppsLauncher({
           variant="ghost"
           size="icon"
           className={cn(
-            "size-10 rounded-none",
+            "size-10 rounded-lg",
             editorial && "text-[var(--ink)] hover:bg-[var(--paper-deep)]",
           )}
           aria-label="Constella"
