@@ -12,7 +12,9 @@
         "NEXT_PUBLIC_SITE_URL",
         "NEXT_PUBLIC_PORTFOLIO_URL",
         "APP_DATABASE_URL",
-        "APP_DATABASE_CA_PEM"
+        "APP_DATABASE_CA_PEM",
+        "NEXT_PUBLIC_STUDIO_URL",
+        "NEXT_PUBLIC_ADMIN_URL"
       ]
     },
     "lint": {
@@ -26,7 +28,9 @@
         "NEXT_PUBLIC_SITE_URL",
         "NEXT_PUBLIC_PORTFOLIO_URL",
         "APP_DATABASE_URL",
-        "APP_DATABASE_CA_PEM"
+        "APP_DATABASE_CA_PEM",
+        "NEXT_PUBLIC_STUDIO_URL",
+        "NEXT_PUBLIC_ADMIN_URL"
       ]
     }
   }

@@ -1,3 +1,4 @@
+import { resolveAuthApplicationOrigin } from "@jayantgoyal/web-auth/entry";
 import type { NextConfig } from "next";
 import { applicationOrigin } from "@jayantgoyal/web-urls";
 import { createRequire } from "node:module";
@@ -81,7 +82,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
       "img-src 'self' data: blob: https://avatars.githubusercontent.com https://*.supabase.co",
-      "connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://api.resend.com https://cloudflareinsights.com",
+      `connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://api.resend.com https://cloudflareinsights.com ${resolveAuthApplicationOrigin()}`,
       "frame-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",

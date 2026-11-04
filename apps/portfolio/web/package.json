@@ -35,7 +35,8 @@
     "@jayantgoyal/database": "workspace:*",
     "drizzle-orm": "0.45.4",
     "@jayantgoyal/web-auth": "workspace:*",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "@jayantgoyal/web-ui": "workspace:*"
   },
   "devDependencies": {
     "@jayantgoyal/eslint-config": "workspace:*",

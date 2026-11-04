@@ -201,3 +201,6 @@ links connect technical writing to the work archive.
 Sitemap and article metadata normalize known publication/update timestamps to
 ISO 8601. Sitemap entries without reliable content modification dates omit
 `lastmod`; deployments and request times must not fabricate content freshness.
+
+The shared Apps launcher provides cross-application navigation; see the
+[shared navigation contract](../../shared-systems/design-and-brand/README.md).

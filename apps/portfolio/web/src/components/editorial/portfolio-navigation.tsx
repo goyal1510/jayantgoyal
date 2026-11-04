@@ -1,5 +1,7 @@
 "use client";
 
+import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
+
 import { ArrowDownRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -134,6 +136,7 @@ export function PortfolioNavigation({
           ))}
         </div>
         <ColorThemeToggle />
+        <AppsLauncher currentApp="portfolio" editorial />
         <button
           ref={toggleRef}
           type="button"

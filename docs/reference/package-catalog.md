@@ -49,7 +49,7 @@ manifests and export maps remain executable sources of truth.
 ### `@jayantgoyal/web-auth`
 
 - Location: `packages/web/auth`
-- Consumers: Studio, Admin, Auth web clients
+- Consumers: Portfolio, Studio, Admin, Auth web clients
 - Public exports: `./browser`, `./cookies`, `./entry`, `./logout`,
   `./password`, `./profile`, `./redirects`, `./server`, `./service-role`,
   `./surface`
@@ -179,3 +179,8 @@ A package should be removed or moved back to a product when it has one real
 consumer, accumulates unrelated helpers, imports application code, or exists
 only for hypothetical reuse. `pnpm check:architecture` and
 `pnpm check:dead-code` enforce part of this contract.
+
+The shared web UI package also owns `./apps-launcher`, consumed by all four web
+clients. It depends on web Auth entry helpers and web URLs for consistent
+account returns and destination origins. Portfolio consumes this isolated
+control while retaining its editorial shell.

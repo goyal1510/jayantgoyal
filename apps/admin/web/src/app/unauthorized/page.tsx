@@ -1,5 +1,7 @@
 "use client";
 
+import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
+
 import { ShieldX, ArrowLeft } from "lucide-react";
 import { buildAuthLogoutUrl } from "@jayantgoyal/web-auth/entry";
 import { Button } from "@jayantgoyal/web-ui/button";
@@ -20,6 +22,9 @@ export default function UnauthorizedPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
+      <div className="absolute right-4 top-4">
+        <AppsLauncher currentApp="admin" />
+      </div>
       <Card className="w-full max-w-md text-center">
         <CardHeader className="space-y-1">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive">

@@ -109,3 +109,6 @@ When adding an operation, define the domain owner, minimum capability, MFA/recen
 requirement, explicit resource allowlist, validation, elevated credential
 boundary, audit/observability need, and degraded behavior. Update navigation,
 route catalog, environment ownership, tests, and owning product documentation.
+
+The shared Apps launcher provides cross-application navigation; see the
+[shared navigation contract](../../shared-systems/design-and-brand/README.md).

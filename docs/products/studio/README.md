@@ -18,6 +18,12 @@ It does not own credential entry, Portfolio editorial content, or access
 administration. Auth owns account entry/security. Portfolio owns Blog even
 when Studio links to it. No commerce surface is currently implemented.
 
+The header uses the shared Apps launcher to switch between Studio, Portfolio,
+Blog, Auth-owned Account, and Admin. Blog remains a Portfolio destination.
+Admin discovery follows live Auth-owned access hints; destination applications
+retain their own sign-in and authorization checks. See the
+[shared navigation contract](../../shared-systems/design-and-brand/README.md).
+
 ## Implemented surface
 
 The current web route tree contains product discovery, 78 utility pages, nine
