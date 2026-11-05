@@ -108,17 +108,20 @@ function UserMenuTrigger({
       </Avatar>
       <span
         className={cn(
-          "hidden truncate text-sm font-medium sm:block",
-          inSidebar &&
-            "text-sm font-medium group-data-[collapsible=icon]:hidden",
+          "min-w-0 truncate text-sm font-medium",
+          inSidebar
+            ? "block group-data-[collapsible=icon]:hidden"
+            : "hidden sm:block",
         )}
       >
         {user.name}
       </span>
       <ChevronUp
         className={cn(
-          "hidden size-4 text-muted-foreground sm:block",
-          inSidebar && "ml-auto group-data-[collapsible=icon]:hidden",
+          "size-4 text-muted-foreground",
+          inSidebar
+            ? "ml-auto block group-data-[collapsible=icon]:hidden"
+            : "hidden sm:block",
         )}
       />
     </Button>

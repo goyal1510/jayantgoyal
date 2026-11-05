@@ -126,7 +126,12 @@ export function TopbarUserMenu({ inSidebar = false }: { inSidebar?: boolean }) {
         aria-label="Loading user"
       >
         <Skeleton className="size-8 rounded-full" />
-        <Skeleton className="hidden h-4 w-20 sm:block group-data-[collapsible=icon]:hidden" />
+        <Skeleton
+          className={cn(
+            "h-4 w-20 group-data-[collapsible=icon]:hidden",
+            !inSidebar && "hidden sm:block",
+          )}
+        />
       </div>
     );
   }
@@ -144,7 +149,12 @@ export function TopbarUserMenu({ inSidebar = false }: { inSidebar?: boolean }) {
       >
         <Link href="/welcome" aria-label="Sign in">
           <User className="size-4" />
-          <span className="hidden sm:inline group-data-[collapsible=icon]:hidden">
+          <span
+            className={cn(
+              "group-data-[collapsible=icon]:hidden",
+              !inSidebar && "hidden sm:inline",
+            )}
+          >
             Sign in
           </span>
         </Link>

@@ -131,6 +131,9 @@ each client's configured origins. Auth's standalone entry, recovery, and logout
 shell reuses the same footer below its scrollable form/artwork area. The
 signed-in sidebar trigger is 36px tall with a 28px avatar and inset open/focus
 rings, keeping it clear of the footer divider.
+Mobile sidebar drawers show the account name and dropdown arrow; only the
+collapsed desktop rail hides them. Studio's signed-out drawer also keeps its
+Sign in label visible.
 
 ## Cross-application launcher
 
