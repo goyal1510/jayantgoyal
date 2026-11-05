@@ -1,3 +1,4 @@
+import { ApplicationFooter } from "@jayantgoyal/web-ui/application-footer";
 import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -9,8 +10,8 @@ import { ThemeMenu } from "@jayantgoyal/web-ui/theme-menu";
 
 export function AuthWelcomeShell({ children }: { children: ReactNode }) {
   return (
-    <main className="min-h-svh bg-[#0f1012] text-[#f5f1e9]">
-      <div className="grid min-h-svh lg:grid-cols-[minmax(0,1.12fr)_minmax(420px,0.88fr)]">
+    <main className="flex h-svh flex-col overflow-hidden bg-[#0f1012] text-[#f5f1e9]">
+      <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1.12fr)_minmax(420px,0.88fr)]">
         <section className="relative isolate hidden overflow-hidden bg-[#111214] lg:block">
           <Image
             src="/assets/auth-welcome-art.png"
@@ -37,7 +38,7 @@ export function AuthWelcomeShell({ children }: { children: ReactNode }) {
           </div>
         </section>
 
-        <section className="flex min-h-svh flex-col bg-[#f4efe6] text-[#1a1a1c] dark:bg-[#191a1d] dark:text-[#f5f1e9] lg:min-h-[620px]">
+        <section className="flex flex-col bg-[#f4efe6] text-[#1a1a1c] dark:bg-[#191a1d] dark:text-[#f5f1e9] lg:min-h-[620px]">
           <header className="flex items-center justify-end gap-2 px-6 py-6 sm:px-10 sm:py-8 lg:px-12">
             <Link
               href={PERSON_BRAND.canonicalUrl}
@@ -54,6 +55,7 @@ export function AuthWelcomeShell({ children }: { children: ReactNode }) {
           </div>
         </section>
       </div>
+      <ApplicationFooter className="border-white/15 bg-[#0f1012] text-[#f5f1e9]/70 [&_a:hover]:text-white" />
     </main>
   );
 }

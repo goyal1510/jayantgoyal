@@ -53,8 +53,6 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
   return (
     <ApplicationSidebarFrame
       brand={adminBrand}
-      footerClassName="border-t border-sidebar-border/80"
-      footerSeparator={false}
       footer={<TopbarUserMenu user={user} inSidebar />}
       {...props}
     >

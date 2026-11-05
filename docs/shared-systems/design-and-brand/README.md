@@ -117,6 +117,21 @@ authorized account, and review them for private data before publication.
 5. For a future native client, generate native formats from the identity source
    without treating web paths as a cross-platform API.
 
+## Application shell and footer
+
+Studio, Admin, and Auth's account pages use `ApplicationShell` and
+`ApplicationSidebarFrame` for a shared viewport layout. Only page content
+scrolls: the compact 49px footer stays visible and its divider meets the
+sidebar account row. Sidebar brand and header dividers stay aligned at 64px
+expanded and 48px collapsed. Border colors, bottom-row spacing, and compact
+account-menu triggers are shared rather than overridden in each client.
+
+`ApplicationFooter` links to Studio's Terms and Portfolio's Contact page using
+each client's configured origins. Auth's standalone entry, recovery, and logout
+shell reuses the same footer below its scrollable form/artwork area. The
+signed-in sidebar trigger is 36px tall with a 28px avatar and inset open/focus
+rings, keeping it clear of the footer divider.
+
 ## Cross-application launcher
 
 Constella (`@jayantgoyal/web-ui/apps-launcher`) supplies the same nine-dot navigation control

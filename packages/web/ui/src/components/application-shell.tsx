@@ -6,19 +6,14 @@ import type {
   MouseEventHandler,
   ReactNode,
 } from "react";
-import { Fragment } from "react";
 import Link from "next/link";
-import { ChevronRight, Home, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-
 import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "./breadcrumb";
-import { Separator } from "./separator";
+  ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
+
+import { ApplicationFooter } from "./application-footer";
 import {
   Sidebar,
   SidebarContent,
@@ -36,7 +31,6 @@ import {
   SidebarRail,
   SidebarInset,
   SidebarProvider,
-  SidebarTrigger,
   useSidebar,
 } from "./sidebar";
 import {
@@ -69,12 +63,6 @@ export interface ApplicationNavigationSection {
   id: string;
   label: string;
   items: ApplicationNavigationItem[];
-}
-
-export interface BreadcrumbTrailItem {
-  id: string;
-  label: string;
-  href?: string;
 }
 
 function closeMobileSidebar(
@@ -158,7 +146,6 @@ export interface ApplicationSidebarFrameProps
   headerClassName?: string;
   contentClassName?: string;
   footerClassName?: string;
-  footerSeparator?: boolean;
 }
 
 export interface ApplicationShellProps
@@ -175,18 +162,27 @@ export interface ApplicationShellProps
 export function ApplicationShell({
   sidebar,
   header,
-  footer,
+  footer = <ApplicationFooter />,
   children,
   insetClassName,
   contentClassName,
+  className,
   ...providerProps
 }: ApplicationShellProps) {
   return (
-    <SidebarProvider {...providerProps}>
+    <SidebarProvider
+      {...providerProps}
+      className={cn("h-svh min-h-0 overflow-hidden", className)}
+    >
       {sidebar}
-      <SidebarInset className={insetClassName}>
+      <SidebarInset className={cn("min-h-0", insetClassName)}>
         {header}
-        <div className={cn("flex min-w-0 flex-1 flex-col", contentClassName)}>
+        <div
+          className={cn(
+            "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-y-contain",
+            contentClassName,
+          )}
+        >
           {children}
         </div>
         {footer}
@@ -202,13 +198,22 @@ export function ApplicationSidebarFrame({
   headerClassName,
   contentClassName,
   footerClassName,
-  footerSeparator = true,
   collapsible = "icon",
+  className,
   ...props
 }: ApplicationSidebarFrameProps) {
   return (
-    <Sidebar collapsible={collapsible} {...props}>
-      <SidebarHeader className={cn("p-2", headerClassName)}>
+    <Sidebar
+      collapsible={collapsible}
+      className={cn("border-border", className)}
+      {...props}
+    >
+      <SidebarHeader
+        className={cn(
+          "h-16 shrink-0 justify-center border-b border-border p-2 transition-[height] ease-linear group-data-[collapsible=icon]:h-12",
+          headerClassName,
+        )}
+      >
         <div className="flex items-center gap-1">
           <div className="group/application-brand relative min-w-0 flex-1">
             <ApplicationBrandHeader brand={brand} />
@@ -219,10 +224,14 @@ export function ApplicationSidebarFrame({
       </SidebarHeader>
       <SidebarContent className={contentClassName}>{children}</SidebarContent>
       {footer != null && (
-        <>
-          {footerSeparator ? <Separator /> : null}
-          <SidebarFooter className={footerClassName}>{footer}</SidebarFooter>
-        </>
+        <SidebarFooter
+          className={cn(
+            "h-[var(--application-footer-height)] shrink-0 justify-center border-t border-border px-2 py-1.5",
+            footerClassName,
+          )}
+        >
+          {footer}
+        </SidebarFooter>
       )}
       <SidebarRail />
     </Sidebar>
@@ -270,7 +279,8 @@ function ApplicationNavigationNode({
   const hasChildren = Boolean(item.children?.length);
 
   if (hasChildren) {
-    const childIsActive = item.children?.some((child) => child.isActive) ?? false;
+    const childIsActive =
+      item.children?.some((child) => child.isActive) ?? false;
     return (
       <Collapsible
         asChild
@@ -353,89 +363,17 @@ export function ApplicationNavigationTree({
 }: {
   items: ApplicationNavigationItem[];
 }) {
-  return <SidebarMenu>{items.map((item) => <ApplicationNavigationNode key={item.id} item={item} />)}</SidebarMenu>;
-}
-
-export function ApplicationHeader({
-  breadcrumb,
-  actions,
-  className,
-  sidebarControl,
-}: {
-  breadcrumb: ReactNode;
-  actions?: ReactNode;
-  className?: string;
-  sidebarControl?: ReactNode;
-}) {
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-20 flex h-16 max-w-full shrink-0 items-center gap-2 border-b bg-background/95 px-4 transition-[width,height] ease-linear backdrop-blur supports-[backdrop-filter]:bg-background/80 group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12",
-        className,
-      )}
-    >
-      <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-        {sidebarControl ?? (
-          <>
-            <SidebarTrigger className="-ml-1 shrink-0 md:hidden" />
-            <Separator orientation="vertical" className="mr-2 h-4 shrink-0 md:hidden" />
-          </>
-        )}
-        <div className="min-w-0 flex-1 overflow-hidden">{breadcrumb}</div>
-      </div>
-      {actions != null && (
-        <div className="flex shrink-0 items-center gap-2">{actions}</div>
-      )}
-    </header>
+    <SidebarMenu>
+      {items.map((item) => (
+        <ApplicationNavigationNode key={item.id} item={item} />
+      ))}
+    </SidebarMenu>
   );
 }
 
-export function BreadcrumbTrail({
-  homeHref,
-  items,
-}: {
-  homeHref: string;
-  items: BreadcrumbTrailItem[];
-}) {
-  return (
-    <Breadcrumb className="min-w-0 flex-1 max-w-full">
-      <BreadcrumbList className="flex-nowrap overflow-hidden">
-        <BreadcrumbItem className="shrink-0">
-          <BreadcrumbLink asChild>
-            <Link
-              href={homeHref}
-              aria-label="Home"
-              className="flex items-center justify-center"
-            >
-              <Home className="size-4" />
-            </Link>
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        {items.map((item, index) => {
-          const isLast = index === items.length - 1;
-
-          return (
-            <Fragment key={item.id}>
-              <BreadcrumbSeparator className="shrink-0" />
-              <BreadcrumbItem
-                className={isLast ? "min-w-0 flex-1" : "shrink-0 max-w-[200px]"}
-              >
-                {item.href ? (
-                  <BreadcrumbLink asChild>
-                    <Link href={item.href} className="truncate block">
-                      {item.label}
-                    </Link>
-                  </BreadcrumbLink>
-                ) : (
-                  <BreadcrumbPage className="truncate block">
-                    {item.label}
-                  </BreadcrumbPage>
-                )}
-              </BreadcrumbItem>
-            </Fragment>
-          );
-        })}
-      </BreadcrumbList>
-    </Breadcrumb>
-  );
-}
+export {
+  ApplicationHeader,
+  BreadcrumbTrail,
+  type BreadcrumbTrailItem,
+} from "./application-header";

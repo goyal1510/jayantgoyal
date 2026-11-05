@@ -121,3 +121,8 @@ The entry shell shows artwork beside the form on desktop (1024px and wider).
 On smaller screens it shows only the form and its header, with a Portfolio
 brand link, theme control, and Constella launcher; no artwork or image spacer
 appears above sign-in, recovery, or logout content.
+
+Auth account pages use the shared sidebar shell; standalone entry and recovery
+pages reuse the same compact footer.
+See the [shared layout contract](../../shared-systems/design-and-brand/README.md#application-shell-and-footer)
+for divider alignment, scrolling, and account-menu sizing.

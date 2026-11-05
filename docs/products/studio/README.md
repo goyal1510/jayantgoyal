@@ -24,12 +24,9 @@ Admin discovery follows live Auth-owned access hints; destination applications
 retain their own sign-in and authorization checks. See the
 [shared navigation contract](../../shared-systems/design-and-brand/README.md).
 
-All routes in the Studio application shell share a persistent footer with Terms
-and Contact links. Its desktop divider always aligns with the sidebar account row;
-the brand row and top bar shrink together when navigation collapses, keeping
-their divider aligned. Page content scrolls independently between the header
-and footer. Both bottom rows share one fixed height across loading, signed-out,
-signed-in, and collapsed sidebar states.
+Studio uses the shared application shell, compact persistent footer, aligned
+sidebar dividers, and account controls described in the
+[shared layout contract](../../shared-systems/design-and-brand/README.md#application-shell-and-footer).
 
 ## Implemented surface
 

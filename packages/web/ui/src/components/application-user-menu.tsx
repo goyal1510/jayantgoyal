@@ -89,7 +89,7 @@ function UserMenuTrigger({
       className={cn(
         "h-10 max-w-56 gap-2 rounded-full px-2 sm:px-3",
         inSidebar &&
-          "h-12 w-full max-w-none justify-start gap-3 rounded-xl border border-sidebar-border/80 bg-transparent px-3 hover:bg-sidebar-accent/50 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:rounded-lg group-data-[collapsible=icon]:p-0! data-[state=open]:border-sidebar-primary data-[state=open]:ring-2 data-[state=open]:ring-sidebar-primary/60 data-[state=open]:ring-offset-2 data-[state=open]:ring-offset-sidebar",
+          "h-9 w-full max-w-none justify-start gap-2 rounded-lg border border-sidebar-border/80 bg-transparent px-2 hover:bg-sidebar-accent/50 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:rounded-lg group-data-[collapsible=icon]:p-0! data-[state=open]:border-sidebar-primary data-[state=open]:ring-2 data-[state=open]:ring-sidebar-primary/60 data-[state=open]:ring-inset focus-visible:ring-inset",
         className,
       )}
       aria-label={`${user.name} account menu`}
@@ -98,7 +98,7 @@ function UserMenuTrigger({
         className={cn(
           "size-8",
           inSidebar &&
-            "rounded-md bg-sidebar-accent group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:rounded-md",
+            "size-7 rounded-md bg-sidebar-accent group-data-[collapsible=icon]:size-6 group-data-[collapsible=icon]:rounded-md",
         )}
       >
         {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}

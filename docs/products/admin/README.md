@@ -112,3 +112,7 @@ route catalog, environment ownership, tests, and owning product documentation.
 
 The shared Apps launcher provides cross-application navigation; see the
 [shared navigation contract](../../shared-systems/design-and-brand/README.md).
+
+Admin uses the shared application shell and compact footer.
+See the [shared layout contract](../../shared-systems/design-and-brand/README.md#application-shell-and-footer)
+for divider alignment, scrolling, and account-menu sizing.

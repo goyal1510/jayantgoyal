@@ -23,7 +23,6 @@ import { LazyCommandPalette } from "@/components/providers/lazy-components";
 import { AuthToast } from "@/components/auth/auth-toast";
 import { DynamicBreadcrumbJsonLd } from "@/components/seo/dynamic-breadcrumb-jsonld";
 import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
-import { StudioFooter } from "@/components/studio-footer";
 
 export default async function ProtectedLayout({
   children,
@@ -53,8 +52,6 @@ export default async function ProtectedLayout({
       <AuthToast />
       <DynamicBreadcrumbJsonLd />
       <ApplicationShell
-        className="h-svh min-h-0 overflow-hidden [--studio-footer-height:49px]"
-        insetClassName="min-h-0"
         sidebar={<AppSidebar />}
         header={
           <ApplicationTopbar
@@ -72,8 +69,7 @@ export default async function ProtectedLayout({
             }
           />
         }
-        footer={<StudioFooter />}
-        contentClassName="min-h-0 gap-4 overflow-y-auto overscroll-y-contain p-4 sm:p-6 lg:p-8 xl:p-10"
+        contentClassName="gap-4 p-4 sm:p-6 lg:p-8 xl:p-10"
         {...sidebarPreferences}
       >
         <LazyMotionProvider>

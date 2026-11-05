@@ -139,7 +139,7 @@ export function TopbarUserMenu({ inSidebar = false }: { inSidebar?: boolean }) {
         className={cn(
           "h-9 rounded-full px-3",
           inSidebar &&
-            "h-10 w-full justify-start rounded-xl group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!",
+            "h-9 w-full justify-start rounded-lg group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!",
         )}
       >
         <Link href="/welcome" aria-label="Sign in">

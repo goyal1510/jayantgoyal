@@ -1,3 +1,7 @@
+:root {
+  --application-footer-height: 3.0625rem;
+}
+
 /* Shared product-app surface tokens. Portfolio intentionally does not import this. */
 .application-surface {
   font-family: var(--font-manrope), sans-serif;

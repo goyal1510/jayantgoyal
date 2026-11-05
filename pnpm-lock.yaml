@@ -711,6 +711,9 @@ importers:
       '@jayantgoyal/web-auth':
         specifier: workspace:*
         version: link:../auth
+      '@jayantgoyal/web-brand':
+        specifier: workspace:*
+        version: link:../brand
       '@jayantgoyal/web-urls':
         specifier: workspace:*
         version: link:../urls

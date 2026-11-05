@@ -83,8 +83,6 @@ export function AccountSidebar({
     <ApplicationSidebarFrame
       brand={authBrand}
       className={className}
-      footerClassName="border-t border-sidebar-border/80"
-      footerSeparator={false}
       footer={<AccountTopbarUserMenu user={user} inSidebar />}
       {...props}
     >
