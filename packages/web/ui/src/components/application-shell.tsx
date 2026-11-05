@@ -158,7 +158,11 @@ export interface ApplicationShellProps
   contentClassName?: string;
 }
 
-/** Shared product-app frame; navigation and permissions remain app-owned. */
+/**
+ * Keeps router scroll restoration inside the page-content area. Absolute form
+ * inputs must remain contained there so they cannot displace the outer frame.
+ * Navigation and permissions remain app-owned.
+ */
 export function ApplicationShell({
   sidebar,
   header,
@@ -172,14 +176,14 @@ export function ApplicationShell({
   return (
     <SidebarProvider
       {...providerProps}
-      className={cn("h-svh min-h-0 overflow-hidden", className)}
+      className={cn("h-svh min-h-0 overflow-clip", className)}
     >
       {sidebar}
       <SidebarInset className={cn("min-h-0", insetClassName)}>
         {header}
         <div
           className={cn(
-            "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-y-contain",
+            "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-y-contain",
             contentClassName,
           )}
         >

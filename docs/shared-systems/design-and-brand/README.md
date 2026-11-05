@@ -125,6 +125,9 @@ scrolls: the compact 49px footer stays visible and its divider meets the
 sidebar account row. Sidebar brand and header dividers stay aligned at 64px
 expanded and 48px collapsed. Border colors, bottom-row spacing, and compact
 account-menu triggers are shared rather than overridden in each client.
+The outer shell clips overflow without becoming a scroll container. The page
+scroll area is positioned to contain absolute form controls, preventing route
+scroll restoration from shifting the header and footer away from the sidebar.
 
 `ApplicationFooter` links to Studio's Terms and Portfolio's Contact page using
 each client's configured origins. Auth's standalone entry, recovery, and logout
