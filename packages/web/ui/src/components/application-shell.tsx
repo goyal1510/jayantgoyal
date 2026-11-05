@@ -165,6 +165,7 @@ export interface ApplicationShellProps
   extends Omit<ComponentProps<typeof SidebarProvider>, "children"> {
   sidebar: ReactNode;
   header?: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
   insetClassName?: string;
   contentClassName?: string;
@@ -174,6 +175,7 @@ export interface ApplicationShellProps
 export function ApplicationShell({
   sidebar,
   header,
+  footer,
   children,
   insetClassName,
   contentClassName,
@@ -187,6 +189,7 @@ export function ApplicationShell({
         <div className={cn("flex min-w-0 flex-1 flex-col", contentClassName)}>
           {children}
         </div>
+        {footer}
       </SidebarInset>
     </SidebarProvider>
   );

@@ -78,15 +78,16 @@ export function AppSidebar({
       }}
       collapsible={collapsible}
       className={cn(
-        "border-sidebar-border/80",
+        "border-border",
         "[&_[data-sidebar=group]]:px-2 [&_[data-sidebar=group]]:py-3",
         "[&_[data-sidebar=group-label]]:h-9 [&_[data-sidebar=group-label]]:font-[family-name:var(--font-ibm-plex-mono)] [&_[data-sidebar=group-label]]:text-[0.68rem] [&_[data-sidebar=group-label]]:font-medium [&_[data-sidebar=group-label]]:uppercase [&_[data-sidebar=group-label]]:tracking-[0.2em]",
         "[&_[data-sidebar=menu]]:gap-1.5",
         "[&_[data-sidebar=menu-button]]:rounded-lg",
         className,
       )}
+      headerClassName="h-16 shrink-0 justify-center border-b border-border transition-[height] ease-linear group-data-[collapsible=icon]:h-12"
       contentClassName="gap-0"
-      footerClassName="border-t border-sidebar-border/80"
+      footerClassName="h-[var(--studio-footer-height,49px)] shrink-0 justify-center border-t border-border py-1 [&_[data-slot=button]]:h-10"
       footerSeparator={false}
       footer={<TopbarUserMenu inSidebar />}
       {...props}

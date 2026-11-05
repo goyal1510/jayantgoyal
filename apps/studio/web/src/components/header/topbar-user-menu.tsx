@@ -11,6 +11,7 @@ import {
 import { ApplicationUserMenu } from "@jayantgoyal/web-ui/application-user-menu";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Skeleton } from "@jayantgoyal/web-ui/skeleton";
+import { cn } from "@jayantgoyal/web-ui/lib/utils";
 
 type StudioUser = { name: string; email: string; avatarUrl: string | null };
 
@@ -125,17 +126,27 @@ export function TopbarUserMenu({ inSidebar = false }: { inSidebar?: boolean }) {
         aria-label="Loading user"
       >
         <Skeleton className="size-8 rounded-full" />
-        <Skeleton className="hidden h-4 w-20 sm:block" />
+        <Skeleton className="hidden h-4 w-20 sm:block group-data-[collapsible=icon]:hidden" />
       </div>
     );
   }
 
   if (!user) {
     return (
-      <Button asChild variant="ghost" className="h-9 rounded-full px-3">
-        <Link href="/welcome">
+      <Button
+        asChild
+        variant="ghost"
+        className={cn(
+          "h-9 rounded-full px-3",
+          inSidebar &&
+            "h-10 w-full justify-start rounded-xl group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!",
+        )}
+      >
+        <Link href="/welcome" aria-label="Sign in">
           <User className="size-4" />
-          <span className="hidden sm:inline">Sign in</span>
+          <span className="hidden sm:inline group-data-[collapsible=icon]:hidden">
+            Sign in
+          </span>
         </Link>
       </Button>
     );
