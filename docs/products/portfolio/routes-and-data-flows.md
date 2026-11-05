@@ -11,6 +11,9 @@ the Portfolio sitemap/robots rules.
 | `/`               | Full editorial home                                              | `getEditorialPortfolioData()`            |
 | `/about`          | Detailed profile, experience, skill, and credential narrative    | Editorial data                           |
 | `/contact`        | Public enquiry interface                                         | Shell/contact CMS data                   |
+| `/terms` | Shared public service terms; preserves existing Studio account terms | Authored policy content |
+| `/privacy` | Shared privacy notice and privacy-request contact | Authored policy content |
+| `/cookies` | Browser-storage inventory and cookie choices | Authored policy content |
 | `/resume`         | Resume presentation and PDF entry                                | Shell data and `/api/resume`             |
 | `/analytics`      | Aggregate traffic, geography, caching, and real-user performance | CMS `analytics` section plus Cloudflare  |
 | `/work`           | Visible work catalog                                             | Editorial work records                   |

@@ -1,6 +1,7 @@
 @config "../../tailwind.config.ts";
 @import "@jayantgoyal/tailwind-config";
 @import "tailwindcss";
+@import "@jayantgoyal/web-ui/privacy.css";
 @import "./editorial.css";
 
 @custom-variant dark (&:is(.dark *));

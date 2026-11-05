@@ -1,4 +1,11 @@
+import { SITE_URL } from "@/lib/seo/config";
+import Link from "next/link";
 import {
+  CookiePreferencesButton,
+  PrivacyLinks,
+} from "@jayantgoyal/web-ui/privacy-controls";
+import {
+  ArrowUpRight,
   Facebook,
   Globe2,
   Github,
@@ -42,9 +49,10 @@ export async function PortfolioFooter() {
   return (
     <footer className="portfolio-footer" aria-label="Portfolio footer">
       <div className="shell portfolio-footer__inner">
-        <span>
-          {profile.name} © {new Date().getFullYear()}
-        </span>
+        <Link className="portfolio-footer__credit" href="/">
+          Built by {profile.name}
+          <ArrowUpRight aria-hidden="true" />
+        </Link>
         <span className="portfolio-footer__location">{profile.location}</span>
         <nav
           className="portfolio-footer__links"
@@ -63,6 +71,15 @@ export async function PortfolioFooter() {
           ))}
           <HydratedEmailLink emailCodePoints={emailCodePoints} variant="icon" />
         </nav>
+      </div>
+      <div className="shell portfolio-footer__legal">
+        <nav aria-label="Legal and privacy">
+          <PrivacyLinks portfolioOrigin={SITE_URL} />
+          <CookiePreferencesButton />
+        </nav>
+        <span>
+          © {new Date().getFullYear()} {profile.name}
+        </span>
       </div>
     </footer>
   );

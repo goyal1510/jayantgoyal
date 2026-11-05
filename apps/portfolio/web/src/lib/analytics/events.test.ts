@@ -1,11 +1,20 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   compactAnalyticsParameters,
   isPortfolioAnalyticsEvent,
+  trackPortfolioEvent,
 } from "./events";
 
+afterEach(() => vi.unstubAllGlobals());
 describe("Portfolio analytics events", () => {
+  it("does not send conversion events without current browser consent", () => {
+    const gtag = vi.fn();
+    vi.stubGlobal("window", { gtag });
+    vi.stubGlobal("document", { cookie: "" });
+    trackPortfolioEvent("generate_lead");
+    expect(gtag).not.toHaveBeenCalled();
+  });
   it("accepts only the intentional conversion event inventory", () => {
     expect(isPortfolioAnalyticsEvent("generate_lead")).toBe(true);
     expect(isPortfolioAnalyticsEvent("select_content")).toBe(true);

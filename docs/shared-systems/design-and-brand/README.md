@@ -129,14 +129,42 @@ The outer shell clips overflow without becoming a scroll container. The page
 scroll area is positioned to contain absolute form controls, preventing route
 scroll restoration from shifting the header and footer away from the sidebar.
 
-`ApplicationFooter` links to Studio's Terms and Portfolio's Contact page using
-each client's configured origins. Auth's standalone entry, recovery, and logout
-shell reuses the same footer below its scrollable form/artwork area. The
-signed-in sidebar trigger is 36px tall with a 28px avatar and inset open/focus
-rings, keeping it clear of the footer divider.
-Mobile sidebar drawers show the account name and dropdown arrow; only the
-collapsed desktop rail hides them. Studio's signed-out drawer also keeps its
-Sign in label visible.
+`ApplicationFooter` displays a Portfolio credit and links to the canonical
+Portfolio `/terms`, `/privacy`, `/cookies`, and `/contact` pages. Cookie
+preferences is an action with an accepted/rejected/unset status icon. At narrow
+container widths, Legal & privacy opens the same settings dialog with all links,
+keeping the footer at 49px. Auth entry/recovery/logout pages reuse the footer;
+Portfolio retains its own editorial footer and reuses only the policy links and
+cookie-preference control.
+
+The shared sidebar trigger is 36px tall with a 28px avatar and inset open/focus
+rings. Mobile drawers show the name and dropdown arrow; only the collapsed
+desktop rail hides them. Studio's signed-out drawer keeps its Sign in label.
+
+## Browser privacy choices
+
+All four client roots mount `PrivacyControls` and import standalone `privacy.css`.
+The anonymous `jg_privacy_v1` cookie records the consent format version, analytics
+choice, and timestamp for 180 days. Exact production sibling hosts share it at
+`jayantgoyal.com`; local and preview environments stay host-only. The store
+re-checks on focus/visibility and every two seconds in visible tabs. Missing,
+expired, malformed, and unsupported consent records never enable analytics.
+
+Portfolio and Studio use `ConsentedAnalytics` instead of unconditional Google
+scripts. The script is loaded only after opt-in, ad-related consent remains
+denied, and application page-view metadata strips query strings/fragments.
+Studio excludes private workspaces and authentication/API routes from the
+analytics loader, even when optional analytics is accepted.
+Withdrawal disables Google measurement and clears accessible Google Analytics
+cookies without clearing authentication or workspace storage. Portfolio custom
+events re-check live consent at send time. The dialog can always be reopened
+from the footer and is independent of product-terms acceptance. Auth and Admin
+do not load Google Analytics.
+
+Policies use the existing Contact page for privacy requests and describe
+purpose-based retention without inventing automatic deletion deadlines. Studio's
+existing versioned account terms and acceptance records remain unchanged; the
+new shared Terms page links to those existing account terms.
 
 ## Cross-application launcher
 

@@ -1,3 +1,4 @@
+import { PrivacyControls } from "@jayantgoyal/web-ui/privacy-controls";
 import "./globals.css";
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Manrope } from "next/font/google";
@@ -42,6 +43,7 @@ export default function RootLayout({
       >
         <ThemeProvider attribute="class" disableTransitionOnChange>
           {children}
+          <PrivacyControls />
           <Toaster />
         </ThemeProvider>
       </body>

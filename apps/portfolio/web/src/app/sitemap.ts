@@ -49,6 +49,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.6,
     },
+    ...["terms", "privacy", "cookies"].map((path) => ({
+      url: `${SITE_URL}/${path}`,
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    })),
     ...posts.map((post) => ({
       url: `${SITE_URL}/blog/${post.slug}`,
       lastModified: normalizeSeoDate(post.updated_at),

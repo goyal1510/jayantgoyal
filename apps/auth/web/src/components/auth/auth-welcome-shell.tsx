@@ -55,7 +55,7 @@ export function AuthWelcomeShell({ children }: { children: ReactNode }) {
           </div>
         </section>
       </div>
-      <ApplicationFooter className="border-white/15 bg-[#0f1012] text-[#f5f1e9]/70 [&_a:hover]:text-white" />
+      <ApplicationFooter className="auth-entry-footer" />
     </main>
   );
 }

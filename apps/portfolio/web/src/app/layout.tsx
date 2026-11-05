@@ -1,3 +1,5 @@
+import { ConsentedAnalytics } from "@jayantgoyal/web-ui/consented-analytics";
+import { PrivacyControls } from "@jayantgoyal/web-ui/privacy-controls";
 import "./globals.css";
 
 import type { Metadata } from "next";
@@ -82,14 +84,6 @@ export default function RootLayout({
         <Script id="portfolio-color-theme" strategy="beforeInteractive">
           {colorThemeScript}
         </Script>
-        <Script
-          async
-          src="https://www.googletagmanager.com/gtag/js?id=G-YVBSLSQXFJ"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-YVBSLSQXFJ');`}
-        </Script>
       </head>
       <body
         className={`portfolio-site ${sans.variable} ${serif.variable} ${wordmark.variable}`}
@@ -97,6 +91,8 @@ export default function RootLayout({
         <a className="portfolio-skip-link" href="#page-content">
           Skip to content
         </a>
+        <PrivacyControls portfolioOrigin={SITE_URL} />
+        <ConsentedAnalytics measurementId="G-YVBSLSQXFJ" />
         <PortfolioAnalytics />
         <PortfolioWebMcp />
         <PageScrollProgress />

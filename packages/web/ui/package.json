@@ -8,11 +8,13 @@
     "./lib/route-change": "./src/lib/route-change.ts",
     "./lib/sidebar-preferences": "./src/lib/sidebar-preferences.ts",
     "./hooks/use-mobile": "./src/hooks/use-mobile.ts",
-    "./*": "./src/components/*.tsx"
+    "./*": "./src/components/*.tsx",
+    "./privacy.css": "./src/styles/privacy.css",
+    "./lib/privacy-consent": "./src/lib/privacy-consent.ts"
   },
   "license": "MIT",
   "scripts": {
-    "build": "echo 'source package — nothing to compile'",
+    "build": "echo 'source package \u2014 nothing to compile'",
     "check-types": "tsc --noEmit",
     "lint": "eslint src --max-warnings 0"
   },

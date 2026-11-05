@@ -204,3 +204,8 @@ ISO 8601. Sitemap entries without reliable content modification dates omit
 
 The shared Apps launcher provides cross-application navigation; see the
 [shared navigation contract](../../shared-systems/design-and-brand/README.md).
+
+Public `/terms`, `/privacy` and `/cookies` pages provide the canonical policy
+links used by all clients. The editorial footer reuses shared privacy controls
+without importing the application shell or its surface stylesheet. Google
+Analytics and Portfolio conversion events require current browser opt-in.

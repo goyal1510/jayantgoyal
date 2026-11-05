@@ -1,3 +1,4 @@
+import { PrivacyControls } from "@jayantgoyal/web-ui/privacy-controls";
 import "./globals.css";
 
 import type { Metadata, Viewport } from "next";
@@ -57,6 +58,7 @@ export default function RootLayout({
       >
         <ThemeProvider attribute="class" disableTransitionOnChange>
           {children}
+          <PrivacyControls />
           <Toaster />
         </ThemeProvider>
       </body>

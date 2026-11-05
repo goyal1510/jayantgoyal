@@ -1,9 +1,10 @@
+import { ConsentedAnalytics } from "@jayantgoyal/web-ui/consented-analytics";
+import { PrivacyControls } from "@jayantgoyal/web-ui/privacy-controls";
 import "./globals.css";
 
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { IBM_Plex_Mono, Manrope } from "next/font/google";
-import Script from "next/script";
 
 import { Toaster } from "@jayantgoyal/web-ui/sonner";
 import { ThemeProvider } from "@jayantgoyal/web-ui/theme-provider";
@@ -62,14 +63,6 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <Script
-          async
-          src="https://www.googletagmanager.com/gtag/js?id=G-YVBSLSQXFJ"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-YVBSLSQXFJ');`}
-        </Script>
         <link
           rel="preconnect"
           href="https://orwfvyditlguqvxvztkw.supabase.co"
@@ -90,6 +83,21 @@ export default async function RootLayout({
       >
         <ThemeProvider attribute="class" disableTransitionOnChange>
           {children}
+          <PrivacyControls />
+          <ConsentedAnalytics
+            measurementId="G-YVBSLSQXFJ"
+            excludedPathPrefixes={[
+              "/expenses",
+              "/files",
+              "/scratchpad",
+              "/api",
+              "/auth",
+              "/welcome",
+              "/forgot-password",
+              "/reset-password",
+              "/mfa-verify",
+            ]}
+          />
           <Toaster />
           <ToastSoundProvider />
         </ThemeProvider>

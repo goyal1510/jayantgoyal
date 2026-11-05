@@ -1,3 +1,5 @@
+import { hasAnalyticsConsent } from "@jayantgoyal/web-ui/lib/privacy-consent";
+
 const PORTFOLIO_ANALYTICS_EVENTS = [
   "contact_intent",
   "file_download",
@@ -45,7 +47,11 @@ export function trackPortfolioEvent(
   eventName: PortfolioAnalyticsEvent,
   parameters: PortfolioAnalyticsParameters = {},
 ) {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") {
+  if (
+    typeof window === "undefined" ||
+    typeof window.gtag !== "function" ||
+    !hasAnalyticsConsent()
+  ) {
     return;
   }
 
