@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { applicationUrl } from "@jayantgoyal/web-urls";
 import type { PolicyRelease } from "@jayantgoyal/web-auth/policy-contract";
 import ReactMarkdown from "react-markdown";
@@ -16,7 +15,6 @@ import { Button } from "./button";
 
 /** Required account-policy acknowledgement never changes optional analytics consent. */
 export function PolicyAcceptanceGate() {
-  const router = useRouter();
   const [pending, setPending] = useState<PolicyRelease[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -74,8 +72,8 @@ export function PolicyAcceptanceGate() {
         return;
       }
       if (!res.ok) throw new Error(data.error || "Unable to save acceptance");
-      await load();
-      router.refresh();
+      // Initial product requests may have been blocked; reload their client state after approval.
+      window.location.reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Please retry");
     } finally {
