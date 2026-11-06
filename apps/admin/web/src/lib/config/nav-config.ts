@@ -1,5 +1,6 @@
 import {
   Users,
+  FileText,
   UserRound,
   Briefcase,
   FolderKanban,
@@ -61,6 +62,7 @@ const portfolioNavItems: NavItem[] = [
 
 const systemNavItems: NavItem[] = [
   { label: "Users", href: "/users", icon: Users },
+  { label: "Legal policies", href: "/policies", icon: FileText },
 ];
 
 export const adminNavigationDomains: readonly AdminNavigationDomain[] = [

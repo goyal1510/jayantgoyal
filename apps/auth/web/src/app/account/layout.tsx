@@ -1,3 +1,4 @@
+import { PolicyAcceptanceGate } from "@jayantgoyal/web-ui/policy-acceptance-gate";
 import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 import { readOwnProfile } from "@/lib/account-profile";
 import { cookies } from "next/headers";
@@ -66,6 +67,7 @@ export default async function AccountLayout({
         contentClassName="gap-6 p-4 sm:p-6"
         {...sidebarPreferences}
       >
+        <PolicyAcceptanceGate />
         <main className="mx-auto w-full max-w-4xl space-y-6">
           <RouteChangeProvider>{children}</RouteChangeProvider>
         </main>

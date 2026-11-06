@@ -25,6 +25,13 @@ export const iamPolicyVersions = iam
       product_key: text("product_key").notNull(),
       policy_key: text("policy_key").notNull(),
       version: text("version").notNull(),
+      title: text("title").notNull().default(""),
+      summary: text("summary").notNull().default(""),
+      content: text("content").notNull().default(""),
+      published_at: timestamp("published_at", {
+        withTimezone: true,
+        mode: "string",
+      }),
       effective_at: timestamp("effective_at", {
         withTimezone: true,
         mode: "string",
@@ -46,8 +53,45 @@ export const iamPolicyVersions = iam
         as: "permissive",
         for: "select",
         to: ["authenticated"],
-        using: sql.raw("true"),
+        using: sql.raw(
+          "published_at IS NOT NULL OR (select exists(select 1 from iam.current_capabilities where capability_key = 'admin.policies.manage'))",
+        ),
       }),
+      pgPolicy("policy_versions_public_read", {
+        for: "select",
+        to: ["anon"],
+        using: sql.raw("published_at IS NOT NULL AND published_at <= now()"),
+      }),
+      pgPolicy("policy_versions_admin_read", {
+        for: "select",
+        to: ["jg_admin"],
+        using: sql.raw(
+          "(select exists(select 1 from iam.current_capabilities where capability_key = 'admin.policies.manage'))",
+        ),
+      }),
+      pgPolicy("policy_versions_admin_insert", {
+        for: "insert",
+        to: ["jg_admin"],
+        withCheck: sql.raw(
+          "published_at IS NULL AND (select exists(select 1 from iam.current_capabilities where capability_key = 'admin.policies.manage'))",
+        ),
+      }),
+      pgPolicy("policy_versions_admin_update_draft", {
+        for: "update",
+        to: ["jg_admin"],
+        using: sql.raw(
+          "published_at IS NULL AND (select exists(select 1 from iam.current_capabilities where capability_key = 'admin.policies.manage'))",
+        ),
+        withCheck: sql.raw(
+          "(select exists(select 1 from iam.current_capabilities where capability_key = 'admin.policies.manage'))",
+        ),
+      }),
+      check(
+        "policy_versions_published_content_check",
+        sql.raw(
+          "published_at IS NULL OR (length(btrim(title)) > 0 AND length(btrim(content)) > 0)",
+        ),
+      ),
       primaryKey({ name: "policy_versions_pkey", columns: [t["id"]] }),
       unique("policy_versions_product_key_policy_key_version_key").on(
         t.product_key,

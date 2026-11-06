@@ -273,3 +273,30 @@
 .auth-entry-footer .privacy-preferences {
   color: #4c95ff;
 }
+
+.policy-review-content {
+  font-size: 0.875rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.policy-review-content h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 1.7em 0 0.6em;
+}
+.policy-review-content h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+}
+.policy-review-content p {
+  margin: 0.8em 0;
+}
+.policy-review-content ul {
+  list-style: disc;
+  padding-left: 1.5em;
+}
+.policy-review-content a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

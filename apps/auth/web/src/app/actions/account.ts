@@ -1,4 +1,5 @@
 "use server";
+import { readPolicyStatus } from "@jayantgoyal/web-auth/policies";
 import {
   readOwnProfile,
   updateOwnProfile,
@@ -85,6 +86,12 @@ export async function updateProfileAction(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Sign in again before updating your profile." };
+  const policies = await readPolicyStatus(supabase, "auth");
+  if (policies.error || policies.data.pending.length)
+    return {
+      error:
+        "Review the current account policies before updating your profile.",
+    };
 
   const { data: assurance } =
     await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -116,6 +123,11 @@ async function requireProfileMutation() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Sign in again before updating your avatar." };
+  const policies = await readPolicyStatus(supabase, "auth");
+  if (policies.error || policies.data.pending.length)
+    return {
+      error: "Review the current account policies before updating your avatar.",
+    };
 
   const { data: assurance } =
     await supabase.auth.mfa.getAuthenticatorAssuranceLevel();

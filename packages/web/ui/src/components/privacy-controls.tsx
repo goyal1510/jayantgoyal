@@ -157,8 +157,8 @@ export function PrivacyControls({
             </Dialog.Title>
             <Dialog.Description>
               Choose whether to allow optional browser analytics. These choices
-              apply across Jayant’s production sites on this browser and device.
-              Essential storage stays enabled.
+              apply across Jayant Goyal’s production sites on this browser and
+              device. Essential storage stays enabled.
             </Dialog.Description>
             <label className="privacy-option">
               <span>

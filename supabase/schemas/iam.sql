@@ -264,7 +264,12 @@ CREATE TABLE IF NOT EXISTS "iam"."policy_versions" (
     "is_required" boolean DEFAULT true NOT NULL,
     "retired_at" timestamp with time zone,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "title" "text" DEFAULT ''::"text" NOT NULL,
+    "summary" "text" DEFAULT ''::"text" NOT NULL,
+    "content" "text" DEFAULT ''::"text" NOT NULL,
+    "published_at" timestamp with time zone,
     CONSTRAINT "policy_versions_key_check" CHECK (("policy_key" ~ '^[a-z][a-z0-9_]*$'::"text")),
+    CONSTRAINT "policy_versions_published_content_check" CHECK ((("published_at" IS NULL) OR (("length"("btrim"("title")) > 0) AND ("length"("btrim"("content")) > 0)))),
     CONSTRAINT "policy_versions_retirement_check" CHECK ((("retired_at" IS NULL) OR ("retired_at" > "effective_at"))),
     CONSTRAINT "policy_versions_version_check" CHECK ((NULLIF("btrim"("version"), ''::"text") IS NOT NULL))
 );
@@ -654,7 +659,33 @@ CREATE POLICY "policy_acceptances_select_self_or_access_reader" ON "iam"."policy
 ALTER TABLE "iam"."policy_versions" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "policy_versions_select_authenticated" ON "iam"."policy_versions" FOR SELECT TO "authenticated" USING (true);
+CREATE POLICY "policy_versions_admin_insert" ON "iam"."policy_versions" FOR INSERT TO "jg_admin" WITH CHECK ((("published_at" IS NULL) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.policies.manage'::"text"))) AS "exists")));
+
+
+
+CREATE POLICY "policy_versions_admin_read" ON "iam"."policy_versions" FOR SELECT TO "jg_admin" USING (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.policies.manage'::"text"))) AS "exists"));
+
+
+
+CREATE POLICY "policy_versions_admin_update_draft" ON "iam"."policy_versions" FOR UPDATE TO "jg_admin" USING ((("published_at" IS NULL) AND ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.policies.manage'::"text"))) AS "exists"))) WITH CHECK (( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.policies.manage'::"text"))) AS "exists"));
+
+
+
+CREATE POLICY "policy_versions_public_read" ON "iam"."policy_versions" FOR SELECT TO "anon" USING ((("published_at" IS NOT NULL) AND ("published_at" <= "now"())));
+
+
+
+CREATE POLICY "policy_versions_select_authenticated" ON "iam"."policy_versions" FOR SELECT TO "authenticated" USING ((("published_at" IS NOT NULL) OR ( SELECT (EXISTS ( SELECT 1
+           FROM "iam"."current_capabilities"
+          WHERE ("current_capabilities"."capability_key" = 'admin.policies.manage'::"text"))) AS "exists")));
 
 
 
@@ -844,6 +875,8 @@ GRANT USAGE ON SCHEMA "iam" TO "service_role";
 GRANT USAGE ON SCHEMA "iam" TO "jg_studio";
 GRANT USAGE ON SCHEMA "iam" TO "jg_admin";
 GRANT USAGE ON SCHEMA "iam" TO "jg_auth";
+GRANT USAGE ON SCHEMA "iam" TO "anon";
+GRANT USAGE ON SCHEMA "iam" TO "jg_portfolio";
 
 
 
@@ -986,6 +1019,8 @@ GRANT ALL ON TABLE "iam"."policy_acceptances" TO "service_role";
 
 GRANT SELECT ON TABLE "iam"."policy_versions" TO "authenticated";
 GRANT ALL ON TABLE "iam"."policy_versions" TO "service_role";
+GRANT SELECT ON TABLE "iam"."policy_versions" TO "anon";
+GRANT SELECT,INSERT,UPDATE ON TABLE "iam"."policy_versions" TO "jg_admin";
 
 
 

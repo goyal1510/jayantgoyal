@@ -14,7 +14,7 @@
   },
   "license": "MIT",
   "scripts": {
-    "build": "echo 'source package \u2014 nothing to compile'",
+    "build": "echo 'source package — nothing to compile'",
     "check-types": "tsc --noEmit",
     "lint": "eslint src --max-warnings 0"
   },
@@ -47,7 +47,9 @@
     "tailwind-merge": "^3.4.0",
     "@jayantgoyal/web-auth": "workspace:*",
     "@jayantgoyal/web-brand": "workspace:*",
-    "@jayantgoyal/web-urls": "workspace:*"
+    "@jayantgoyal/web-urls": "workspace:*",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "peerDependencies": {
     "framer-motion": "^12.23.24",

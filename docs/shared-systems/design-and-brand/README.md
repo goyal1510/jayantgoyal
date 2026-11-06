@@ -162,9 +162,11 @@ from the footer and is independent of product-terms acceptance. Auth and Admin
 do not load Google Analytics.
 
 Policies use the existing Contact page for privacy requests and describe
-purpose-based retention without inventing automatic deletion deadlines. Studio's
-existing versioned account terms and acceptance records remain unchanged; the
-new shared Terms page links to those existing account terms.
+purpose-based retention without inventing automatic deletion deadlines. Policy
+pages reuse Blog's editorial header, serif headline, contents rail, reading
+column and details rail. IAM stores versioned policy content; Admin manages drafts and publication. Public pages display only
+the current effective policy, without an archive. Required releases trigger the shared review flow
+across Studio, Admin and Auth, independently of browser cookie preferences.
 
 ## Cross-application launcher
 

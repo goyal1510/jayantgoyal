@@ -220,6 +220,7 @@ pnpm test:db:schema:local
 pnpm db:orm:check
 pnpm db:orm:check --linked
 pnpm test:db:orm:local
+pnpm test:db:policies:local
 pnpm test:db:workflows:local
 pnpm test:db:performance:local
 pnpm test:db:remaining:local --benchmark

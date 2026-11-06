@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
+  accepted: vi.fn(),
 }));
 
 vi.mock("@jayantgoyal/web-auth/server", async (importOriginal) => {
@@ -32,9 +33,12 @@ vi.mock("@jayantgoyal/web-auth/authorization", () => ({
   checkProductAccess: vi.fn().mockResolvedValue({ allowed: true, error: null }),
 }));
 
+vi.mock("@/lib/terms", () => ({ hasAcceptedStudioTerms: mocks.accepted }));
+
 import studioProxy from "./proxy";
 
 beforeEach(() => {
+  mocks.accepted.mockResolvedValue(true);
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
   mocks.getUser.mockResolvedValue({
@@ -53,6 +57,16 @@ afterAll(() => {
 });
 
 describe("Studio proxy verified identity forwarding", () => {
+  it("does not let an obsolete acceptance cookie bypass current database policies", async () => {
+    mocks.accepted.mockResolvedValue(false);
+    const response = await studioProxy(
+      new NextRequest("https://studio.jayantgoyal.com/api/scratchpad", {
+        headers: { cookie: "terms_accepted=2026-01-26" },
+      }),
+    );
+    expect(response.status).toBe(403);
+    expect(mocks.accepted).toHaveBeenCalled();
+  });
   it("replaces forged identity headers with the verified identity", async () => {
     const response = await studioProxy(
       new NextRequest("https://studio.jayantgoyal.com/api/scratchpad", {

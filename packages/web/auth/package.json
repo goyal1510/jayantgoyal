@@ -18,7 +18,11 @@
     "./database": "./src/database.ts",
     "./profile-data": "./src/profile-data.ts",
     "./access-data": "./src/access-data.ts",
-    "./data": "./src/data.ts"
+    "./data": "./src/data.ts",
+    "./policies": "./src/policies.ts",
+    "./policy-contract": "./src/policy-contract.ts",
+    "./policy-route": "./src/policy-route.ts",
+    "./policy-guard": "./src/policy-guard.ts"
   },
   "scripts": {
     "build": "echo 'source package — nothing to compile'",

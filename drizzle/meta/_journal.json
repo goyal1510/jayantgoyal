@@ -57,6 +57,41 @@
       "when": 1793614071302,
       "tag": "0007_simplify_about_intro",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793934049233,
+      "tag": "0008_versioned_policy_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793934469820,
+      "tag": "0009_preserve_legacy_policy_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793935066514,
+      "tag": "0010_policy_legacy_lookup_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793935322711,
+      "tag": "0011_full_person_name_in_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793935510021,
+      "tag": "0012_reset_policy_baseline",
+      "breakpoints": true
     }
   ]
 }

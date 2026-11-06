@@ -22,11 +22,7 @@ import { termsMiddleware } from "@/proxy/terms";
 import { routeGuardMiddleware } from "@/proxy/route-guard";
 import type { ProxyContext } from "@/proxy/types";
 import { matchesPathOrChild } from "@/lib/seo/config";
-import {
-  hasAcceptedStudioTerms,
-  STUDIO_TERMS_COOKIE,
-  STUDIO_TERMS_VERSION,
-} from "@/lib/terms";
+import { hasAcceptedStudioTerms } from "@/lib/terms";
 
 export const config = {
   matcher: [
@@ -66,15 +62,12 @@ const PUBLIC_PAGES = [
 /** Auth-gated public paths — still public but need auth state for redirect logic */
 const AUTH_PUBLIC_PATHS = [
   "/api/account/accept-terms",
+  "/api/policies",
   "/api/account/init",
   "/api/tools/usage",
 ];
 
-const EXACT_MATCH = new Set([
-  "/",
-  "/about",
-  "/terms-conditions",
-]);
+const EXACT_MATCH = new Set(["/", "/about", "/terms-conditions"]);
 
 function matchPath(pathname: string, paths: string[]): boolean {
   return paths.some((p) => {
@@ -223,22 +216,11 @@ export default async function proxy(request: NextRequest) {
     ? (await checkProductAccess(supabase, "studio")).allowed
     : false;
 
-  // Trust httpOnly cookie as cache; fall back to DB check for API routes
-  const termsCookie =
-    request.cookies.get(STUDIO_TERMS_COOKIE)?.value === STUDIO_TERMS_VERSION;
-  let termsAccepted = isAuthed ? termsCookie : false;
-  if (isAuthed && !termsAccepted && pathname.startsWith("/api/")) {
-    termsAccepted = await hasAcceptedStudioTerms(supabase, user!.id);
-    if (termsAccepted) {
-      response.cookies.set(STUDIO_TERMS_COOKIE, STUDIO_TERMS_VERSION, {
-        path: "/",
-        httpOnly: true,
-        secure: true,
-        sameSite: "lax",
-        maxAge: 60 * 60 * 24 * 365,
-      });
-    }
-  }
+  // Required releases are live database state; an old consent cookie cannot bypass them.
+  const termsAccepted =
+    isAuthed && pathname.startsWith("/api/") && pathname !== "/api/policies"
+      ? await hasAcceptedStudioTerms(supabase)
+      : false;
 
   const { data: aalData } =
     await supabase.auth.mfa.getAuthenticatorAssuranceLevel();

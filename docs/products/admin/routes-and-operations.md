@@ -93,3 +93,17 @@ Request
 
 New privileged routes must preserve every step rather than relying on proxy
 headers or a hidden UI control as authorization.
+
+## Legal policies
+
+`/policies` and `/api/policy-releases` require `admin.policies.manage`, granted to
+`admin.full_access`. The editor manages Markdown Terms, Privacy and Cookie
+policy drafts in `iam.policy_versions`. Auth scope covers all account clients;
+Studio scope adds product terms. A draft has a unique version, effective UTC
+date, summary, content and required-acceptance flag. Publication is explicit and
+immutable: subsequent changes require a new version. Draft fingerprints reject
+stale editors. Publication and acceptance share a transaction lock.
+
+`/api/policies` loads required release reviews and accepts exact reviewed IDs for
+Admin users. Other protected Admin APIs reject requests until required versions
+are accepted. The policy review endpoint remains accessible during that gate.

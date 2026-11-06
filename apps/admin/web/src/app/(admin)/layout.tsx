@@ -1,3 +1,4 @@
+import { PolicyAcceptanceGate } from "@jayantgoyal/web-ui/policy-acceptance-gate";
 import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 import { readAdminShell } from "@/lib/shell-data";
 import { redirect } from "next/navigation";
@@ -66,6 +67,7 @@ export default async function AdminLayout({
       contentClassName="gap-4 p-4 sm:p-6"
       {...sidebarPreferences}
     >
+      <PolicyAcceptanceGate />
       <LazyMotionProvider>
         <RouteChangeProvider>{children}</RouteChangeProvider>
       </LazyMotionProvider>

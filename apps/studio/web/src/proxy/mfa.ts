@@ -3,7 +3,11 @@ import { buildAuthMfaUrl } from "@jayantgoyal/web-auth/entry";
 import type { ProxyContext } from "./types";
 
 /** APIs that are safe to call without completing MFA */
-const MFA_EXEMPT_APIS = ["/api/account/init", "/api/account/accept-terms"];
+const MFA_EXEMPT_APIS = [
+  "/api/policies",
+  "/api/account/init",
+  "/api/account/accept-terms",
+];
 
 /**
  * MFA enforcement middleware.

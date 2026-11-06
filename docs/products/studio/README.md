@@ -138,3 +138,11 @@ checks ownership/atomic saves/balances/recovery, and
 removes its test records and cluster. It requires PostgreSQL 15 executables;
 `STUDIO_TEST_POSTGRES_BIN` can select their directory. It never connects to the
 linked project.
+
+## Policy review
+
+Required Terms and notices are read live from IAM releases; no code constant or
+long-lived `terms_accepted` cookie can bypass a new version. `/api/policies`
+serves the shared review dialog and records exact reviewed IDs. Protected APIs
+check current acceptance; policy review itself remains accessible. The legacy
+`/terms-conditions` URL redirects to Portfolio `/terms`, which displays only the current policy.

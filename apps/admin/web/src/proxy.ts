@@ -1,3 +1,4 @@
+import { policyApiGuard } from "@jayantgoyal/web-auth/policy-guard";
 import { NextResponse, type NextRequest } from "next/server";
 
 import {
@@ -177,6 +178,15 @@ export default async function proxy(request: NextRequest) {
       "x-user-access",
       mutationDecision.allowed ? "full_access" : "viewer",
     );
+  }
+
+  if (pathname.startsWith("/api/") && pathname !== "/api/policies") {
+    const blocked = await policyApiGuard(supabase, "admin");
+    if (blocked)
+      return withAuthState(
+        response,
+        NextResponse.json(await blocked.json(), { status: blocked.status }),
+      );
   }
 
   return response;

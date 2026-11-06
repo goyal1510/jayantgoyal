@@ -7,11 +7,7 @@ import {
   resolveProfileAvatar,
 } from "@jayantgoyal/web-auth/profile";
 import { checkProductAccess } from "@jayantgoyal/web-auth/authorization";
-import {
-  hasAcceptedStudioTerms,
-  STUDIO_TERMS_COOKIE,
-  STUDIO_TERMS_VERSION,
-} from "@/lib/terms";
+import { hasAcceptedStudioTerms } from "@/lib/terms";
 
 /**
  * Combined init endpoint — returns profile + terms status in one call.
@@ -59,7 +55,7 @@ export async function GET(request: NextRequest) {
       filters: [["user_id", "eq", userId]],
     }),
     checkProductAccess(supabase, "studio"),
-    hasAcceptedStudioTerms(supabase, userId),
+    hasAcceptedStudioTerms(supabase),
   ]);
 
   if (!profile) {
@@ -87,16 +83,6 @@ export async function GET(request: NextRequest) {
     hasProductAccess: access.allowed,
     needsAcceptance: access.allowed && !termsAccepted,
   });
-
-  if (termsAccepted) {
-    res.cookies.set(STUDIO_TERMS_COOKIE, STUDIO_TERMS_VERSION, {
-      path: "/",
-      httpOnly: true,
-      secure: true,
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 365,
-    });
-  }
 
   return res;
 }

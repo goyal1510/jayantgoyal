@@ -201,3 +201,14 @@ also contain jobs, commerce, messaging, file sharing, custom calculator
 templates, and media conversion that were later removed. Do not revive those
 objects by assumption; future capabilities require current product design and
 new reviewed migrations.
+
+## Policy releases and approvals
+
+`iam.policy_versions` stores Markdown content, title, summary, publication and
+effective dates, scope and whether that release requires approval. Published
+rows are immutable to the Admin backend; only drafts can be updated. Anonymous
+read grants expose published documents, never drafts or approvals.
+Public pages select only the current effective policy. Legacy Studio release
+records and approvals are removed; the current suite policies form the baseline.
+`iam.policy_acceptances` retains each exact approved release and server timestamp.
+A newer informational release does not erase an earlier required approval.

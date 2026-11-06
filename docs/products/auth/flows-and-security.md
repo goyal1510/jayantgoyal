@@ -139,3 +139,12 @@ page-level redirects. Credentialed CORS is limited to exact app/local/explicit
 Preview origins; `OPTIONS` rejects other origins before looking up identity.
 Responses are private/no-store and preserve session refresh cookies. Failures
 hide Admin rather than treating an unavailable Auth/IAM service as a guest.
+
+## Versioned policy review
+
+Authenticated account screens mount the shared policy review dialog. `/api/policies`
+loads the live effective required releases and records only the exact reviewed
+IDs for the verified user. Concurrent publication returns a conflict and requests
+review again. Declining uses canonical Auth logout. Profile and avatar mutations
+also check required approvals server-side; recovery and credential-safety flows
+remain available. Policy acknowledgement does not enable optional analytics.

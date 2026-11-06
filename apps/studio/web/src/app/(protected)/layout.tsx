@@ -17,7 +17,7 @@ import {
   parseSidebarPreferences,
 } from "@jayantgoyal/web-ui/lib/sidebar-preferences";
 import { RouteChangeProvider } from "@jayantgoyal/web-ui/route-change-provider";
-import { TermsAcceptanceCheck } from "@/components/auth/terms-acceptance-check";
+import { PolicyAcceptanceGate } from "@jayantgoyal/web-ui/policy-acceptance-gate";
 import { AuthGateWrapper } from "@/components/auth/auth-gate";
 import { LazyCommandPalette } from "@/components/providers/lazy-components";
 import { AuthToast } from "@/components/auth/auth-toast";
@@ -48,7 +48,7 @@ export default async function ProtectedLayout({
 
   return (
     <>
-      {isAuthenticated && <TermsAcceptanceCheck />}
+      {isAuthenticated && <PolicyAcceptanceGate />}
       <AuthToast />
       <DynamicBreadcrumbJsonLd />
       <ApplicationShell

@@ -82,6 +82,7 @@ jobs:
           pnpm db:schema:check
           pnpm test:db:schema:local
           pnpm test:db:migrations:local
+          pnpm test:db:policies:local
           pnpm test:db:performance:local
           pnpm test:db:remaining:local
           pnpm test:db:provisioning:local

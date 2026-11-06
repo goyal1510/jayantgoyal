@@ -209,3 +209,8 @@ Public `/terms`, `/privacy` and `/cookies` pages provide the canonical policy
 links used by all clients. The editorial footer reuses shared privacy controls
 without importing the application shell or its surface stylesheet. Google
 Analytics and Portfolio conversion events require current browser opt-in.
+
+Policy pages read published IAM release content from the database using the
+restricted public Portfolio connection. They use Blog's editorial reading layout
+and display only the current effective policy. Drafts
+are managed in Admin and never rendered publicly; there is no static fallback.
