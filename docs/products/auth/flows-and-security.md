@@ -70,6 +70,11 @@ detect an enrolled factor at AAL1 and redirect to this Auth-owned flow.
 
 ## MFA enrollment and removal
 
+Account browsing accepts a live shared session regardless of when the user
+last signed in. Enrolled MFA still requires AAL2 for account pages. The
+ten-minute recent-sign-in check applies to MFA enrollment and provider
+mutations, rather than redirecting every account page to password entry.
+
 Enrollment requires a recent sign-in, removes stale unverified TOTP factors,
 creates one new factor, and returns QR/secret data only for the active setup
 view. Verification challenges the exact factor before it becomes effective.

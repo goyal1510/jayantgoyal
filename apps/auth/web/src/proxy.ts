@@ -10,7 +10,6 @@ import {
 } from "@jayantgoyal/web-auth/server";
 
 import {
-  hasRecentSignIn,
   isProtectedAuthPath,
   requiresAccountMfaStepUp,
 } from "@/lib/auth/policy";
@@ -99,17 +98,6 @@ export default async function proxy(request: NextRequest) {
         `${request.nextUrl.pathname}${request.nextUrl.search}`,
       );
       return copyAuthState(response, NextResponse.redirect(mfa));
-    }
-    if (
-      assurance?.nextLevel !== "aal2" &&
-      !hasRecentSignIn(user.last_sign_in_at)
-    ) {
-      const login = new URL("/welcome", request.url);
-      login.searchParams.set(
-        "return_to",
-        `${request.nextUrl.pathname}${request.nextUrl.search}`,
-      );
-      return copyAuthState(response, NextResponse.redirect(login));
     }
   }
 
