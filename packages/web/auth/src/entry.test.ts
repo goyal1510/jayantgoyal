@@ -136,15 +136,28 @@ describe("canonical Auth entry ownership", () => {
     );
   });
 
-  it("preserves the exact application context for account security", () => {
-    const settings = buildAuthAccountSecurityUrl({
-      requestUrl: "https://admin.jayantgoyal.com/users?role=admin#active",
-    });
-
-    expect(settings.toString()).toBe(
-      "https://auth.jayantgoyal.com/account/security?return_to=https%3A%2F%2Fadmin.jayantgoyal.com%2Fusers%3Frole%3Dadmin%23active",
-    );
-  });
+  it.each([
+    [
+      "https://admin.jayantgoyal.com/users?role=admin#active",
+      "https://auth.jayantgoyal.com/account/security",
+    ],
+    [
+      "https://studio.jayantgoyal.com/files?folder=one#selected",
+      "https://auth.jayantgoyal.com/account/security",
+    ],
+    [
+      "http://localhost:3001/files?folder=one",
+      "http://localhost:3003/account/security",
+    ],
+  ])(
+    "opens account security without a return target from %s",
+    (requestUrl, expected) => {
+      vi.stubEnv("NEXT_PUBLIC_AUTH_URL", "");
+      expect(buildAuthAccountSecurityUrl({ requestUrl }).toString()).toBe(
+        expected,
+      );
+    },
+  );
 
   it("preserves the exact application context for canonical logout", () => {
     const logout = buildAuthLogoutUrl({

@@ -196,7 +196,9 @@ function buildAuthOwnedUrl({
       : authSurfacePath("logout"),
     `${authOriginForRequest(request, authOrigin)}/`,
   );
-  destination.searchParams.set("return_to", request.toString());
+  if (pathname === "/logout") {
+    destination.searchParams.set("return_to", request.toString());
+  }
   return destination;
 }
 
