@@ -1,7 +1,7 @@
 import { readOwnProfile } from "@/lib/account-profile";
 import type { Metadata } from "next";
 
-import { AccountWorkspaceHeader } from "@/components/account/account-workspace-header";
+import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { AvatarForm } from "@/components/account/avatar-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -33,7 +33,7 @@ export default async function AccountProfilePage() {
 
   return (
     <div className="space-y-6">
-      <AccountWorkspaceHeader workspace="profile" />
+      <CompactPageHeader title="Profile" />
       <Card>
         <CardHeader>
           <CardTitle>Public identity</CardTitle>

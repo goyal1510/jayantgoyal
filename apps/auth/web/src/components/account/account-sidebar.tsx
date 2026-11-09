@@ -2,13 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import {
-  KeyRound,
-  LayoutDashboard,
-  Link2,
-  ShieldCheck,
-  UserRound,
-} from "lucide-react";
+import { ShieldCheck, UserRound } from "lucide-react";
 
 import { APP_BRANDS } from "@jayantgoyal/web-brand";
 import { AccountTopbarUserMenu } from "@/components/account/account-topbar-user-menu";
@@ -43,39 +37,18 @@ export function AccountSidebar({
     label: "Account",
     items: [
       {
-        id: "overview",
-        label: "Overview",
-        href: "/account/security",
-        icon: LayoutDashboard,
-        isActive: pathname === "/account/security" || pathname === "/account",
-      },
-      {
         id: "profile",
         label: "Profile",
         href: "/account/profile",
         icon: UserRound,
-        isActive: pathname.startsWith("/account/profile"),
+        isActive: pathname === "/account/profile",
       },
       {
-        id: "password",
-        label: "Password",
-        href: "/account/password",
-        icon: KeyRound,
-        isActive: pathname.startsWith("/account/password"),
-      },
-      {
-        id: "mfa",
-        label: "MFA",
-        href: "/account/mfa",
+        id: "security",
+        label: "Security",
+        href: "/account/security",
         icon: ShieldCheck,
-        isActive: pathname.startsWith("/account/mfa"),
-      },
-      {
-        id: "providers",
-        label: "Providers",
-        href: "/account/providers",
-        icon: Link2,
-        isActive: pathname.startsWith("/account/providers"),
+        isActive: pathname === "/account/security" || pathname === "/account",
       },
     ],
   };

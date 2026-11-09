@@ -9,15 +9,7 @@ import {
 
 export function AccountBreadcrumb() {
   const pathname = usePathname();
-  const pageLabel = pathname.startsWith("/account/profile")
-    ? "Profile"
-    : pathname.startsWith("/account/password")
-      ? "Password"
-      : pathname.startsWith("/account/mfa")
-        ? "MFA"
-        : pathname.startsWith("/account/providers")
-          ? "Providers"
-          : "Overview";
+  const pageLabel = pathname === "/account/profile" ? "Profile" : "Security";
   const items: BreadcrumbTrailItem[] = [
     { id: "account", label: "Account", href: "/account/security" },
     { id: "page", label: pageLabel },

@@ -118,7 +118,7 @@ describe("standalone Auth application contract", () => {
     );
   });
 
-  it("exposes provider management in the visible account navigation", () => {
+  it("places provider management under Security and preserves old settings links", () => {
     const accountLayout = readFileSync(
       `${sourceRoot}/app/account/layout.tsx`,
       "utf8",
@@ -127,14 +127,26 @@ describe("standalone Auth application contract", () => {
       `${sourceRoot}/components/account/account-sidebar.tsx`,
       "utf8",
     );
+    const securityPage = readFileSync(
+      `${sourceRoot}/app/account/security/page.tsx`,
+      "utf8",
+    );
     expect(accountLayout).toContain("ApplicationShell");
     expect(accountLayout).toContain("AccountSidebar");
     expect(accountLayout).not.toContain("AccountTopbarUserMenu");
-    expect(accountSidebar).toContain('label: "Providers"');
-    expect(accountSidebar).toContain('href: "/account/providers"');
-    expect(accountSidebar).toContain(
-      'pathname.startsWith("/account/providers")',
-    );
+    expect(accountSidebar).toContain('href: "/account/profile"');
+    expect(accountSidebar).toContain('href: "/account/security"');
+    expect(securityPage).toContain("<SignInMethods");
+    for (const section of ["password", "mfa", "providers"]) {
+      expect(accountSidebar).not.toContain(`href: "/account/${section}"`);
+      const alias = readFileSync(
+        `${sourceRoot}/app/account/${section}/page.tsx`,
+        "utf8",
+      );
+      expect(alias).toContain(
+        `redirect("/account/security?section=${section}")`,
+      );
+    }
   });
 
   it("keeps display names in profiles instead of auth metadata", () => {

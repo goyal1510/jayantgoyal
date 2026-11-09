@@ -5,26 +5,26 @@ user-visible flows.
 
 ## Route catalog
 
-| Route                     | Access                           | Responsibility                                       |
-| ------------------------- | -------------------------------- | ---------------------------------------------------- |
-| `/`                       | public                           | Redirect/entry selection for Auth                    |
-| `/welcome`                | public                           | Primary password and provider entry with `return_to` |
-| `/login`                  | public                           | Named sign-in surface                                |
-| `/register`               | public                           | Named registration surface                           |
-| `/forgot-password`        | public                           | Recovery email request                               |
-| `/reset-password`         | recovery session                 | New password after callback verification             |
-| `/verify`                 | public                           | Verification guidance/status                         |
-| `/mfa`                    | authenticated AAL1               | TOTP challenge and return continuation               |
-| `/account/security`       | authenticated, stepped up        | Security summary and account entry                   |
-| `/account/profile`        | authenticated, stepped up        | Names and avatar                                     |
-| `/account/password`       | authenticated, stepped up        | Password change with current password                |
-| `/account/providers`      | authenticated, stepped up        | Linked identities                                    |
-| `/account/mfa`            | authenticated, recent/stepped up | TOTP enrollment and removal                          |
-| `/logout`                 | authenticated                    | Explicit local or global sign-out                    |
-| `/error`                  | public                           | Safe mapped Auth error display                       |
-| `/callback`               | public callback                  | Canonical PKCE/OAuth/recovery exchange               |
-| `/auth/callback`          | public callback                  | Compatibility alias to canonical handler             |
-| `/callback/auth/callback` | public callback                  | Nested compatibility alias                           |
+| Route                     | Access                    | Responsibility                                       |
+| ------------------------- | ------------------------- | ---------------------------------------------------- |
+| `/`                       | public                    | Redirect/entry selection for Auth                    |
+| `/welcome`                | public                    | Primary password and provider entry with `return_to` |
+| `/login`                  | public                    | Named sign-in surface                                |
+| `/register`               | public                    | Named registration surface                           |
+| `/forgot-password`        | public                    | Recovery email request                               |
+| `/reset-password`         | recovery session          | New password after callback verification             |
+| `/verify`                 | public                    | Verification guidance/status                         |
+| `/mfa`                    | authenticated AAL1        | TOTP challenge and return continuation               |
+| `/account/security`       | authenticated, stepped up | Password, authenticator, and sign-in methods         |
+| `/account/profile`        | authenticated, stepped up | Names and avatar                                     |
+| `/account/password`       | authenticated, stepped up | Compatibility redirect to the Password section       |
+| `/account/providers`      | authenticated, stepped up | Compatibility redirect to Sign-in methods            |
+| `/account/mfa`            | authenticated, stepped up | Compatibility redirect to Two-factor authentication  |
+| `/logout`                 | authenticated             | Explicit local or global sign-out                    |
+| `/error`                  | public                    | Safe mapped Auth error display                       |
+| `/callback`               | public callback           | Canonical PKCE/OAuth/recovery exchange               |
+| `/auth/callback`          | public callback           | Compatibility alias to canonical handler             |
+| `/callback/auth/callback` | public callback           | Nested compatibility alias                           |
 
 ## Password entry and registration
 

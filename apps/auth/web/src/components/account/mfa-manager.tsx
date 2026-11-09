@@ -11,14 +11,17 @@ import {
 import type { MfaEnrollmentResult } from "@/lib/auth/action-support";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { VerificationCodeInput } from "@/components/auth/verification-code-input";
+import { SecuritySection } from "./security-section";
 import { Label } from "@jayantgoyal/web-ui/label";
 
 type Enrollment = NonNullable<MfaEnrollmentResult["enrollment"]>;
 
 export function MfaManager({
   initialFactorId,
+  initiallyOpen,
 }: {
   initialFactorId: string | null;
+  initiallyOpen?: boolean;
 }) {
   const [factorId, setFactorId] = useState(initialFactorId);
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
@@ -90,28 +93,76 @@ export function MfaManager({
     </p>
   ) : null;
 
-  if (enrollment) {
+  function renderControls() {
+    if (enrollment) {
+      return (
+        <div className="space-y-4">
+          <p className="text-sm">
+            Scan the QR code, then enter the six-digit code.
+          </p>
+          <div className="w-fit rounded-lg border bg-white p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={enrollment.qrCode}
+              alt="Authenticator QR code"
+              width={180}
+              height={180}
+            />
+          </div>
+          <p className="text-muted-foreground break-all font-mono text-xs">
+            Manual key: {enrollment.secret}
+          </p>
+          <div className="grid gap-2">
+            <Label htmlFor="enrollment-code">Verification code</Label>
+            <VerificationCodeInput
+              id="enrollment-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={code}
+              onChange={setCode}
+            />
+          </div>
+          {resultMessage}
+          <div className="flex gap-2">
+            <Button
+              onClick={verifyEnrollment}
+              disabled={pending || code.length !== 6}
+            >
+              Verify and enable
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={cancelEnrollment}
+              disabled={pending}
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    if (!factorId) {
+      return (
+        <div className="space-y-3">
+          <p className="text-muted-foreground text-sm">
+            Add an authenticator app for stronger account protection.
+          </p>
+          {resultMessage}
+          <Button onClick={startEnrollment} disabled={pending}>
+            Set up authenticator
+          </Button>
+        </div>
+      );
+    }
+
     return (
       <div className="space-y-4">
-        <p className="text-sm">
-          Scan the QR code, then enter the six-digit code.
-        </p>
-        <div className="w-fit rounded-lg border bg-white p-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={enrollment.qrCode}
-            alt="Authenticator QR code"
-            width={180}
-            height={180}
-          />
-        </div>
-        <p className="text-muted-foreground break-all font-mono text-xs">
-          Manual key: {enrollment.secret}
-        </p>
+        <p className="text-sm">An authenticator is enabled.</p>
         <div className="grid gap-2">
-          <Label htmlFor="enrollment-code">Verification code</Label>
+          <Label htmlFor="disable-code">Code required to disable</Label>
           <VerificationCodeInput
-            id="enrollment-code"
+            id="disable-code"
             inputMode="numeric"
             autoComplete="one-time-code"
             value={code}
@@ -119,56 +170,26 @@ export function MfaManager({
           />
         </div>
         {resultMessage}
-        <div className="flex gap-2">
-          <Button
-            onClick={verifyEnrollment}
-            disabled={pending || code.length !== 6}
-          >
-            Verify and enable
-          </Button>
-          <Button variant="ghost" onClick={cancelEnrollment} disabled={pending}>
-            Cancel
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!factorId) {
-    return (
-      <div className="space-y-3">
-        <p className="text-muted-foreground text-sm">
-          Add an authenticator app for stronger account protection.
-        </p>
-        {resultMessage}
-        <Button onClick={startEnrollment} disabled={pending}>
-          Set up authenticator
+        <Button
+          variant="destructive"
+          onClick={disableMfa}
+          disabled={pending || code.length !== 6}
+        >
+          Disable authenticator
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm">An authenticator is enabled.</p>
-      <div className="grid gap-2">
-        <Label htmlFor="disable-code">Code required to disable</Label>
-        <VerificationCodeInput
-          id="disable-code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          value={code}
-          onChange={setCode}
-        />
-      </div>
-      {resultMessage}
-      <Button
-        variant="destructive"
-        onClick={disableMfa}
-        disabled={pending || code.length !== 6}
-      >
-        Disable authenticator
-      </Button>
-    </div>
+    <SecuritySection
+      title="Two-factor authentication"
+      description="Use an authenticator app to protect sign-in and password recovery."
+      status={factorId ? "Enabled" : "Not set up"}
+      action={factorId ? "Manage" : "Set up"}
+      initiallyOpen={initiallyOpen}
+    >
+      {renderControls()}
+    </SecuritySection>
   );
 }

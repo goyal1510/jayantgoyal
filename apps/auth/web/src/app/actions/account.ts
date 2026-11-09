@@ -225,31 +225,33 @@ export async function removeAvatarAction(
   return { success: "Avatar removed." };
 }
 
-async function requireProviderMutation(returnTo: string) {
+const SIGN_IN_METHODS_URL = "/account/security?section=providers";
+
+async function requireProviderMutation() {
   const context = await actionContext();
   if ("error" in context) redirect("/error?code=invalid_origin");
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect(`/welcome?return_to=${encodeURIComponent(returnTo)}`);
+  if (!user)
+    redirect(`/welcome?return_to=${encodeURIComponent(SIGN_IN_METHODS_URL)}`);
   const { data: assurance } =
     await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
-    redirect(`/mfa?return_to=${encodeURIComponent(returnTo)}`);
+    redirect(`/mfa?return_to=${encodeURIComponent(SIGN_IN_METHODS_URL)}`);
   }
   if (
     assurance?.nextLevel !== "aal2" &&
     !hasRecentSignIn(user.last_sign_in_at)
   ) {
-    redirect(`/welcome?return_to=${encodeURIComponent(returnTo)}`);
+    redirect(`/welcome?return_to=${encodeURIComponent(SIGN_IN_METHODS_URL)}`);
   }
   return { context, supabase, user };
 }
 
 export async function linkGoogleAction(): Promise<void> {
-  const { context, supabase } =
-    await requireProviderMutation("/account/providers");
+  const { context, supabase } = await requireProviderMutation();
   const { data, error } = await supabase.auth.linkIdentity({
     provider: "google",
     options: {
@@ -258,13 +260,12 @@ export async function linkGoogleAction(): Promise<void> {
     },
   });
   if (error || !data.url) redirect("/error?code=provider_unavailable");
-  await rememberReturnTarget("/account/providers", context.requestOrigin);
+  await rememberReturnTarget(SIGN_IN_METHODS_URL, context.requestOrigin);
   redirect(data.url);
 }
 
 export async function linkGithubAction(): Promise<void> {
-  const { context, supabase } =
-    await requireProviderMutation("/account/providers");
+  const { context, supabase } = await requireProviderMutation();
   const { data, error } = await supabase.auth.linkIdentity({
     provider: "github",
     options: {
@@ -273,13 +274,12 @@ export async function linkGithubAction(): Promise<void> {
     },
   });
   if (error || !data.url) redirect("/error?code=provider_unavailable");
-  await rememberReturnTarget("/account/providers", context.requestOrigin);
+  await rememberReturnTarget(SIGN_IN_METHODS_URL, context.requestOrigin);
   redirect(data.url);
 }
 
 export async function unlinkIdentityAction(formData: FormData): Promise<void> {
-  const { supabase, user } =
-    await requireProviderMutation("/account/providers");
+  const { supabase, user } = await requireProviderMutation();
   const identityId = stringField(formData, "identity_id");
   const identities = user.identities ?? [];
   const identity = identities.find((item) => item.id === identityId);
@@ -287,5 +287,7 @@ export async function unlinkIdentityAction(formData: FormData): Promise<void> {
     redirect("/error?code=identity_required");
   }
   const { error } = await supabase.auth.unlinkIdentity(identity);
-  redirect(error ? "/error?code=provider_unavailable" : "/account/providers");
+  if (error) redirect("/error?code=provider_unavailable");
+  revalidatePath("/account/security");
+  redirect(SIGN_IN_METHODS_URL);
 }

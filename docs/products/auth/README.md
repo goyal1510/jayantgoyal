@@ -29,14 +29,18 @@ Auth has public entry/recovery routes, protected account/security routes, and
 three callback aliases. The complete route and action sequence is in [flows and
 security](flows-and-security.md).
 
-| Area           | Routes                                                                             |
-| -------------- | ---------------------------------------------------------------------------------- |
-| Entry          | `/welcome`, `/login`, `/register`                                                  |
-| Recovery       | `/forgot-password`, `/reset-password`, `/verify`                                   |
-| MFA            | `/mfa`, `/account/mfa`                                                             |
-| Account        | `/account/security`, `/account/profile`, `/account/password`, `/account/providers` |
-| Session        | `/logout`                                                                          |
-| Callback/error | `/callback`, `/auth/callback`, `/callback/auth/callback`, `/error`                 |
+| Area           | Routes                                                             |
+| -------------- | ------------------------------------------------------------------ |
+| Entry          | `/welcome`, `/login`, `/register`                                  |
+| Recovery       | `/forgot-password`, `/reset-password`, `/verify`                   |
+| MFA            | `/mfa`                                                             |
+| Account        | `/account/security`, `/account/profile`                            |
+| Session        | `/logout`                                                          |
+| Callback/error | `/callback`, `/auth/callback`, `/callback/auth/callback`, `/error` |
+
+Account navigation has Profile and Security. Password changes, authenticator
+management, and connected sign-in methods live in Security. The older account
+URLs redirect to the corresponding section.
 
 `/login` and `/register` remain named entry surfaces, while the primary
 `/welcome` action first attempts sign-in and then creates a new account when
