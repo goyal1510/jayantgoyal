@@ -16,25 +16,19 @@ import {
   getBlogPublicationState,
   isPublicBlogPost,
 } from "@jayantgoyal/portfolio-contracts";
-import {
-  createBlogData,
-  updateBlogData,
-  deleteBlogData,
-} from "@/lib/blog-api";
+import { createBlogData, updateBlogData, deleteBlogData } from "@/lib/blog-api";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { ConfirmationDialog } from "@jayantgoyal/web-ui/confirmation-dialog";
 import { IconAction } from "@jayantgoyal/web-ui/icon-action";
 import { StatusBadge } from "@jayantgoyal/web-ui/status-badge";
 import { applicationOrigin, applicationUrl } from "@jayantgoyal/web-urls";
 import type { BlogPost } from "@/lib/types";
-import {
-  BlogDialog,
-  emptyBlogForm,
-  type BlogFormData,
-} from "./blog-dialog";
+import { BlogDialog, emptyBlogForm, type BlogFormData } from "./blog-dialog";
 
 interface BlogListProps {
   initialData: BlogPost[];
+  editingId?: string;
+  focusField?: string;
 }
 
 const PORTFOLIO_ORIGIN = applicationOrigin(
@@ -42,12 +36,33 @@ const PORTFOLIO_ORIGIN = applicationOrigin(
   process.env.NEXT_PUBLIC_PORTFOLIO_URL,
 );
 
-export function BlogList({ initialData }: BlogListProps) {
+function postFormData(item: BlogPost): BlogFormData {
+  return {
+    title: item.title,
+    slug: item.slug,
+    excerpt: item.excerpt ?? "",
+    content: item.content,
+    cover_image: item.cover_image ?? "",
+    tags: item.tags ?? [],
+    is_published: item.is_published,
+    published_at: item.published_at ?? "",
+    is_visible: item.is_visible,
+  };
+}
+
+export function BlogList({
+  initialData,
+  editingId,
+  focusField,
+}: BlogListProps) {
+  const initialPost = initialData.find((post) => post.id === editingId) ?? null;
   const router = useRouter();
   const [items, setItems] = useState(initialData);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<BlogPost | null>(null);
-  const [formData, setFormData] = useState<BlogFormData>(emptyBlogForm);
+  const [dialogOpen, setDialogOpen] = useState(Boolean(initialPost));
+  const [editingItem, setEditingItem] = useState<BlogPost | null>(initialPost);
+  const [formData, setFormData] = useState<BlogFormData>(() =>
+    initialPost ? postFormData(initialPost) : emptyBlogForm,
+  );
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -68,20 +83,16 @@ export function BlogList({ initialData }: BlogListProps) {
 
   const openEditDialog = (item: BlogPost) => {
     setEditingItem(item);
-    setFormData({
-      title: item.title,
-      slug: item.slug,
-      excerpt: item.excerpt ?? "",
-      content: item.content,
-      cover_image: item.cover_image ?? "",
-      tags: item.tags ?? [],
-      is_published: item.is_published,
-      published_at: item.published_at ?? "",
-      is_visible: item.is_visible,
-    });
+    setFormData(postFormData(item));
     setFormError(null);
     setDialogOpen(true);
   };
+
+  function changeDialog(open: boolean) {
+    setDialogOpen(open);
+    if (!open && editingId)
+      router.replace("/portfolio/blog", { scroll: false });
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,7 +122,7 @@ export function BlogList({ initialData }: BlogListProps) {
         toast.success("Blog post added");
       }
 
-      setDialogOpen(false);
+      changeDialog(false);
       router.refresh();
     } catch (error) {
       const message =
@@ -133,9 +144,7 @@ export function BlogList({ initialData }: BlogListProps) {
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Failed to delete blog post",
+        error instanceof Error ? error.message : "Failed to delete blog post",
       );
     } finally {
       setDeleting(null);
@@ -252,7 +261,8 @@ export function BlogList({ initialData }: BlogListProps) {
 
       <BlogDialog
         open={dialogOpen}
-        onOpenChange={setDialogOpen}
+        onOpenChange={changeDialog}
+        focusField={editingItem?.id === editingId ? focusField : undefined}
         editing={editingItem}
         formData={formData}
         setFormData={setFormData}

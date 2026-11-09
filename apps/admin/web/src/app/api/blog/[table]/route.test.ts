@@ -1,10 +1,12 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { authorizeAndGetClientMock, revalidateMock } = vi.hoisted(() => ({
-  authorizeAndGetClientMock: vi.fn(),
-  revalidateMock: vi.fn(),
-}));
+const { authorizeAndGetClientMock, revalidateMock, readBlogQueueMock } =
+  vi.hoisted(() => ({
+    authorizeAndGetClientMock: vi.fn(),
+    revalidateMock: vi.fn(),
+    readBlogQueueMock: vi.fn(),
+  }));
 
 vi.mock("./helpers", async () => {
   const { NextResponse } = await import("next/server");
@@ -43,6 +45,7 @@ vi.mock("./helpers", async () => {
 });
 
 vi.mock("@/lib/content-data", () => ({
+  readBlogQueue: readBlogQueueMock,
   contentOperation: async (
     client: ReturnType<typeof makeClient>,
     table: string,
@@ -124,6 +127,27 @@ beforeEach(() => {
 });
 
 describe("Admin Blog CMS route contract", () => {
+  it("requires the read capability and returns a private queue response", async () => {
+    const req = request("/api/blog/blog_posts?view=queue");
+    authorizeAndGetClientMock.mockResolvedValueOnce({
+      error: new Response(null, { status: 403 }),
+    });
+    expect(requireResponse(await GET(req, routeParams())).status).toBe(403);
+    expect(readBlogQueueMock).not.toHaveBeenCalled();
+
+    const client = makeClient();
+    const data = [{ id: "post-1", title: "Draft" }];
+    authorizeAndGetClientMock.mockResolvedValueOnce({ client });
+    readBlogQueueMock.mockResolvedValueOnce(data);
+    const response = requireResponse(await GET(req, routeParams()));
+    expect(authorizeAndGetClientMock).toHaveBeenLastCalledWith(
+      "portfolio.content.read",
+    );
+    expect(readBlogQueueMock).toHaveBeenCalledWith(client);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(await response.json()).toEqual({ data });
+  });
+
   it("does not revalidate public pages on a read", async () => {
     const client = makeClient({ result: { data: [], error: null } });
     authorizeAndGetClientMock.mockResolvedValue({ client });

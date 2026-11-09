@@ -92,6 +92,27 @@ function readQuery(
             : []),
     );
 }
+/** Reads only the metadata needed for the Quick tools queue under the existing IAM policy. */
+export function readBlogQueue(client: SupabaseClient) {
+  return withUserDatabase("admin", client, (tx) =>
+    tx
+      .select({
+        id: portfolioBlogPosts.id,
+        title: portfolioBlogPosts.title,
+        is_published: portfolioBlogPosts.is_published,
+        is_visible: portfolioBlogPosts.is_visible,
+        published_at: portfolioBlogPosts.published_at,
+      })
+      .from(portfolioBlogPosts)
+      .orderBy(
+        asc(portfolioBlogPosts.is_published),
+        desc(portfolioBlogPosts.updated_at),
+        asc(portfolioBlogPosts.id),
+      )
+      .limit(20),
+  );
+}
+
 function single(rows: unknown[]) {
   if (rows.length !== 1)
     return {

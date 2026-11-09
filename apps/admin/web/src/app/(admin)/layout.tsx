@@ -9,11 +9,9 @@ import { AdminCommandPalette } from "@/components/header/command-palette";
 import { DynamicBreadcrumb } from "@/components/sidebar/dynamic-breadcrumb";
 import { ApplicationShell } from "@jayantgoyal/web-ui/application-shell";
 import { ApplicationTopbar } from "@jayantgoyal/web-ui/application-topbar";
-import {
-  QuickToolPreview,
-  type ApplicationQuickTool,
-} from "@jayantgoyal/web-ui/application-quick-tools";
-import { Activity } from "lucide-react";
+import { type ApplicationQuickTool } from "@jayantgoyal/web-ui/application-quick-tools";
+import { ListChecks, ListTodo } from "lucide-react";
+import { QuickBlogTool } from "@/components/quick-tools/blog-tools";
 import { LazyMotionProvider } from "@jayantgoyal/web-ui/lazy-motion-provider";
 import {
   SIDEBAR_STATE_COOKIE_NAME,
@@ -29,19 +27,26 @@ import type { UserRole } from "@/lib/types";
 
 const quickTools = [
   {
-    id: "activity",
-    label: "Activity",
+    id: "content-queue",
+    label: "Content queue",
     icon: (
-      <Activity
+      <ListTodo
         aria-hidden="true"
         className="text-amber-600 dark:text-amber-400"
       />
     ),
-    content: (
-      <QuickToolPreview>
-        Keep recent admin activity in view while you work.
-      </QuickToolPreview>
+    content: <QuickBlogTool />,
+  },
+  {
+    id: "publish-checks",
+    label: "Publish checks",
+    icon: (
+      <ListChecks
+        aria-hidden="true"
+        className="text-emerald-600 dark:text-emerald-400"
+      />
     ),
+    content: <QuickBlogTool checks />,
   },
 ] satisfies readonly ApplicationQuickTool[];
 

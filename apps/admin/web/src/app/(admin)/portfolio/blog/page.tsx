@@ -7,7 +7,17 @@ import { BlogList } from "../../blog/blog-list";
 
 export const metadata: Metadata = { title: "Blog" };
 
-export default async function BlogWorkspacePage() {
+export default async function BlogWorkspacePage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    edit?: string | string[];
+    field?: string | string[];
+  }>;
+}) {
+  const { edit, field } = await searchParams;
+  const editingId = typeof edit === "string" ? edit : undefined;
+  const focusField = typeof field === "string" ? field : undefined;
   const supabase = await createSupabaseServerClient();
   const { posts, editorial, editorialBySection } =
     await loadBlogWorkspace(supabase);
@@ -27,7 +37,12 @@ export default async function BlogWorkspacePage() {
         description="Shape the public blog index without splitting its copy into a detached settings screen."
         {...editorialBySection.article!}
       />
-      <BlogList initialData={posts ?? []} />
+      <BlogList
+        key={`${editingId ?? ""}:${focusField ?? ""}`}
+        initialData={posts ?? []}
+        editingId={editingId}
+        focusField={focusField}
+      />
     </div>
   );
 }

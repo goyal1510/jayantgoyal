@@ -1,4 +1,4 @@
-import { contentOperation } from "@/lib/content-data";
+import { contentOperation, readBlogQueue } from "@/lib/content-data";
 import { NextResponse } from "next/server";
 import {
   validateTable,
@@ -25,6 +25,14 @@ export async function GET(
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
+
+    if (!id && searchParams.get("view") === "queue") {
+      const data = await readBlogQueue(auth.client);
+      return NextResponse.json(
+        { data },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
 
     const { data, error } = await contentOperation(
       auth.client,

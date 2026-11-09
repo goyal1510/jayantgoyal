@@ -22,12 +22,10 @@ import { Badge } from "@jayantgoyal/web-ui/badge";
 import type { BlogPost } from "@/lib/types";
 import { PortfolioAssetUpload } from "@/components/portfolio/asset-upload";
 import { MarkdownPreview } from "@/components/portfolio/markdown-preview";
+import { PublishChecks } from "@/components/quick-tools/publish-checks";
 import { AccessibleForm } from "@/components/accessible-form";
 
-export type BlogFormData = Omit<
-  BlogPost,
-  "id" | "created_at" | "updated_at"
->;
+export type BlogFormData = Omit<BlogPost, "id" | "created_at" | "updated_at">;
 
 export const emptyBlogForm: BlogFormData = {
   title: "",
@@ -50,6 +48,7 @@ interface BlogDialogProps {
   onSubmit: (e: React.FormEvent) => void;
   saving: boolean;
   errorMessage?: string | null;
+  focusField?: string;
 }
 
 function generateSlug(title: string): string {
@@ -80,6 +79,7 @@ export function BlogDialog({
   onSubmit,
   saving,
   errorMessage,
+  focusField,
 }: BlogDialogProps) {
   const [tagInput, setTagInput] = useState("");
 
@@ -115,7 +115,28 @@ export function BlogDialog({
         if (!o) setTagInput("");
       }}
     >
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent
+        className="max-w-2xl max-h-[90vh] overflow-y-auto"
+        onOpenAutoFocus={(event) => {
+          if (
+            !focusField ||
+            ![
+              "title",
+              "slug",
+              "excerpt",
+              "content",
+              "cover_image",
+              "published_at",
+            ].includes(focusField)
+          )
+            return;
+          const field = document.getElementById(focusField);
+          if (field) {
+            event.preventDefault();
+            field.focus();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>
             {editing ? "Edit Blog Post" : "Add Blog Post"}
@@ -127,6 +148,14 @@ export function BlogDialog({
           </DialogDescription>
         </DialogHeader>
         <AccessibleForm onSubmit={onSubmit}>
+          <details className="rounded-lg border p-3">
+            <summary className="cursor-pointer text-sm font-medium">
+              Publish checks
+            </summary>
+            <div className="mt-2">
+              <PublishChecks post={formData} />
+            </div>
+          </details>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="title">Title</Label>
