@@ -14,6 +14,7 @@ import {
 } from "@jayantgoyal/web-ui/card";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
+import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import { cn } from "@jayantgoyal/web-ui/lib/utils";
 
 import { OnlineRoomHeader } from "@/components/games/online-room-header";
@@ -293,9 +294,8 @@ export function OnlineConnectFourRoom({ roomCode }: { roomCode: string }) {
   if (loading) {
     return (
       <Card>
-        <CardContent className="flex min-h-64 items-center justify-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Loading room...
+        <CardContent>
+          <PendingIndicator label="Loading room" className="min-h-64" />
         </CardContent>
       </Card>
     );

@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@jayantgoyal/web-ui/card";
 import { Button } from "@jayantgoyal/web-ui/button";
+import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import { Camera, Video, Download } from "lucide-react";
 import { toast } from "sonner";
 
@@ -95,9 +96,10 @@ export default function CameraRecorderClient() {
               />
               <canvas ref={canvasRef} className="hidden" />
               {!videoReady && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded z-10">
-                  <p className="text-white">Loading camera...</p>
-                </div>
+                <PendingIndicator
+                  label="Loading camera"
+                  className="pointer-events-none absolute inset-0 z-10 [&_svg]:text-white"
+                />
               )}
               {recording && (
                 <div className="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-2 z-20">

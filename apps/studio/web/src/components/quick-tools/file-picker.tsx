@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
+import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import type { DirectoryListingItem } from "@/lib/file-manager/types";
 import { QuickCapture } from "./quick-capture";
 
@@ -16,7 +18,6 @@ export function QuickFilePicker() {
   const [files, setFiles] = useState<RecentFile[]>();
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [notice, setNotice] = useState("");
   const [refresh, setRefresh] = useState(0);
   const [attachment, setAttachment] = useState<{ id: string; name: string }>();
 
@@ -85,11 +86,7 @@ export function QuickFilePicker() {
             Retry
           </Button>
         </div>
-      ) : !visibleFiles ? (
-        <p role="status" className="text-sm">
-          Loading files…
-        </p>
-      ) : visibleFiles.length ? (
+      ) : visibleFiles?.length ? (
         <ul className="divide-y rounded-lg border px-3">
           {visibleFiles.map((file) => {
             const name = file.display_name || file.file_name;
@@ -109,9 +106,8 @@ export function QuickFilePicker() {
                     onClick={async () => {
                       try {
                         await navigator.clipboard.writeText(name);
-                        setNotice("File name copied.");
                       } catch {
-                        setNotice(
+                        toast.error(
                           "Clipboard unavailable. Select and copy the file name.",
                         );
                       }
@@ -137,14 +133,12 @@ export function QuickFilePicker() {
           No matching recent files.
         </p>
       ) : null}
-      {notice && (
-        <p role="status" className="text-sm">
-          {notice}
-        </p>
-      )}
       <Button asChild className="w-full">
         <Link href="/files">Open File Manager</Link>
       </Button>
+      {!files && !error && (
+        <PendingIndicator label="Loading files" className="min-h-8" />
+      )}
     </div>
   );
 }

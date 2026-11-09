@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 
 type MermaidState =
   | { status: "loading" }
@@ -71,11 +72,7 @@ export function MermaidDiagram({ source }: { source: string }) {
   }, [reactId, source]);
 
   if (state.status === "loading") {
-    return (
-      <div className="rounded-lg border bg-background p-6 text-muted-foreground">
-        Drawing diagram…
-      </div>
-    );
+    return <PendingIndicator label="Drawing diagram" className="min-h-24" />;
   }
 
   if (state.status === "error") {

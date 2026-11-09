@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronDown, Columns3, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
+import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -139,10 +140,15 @@ export function ScratchpadPage({
           </Button>
         </div>
       )}
-      {loading && (
-        <p role="status" className="text-sm text-muted-foreground">
-          Loading board…
-        </p>
+      {loading && !data && (
+        <PendingIndicator
+          label={
+            view === "settings"
+              ? "Loading Scratchpad settings"
+              : "Loading board"
+          }
+          className="min-h-32"
+        />
       )}
       {data && !error && (
         <>

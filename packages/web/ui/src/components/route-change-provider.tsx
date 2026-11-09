@@ -10,7 +10,7 @@ import {
 } from "react";
 
 import { getInternalRouteChangePath } from "../lib/route-change";
-import { Spinner } from "./spinner";
+import { PendingIndicator } from "./pending-indicator";
 
 const ROUTE_CHANGE_TIMEOUT_MS = 5_000;
 
@@ -67,13 +67,10 @@ export function RouteChangeProvider({ children }: { children: ReactNode }) {
   return (
     <>
       {isChanging && (
-        <div
-          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/50 backdrop-blur-[2px]"
-          role="status"
-          aria-label="Loading next page"
-        >
-          <Spinner size="lg" />
-        </div>
+        <PendingIndicator
+          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-8"
+          label="Loading next page"
+        />
       )}
       {children}
     </>

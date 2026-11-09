@@ -14,7 +14,7 @@ import { Label } from "@jayantgoyal/web-ui/label";
 import { Switch } from "@jayantgoyal/web-ui/switch";
 import { cn } from "@jayantgoyal/web-ui/lib/utils";
 import { toast } from "sonner";
-import { Spinner } from "@jayantgoyal/web-ui/spinner";
+import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 
 type SessionState = "loading" | "none" | "ready";
 
@@ -144,9 +144,10 @@ export function ResetPasswordForm({
       <div className={cn("flex flex-col gap-6", className)} {...props}>
         <Card className="overflow-hidden">
           <CardContent className="p-6 md:p-8">
-            <div className="flex items-center justify-center py-8">
-              <Spinner size="lg" />
-            </div>
+            <PendingIndicator
+              label="Checking recovery session"
+              className="min-h-24"
+            />
           </CardContent>
         </Card>
       </div>

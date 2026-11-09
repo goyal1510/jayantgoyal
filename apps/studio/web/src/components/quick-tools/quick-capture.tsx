@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@jayantgoyal/web-ui/dropdown-menu";
 import { Input } from "@jayantgoyal/web-ui/input";
+import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { loadBoard, saveBoard } from "@/lib/scratchpad/client";
@@ -102,11 +103,7 @@ export function QuickCapture({
   }
 
   if (!data && loading)
-    return (
-      <p role="status" className="text-sm">
-        Loading boards…
-      </p>
-    );
+    return <PendingIndicator label="Loading boards" className="min-h-24" />;
   if (!data)
     return (
       <div className="space-y-2">
@@ -163,11 +160,7 @@ export function QuickCapture({
             disabled={loading || !data.statuses.length}
             onValueChange={setStatus}
           >
-            {!status && (
-              <option value="">
-                {loading ? "Loading statuses…" : "Choose a status"}
-              </option>
-            )}
+            {!status && <option value="">Choose a status</option>}
             {data.statuses.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.name}

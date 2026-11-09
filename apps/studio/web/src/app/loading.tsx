@@ -1,9 +1,10 @@
 import { CircularLoader } from "@jayantgoyal/web-ui/circular-loader";
+import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 
 export default function Loading() {
   return (
-    <div className="flex min-h-svh items-center justify-center">
+    <PendingIndicator label="Loading Studio" className="min-h-svh">
       <CircularLoader />
-    </div>
+    </PendingIndicator>
   );
 }

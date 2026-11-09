@@ -4,8 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { FolderPlus, Upload } from "lucide-react";
 
-import { Spinner } from "@jayantgoyal/web-ui/spinner";
-import { PageSpinner } from "@jayantgoyal/web-ui/page-spinner";
+import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Card } from "@jayantgoyal/web-ui/card";
 import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
@@ -141,7 +140,7 @@ export function FileList({ initialPath = "/" }: FileListProps) {
       )}
 
       {loading && files.length === 0 ? (
-        <PageSpinner />
+        <PendingIndicator label="Loading files" className="min-h-32" />
       ) : loadError ? (
         <Card className="space-y-3 p-6" role="alert"><p>{loadError}</p><Button variant="outline" onClick={handleRefresh}>Retry loading folder</Button></Card>
       ) : showTrash ? (
@@ -157,12 +156,13 @@ export function FileList({ initialPath = "/" }: FileListProps) {
         </Card>
       ) : (
         <div className="relative">
-          {loading && files.length > 0 && (
-            <div className="absolute inset-0 bg-background/50 backdrop-blur-sm z-10 flex items-center justify-center rounded-lg">
-              <Spinner size="md" />
-            </div>
+          {loading && (
+            <PendingIndicator
+              label="Refreshing files"
+              className="pointer-events-none absolute inset-0 z-10"
+            />
           )}
-          <>
+          <div inert={loading}>
             <FileGridView
               files={files}
               viewMode={viewMode}
@@ -185,7 +185,7 @@ export function FileList({ initialPath = "/" }: FileListProps) {
                 onCopy={handleCopy}
               />
             )}
-          </>
+          </div>
         </div>
       )}
 

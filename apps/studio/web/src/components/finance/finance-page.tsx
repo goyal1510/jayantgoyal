@@ -2,6 +2,7 @@
 
 import { ConfirmDialog } from "@jayantgoyal/web-ui/confirm-dialog";
 import { MonthField } from "@jayantgoyal/web-ui/month-field";
+import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -161,36 +162,38 @@ export function FinancePage({
     <div className="w-full min-w-0 space-y-4">
       <CompactPageHeader
         title={pageTitles[view]}
-        actions={hasHeaderActions && (
-          <>
-            {showsMonth && (
-              <MonthField
-                value={period}
-                onValueChange={(value) => {
-                  setPeriod(value);
-                  setPage(1);
-                }}
-              />
-            )}
-            {structureType && (
-              <Button
-                disabled={!data}
-                onClick={() => setDialog({ type: structureType })}
-              >
-                <Plus aria-hidden="true" />
-                Create {structureType}
-              </Button>
-            )}
-            {view === "dashboard" && (
-              <Button asChild>
-                <Link href="/expenses">
+        actions={
+          hasHeaderActions && (
+            <>
+              {showsMonth && (
+                <MonthField
+                  value={period}
+                  onValueChange={(value) => {
+                    setPeriod(value);
+                    setPage(1);
+                  }}
+                />
+              )}
+              {structureType && (
+                <Button
+                  disabled={!data}
+                  onClick={() => setDialog({ type: structureType })}
+                >
                   <Plus aria-hidden="true" />
-                  New record
-                </Link>
-              </Button>
-            )}
-          </>
-        )}
+                  Create {structureType}
+                </Button>
+              )}
+              {view === "dashboard" && (
+                <Button asChild>
+                  <Link href="/expenses">
+                    <Plus aria-hidden="true" />
+                    New record
+                  </Link>
+                </Button>
+              )}
+            </>
+          )
+        }
       />
       {error && (
         <div
@@ -203,10 +206,11 @@ export function FinancePage({
           </Button>
         </div>
       )}
-      {loading && (
-        <p role="status" className="text-sm text-muted-foreground">
-          Loading finance…
-        </p>
+      {loading && !data && (
+        <PendingIndicator
+          label="Loading expense tracker"
+          className="min-h-32"
+        />
       )}
       {data && !error && (
         <>

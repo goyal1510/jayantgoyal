@@ -1,9 +1,10 @@
 import { Spinner } from "./spinner";
+import { PendingIndicator } from "./pending-indicator";
 
-export function PageSpinner() {
+export function PageSpinner({ label = "Loading page" }: { label?: string }) {
   return (
-    <div className="flex min-h-[50vh] flex-1 items-center justify-center">
+    <PendingIndicator label={label} className="min-h-[50vh] flex-1">
       <Spinner size="lg" />
-    </div>
+    </PendingIndicator>
   );
 }
