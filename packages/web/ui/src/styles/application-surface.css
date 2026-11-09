@@ -1,6 +1,7 @@
 :root {
   --application-header-height: 3rem;
   --application-footer-height: 3.0625rem;
+  --application-quick-tools-width: 3rem;
 }
 
 /* Shared product-app surface tokens. Portfolio intentionally does not import this. */

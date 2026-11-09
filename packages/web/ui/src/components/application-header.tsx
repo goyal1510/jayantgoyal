@@ -25,11 +25,13 @@ export interface BreadcrumbTrailItem {
 export function ApplicationHeader({
   breadcrumb,
   actions,
+  railAction,
   className,
   sidebarControl,
 }: {
   breadcrumb: ReactNode;
   actions?: ReactNode;
+  railAction?: ReactNode;
   className?: string;
   sidebarControl?: ReactNode;
 }) {
@@ -37,6 +39,7 @@ export function ApplicationHeader({
     <header
       className={cn(
         "sticky top-0 z-20 flex h-[var(--application-header-height)] max-w-full shrink-0 items-center gap-2 border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80",
+        railAction != null && "pr-0",
         className,
       )}
     >
@@ -54,6 +57,11 @@ export function ApplicationHeader({
       </div>
       {actions != null && (
         <div className="flex shrink-0 items-center gap-2">{actions}</div>
+      )}
+      {railAction != null && (
+        <div className="flex w-[var(--application-quick-tools-width)] shrink-0 items-center justify-center border-l border-transparent">
+          {railAction}
+        </div>
       )}
     </header>
   );

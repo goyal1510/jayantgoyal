@@ -141,6 +141,15 @@ The shared sidebar trigger is 36px tall with a 28px avatar and inset open/focus
 rings. Mobile drawers show the name and dropdown arrow; only the collapsed
 desktop rail hides them. Studio's signed-out drawer keeps its Sign in label.
 
+Quick tools uses an icon rail on the right of the shared shell. Selecting an
+icon slides its panel open beside the rail. Select the same icon again to
+close it, or another icon to switch tools. The rail and panel sit within the page
+content area, between the top bar and footer. On narrow screens the panel
+opens over the page beside the rail. The shell owns selection, layout, and focus, while each
+app supplies its tools and panel content. Studio, Auth's account pages, and
+Admin currently show app-specific previews. Their top bars center Constella
+over the rail.
+
 ## Browser privacy choices
 
 All four client roots mount `PrivacyControls` and import standalone `privacy.css`.

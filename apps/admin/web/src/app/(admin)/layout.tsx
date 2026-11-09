@@ -9,6 +9,11 @@ import { AdminCommandPalette } from "@/components/header/command-palette";
 import { DynamicBreadcrumb } from "@/components/sidebar/dynamic-breadcrumb";
 import { ApplicationShell } from "@jayantgoyal/web-ui/application-shell";
 import { ApplicationTopbar } from "@jayantgoyal/web-ui/application-topbar";
+import {
+  QuickToolPreview,
+  type ApplicationQuickTool,
+} from "@jayantgoyal/web-ui/application-quick-tools";
+import { Activity } from "lucide-react";
 import { LazyMotionProvider } from "@jayantgoyal/web-ui/lazy-motion-provider";
 import {
   SIDEBAR_STATE_COOKIE_NAME,
@@ -21,6 +26,24 @@ import {
   resolveProfileAvatar,
 } from "@jayantgoyal/web-auth/profile";
 import type { UserRole } from "@/lib/types";
+
+const quickTools = [
+  {
+    id: "activity",
+    label: "Activity",
+    icon: (
+      <Activity
+        aria-hidden="true"
+        className="text-amber-600 dark:text-amber-400"
+      />
+    ),
+    content: (
+      <QuickToolPreview>
+        Keep recent admin activity in view while you work.
+      </QuickToolPreview>
+    ),
+  },
+] satisfies readonly ApplicationQuickTool[];
 
 export default async function AdminLayout({
   children,
@@ -52,16 +75,13 @@ export default async function AdminLayout({
 
   return (
     <ApplicationShell
+      quickTools={quickTools}
       sidebar={<AppSidebar user={authUser} />}
       header={
         <ApplicationTopbar
           breadcrumb={<DynamicBreadcrumb />}
-          actions={
-            <>
-              <AdminCommandPalette role={authUser.role} />
-              <AppsLauncher currentApp="admin" />
-            </>
-          }
+          actions={<AdminCommandPalette role={authUser.role} />}
+          railAction={<AppsLauncher currentApp="admin" />}
         />
       }
       contentClassName="gap-4 p-4 sm:p-6"

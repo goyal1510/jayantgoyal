@@ -7,13 +7,13 @@ import type {
   ReactNode,
 } from "react";
 import Link from "next/link";
-import {
-  ChevronRight,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from "lucide-react";
+import { ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { ApplicationFooter } from "./application-footer";
+import {
+  ApplicationQuickTools,
+  type ApplicationQuickTool,
+} from "./application-quick-tools";
 import {
   Sidebar,
   SidebarContent,
@@ -153,6 +153,7 @@ export interface ApplicationShellProps
   sidebar: ReactNode;
   header?: ReactNode;
   footer?: ReactNode;
+  quickTools?: readonly ApplicationQuickTool[];
   children: ReactNode;
   insetClassName?: string;
   contentClassName?: string;
@@ -167,6 +168,7 @@ export function ApplicationShell({
   sidebar,
   header,
   footer = <ApplicationFooter />,
+  quickTools,
   children,
   insetClassName,
   contentClassName,
@@ -179,15 +181,18 @@ export function ApplicationShell({
       className={cn("h-svh min-h-0 overflow-clip", className)}
     >
       {sidebar}
-      <SidebarInset className={cn("min-h-0", insetClassName)}>
+      <SidebarInset className={cn("min-h-0 min-w-0", insetClassName)}>
         {header}
-        <div
-          className={cn(
-            "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-y-contain",
-            contentClassName,
-          )}
-        >
-          {children}
+        <div className="relative flex min-h-0 flex-1">
+          <div
+            className={cn(
+              "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-y-contain",
+              contentClassName,
+            )}
+          >
+            {children}
+          </div>
+          <ApplicationQuickTools tools={quickTools} />
         </div>
         {footer}
       </SidebarInset>
