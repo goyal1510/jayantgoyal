@@ -80,7 +80,7 @@ export function ApplicationBrandHeader({ brand }: { brand: ApplicationBrand }) {
       <SidebarMenuItem>
         <SidebarMenuButton
           size="lg"
-          className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+          className="h-9 py-0 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           asChild
         >
           <Link
@@ -214,7 +214,7 @@ export function ApplicationSidebarFrame({
     >
       <SidebarHeader
         className={cn(
-          "h-16 shrink-0 justify-center border-b border-border p-2 transition-[height] ease-linear group-data-[collapsible=icon]:h-12",
+          "h-[var(--application-header-height)] shrink-0 justify-center border-b border-border px-2 py-0",
           headerClassName,
         )}
       >

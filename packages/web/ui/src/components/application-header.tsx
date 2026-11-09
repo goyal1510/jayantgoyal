@@ -36,7 +36,7 @@ export function ApplicationHeader({
   return (
     <header
       className={cn(
-        "sticky top-0 z-20 flex h-16 max-w-full shrink-0 items-center gap-2 border-b border-border bg-background/95 px-4 transition-[width,height] ease-linear backdrop-blur supports-[backdrop-filter]:bg-background/80 group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12",
+        "sticky top-0 z-20 flex h-[var(--application-header-height)] max-w-full shrink-0 items-center gap-2 border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80",
         className,
       )}
     >

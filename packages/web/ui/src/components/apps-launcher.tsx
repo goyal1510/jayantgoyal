@@ -89,6 +89,13 @@ export function AppsLauncher({
 
   const apps = [
     {
+      id: "account",
+      name: "Account",
+      href: accountHref,
+      icon: CircleUserRound,
+      color: "text-sky-600 dark:text-sky-400",
+    },
+    {
       id: "studio",
       name: "Studio",
       href:
@@ -125,13 +132,6 @@ export function AppsLauncher({
             ),
       icon: FileText,
       color: "text-orange-600 dark:text-orange-400",
-    },
-    {
-      id: "account",
-      name: "Account",
-      href: accountHref,
-      icon: CircleUserRound,
-      color: "text-sky-600 dark:text-sky-400",
     },
     ...(showAdmin
       ? [

@@ -74,9 +74,9 @@ these inner inputs; standalone inputs retain their own focus indicator.
 `DateField` combines an editable date or local-datetime input with a Calendar in
 a Popover. Date-only values remain `YYYY-MM-DD`; local datetimes retain the
 existing local time and the owning product performs timezone conversion.
-`MonthField` selects `YYYY-MM` without manufacturing a calendar day. Optional
-Scratchpad times remain styled native time inputs and retain their saved IANA
-timezone. Free-form parsing tools keep text inputs rather than constraining
+`MonthField` uses a single button to show the selected month and opens a year
+and month chooser. It returns `YYYY-MM`. Optional Scratchpad times remain
+styled native time inputs and retain their saved IANA timezone. Free-form parsing tools keep text inputs rather than constraining
 their accepted formats to calendar selections.
 
 Radio-group cards provide mutually exclusive record-type and game-mode choices.
@@ -122,9 +122,9 @@ authorized account, and review them for private data before publication.
 Studio, Admin, and Auth's account pages use `ApplicationShell` and
 `ApplicationSidebarFrame` for a shared viewport layout. Only page content
 scrolls: the compact 49px footer stays visible and its divider meets the
-sidebar account row. Sidebar brand and header dividers stay aligned at 64px
-expanded and 48px collapsed. Border colors, bottom-row spacing, and compact
-account-menu triggers are shared rather than overridden in each client.
+sidebar account row. The sidebar brand row and content top bar share a 48px
+height with the sidebar expanded or collapsed. Border colors, bottom-row
+spacing, and compact account-menu triggers are shared across clients.
 The outer shell clips overflow without becoming a scroll container. The page
 scroll area is positioned to contain absolute form controls, preventing route
 scroll restoration from shifting the header and footer away from the sidebar.
@@ -172,9 +172,10 @@ across Studio, Admin and Auth, independently of browser cookie preferences.
 
 Constella (`@jayantgoyal/web-ui/apps-launcher`) supplies the same nine-dot navigation control
 in Portfolio's editorial header, Studio and Admin's top bars, Admin's denied
-page, and Auth's entry/account headers. It links to Studio, Portfolio, Blog,
-Account, and Admin, highlights the current destination, and preserves the
-current page as Account's return target. Blog stays within Portfolio. Portfolio
+page, and Auth's entry/account headers. Its links appear left to right across rows
+in this order: Account, Studio, Portfolio, Blog, and Admin. It highlights the
+current destination. Account opens Auth's `/account/security`, and Blog stays
+within Portfolio. Portfolio
 uses its editorial colors without importing the application shell or stylesheet.
 The square launcher button sits at the right edge of each header, including
 Portfolio's home and subpage headers on mobile. The panel title is centered.
