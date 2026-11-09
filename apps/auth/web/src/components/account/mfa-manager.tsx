@@ -18,10 +18,8 @@ type Enrollment = NonNullable<MfaEnrollmentResult["enrollment"]>;
 
 export function MfaManager({
   initialFactorId,
-  initiallyOpen,
 }: {
   initialFactorId: string | null;
-  initiallyOpen?: boolean;
 }) {
   const [factorId, setFactorId] = useState(initialFactorId);
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
@@ -123,7 +121,7 @@ export function MfaManager({
             />
           </div>
           {resultMessage}
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <Button
               onClick={verifyEnrollment}
               disabled={pending || code.length !== 6}
@@ -149,7 +147,11 @@ export function MfaManager({
             Add an authenticator app for stronger account protection.
           </p>
           {resultMessage}
-          <Button onClick={startEnrollment} disabled={pending}>
+          <Button
+            className="w-full"
+            onClick={startEnrollment}
+            disabled={pending}
+          >
             Set up authenticator
           </Button>
         </div>
@@ -171,6 +173,7 @@ export function MfaManager({
         </div>
         {resultMessage}
         <Button
+          className="w-full"
           variant="destructive"
           onClick={disableMfa}
           disabled={pending || code.length !== 6}
@@ -183,11 +186,11 @@ export function MfaManager({
 
   return (
     <SecuritySection
+      section="mfa"
       title="Two-factor authentication"
       description="Use an authenticator app to protect sign-in and password recovery."
       status={factorId ? "Enabled" : "Not set up"}
       action={factorId ? "Manage" : "Set up"}
-      initiallyOpen={initiallyOpen}
     >
       {renderControls()}
     </SecuritySection>

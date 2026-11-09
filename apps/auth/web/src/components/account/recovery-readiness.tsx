@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Badge } from "@jayantgoyal/web-ui/badge";
+import { Button } from "@jayantgoyal/web-ui/button";
 
 export function RecoveryReadiness({
   emailVerified,
@@ -14,21 +16,20 @@ export function RecoveryReadiness({
   const checks = [
     {
       title: "Account email",
-      status: emailVerified ? "Email verified" : "Email verification needed",
+      status: emailVerified ? "Verified" : "Needs verification",
+      ready: emailVerified,
     },
     {
       title: "Authenticator",
-      status: authenticatorEnabled
-        ? "Required during password recovery"
-        : "No verified authenticator",
+      status: authenticatorEnabled ? "Enabled" : "Not set up",
+      ready: authenticatorEnabled,
       href: "/account/security?section=mfa",
       action: "Two-factor settings",
     },
     {
       title: "Connected sign-in",
-      status: providers.length
-        ? providers.join(", ")
-        : "No connected providers",
+      status: providers.length ? providers.join(", ") : "None connected",
+      ready: providers.length > 0,
       href: "/account/security?section=providers",
       action: "Sign-in settings",
     },
@@ -38,21 +39,24 @@ export function RecoveryReadiness({
     <div className="space-y-3">
       <ul className="divide-y rounded-lg border px-3">
         {checks.map((check) => (
-          <li className="space-y-1 py-3 text-sm" key={check.title}>
-            <p className="font-medium">{check.title}</p>
-            <p className="text-muted-foreground">{check.status}</p>
+          <li className="space-y-2.5 py-3 text-sm" key={check.title}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-medium">{check.title}</p>
+              <Badge variant={check.ready ? "success" : "warning"}>
+                {check.status}
+              </Badge>
+            </div>
             {check.href && (
-              <Link className="underline underline-offset-4" href={check.href}>
-                {check.action}
-              </Link>
+              <Button asChild variant="outline" size="sm" className="w-full">
+                <Link href={check.href}>{check.action}</Link>
+              </Button>
             )}
           </li>
         ))}
       </ul>
-      {identityCount < 2 && (
-        <p className="text-sm text-muted-foreground">
-          Add another sign-in method before disconnecting your only linked
-          identity.
+      {identityCount === 1 && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
+          Add a second sign-in method before disconnecting your current one.
         </p>
       )}
     </div>

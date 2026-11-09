@@ -10,15 +10,8 @@ import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 export const metadata: Metadata = { title: "Account security" };
 export const dynamic = "force-dynamic";
 
-export default async function AccountSecurityPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ section?: string | string[] }>;
-}) {
-  const [{ section }, supabase] = await Promise.all([
-    searchParams,
-    createSupabaseServerClient(),
-  ]);
+export default async function AccountSecurityPage() {
+  const supabase = await createSupabaseServerClient();
   const [userResult, factorsResult] = await Promise.all([
     supabase.auth.getUser(),
     supabase.auth.mfa.listFactors(),
@@ -36,38 +29,31 @@ export default async function AccountSecurityPage({
   return (
     <div className="space-y-4">
       <CompactPageHeader title="Account security" />
-      <div
-        key={typeof section === "string" ? section : undefined}
-        className="divide-y rounded-xl border bg-card"
-      >
+      <div className="divide-y rounded-xl border bg-card">
         <SecuritySection
+          section="password"
           title="Password"
           description="Confirm your current password to choose a new one."
           action="Change"
-          initiallyOpen={section === "password"}
         >
-          <div className="max-w-md">
-            <PasswordForm />
-          </div>
+          <PasswordForm />
         </SecuritySection>
         {factorsResult.error ? (
           <SecuritySection
+            section="mfa"
             title="Two-factor authentication"
             description="Authenticator status is temporarily unavailable."
             action="Details"
-            initiallyOpen={section === "mfa"}
           >
             <p className="text-sm text-muted-foreground">
               Reload the page to try again.
             </p>
           </SecuritySection>
         ) : (
-          <MfaManager
-            initialFactorId={factorId}
-            initiallyOpen={section === "mfa"}
-          />
+          <MfaManager initialFactorId={factorId} />
         )}
         <SecuritySection
+          section="providers"
           title="Sign-in methods"
           description="Manage your connected Google and GitHub accounts."
           status={
@@ -78,7 +64,6 @@ export default async function AccountSecurityPage({
                 : "None connected"
           }
           action="Manage"
-          initiallyOpen={section === "providers"}
         >
           {userResult.error ? (
             <p className="text-sm text-muted-foreground">

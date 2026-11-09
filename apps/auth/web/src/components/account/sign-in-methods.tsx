@@ -24,7 +24,7 @@ export function SignInMethods({
   const github = identities.find((identity) => identity.provider === "github");
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -41,6 +41,7 @@ export function SignInMethods({
               <Button
                 type="submit"
                 variant="destructive"
+                className="w-full"
                 disabled={identities.length < 2}
               >
                 Disconnect Google
@@ -54,7 +55,9 @@ export function SignInMethods({
             </form>
           ) : (
             <form action={linkGoogleAction}>
-              <Button type="submit">Connect Google</Button>
+              <Button type="submit" className="w-full">
+                Connect Google
+              </Button>
             </form>
           )}
         </CardContent>
@@ -75,6 +78,7 @@ export function SignInMethods({
               <Button
                 type="submit"
                 variant="destructive"
+                className="w-full"
                 disabled={identities.length < 2}
               >
                 Disconnect GitHub
@@ -88,7 +92,9 @@ export function SignInMethods({
             </form>
           ) : (
             <form action={linkGithubAction}>
-              <Button type="submit">Connect GitHub</Button>
+              <Button type="submit" className="w-full">
+                Connect GitHub
+              </Button>
             </form>
           )}
         </CardContent>
