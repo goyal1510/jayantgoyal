@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Button } from "@jayantgoyal/web-ui/button";
+import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { PolicyMarkdown } from "@jayantgoyal/web-ui/policy-markdown";
@@ -93,16 +94,14 @@ export function PolicyManager() {
   const published = Boolean(selected?.published_at);
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Legal policies</h1>
-          <p className="text-sm text-muted-foreground">
-            Draft, review and publish versioned Terms, Privacy and Cookie
-            policies.
-          </p>
-        </div>
-        <Button onClick={newVersion}>New version</Button>
-      </div>
+      <CompactPageHeader
+        title="Legal policies"
+        actions={
+          <Button size="sm" onClick={newVersion}>
+            New version
+          </Button>
+        }
+      />
       <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="space-y-2" aria-label="Policy releases">
           {rows.map((row) => (

@@ -9,7 +9,7 @@ import {
 } from "@jayantgoyal/web-ui/card";
 
 import { SectionEditorialPanel } from "@/components/portfolio/section-editorial-panel";
-import { PortfolioWorkspaceHeader } from "@/components/portfolio/portfolio-workspace-header";
+import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { loadGithubActivityWorkspace } from "@/lib/portfolio-workspace";
 import { ActivitySourceForm } from "../activity/activity-source-form";
@@ -24,33 +24,16 @@ export default async function GithubActivityWorkspacePage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8">
-      <PortfolioWorkspaceHeader workspace="github_activity" />
+      <CompactPageHeader title="GitHub" />
       <SectionEditorialPanel sectionKey="github_activity" {...editorial} />
       <ActivitySourceForm initialData={heroRecord} />
-      <header className="space-y-3">
-        <p className="text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground">
-          Portfolio workspace · live integration
-        </p>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight">GitHub</h1>
-            <p className="mt-2 max-w-2xl text-muted-foreground">
-              Contribution history is collected from the public GitHub profile
-              at render time. It is not duplicated as editable Portfolio
-              content in the CMS.
-            </p>
-          </div>
-          <Badge variant="outline" className="gap-2 px-3 py-1.5">
-            <Radio className="size-3.5 text-emerald-500" />
-            Live source
-          </Badge>
-        </div>
-      </header>
-
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="bg-muted/30">
           <CardHeader>
-            <Github className="size-5 text-muted-foreground" />
+            <Badge variant="outline">
+              <Radio className="text-emerald-500" aria-hidden="true" />
+              Live source
+            </Badge>
             <CardTitle className="text-base">GitHub profile</CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">

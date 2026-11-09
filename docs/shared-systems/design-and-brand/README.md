@@ -129,6 +129,9 @@ The outer shell clips overflow without becoming a scroll container. The page
 scroll area is positioned to contain absolute form controls, preventing route
 scroll restoration from shifting the header and footer away from the sidebar.
 
+Admin workspaces, Account settings, and Studio working screens use
+`CompactPageHeader` for the page title and actions.
+
 `ApplicationFooter` displays a Portfolio credit and links to the canonical
 Portfolio `/terms`, `/privacy`, `/cookies`, and `/contact` pages. Cookie
 preferences is an action with an accepted/rejected/unset status icon. At narrow

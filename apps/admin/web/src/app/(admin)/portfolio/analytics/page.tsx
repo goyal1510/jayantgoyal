@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { SectionEditorialPanel } from "@/components/portfolio/section-editorial-panel";
-import { PortfolioWorkspaceHeader } from "@/components/portfolio/portfolio-workspace-header";
+import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { loadAnalyticsWorkspace } from "@/lib/portfolio-workspace";
 
@@ -13,7 +13,7 @@ export default async function AnalyticsWorkspacePage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">
-      <PortfolioWorkspaceHeader workspace="analytics" />
+      <CompactPageHeader title="Analytics" />
       <SectionEditorialPanel
         sectionKey="analytics"
         title="Analytics presentation"

@@ -148,14 +148,7 @@ export function BlogDialog({
           </DialogDescription>
         </DialogHeader>
         <AccessibleForm onSubmit={onSubmit}>
-          <details className="rounded-lg border p-3">
-            <summary className="cursor-pointer text-sm font-medium">
-              Publish checks
-            </summary>
-            <div className="mt-2">
-              <PublishChecks post={formData} />
-            </div>
-          </details>
+          <PublishChecks post={formData} collapsible />
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="title">Title</Label>

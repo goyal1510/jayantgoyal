@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { SectionEditorialPanel } from "@/components/portfolio/section-editorial-panel";
-import { PortfolioWorkspaceHeader } from "@/components/portfolio/portfolio-workspace-header";
+import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { loadSkillsWorkspace } from "@/lib/portfolio-workspace";
 import { SkillsManager } from "./skills-manager";
 
@@ -14,7 +14,7 @@ export default async function SkillsPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
-      <PortfolioWorkspaceHeader workspace="skills" />
+      <CompactPageHeader title="Skills" />
       <SectionEditorialPanel sectionKey="skills" {...editorial} />
       <SkillsManager initialData={categories} />
     </div>

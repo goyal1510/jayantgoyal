@@ -2,16 +2,12 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
-import { Plus, Loader2, RefreshCw } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
+import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
+import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import { ConfirmationDialog } from "@jayantgoyal/web-ui/confirmation-dialog";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@jayantgoyal/web-ui/card";
+import { Card, CardContent } from "@jayantgoyal/web-ui/card";
 import type { AdminRoleKey, Profile } from "@/lib/types";
 import { AddUserDialog } from "./add-user-dialog";
 import { UsersTable } from "./users-table";
@@ -31,7 +27,7 @@ export function UserManagement({
   currentUserId,
   canManageAccess,
 }: UserManagementProps) {
-  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [profiles, setProfiles] = useState<Profile[]>();
   const [availableUsers, setAvailableUsers] = useState<AvailableUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -163,67 +159,71 @@ export function UserManagement({
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Users</CardTitle>
-            <CardDescription>
-              {canManageAccess
-                ? "View identities and manage Admin access"
-                : "View identities and Admin access assignments"}
-            </CardDescription>
-          </div>
-          <div className="flex items-center gap-2">
+      <CompactPageHeader
+        title="Users"
+        actions={
+          <>
             {canManageAccess && (
               <Button
                 size="sm"
-                disabled={availableUsers.length === 0}
+                disabled={loading || availableUsers.length === 0}
                 onClick={() => setDialogOpen(true)}
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Grant access
               </Button>
             )}
-            <Button variant="outline" size="sm" onClick={fetchUsers}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchUsers}
+              disabled={loading}
+            >
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {profiles.length === 0 ? (
+          </>
+        }
+      />
+      <Card>
+        <CardContent className="relative">
+          {loading && (
+            <PendingIndicator
+              label={profiles ? "Refreshing users" : "Loading users"}
+              className={
+                profiles
+                  ? "pointer-events-none absolute inset-0 z-10"
+                  : "min-h-24"
+              }
+            />
+          )}
+          {!profiles && loading ? null : !profiles?.length ? (
             <p className="text-sm text-muted-foreground">No users found</p>
           ) : (
-            <UsersTable
-              profiles={profiles}
-              currentUserId={currentUserId}
-              canManageAccess={canManageAccess}
-              actionLoading={actionLoading}
-              onUpdateRole={updateRole}
-              onRemoveUser={(userId) => {
-                const profile = profiles.find(
-                  (item) => item.user_id === userId,
-                );
-                setPendingRemoval({
-                  userId,
-                  name: profile
-                    ? `${profile.first_name} ${profile.last_name}`.trim() ||
-                      profile.email ||
-                      "this user"
-                    : "this user",
-                });
-              }}
-            />
+            <div inert={loading}>
+              <UsersTable
+                profiles={profiles}
+                currentUserId={currentUserId}
+                canManageAccess={canManageAccess}
+                actionLoading={actionLoading}
+                onUpdateRole={updateRole}
+                onRemoveUser={(userId) => {
+                  const profile = profiles.find(
+                    (item) => item.user_id === userId,
+                  );
+                  setPendingRemoval({
+                    userId,
+                    name: profile
+                      ? `${profile.first_name} ${profile.last_name}`.trim() ||
+                        profile.email ||
+                        "this user"
+                      : "this user",
+                  });
+                }}
+              />
+            </div>
           )}
         </CardContent>
       </Card>

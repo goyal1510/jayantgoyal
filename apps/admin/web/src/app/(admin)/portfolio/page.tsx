@@ -19,7 +19,6 @@ import {
   PORTFOLIO_WORKSPACE_ROUTES,
   type PortfolioNavigationRecord,
   type PortfolioSectionContentRecord,
-  type PortfolioHeroPublicRow,
 } from "@jayantgoyal/portfolio-contracts";
 import { Badge } from "@jayantgoyal/web-ui/badge";
 import {
@@ -30,7 +29,7 @@ import {
   CardTitle,
 } from "@jayantgoyal/web-ui/card";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { PERSON_BRAND } from "@jayantgoyal/web-brand";
+import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { applicationUrl } from "@jayantgoyal/web-urls";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -161,7 +160,6 @@ export default async function PortfolioPage() {
     ).some((row) => row.section_key === "analytics" && row.is_visible),
   } as const;
   const completed = Object.values(records).filter(Boolean).length;
-  const heroRecord = hero.data as unknown as PortfolioHeroPublicRow | null;
   const workRows = (work.data ?? []) as unknown as Array<{
     image_url?: string | null;
     image_alt?: string | null;
@@ -218,71 +216,26 @@ export default async function PortfolioPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8">
-      <header className="flex flex-col gap-6 rounded-2xl border bg-card p-6 shadow-sm sm:p-8 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-3xl space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline">Portfolio CMS</Badge>
-            <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              Editorial control room
-            </span>
-          </div>
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              Shape the story, then publish with confidence.
-            </h1>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
-              Every workspace owns a meaningful part of the public Portfolio.
-              Keep the content together, preview the effect, and leave the
-              derived data to the integrations that own it.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild>
-              <Link href="/portfolio/about">
-                Start with About <ArrowUpRight className="size-4" />
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <a
-                href={applicationUrl("portfolio")}
-                target="_blank"
-                rel="noreferrer"
-              >
-                View live Portfolio <ArrowUpRight className="size-4" />
-              </a>
-            </Button>
-          </div>
-        </div>
-        <div className="grid min-w-64 grid-cols-2 gap-3">
-          <div className="rounded-xl border bg-muted/30 p-4">
-            <p className="text-3xl font-semibold tabular-nums">{completed}/9</p>
-            <p className="mt-1 text-xs uppercase tracking-[0.16em] text-muted-foreground">
-              content areas ready
-            </p>
-          </div>
-          <div className="rounded-xl border bg-muted/30 p-4">
-            <p className="truncate text-lg font-semibold">
-              {PERSON_BRAND.name}
-            </p>
-            <p className="mt-1 text-xs uppercase tracking-[0.16em] text-muted-foreground">
-              {heroRecord?.role || "Portfolio owner"}
-            </p>
-          </div>
-        </div>
-      </header>
+      <CompactPageHeader
+        title="Portfolio Overview"
+        actions={
+          <Button asChild size="sm" variant="outline">
+            <a
+              href={applicationUrl("portfolio")}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View live Portfolio <ArrowUpRight aria-hidden="true" />
+            </a>
+          </Button>
+        }
+      />
 
       <section className="space-y-4">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-              Content workspaces
-            </p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight">
-              Edit the public story in the order people experience it.
-            </h2>
-          </div>
-          <span className="hidden text-sm text-muted-foreground sm:block">
-            One owner per section · no detached copy screen
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">Content workspaces</h2>
+          <span className="text-sm text-muted-foreground tabular-nums">
+            {completed}/{workspaces.length} ready
           </span>
         </div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

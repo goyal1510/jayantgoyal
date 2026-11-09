@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { Badge } from "@jayantgoyal/web-ui/badge";
 import { Button } from "@jayantgoyal/web-ui/button";
+import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import {
   getBlogPublicationState,
@@ -79,79 +82,99 @@ export function QuickBlogTool({ checks = false }: { checks?: boolean }) {
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
-        <Button size="sm" variant="outline" onClick={reload}>
+        <Button size="sm" variant="outline" className="w-full" onClick={reload}>
           Retry
         </Button>
       </div>
     );
   if (!posts)
-    return (
-      <p role="status" className="text-sm">
-        Loading articles…
-      </p>
-    );
-  if (!posts.length)
-    return <p className="text-sm text-muted-foreground">No articles yet.</p>;
+    return <PendingIndicator label="Loading articles" className="min-h-24" />;
 
   return (
     <div className="space-y-3">
-      {checks ? (
-        <>
-          <SelectField
-            aria-label="Article to check"
-            value={selected}
-            onValueChange={(id) => {
-              setSelected(id);
-              setPost(undefined);
-              setCheckError("");
-            }}
-          >
-            <option value="">Choose an article</option>
+      {posts.length > 0 &&
+        (checks ? (
+          <>
+            <SelectField
+              aria-label="Article to check"
+              value={selected}
+              onValueChange={(id) => {
+                setSelected(id);
+                setPost(undefined);
+                setCheckError("");
+              }}
+            >
+              <option value="">Choose an article</option>
+              {posts.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}
+                </option>
+              ))}
+            </SelectField>
+            {checkError ? (
+              <p role="alert" className="text-sm text-destructive">
+                {checkError}
+              </p>
+            ) : post ? (
+              <PublishChecks post={post} editHref={editPost(post.id)} />
+            ) : (
+              selected && (
+                <PendingIndicator
+                  label="Checking article"
+                  className="min-h-12"
+                />
+              )
+            )}
+          </>
+        ) : (
+          <ul className="divide-y rounded-lg border">
             {posts.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.title}
-              </option>
+              <li key={item.id}>
+                <Link
+                  href={editPost(item.id)}
+                  className="flex items-center justify-between gap-2 rounded-md px-3 py-2.5 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <p className="wrap-break-word text-sm font-medium">
+                      {item.title}
+                    </p>
+                    <QueueStatus post={item} />
+                  </div>
+                  <ChevronRight
+                    className="size-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
             ))}
-          </SelectField>
-          {checkError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {checkError}
-            </p>
-          ) : post ? (
-            <PublishChecks post={post} editHref={editPost(post.id)} />
-          ) : (
-            selected && (
-              <p role="status" className="text-sm">
-                Checking article…
-              </p>
-            )
-          )}
-        </>
-      ) : (
-        <ul className="divide-y rounded-lg border px-3">
-          {posts.map((item) => (
-            <li key={item.id} className="space-y-1 py-3">
-              <Link
-                href={editPost(item.id)}
-                className="block break-words text-sm font-medium underline-offset-4 hover:underline"
-              >
-                {item.title}
-              </Link>
-              <p className="text-xs capitalize text-muted-foreground">
-                {getBlogPublicationState(item)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="flex items-center justify-between gap-2">
-        <Link className="text-sm underline" href="/portfolio/blog">
-          Open Blog
-        </Link>
-        <Button size="sm" variant="ghost" onClick={reload}>
+          </ul>
+        ))}
+      <div className="grid grid-cols-2 gap-2">
+        <Button asChild size="sm">
+          <Link href="/portfolio/blog">Open Blog</Link>
+        </Button>
+        <Button size="sm" variant="outline" onClick={reload}>
           Refresh
         </Button>
       </div>
     </div>
+  );
+}
+
+function QueueStatus({ post }: { post: QueuePost }) {
+  const status = getBlogPublicationState(post);
+  return (
+    <Badge
+      variant={
+        status === "published"
+          ? "success"
+          : status === "draft"
+            ? "warning"
+            : "secondary"
+      }
+      className="w-fit capitalize"
+    >
+      {status}
+    </Badge>
   );
 }

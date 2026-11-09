@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { SectionEditorialPanel } from "@/components/portfolio/section-editorial-panel";
-import { PortfolioWorkspaceHeader } from "@/components/portfolio/portfolio-workspace-header";
+import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { loadExperienceWorkspace } from "@/lib/portfolio-workspace";
 import { CertificatesList } from "../certificates/certificates-list";
 import { ExperienceList } from "./experience-list";
@@ -16,7 +16,7 @@ export default async function ExperiencePage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
-      <PortfolioWorkspaceHeader workspace="experience" />
+      <CompactPageHeader title="Experience" />
       <SectionEditorialPanel sectionKey="experience" {...editorial} />
       <ExperienceList initialData={experience} />
       <SectionEditorialPanel
