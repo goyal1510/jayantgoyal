@@ -19,10 +19,8 @@ import {
   ArrowUp,
   ArrowUpDown,
   Ellipsis,
-  FolderPlus,
   Grid3x3,
   List,
-  Upload,
 } from "lucide-react";
 
 type SortField = "name" | "date" | "size" | "type";
@@ -37,8 +35,6 @@ interface FileListToolbarProps {
   onSortFieldChange: (field: SortField) => void;
   onSortOrderToggle: () => void;
   onViewModeChange: (mode: ViewMode) => void;
-  onUploadClick: () => void;
-  onCreateFolderClick: () => void;
   onBreadcrumbClick: (path: string) => void;
 }
 
@@ -70,8 +66,6 @@ export function FileListToolbar({
   onSortFieldChange,
   onSortOrderToggle,
   onViewModeChange,
-  onUploadClick,
-  onCreateFolderClick,
   onBreadcrumbClick,
 }: FileListToolbarProps) {
   const getSortIcon = () => {
@@ -91,7 +85,7 @@ export function FileListToolbar({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card p-3 shadow-none sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <Breadcrumb className="min-w-0 flex-1">
         <BreadcrumbList>
           {(() => {
@@ -146,29 +140,14 @@ export function FileListToolbar({
       </Breadcrumb>
 
       <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-        <Button
-          type="button"
-          size="sm"
-          onClick={onUploadClick}
-          className="h-9 rounded-lg px-4 shadow-none"
-        >
-          <Upload className="size-4" />
-          Upload files
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onCreateFolderClick}
-          className="h-9 rounded-lg px-4 shadow-none"
-        >
-          <FolderPlus className="size-4" />
-          New folder
-        </Button>
-
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1"
+              aria-label={`Sort by ${sortField}, ${sortOrder === "asc" ? "ascending" : "descending"}`}
+            >
               <ArrowUpDown className="h-4 w-4" />
               <span className="hidden sm:inline">Sort: {sortField}</span>
               {getSortIcon()}
@@ -195,6 +174,8 @@ export function FileListToolbar({
             variant={viewMode === "list" ? "default" : "ghost"}
             size="sm"
             className="rounded-r-none"
+            aria-label="List view"
+            aria-pressed={viewMode === "list"}
             onClick={() => onViewModeChange("list")}
           >
             <List className="h-4 w-4" />
@@ -203,6 +184,8 @@ export function FileListToolbar({
             variant={viewMode === "grid" ? "default" : "ghost"}
             size="sm"
             className="rounded-l-none"
+            aria-label="Grid view"
+            aria-pressed={viewMode === "grid"}
             onClick={() => onViewModeChange("grid")}
           >
             <Grid3x3 className="h-4 w-4" />

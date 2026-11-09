@@ -2,10 +2,17 @@
 import { ConfirmDialog } from "@jayantgoyal/web-ui/confirm-dialog";
 import Link from "next/link";
 import { useState } from "react";
-import { Columns3, Plus, Settings2, ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronDown, Columns3, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { WorkspaceHeader } from "@jayantgoyal/web-ui/workspace-header";
+import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@jayantgoyal/web-ui/dropdown-menu";
 import type { Board, BoardColumn, BoardCard } from "@/lib/scratchpad/types";
 import { BoardCards } from "./board-cards";
 import { BoardToolbar } from "./board-toolbar";
@@ -49,50 +56,70 @@ export function ScratchpadPage({
     | null
   >(null);
   const [structure, setStructure] = useState<StructureSelection | null>(null);
+  const activeBoard = data?.boards.find(({ id }) => id === data.boardId);
   return (
-    <div className="min-w-0 w-full space-y-6">
-      <WorkspaceHeader
-        icon={view === "settings" ? Settings2 : Columns3}
-        title={view === "settings" ? "Scratchpad settings" : "Sync Scratchpad"}
-        description={
+    <div className="w-full min-w-0 space-y-4">
+      <CompactPageHeader
+        title={
           view === "settings"
-            ? "Manage your boards, status columns, tags and due-time preferences."
-            : "Your everyday workspace for tasks, notes, code, links and files."
+            ? "Scratchpad settings"
+            : (activeBoard?.name ?? "Sync Scratchpad")
         }
-        tone="lavender"
         actions={
-          <>
-            {view === "settings" ? (
-              <>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="min-h-11 rounded-xl"
-                >
-                  <Link href="/scratchpad">
-                    <ArrowLeft className="size-4" aria-hidden="true" />
-                    Back to board
-                  </Link>
-                </Button>
-                <Button
-                  disabled={busy || loading}
-                  onClick={() => setStructure({ type: "board" })}
-                  className="min-h-11 rounded-xl"
-                >
-                  Create board
-                </Button>
-              </>
-            ) : (
+          view === "settings" ? (
+            <>
+              <Button asChild size="sm" variant="outline">
+                <Link href="/scratchpad">
+                  <ArrowLeft aria-hidden="true" />
+                  Back to board
+                </Link>
+              </Button>
               <Button
+                size="sm"
+                disabled={busy || loading}
+                onClick={() => setStructure({ type: "board" })}
+              >
+                Create board
+              </Button>
+            </>
+          ) : (
+            <>
+              {data && data.boards.length > 1 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy || loading}
+                    >
+                      Switch board
+                      <ChevronDown aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuRadioGroup
+                      value={data.boardId ?? ""}
+                      onValueChange={selectBoard}
+                    >
+                      {data.boards.map(({ id, name }) => (
+                        <DropdownMenuRadioItem key={id} value={id}>
+                          {name}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+              <Button
+                size="sm"
                 disabled={!data?.boardId || busy || loading}
                 onClick={() => setDialog({})}
-                className="min-h-11 rounded-xl"
               >
                 <Plus aria-hidden="true" />
                 New card
               </Button>
-            )}
-          </>
+            </>
+          )
         }
       />
       {error && (
@@ -125,7 +152,6 @@ export function ScratchpadPage({
           ) : (
             <>
               <BoardToolbar
-                data={data}
                 prefs={prefs}
                 busy={busy || loading}
                 query={query}
@@ -162,21 +188,6 @@ export function ScratchpadPage({
                 </section>
               ) : (
                 <>
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                    <h2 className="min-w-0 break-words text-xl font-semibold tracking-tight">
-                      {data.boards.find((b) => b.id === data.boardId)?.name}
-                      {archived && (
-                        <span className="ml-2 text-sm font-normal text-muted-foreground">
-                          Archived cards
-                        </span>
-                      )}
-                    </h2>
-                    <p className="text-xs leading-5 text-muted-foreground">
-                      {prefs.view === "list"
-                        ? "Open a card to edit its details."
-                        : "Drag the handle to change status, or use a card’s dropdown."}
-                    </p>
-                  </div>
                   <BoardCards
                     data={data}
                     view={prefs.view ?? "board"}

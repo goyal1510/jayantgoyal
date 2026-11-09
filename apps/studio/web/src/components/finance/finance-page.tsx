@@ -4,17 +4,9 @@ import { ConfirmDialog } from "@jayantgoyal/web-ui/confirm-dialog";
 import { MonthField } from "@jayantgoyal/web-ui/month-field";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Plus,
-  Wallet,
-  LayoutDashboard,
-  Tags,
-  Target,
-  Settings2,
-} from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { Label } from "@jayantgoyal/web-ui/label";
 import { loadFinance, saveFinance } from "@/lib/finance/client";
 import { money } from "@/lib/finance/money";
 import type {
@@ -23,7 +15,7 @@ import type {
   FinanceData,
   FinanceRecord,
 } from "@/lib/finance/types";
-import { WorkspaceHeader } from "@jayantgoyal/web-ui/workspace-header";
+import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { RecordForm } from "./record-form";
 import { ItemIcon } from "@/components/workspace/appearance-picker";
 import { FinanceRecords } from "./records";
@@ -33,50 +25,26 @@ import { StructureDialog } from "./structure-dialog";
 import { Budgets } from "./budgets";
 import { FinanceSettings } from "./settings";
 
-const pageDetails = {
-  entry: {
-    title: "New record",
-    description:
-      "Capture income, expenses and transfers. Calculate the amount as you go.",
-    icon: Wallet,
-  },
-  dashboard: {
-    title: "Dashboard",
-    description: "Your monthly income, spending and records in one place.",
-    icon: LayoutDashboard,
-  },
-  accounts: {
-    title: "Accounts",
-    description:
-      "Manage where your money sits, opening balances and account details.",
-    icon: Wallet,
-  },
-  categories: {
-    title: "Categories",
-    description:
-      "Organize income and spending into groups and as many subcategories as you need.",
-    icon: Tags,
-  },
-  budgets: {
-    title: "Budget planning",
-    description:
-      "Plan monthly spending limits and income targets for any group or subgroup.",
-    icon: Target,
-  },
-  settings: {
-    title: "Finance settings",
-    description: "Set your currency, preferred account and display options.",
-    icon: Settings2,
-  },
+const pageTitles = {
+  entry: "New record",
+  dashboard: "Expense Tracker",
+  accounts: "Accounts",
+  categories: "Categories",
+  budgets: "Budget planning",
+  settings: "Finance settings",
 };
+
 export function FinancePage({
   view = "entry",
 }: {
-  view: keyof typeof pageDetails;
+  view: keyof typeof pageTitles;
 }) {
   const [data, setData] = useState<FinanceData | null>(null),
     [error, setError] = useState("");
-  const detail = pageDetails[view];
+  const showsMonth =
+    view === "dashboard" || view === "categories" || view === "budgets";
+  const structureType =
+    view === "accounts" ? "account" : view === "categories" ? "category" : null;
   const [deleting, setDeleting] = useState<FinanceRecord | null>(null);
   const [period, setPeriod] = useState(() =>
     new Intl.DateTimeFormat("en-CA", {
@@ -188,54 +156,42 @@ export function FinancePage({
       data?.settings.currency ?? "INR",
       data?.settings.show_decimals ?? true,
     );
+  const hasHeaderActions = showsMonth || structureType !== null;
   return (
-    <div className="min-w-0 w-full space-y-6">
-      <WorkspaceHeader
-        icon={detail.icon}
-        title={detail.title}
-        description={detail.description}
-        tone="sage"
-        actions={
-          view === "entry" ? undefined : view === "accounts" ||
-            view === "categories" ? (
-            <Button
-              className="h-11 rounded-xl"
-              disabled={!data}
-              onClick={() =>
-                setDialog({
-                  type: view === "accounts" ? "account" : "category",
-                })
-              }
-            >
-              <Plus aria-hidden="true" />
-              Create {view === "accounts" ? "account" : "category"}
-            </Button>
-          ) : (
-            <Button asChild className="h-11 rounded-xl">
-              <Link href="/expenses">
+    <div className="w-full min-w-0 space-y-4">
+      <CompactPageHeader
+        title={pageTitles[view]}
+        actions={hasHeaderActions && (
+          <>
+            {showsMonth && (
+              <MonthField
+                value={period}
+                onValueChange={(value) => {
+                  setPeriod(value);
+                  setPage(1);
+                }}
+              />
+            )}
+            {structureType && (
+              <Button
+                disabled={!data}
+                onClick={() => setDialog({ type: structureType })}
+              >
                 <Plus aria-hidden="true" />
-                New record
-              </Link>
-            </Button>
-          )
-        }
+                Create {structureType}
+              </Button>
+            )}
+            {view === "dashboard" && (
+              <Button asChild>
+                <Link href="/expenses">
+                  <Plus aria-hidden="true" />
+                  New record
+                </Link>
+              </Button>
+            )}
+          </>
+        )}
       />
-      {["dashboard", "categories", "budgets"].includes(view) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card p-4 sm:p-5">
-          <Label htmlFor="finance-month">
-            {view === "budgets" ? "Plan for" : "Viewing month"}
-          </Label>
-          <MonthField
-            id="finance-month"
-            className="h-11 w-auto rounded-xl"
-            value={period}
-            onValueChange={(value) => {
-              setPeriod(value);
-              setPage(1);
-            }}
-          />
-        </div>
-      )}
       {error && (
         <div
           role="alert"

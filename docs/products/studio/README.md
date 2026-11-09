@@ -24,6 +24,13 @@ Admin discovery follows live Auth-owned access hints; destination applications
 retain their own sign-in and authorization checks. See the
 [shared navigation contract](../../shared-systems/design-and-brand/README.md).
 
+File Manager, Scratchpad, Expense Tracker, and individual tools use compact
+titles with their primary actions beside them. File Manager places upload and folder creation
+above the file list. Scratchpad shows the active board name, board switcher,
+and card creation above the board. Expense Tracker keeps the month selector
+beside the title on monthly views. Individual tools put Favorite beside the
+title and keep instructions with the tool content.
+
 Studio uses the shared application shell, compact persistent footer, aligned
 sidebar dividers, and account controls described in the
 [shared layout contract](../../shared-systems/design-and-brand/README.md#application-shell-and-footer).

@@ -1,90 +1,140 @@
 "use client";
 
-import { useId, useState, type ComponentProps } from "react";
-import { CalendarIcon } from "lucide-react";
-import { Input } from "./input";
+import { useState } from "react";
+import {
+  CalendarDays,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { Button } from "./button";
 import { SelectField } from "./select-field";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
-/** Month-only filter: choosing a month never creates a day or a timezone conversion. */
+const longMonth = new Intl.DateTimeFormat("en", {
+  month: "long",
+  timeZone: "UTC",
+});
+const shortMonth = new Intl.DateTimeFormat("en", {
+  month: "short",
+  timeZone: "UTC",
+});
+const months = Array.from({ length: 12 }, (_, index) => {
+  const date = new Date(Date.UTC(2000, index, 1));
+  return {
+    number: String(index + 1).padStart(2, "0"),
+    label: longMonth.format(date),
+    shortLabel: shortMonth.format(date),
+  };
+});
+
+/** Selects a calendar month as YYYY-MM without introducing a date or time zone. */
 export function MonthField({
   value,
   onValueChange,
-  id,
   disabled,
-  ...props
-}: Omit<ComponentProps<typeof Input>, "value" | "onChange" | "type"> & {
+}: {
   value: string;
   onValueChange: (value: string) => void;
+  disabled?: boolean;
 }) {
-  const generated = useId();
   const [open, setOpen] = useState(false);
-  const [year, setYear] = useState(value.slice(0, 4));
-  const baseYear = Number(value.slice(0, 4)) || new Date().getFullYear();
+  const [selectedYear, selectedMonth] = value.split("-");
+  const baseYear = Number(selectedYear) || new Date().getFullYear();
+  const [year, setYear] = useState(baseYear);
+  const month = months.find(({ number }) => number === selectedMonth);
+  const label = month ? `${month.label} ${selectedYear}` : "Choose month";
+  const firstYear = Math.max(1, baseYear - 15);
+  const lastYear = Math.min(9999, baseYear + 15);
+
   return (
-    <div className="flex min-w-0 items-center gap-2">
-      <Input
-        {...props}
-        id={id ?? generated}
-        disabled={disabled}
-        type="month"
-        value={value}
-        onChange={(e) => onValueChange(e.target.value)}
-        className="min-h-11 w-auto min-w-0 rounded-xl [&::-webkit-calendar-picker-indicator]:hidden"
-      />
-      <Popover
-        open={open}
-        onOpenChange={(next) => {
-          setOpen(next);
-          if (next) setYear(String(baseYear));
-        }}
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) setYear(baseYear);
+      }}
+    >
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={disabled}
+          aria-label={month ? `Choose month, ${label}` : label}
+        >
+          <CalendarDays aria-hidden="true" />
+          {label}
+          <ChevronDown
+            aria-hidden="true"
+            className="size-3.5 text-muted-foreground"
+          />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        aria-label="Choose month"
+        className="w-64 space-y-2"
       >
-        <PopoverTrigger asChild>
+        <div className="flex items-center justify-between gap-2">
           <Button
             type="button"
-            disabled={disabled}
-            variant="outline"
-            className="size-11 shrink-0 rounded-xl"
-            aria-label="Choose month"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Previous year"
+            disabled={year <= firstYear}
+            onClick={() => setYear(year - 1)}
           >
-            <CalendarIcon aria-hidden="true" className="size-4" />
+            <ChevronLeft aria-hidden="true" />
           </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-72 space-y-3">
-          <SelectField aria-label="Year" value={year} onValueChange={setYear}>
-            {Array.from({ length: 31 }, (_, i) =>
-              String(baseYear - 15 + i),
-            ).map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
+          <SelectField
+            aria-label="Year"
+            value={year}
+            onValueChange={(next) => setYear(Number(next))}
+            className="h-8 min-w-0 w-auto border-transparent bg-transparent font-medium shadow-none"
+          >
+            {Array.from({ length: lastYear - firstYear + 1 }, (_, index) => {
+              const option = firstYear + index;
+              return (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              );
+            })}
           </SelectField>
-          <div className="grid grid-cols-3 gap-1">
-            {Array.from({ length: 12 }, (_, i) => (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Next year"
+            disabled={year >= lastYear}
+            onClick={() => setYear(year + 1)}
+          >
+            <ChevronRight aria-hidden="true" />
+          </Button>
+        </div>
+        <div className="grid grid-cols-4 gap-1 border-t pt-2">
+          {months.map(({ number, label: monthLabel, shortLabel }) => {
+            const nextValue = `${String(year).padStart(4, "0")}-${number}`;
+            const isSelected = value === nextValue;
+            return (
               <Button
-                key={i}
+                key={number}
                 type="button"
-                variant={
-                  value === `${year}-${String(i + 1).padStart(2, "0")}`
-                    ? "default"
-                    : "ghost"
-                }
-                className="min-h-11"
+                size="sm"
+                variant={isSelected ? "default" : "ghost"}
+                aria-label={`${monthLabel} ${year}`}
+                aria-pressed={isSelected}
                 onClick={() => {
-                  onValueChange(`${year}-${String(i + 1).padStart(2, "0")}`);
+                  onValueChange(nextValue);
                   setOpen(false);
                 }}
               >
-                {new Intl.DateTimeFormat("en", { month: "short" }).format(
-                  new Date(2000, i, 1),
-                )}
+                {shortLabel}
               </Button>
-            ))}
-          </div>
-        </PopoverContent>
-      </Popover>
-    </div>
+            );
+          })}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }

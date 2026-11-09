@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { FolderOpen } from "lucide-react";
+import { FolderPlus, Upload } from "lucide-react";
 
 import { Spinner } from "@jayantgoyal/web-ui/spinner";
 import { PageSpinner } from "@jayantgoyal/web-ui/page-spinner";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Card } from "@jayantgoyal/web-ui/card";
-import { WorkspaceHeader } from "@jayantgoyal/web-ui/workspace-header";
+import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { CreateFolderDialog } from "@/components/file-manager/create-folder-dialog";
 import { RenameDialog } from "@/components/file-manager/rename-dialog";
 import { DeleteDialog } from "@/components/file-manager/delete-dialog";
@@ -79,26 +79,66 @@ export function FileList({ initialPath = "/" }: FileListProps) {
   };
   return (
     <div className="space-y-4">
-      <WorkspaceHeader
-        icon={FolderOpen}
+      <CompactPageHeader
         title="File Manager"
-        description="Organize private files and folders, switch views, and keep uploads easy to find."
-        tone="blue"
+        actions={
+          !showTrash && (
+            <>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setCreateFolderOpen(true)}
+              >
+                <FolderPlus aria-hidden="true" />
+                New folder
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setUploadDialogOpen(true)}
+              >
+                <Upload aria-hidden="true" />
+                Upload files
+              </Button>
+            </>
+          )
+        }
       />
-
-      <div className="flex gap-2"><Button variant={!showTrash ? "default" : "outline"} aria-pressed={!showTrash} onClick={() => setShowTrash(false)}>Files</Button><Button variant={showTrash ? "default" : "outline"} aria-pressed={showTrash} onClick={() => setShowTrash(true)}>Trash</Button></div>
-      {!showTrash && <FileListToolbar
-        currentPath={currentPath}
-        sortField={sortField}
-        sortOrder={sortOrder}
-        viewMode={viewMode}
-        onSortFieldChange={handleSortFieldChange}
-        onSortOrderToggle={handleSortOrderToggle}
-        onViewModeChange={setViewMode}
-        onUploadClick={() => setUploadDialogOpen(true)}
-        onCreateFolderClick={() => setCreateFolderOpen(true)}
-        onBreadcrumbClick={navigateToPath}
-      />}
+      <div
+        role="group"
+        aria-label="File view"
+        className="flex gap-1 border-b pb-2"
+      >
+        <Button
+          size="sm"
+          variant={!showTrash ? "secondary" : "ghost"}
+          aria-pressed={!showTrash}
+          onClick={() => setShowTrash(false)}
+        >
+          Files
+        </Button>
+        <Button
+          size="sm"
+          variant={showTrash ? "secondary" : "ghost"}
+          aria-pressed={showTrash}
+          onClick={() => setShowTrash(true)}
+        >
+          Trash
+        </Button>
+      </div>
+      {!showTrash && (
+        <FileListToolbar
+          currentPath={currentPath}
+          sortField={sortField}
+          sortOrder={sortOrder}
+          viewMode={viewMode}
+          onSortFieldChange={handleSortFieldChange}
+          onSortOrderToggle={handleSortOrderToggle}
+          onViewModeChange={setViewMode}
+          onBreadcrumbClick={navigateToPath}
+        />
+      )}
 
       {loading && files.length === 0 ? (
         <PageSpinner />

@@ -15,7 +15,3 @@ export function getToolToneIndex(toolId: string, catalogIndex: number) {
 
   return (hash + catalogIndex) % TOOL_TONES.length;
 }
-
-export function getToolTone(toolId: string, catalogIndex: number) {
-  return TOOL_TONES[getToolToneIndex(toolId, catalogIndex)];
-}
