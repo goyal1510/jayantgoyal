@@ -151,12 +151,3 @@ function QuickToolPanel({
     </aside>
   );
 }
-
-export function QuickToolPreview({ children }: { children: ReactNode }) {
-  return (
-    <div className="space-y-2 rounded-xl border border-dashed bg-muted/30 p-4">
-      <p className="text-xs font-medium text-muted-foreground">Preview</p>
-      <p className="text-sm leading-relaxed">{children}</p>
-    </div>
-  );
-}

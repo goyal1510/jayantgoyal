@@ -146,8 +146,10 @@ icon slides its panel open beside the rail. Select the same icon again to
 close it, or another icon to switch tools. The rail and panel sit within the page
 content area, between the top bar and footer. On narrow screens the panel
 opens over the page beside the rail. The shell owns selection, layout, and focus, while each
-app supplies its tools and panel content. Studio, Auth's account pages, and
-Admin currently show app-specific previews. Their top bars center Constella
+app supplies its tools and panel content. Studio offers Calculator, Scratchpad
+Quick Capture, and File Picker. Admin offers the Blog Content Queue and
+Publish Checks, which also run against unsaved changes inside the editor.
+Auth's account pages show Recovery Readiness. The top bars center Constella
 over the rail.
 
 ## Browser privacy choices

@@ -288,6 +288,6 @@ export async function unlinkIdentityAction(formData: FormData): Promise<void> {
   }
   const { error } = await supabase.auth.unlinkIdentity(identity);
   if (error) redirect("/error?code=provider_unavailable");
-  revalidatePath("/account/security");
+  revalidatePath("/account", "layout");
   redirect(SIGN_IN_METHODS_URL);
 }

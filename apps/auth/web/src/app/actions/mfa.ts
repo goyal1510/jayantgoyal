@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import {
@@ -124,9 +125,9 @@ export async function verifyMfaEnrollmentAction({
     challengeId: challenge.id,
     code,
   });
-  return error
-    ? { error: "The verification code is invalid or expired." }
-    : { success: "Multi-factor authentication is enabled." };
+  if (error) return { error: "The verification code is invalid or expired." };
+  revalidatePath("/account", "layout");
+  return { success: "Multi-factor authentication is enabled." };
 }
 
 export async function disableMfaAction({
@@ -156,7 +157,7 @@ export async function disableMfaAction({
     return { error: "The verification code is invalid or expired." };
   }
   const { error } = await supabase.auth.mfa.unenroll({ factorId });
-  return error
-    ? { error: "Unable to disable MFA." }
-    : { success: "Multi-factor authentication is disabled." };
+  if (error) return { error: "Unable to disable MFA." };
+  revalidatePath("/account", "layout");
+  return { success: "Multi-factor authentication is disabled." };
 }
