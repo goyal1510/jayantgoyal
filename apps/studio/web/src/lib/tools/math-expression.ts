@@ -11,7 +11,10 @@ const functions: Record<string, (...args: number[]) => number> = {
   max: Math.max,
 };
 /** Parses arithmetic without executing JavaScript. Input and recursion are bounded. */
-export function evaluateMath(expression: string): {
+export function evaluateMath(
+  expression: string,
+  mode: "expression" | "calculator" = "expression",
+): {
   result: number | null;
   error: string | null;
 } {
@@ -23,23 +26,31 @@ export function evaluateMath(expression: string): {
         /(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[a-z]+|\*\*|[()+\-*/%,^]|\S/gi,
       ) ?? [];
     let index = 0;
-    function parse(minPrecedence = 0, depth = 0): number {
+    function parse(
+      minPrecedence = 0,
+      depth = 0,
+    ): { value: number; percent: boolean } {
       if (depth > 50) throw new Error("Expression is too deeply nested.");
       const token = tokens[index++];
       let left: number;
-      if (token === "+" || token === "-")
-        left = (token === "-" ? -1 : 1) * parse(3, depth + 1);
-      else if (token === "(") {
-        left = parse(0, depth + 1);
+      let percent = false;
+      if (token === "+" || token === "-") {
+        const operand = parse(3, depth + 1);
+        left = (token === "-" ? -1 : 1) * operand.value;
+        percent = operand.percent;
+      } else if (token === "(") {
+        const operand = parse(0, depth + 1);
+        left = operand.value;
+        percent = operand.percent;
         if (tokens[index++] !== ")")
           throw new Error("Expected closing parenthesis.");
-      } else if (token && functions[token.toLowerCase()]) {
+      } else if (token && Object.hasOwn(functions, token.toLowerCase())) {
         if (tokens[index++] !== "(")
           throw new Error("Expected function arguments.");
-        const args = [parse(0, depth + 1)];
+        const args = [parse(0, depth + 1).value];
         while (tokens[index] === ",") {
           index++;
-          args.push(parse(0, depth + 1));
+          args.push(parse(0, depth + 1).value);
         }
         if (tokens[index++] !== ")")
           throw new Error("Expected closing parenthesis.");
@@ -60,6 +71,13 @@ export function evaluateMath(expression: string): {
         );
       while (index < tokens.length) {
         const op = tokens[index]!;
+        if (mode === "calculator" && op === "%" && !percent) {
+          index++;
+          left /= 100;
+          percent = true;
+          continue;
+        }
+        if (mode === "calculator" && op === "%") break;
         const precedence = ["+", "-"].includes(op)
           ? 1
           : ["*", "/", "%"].includes(op)
@@ -69,7 +87,16 @@ export function evaluateMath(expression: string): {
               : -1;
         if (precedence < minPrecedence) break;
         index++;
-        const right = parse(precedence + (precedence === 3 ? 0 : 1), depth + 1);
+        const operand = parse(
+          precedence + (precedence === 3 ? 0 : 1),
+          depth + 1,
+        );
+        // A percentage on the right of addition or subtraction applies to the subtotal.
+        const right =
+          operand.percent && (op === "+" || op === "-")
+            ? left * operand.value
+            : operand.value;
+        percent = false;
         left =
           op === "+"
             ? left + right
@@ -83,9 +110,9 @@ export function evaluateMath(expression: string): {
                     ? left % right
                     : left ** right;
       }
-      return left;
+      return { value: left, percent };
     }
-    const result = parse();
+    const result = parse().value;
     if (index !== tokens.length || !Number.isFinite(result))
       throw new Error("Expression must produce one finite number.");
     return { result, error: null };

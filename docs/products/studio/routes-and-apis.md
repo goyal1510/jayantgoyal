@@ -33,7 +33,7 @@ and client AuthGate must classify the same public routes.
 | `/expenses/budgets`    | Monthly budget planning and income targets                    |
 | `/expenses/settings`   | Currency, default account, display preferences and backup     |
 | `/files/[[...path]]`   | Private file/folder tree                                      |
-| `/scratchpad`          | Personal Kanban boards                                        |
+| `/scratchpad`          | Personal Kanban boards; `?board=<id>&card=<id>` opens a saved card |
 | `/scratchpad/settings` | Board, status, tag and due-time preferences                   |
 
 ## Game pages
@@ -94,7 +94,7 @@ and Drizzle transaction validation.
 
 | Methods and route                   | Operation                                                  |
 | ----------------------------------- | ---------------------------------------------------------- |
-| `GET /api/files`                    | List directory contents                                    |
+| `GET /api/files`                    | List directory contents; `?recent=1` lists up to 30 owned files across folders |
 | `GET /api/files/[id]`               | Read owned metadata/detail                                 |
 | `PATCH /api/files/[id]`             | Rename/update owned metadata                               |
 | `DELETE /api/files/[id]`            | Trash an owned file/folder and its descendants             |

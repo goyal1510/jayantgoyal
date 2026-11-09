@@ -84,10 +84,13 @@ export function readBoard(
     const settingsOnly = q.get("settings") === "1",
       search = q.get("q")?.trim();
     if (search && search.length > 120) throw new Error("Search is too long.");
+    const cardId = optionalUuid(q.get("card"));
     const ownerBoard = and(
       eq(cards.user_id, id),
       eq(cards.board_id, boardId),
-      eq(cards.archived, q.get("archived") === "1"),
+      cardId
+        ? eq(cards.id, cardId)
+        : eq(cards.archived, q.get("archived") === "1"),
       search
         ? ilike(cards.title, `%${search.replace(/[\\%_]/g, "\\$&")}%`)
         : undefined,

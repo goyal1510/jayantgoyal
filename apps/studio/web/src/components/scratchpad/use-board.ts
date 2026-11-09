@@ -14,12 +14,17 @@ import type {
   BoardPreferences,
 } from "@/lib/scratchpad/types";
 /** Owns canonical board reads, account preferences and debounced Realtime refreshes. */
-export function useBoard(settings = false) {
+export function useBoard(
+  settings = false,
+  initialBoard = "",
+  initialCard = "",
+) {
   const [data, setData] = useState<BoardData | null>(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false);
-  const [board, setBoard] = useState(""),
+  const [board, setBoard] = useState(initialBoard),
+    [cardFilter, setCardFilter] = useState(initialCard),
     [query, setQuery] = useState(""),
     [page, setPage] = useState(1),
     [archived, setArchived] = useState(false),
@@ -43,6 +48,7 @@ export function useBoard(settings = false) {
     });
     if (board) params.set("board", board);
     if (query) params.set("q", query);
+    if (cardFilter) params.set("card", cardFilter);
     const timer = setTimeout(() => {
       void loadBoard(params, controller.signal)
         .then((next) => {
@@ -69,7 +75,7 @@ export function useBoard(settings = false) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [board, page, query, archived, refresh, settings]);
+  }, [board, cardFilter, page, query, archived, refresh, settings]);
   useEffect(() => {
     if (!data?.userId || !data.boardId) return;
     const client = createSupabaseBrowserClient();
@@ -120,6 +126,7 @@ export function useBoard(settings = false) {
       setPrefs(value);
       if (next.selected_board) {
         setBoard(next.selected_board);
+        setCardFilter("");
         setPage(1);
       }
     } catch (e) {
@@ -159,7 +166,12 @@ export function useBoard(settings = false) {
     loading,
     busy,
     query,
-    setQuery,
+    setQuery: (value: string) => {
+      setCardFilter("");
+      setQuery(value);
+    },
+    cardFilter,
+    clearCardFilter: () => setCardFilter(""),
     page,
     setPage,
     archived,

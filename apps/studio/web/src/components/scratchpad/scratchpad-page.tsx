@@ -25,8 +25,12 @@ import {
 import { useBoard } from "./use-board";
 export function ScratchpadPage({
   view = "board",
+  initialBoard,
+  initialCard,
 }: {
   view?: "board" | "settings";
+  initialBoard?: string;
+  initialCard?: string;
 }) {
   const {
     data,
@@ -35,6 +39,8 @@ export function ScratchpadPage({
     busy,
     query,
     setQuery,
+    cardFilter,
+    clearCardFilter,
     page,
     setPage,
     archived,
@@ -45,7 +51,7 @@ export function ScratchpadPage({
     remove,
     reload,
     selectBoard,
-  } = useBoard(view === "settings");
+  } = useBoard(view === "settings", initialBoard, initialCard);
   const [dialog, setDialog] = useState<{
     card?: BoardCard;
     status?: string;
@@ -151,6 +157,18 @@ export function ScratchpadPage({
             />
           ) : (
             <>
+              {cardFilter && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+                  <span>
+                    {loading || data.cards.length
+                      ? "Showing linked card"
+                      : "This card is unavailable"}
+                  </span>
+                  <Button size="sm" variant="outline" onClick={clearCardFilter}>
+                    Show all cards
+                  </Button>
+                </div>
+              )}
               <BoardToolbar
                 prefs={prefs}
                 busy={busy || loading}
@@ -162,6 +180,7 @@ export function ScratchpadPage({
                   setPage(1);
                 }}
                 onArchived={() => {
+                  clearCardFilter();
                   setArchived((v) => !v);
                   setPage(1);
                 }}

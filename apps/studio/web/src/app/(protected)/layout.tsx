@@ -11,11 +11,8 @@ import { DynamicBreadcrumb } from "@/components/sidebar/dynamic-breadcrumb";
 import { LazyMotionProvider } from "@jayantgoyal/web-ui/lazy-motion-provider";
 import { ApplicationShell } from "@jayantgoyal/web-ui/application-shell";
 import { ApplicationTopbar } from "@jayantgoyal/web-ui/application-topbar";
-import {
-  QuickToolPreview,
-  type ApplicationQuickTool,
-} from "@jayantgoyal/web-ui/application-quick-tools";
-import { Calculator, NotebookPen } from "lucide-react";
+import type { ApplicationQuickTool } from "@jayantgoyal/web-ui/application-quick-tools";
+import { Calculator, FolderOpen, NotebookPen } from "lucide-react";
 import {
   SIDEBAR_STATE_COOKIE_NAME,
   SIDEBAR_WIDTH_COOKIE_NAME,
@@ -29,38 +26,59 @@ import { AuthToast } from "@/components/auth/auth-toast";
 import { DynamicBreadcrumbJsonLd } from "@/components/seo/dynamic-breadcrumb-jsonld";
 import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 
-const quickTools = [
-  {
-    id: "calculator",
-    label: "Calculator",
-    icon: (
-      <Calculator
-        aria-hidden="true"
-        className="text-sky-600 dark:text-sky-400"
-      />
-    ),
-    content: (
-      <QuickToolPreview>
-        Do a quick calculation alongside your current page.
-      </QuickToolPreview>
-    ),
-  },
-  {
-    id: "scratchpad",
-    label: "Sync Scratchpad",
-    icon: (
-      <NotebookPen
-        aria-hidden="true"
-        className="text-violet-600 dark:text-violet-400"
-      />
-    ),
-    content: (
-      <QuickToolPreview>
-        Capture a note, snippet, or task without leaving your current page.
-      </QuickToolPreview>
-    ),
-  },
-] satisfies readonly ApplicationQuickTool[];
+import { QuickCalculator } from "@/components/quick-tools/calculator";
+import { QuickCapture } from "@/components/quick-tools/quick-capture";
+import { QuickFilePicker } from "@/components/quick-tools/file-picker";
+import { QuickToolSignIn } from "@/components/quick-tools/sign-in";
+
+const quickTools = (isAuthenticated: boolean) =>
+  [
+    {
+      id: "calculator",
+      label: "Calculator",
+      icon: (
+        <Calculator
+          aria-hidden="true"
+          className="text-sky-600 dark:text-sky-400"
+        />
+      ),
+      content: <QuickCalculator />,
+    },
+    {
+      id: "scratchpad",
+      label: "Sync Scratchpad",
+      icon: (
+        <NotebookPen
+          aria-hidden="true"
+          className="text-violet-600 dark:text-violet-400"
+        />
+      ),
+      content: isAuthenticated ? (
+        <QuickCapture />
+      ) : (
+        <QuickToolSignIn>
+          Sign in to save cards to your Scratchpad.
+        </QuickToolSignIn>
+      ),
+    },
+    {
+      id: "file-picker",
+      label: "File Picker",
+      icon: (
+        <FolderOpen
+          aria-hidden="true"
+          className="text-emerald-600 dark:text-emerald-400"
+        />
+      ),
+      content: isAuthenticated ? (
+        <QuickFilePicker />
+      ) : (
+        <QuickToolSignIn>
+          Sign in to browse and attach your files.
+        </QuickToolSignIn>
+      ),
+    },
+  ] satisfies readonly ApplicationQuickTool[];
 
 export default async function ProtectedLayout({
   children,
@@ -90,7 +108,7 @@ export default async function ProtectedLayout({
       <AuthToast />
       <DynamicBreadcrumbJsonLd />
       <ApplicationShell
-        quickTools={quickTools}
+        quickTools={quickTools(isAuthenticated)}
         sidebar={<AppSidebar />}
         header={
           <ApplicationTopbar

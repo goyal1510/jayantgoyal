@@ -18,6 +18,7 @@ import {
  *   - path: Directory path (default: '/')
  *   - sort: Sort field (name, date, size, type) (default: 'name')
  *   - order: Sort order (asc, desc) (default: 'asc')
+ *   - recent: Set to 1 for the latest 30 owned files across folders
  */
 export async function GET(request: NextRequest) {
   try {
@@ -35,6 +36,30 @@ export async function GET(request: NextRequest) {
 
     // Get query parameters
     const searchParams = request.nextUrl.searchParams;
+    if (searchParams.get("recent") === "1") {
+      const { data, error } = await queryData(supabase, "studio.file_entries", {
+        select: "id,file_name,display_name,file_path",
+        limit: 30,
+        filters: [
+          ["user_id", "eq", user.id],
+          ["is_deleted", "eq", false],
+          ["is_directory", "eq", false],
+        ],
+        order: [
+          ["created_at", false],
+          ["id", false],
+        ],
+      });
+      if (error)
+        throw new DirectoryOperationError(
+          error.code,
+          "Unable to load recent files.",
+        );
+      return NextResponse.json(
+        { files: data ?? [] },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
     // URLSearchParams.get() already decodes the value, so we get the decoded path
     if (searchParams.get("trash") === "1") {
       const { data, error } = await queryData(supabase, "studio.file_entries", {
