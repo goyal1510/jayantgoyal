@@ -44,8 +44,8 @@ const featuredToolCategories = featuredToolCategoryIds.flatMap((categoryId) => {
 
 export function StudioInventory() {
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-5 pb-6 pt-0 sm:space-y-6 sm:pb-10 lg:grid lg:h-[calc(100svh-8rem)] lg:min-h-[36rem] lg:grid-rows-[minmax(0,1fr)_11rem] lg:gap-5 lg:space-y-0 lg:pb-0 xl:h-[calc(100svh-9rem)]">
-      <section className="grid min-h-0 gap-5 lg:grid-cols-[minmax(0,1.12fr)_minmax(22rem,0.88fr)] lg:gap-6">
+    <div className="@container mx-auto w-full max-w-[1440px] space-y-5 pb-6 pt-0 sm:space-y-6 sm:pb-10 lg:grid lg:min-h-[max(36rem,calc(100svh-8rem))] lg:grid-rows-[minmax(min-content,1fr)_auto] lg:gap-5 lg:space-y-0 lg:pb-0 xl:min-h-[max(36rem,calc(100svh-9rem))]">
+      <section className="grid gap-5 lg:gap-6 lg:@min-[44rem]:grid-cols-[minmax(0,1.12fr)_minmax(22rem,0.88fr)]">
         <div className="flex min-h-0 flex-col justify-center px-1 py-6 sm:px-4 sm:py-8 lg:px-0 lg:py-0 lg:pr-10 xl:pr-12 2xl:pr-16">
           <p className="font-[family-name:var(--font-ibm-plex-mono)] text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground sm:text-sm">
             {APP_BRANDS.studio.publicName}
@@ -142,10 +142,10 @@ export function StudioInventory() {
         </article>
       </section>
 
-      <section className="grid gap-5 lg:h-44 lg:grid-cols-[1.12fr_0.88fr] lg:gap-6">
+      <section className="grid gap-5 lg:gap-6 lg:@min-[44rem]:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)]">
         <Link
           href={fileManager.href}
-          className="group flex min-h-52 items-center gap-5 rounded-xl border border-border/80 p-7 transition-colors hover:bg-secondary/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-8 lg:min-h-0 lg:p-6 2xl:p-8"
+          className="group flex min-h-52 items-center gap-5 rounded-xl border border-border/80 p-7 transition-colors hover:bg-secondary/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-8 lg:min-h-44 lg:p-6 2xl:p-8"
         >
           <span className="inline-flex size-20 shrink-0 items-center justify-center rounded-2xl border border-border bg-primary/25 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:size-24 lg:size-20 2xl:size-24">
             <fileManager.icon
@@ -166,7 +166,7 @@ export function StudioInventory() {
 
         <Link
           href={gameHub.href}
-          className="group flex min-h-52 items-center gap-5 rounded-xl bg-[#e8dcf5] p-7 text-[#211512] transition-colors hover:bg-[#dfcff0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-[#2f2938] dark:text-[#fff8ef] dark:hover:bg-[#382f43] sm:p-8 lg:min-h-0 lg:p-6 2xl:p-8"
+          className="group flex min-h-52 items-center gap-5 rounded-xl bg-[#e8dcf5] p-7 text-[#211512] transition-colors hover:bg-[#dfcff0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-[#2f2938] dark:text-[#fff8ef] dark:hover:bg-[#382f43] sm:p-8 lg:min-h-44 lg:p-6 2xl:p-8"
         >
           <span className="inline-flex size-20 shrink-0 items-center justify-center rounded-2xl border border-current/20 bg-white/20 transition-transform duration-300 group-hover:rotate-3 group-hover:scale-105 sm:size-24 lg:size-20 2xl:size-24">
             <gameHub.icon
