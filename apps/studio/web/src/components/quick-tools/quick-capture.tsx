@@ -3,7 +3,17 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@jayantgoyal/web-ui/dropdown-menu";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
@@ -184,45 +194,49 @@ export function QuickCapture({
             className={kind === "code" ? "font-mono" : undefined}
           />
         </label>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant={kind === "text" ? "secondary" : "outline"}
-            aria-pressed={kind === "text"}
-            onClick={() => setKind("text")}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full justify-between"
+            >
+              {kind === "code" ? "Code snippet" : "Note or task"}
+              <ChevronDown aria-hidden="true" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            className="w-[var(--radix-dropdown-menu-trigger-width)]"
           >
-            Note or task
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={kind === "code" ? "secondary" : "outline"}
-            aria-pressed={kind === "code"}
-            onClick={() => setKind("code")}
-          >
-            Code snippet
-          </Button>
-        </div>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            setPageLink(
-              pageLink ? "" : new URL(pathname, window.location.origin).href,
-            );
-            if (!pageLink && !title.trim())
-              setTitle(
-                document
-                  .querySelector("h1")
-                  ?.textContent?.trim()
-                  .slice(0, 140) ?? "",
-              );
-          }}
-        >
-          {pageLink ? "Remove page link" : "Capture this page"}
-        </Button>
+            <DropdownMenuRadioGroup value={kind} onValueChange={setKind}>
+              <DropdownMenuRadioItem value="text">
+                Note or task
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="code">
+                Code snippet
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuCheckboxItem
+              checked={Boolean(pageLink)}
+              onCheckedChange={(checked) => {
+                setPageLink(
+                  checked ? new URL(pathname, window.location.origin).href : "",
+                );
+                if (checked && !title.trim())
+                  setTitle(
+                    document
+                      .querySelector("h1")
+                      ?.textContent?.trim()
+                      .slice(0, 140) ?? "",
+                  );
+              }}
+            >
+              Capture this page
+            </DropdownMenuCheckboxItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         {pageLink && (
           <p className="break-all text-xs text-muted-foreground">{pageLink}</p>
         )}
@@ -232,7 +246,7 @@ export function QuickCapture({
       </fieldset>
       <Button
         type="submit"
-        size="sm"
+        className="w-full"
         disabled={saving || loading || !status || !title.trim()}
       >
         {saving ? "Saving…" : "Save card"}

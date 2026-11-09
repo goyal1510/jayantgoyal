@@ -61,12 +61,14 @@ export function QuickFilePicker() {
 
   return (
     <div className="space-y-3">
-      <Input
-        aria-label="Search recent files"
-        placeholder="Search recent files"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-      />
+      {!!files?.length && (
+        <Input
+          aria-label="Search recent files"
+          placeholder="Search recent files"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+      )}
       {error ? (
         <div className="space-y-2">
           <p role="alert" className="text-sm text-destructive">
@@ -87,11 +89,7 @@ export function QuickFilePicker() {
         <p role="status" className="text-sm">
           Loading files…
         </p>
-      ) : !visibleFiles.length ? (
-        <p className="text-sm text-muted-foreground">
-          {query ? "No matching recent files." : "No recent files yet."}
-        </p>
-      ) : (
+      ) : visibleFiles.length ? (
         <ul className="divide-y rounded-lg border px-3">
           {visibleFiles.map((file) => {
             const name = file.display_name || file.file_name;
@@ -103,7 +101,7 @@ export function QuickFilePicker() {
                     {file.file_path}
                   </p>
                 )}
-                <div className="flex flex-wrap gap-1">
+                <div className="grid grid-cols-2 gap-2">
                   <Button
                     size="sm"
                     variant="ghost"
@@ -134,15 +132,19 @@ export function QuickFilePicker() {
             );
           })}
         </ul>
-      )}
+      ) : query ? (
+        <p className="text-sm text-muted-foreground">
+          No matching recent files.
+        </p>
+      ) : null}
       {notice && (
         <p role="status" className="text-sm">
           {notice}
         </p>
       )}
-      <Link className="text-sm underline" href="/files">
-        Open File Manager
-      </Link>
+      <Button asChild className="w-full">
+        <Link href="/files">Open File Manager</Link>
+      </Button>
     </div>
   );
 }
