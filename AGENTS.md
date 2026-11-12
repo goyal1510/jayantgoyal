@@ -195,6 +195,6 @@ settings as an authentication fix.
 
 Before shipping, fetch `origin/main`, verify the branch contains it, run the
 relevant full checks, and review the staged diff for secrets and generated
-files. Commit with Jayant's configured identity and the required Copilot
-co-author trailer. Push to `main` only when directly shipping there is
-explicitly requested; otherwise push the reviewed feature branch.
+files. Commit with Jayant's configured identity and omit AI co-author trailers.
+Push to `main` only when directly shipping there is explicitly requested;
+otherwise push the reviewed feature branch.

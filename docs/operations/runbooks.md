@@ -131,8 +131,8 @@ archived QA evidence.
 3. Run relevant full validation, production build for app changes, and a
    security/secrets/generated-artifact review.
 4. Stage and review the complete diff, then create a cohesive conventional
-   commit with the configured author identity and required Copilot co-author
-   trailer.
+   commit with Jayant's configured author identity and omit AI co-author
+   trailers.
 5. Push directly to `main` only when explicitly requested; otherwise push the
    reviewed feature branch.
 6. Verify GitHub Quality, affected Vercel projects, and production smoke routes.
