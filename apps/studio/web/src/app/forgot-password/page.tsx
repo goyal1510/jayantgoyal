@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { buildAuthForgotPasswordUrl } from "@jayantgoyal/web-auth/entry";
 
-export const metadata: Metadata = { title: "Forgot password" };
+export const metadata: Metadata = { title: "Forgot Password" };
 
 export default async function ForgotPasswordPage() {
   redirect(

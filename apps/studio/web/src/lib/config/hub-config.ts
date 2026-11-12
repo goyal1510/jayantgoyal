@@ -239,7 +239,7 @@ const GAME_HUB_NAV: NavItem[] = [
 const FINANCE_NAV: NavItem[] = [
   {
     id: "entry",
-    label: "New record",
+    label: "New Record",
     icon: Plus,
     url: "/expenses",
     color: "text-emerald-600",
@@ -267,7 +267,7 @@ const FINANCE_NAV: NavItem[] = [
   },
   {
     id: "budgets",
-    label: "Budget planning",
+    label: "Budget Planning",
     icon: Target,
     url: "/expenses/budgets",
     color: "text-emerald-600",

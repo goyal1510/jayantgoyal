@@ -130,7 +130,7 @@ export function StudioProductDetail({ product }: { product: StudioProduct }) {
               Capabilities
             </p>
             <CardTitle className="text-3xl tracking-[-0.04em]">
-              What you can do
+              What You Can Do
             </CardTitle>
           </CardHeader>
           <CardContent className="p-7 pt-3 sm:p-8 sm:pt-3">

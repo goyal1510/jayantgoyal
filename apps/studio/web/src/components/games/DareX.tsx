@@ -131,7 +131,7 @@ export function DareX() {
               <CardTitle className="mt-1 text-2xl tracking-[-0.035em]">
                 {configLocked
                   ? (currentPlayer?.name ?? "In progress")
-                  : "Ready to configure"}
+                  : "Ready To Configure"}
               </CardTitle>
             </div>
             <div className="flex items-center gap-2">

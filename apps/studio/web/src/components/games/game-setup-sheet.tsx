@@ -1,13 +1,12 @@
 "use client";
 import { RadioGroup, RadioGroupCard } from "@jayantgoyal/web-ui/radio-group";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { cn } from "@jayantgoyal/web-ui/lib/utils";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from "@jayantgoyal/web-ui/sheet";
@@ -18,7 +17,6 @@ export function GameSetupSheet({
   open,
   onOpenChange,
   title,
-  description,
   children,
   footer,
   className,
@@ -26,27 +24,44 @@ export function GameSetupSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description: string;
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
+        aria-describedby={undefined}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          opener.current =
+            document.activeElement instanceof HTMLElement
+              ? document.activeElement
+              : null;
+          heading.current?.focus({ preventScroll: true });
+        }}
+        onCloseAutoFocus={(event) => {
+          if (!opener.current?.isConnected) return;
+          event.preventDefault();
+          opener.current.focus({ preventScroll: true });
+        }}
         className={cn(
-          "flex h-dvh flex-col gap-0 overflow-hidden p-0 sm:max-w-xl",
+          "application-surface flex h-dvh w-full flex-col gap-0 overflow-hidden p-0 text-foreground sm:max-w-xl",
           className,
         )}
       >
-        <SheetHeader className="border-b border-border/80 px-6 py-5 pr-14 text-left">
-          <SheetTitle className="text-2xl tracking-[-0.035em]">
+        <SheetHeader className="h-(--application-header-height) shrink-0 justify-center border-b border-border py-0 pr-12 pl-4 text-left sm:pl-6">
+          <SheetTitle
+            ref={heading}
+            tabIndex={-1}
+            className="text-sm outline-none sm:text-base"
+          >
             {title}
           </SheetTitle>
-          <SheetDescription className="leading-6">
-            {description}
-          </SheetDescription>
         </SheetHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">

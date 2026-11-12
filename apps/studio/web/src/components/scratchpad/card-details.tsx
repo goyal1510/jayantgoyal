@@ -94,7 +94,7 @@ export function CardDetails({
         )}
       </fieldset>
       <section className="space-y-3 rounded-2xl border bg-muted/20 p-4">
-        <h3 className="text-sm font-medium">Due date & time (optional)</h3>
+        <h3 className="text-sm font-medium">Due Date & Time (Optional)</h3>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="min-w-0 space-y-2">
             <Label htmlFor="card-due-date">Due date</Label>

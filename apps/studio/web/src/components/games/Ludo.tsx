@@ -71,18 +71,15 @@ export function Ludo() {
   return (
     <Card className="mx-auto w-full max-w-5xl overflow-hidden rounded-[1.75rem] border-border/80 bg-card shadow-none">
       <CardHeader className="border-b border-border/70 p-5 sm:p-6">
-        <p className="font-[family-name:var(--font-ibm-plex-mono)] text-[0.7rem] uppercase tracking-[0.15em] text-muted-foreground">
-          Online only
-        </p>
         <CardTitle className="text-2xl tracking-[-0.035em]">
-          Create a race or join your friends.
+          Online Races
         </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[1.2fr_0.8fr]">
         <section className="space-y-5 rounded-[1.5rem] border border-[#d93328] bg-[#ff5a4f] p-5 text-[#211512] sm:p-6">
           <div>
             <h2 className="text-2xl font-semibold tracking-[-0.035em]">
-              New room
+              New Room
             </h2>
             <p className="mt-2 text-sm leading-6 opacity-80">
               Choose the race size before sharing the room code.
@@ -162,7 +159,7 @@ export function Ludo() {
               <Users className="size-5" />
             </span>
             <h2 className="mt-5 text-2xl font-semibold tracking-[-0.035em]">
-              Join a room
+              Join A Room
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Enter the code shared by the room creator.

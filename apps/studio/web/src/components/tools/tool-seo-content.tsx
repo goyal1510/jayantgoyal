@@ -68,7 +68,7 @@ export function ToolSeoContent({ baseUrl }: ToolSeoContentProps) {
       <Card>
         <CardHeader>
           <CardTitle id="tool-reference-heading" className="text-lg">
-            {tool.title} reference
+            {tool.title} Reference
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5 text-sm leading-6 text-muted-foreground">
@@ -77,7 +77,7 @@ export function ToolSeoContent({ baseUrl }: ToolSeoContentProps) {
           <div className="grid gap-5 md:grid-cols-2">
             <div className="space-y-2">
               <h2 className="text-base font-semibold text-foreground">
-                Common uses
+                Common Uses
               </h2>
               <ul className="list-disc space-y-1 pl-5">
                 {content.useCases.map((useCase) => (
@@ -100,7 +100,7 @@ export function ToolSeoContent({ baseUrl }: ToolSeoContentProps) {
 
           <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] p-4">
             <h2 className="text-base font-semibold text-foreground">
-              Keep in mind
+              Keep In Mind
             </h2>
             <p className="mt-1">{content.considerations}</p>
           </div>

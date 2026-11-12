@@ -22,7 +22,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = getStudioProduct(slug);
 
-  if (!product) return { title: "Product not found" };
+  if (!product) return { title: "Product Not Found" };
 
   return buildStudioProductMetadata(product);
 }

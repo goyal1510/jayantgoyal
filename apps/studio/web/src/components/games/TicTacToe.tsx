@@ -113,7 +113,7 @@ export function TicTacToe() {
             </p>
             <CardTitle className="mt-1 text-2xl tracking-[-0.035em]">
               {winner
-                ? "Match complete"
+                ? "Match Complete"
                 : isDraw
                   ? "Draw"
                   : playerLabels.current}
@@ -224,8 +224,7 @@ export function TicTacToe() {
       <GameSetupSheet
         open={showSetupSheet}
         onOpenChange={setShowSetupSheet}
-        title="Set up Tic Tac Toe"
-        description="Choose one way to play. Your primary action stays visible while you configure the match."
+        title="Set Up Tic Tac Toe"
         footer={
           <div className="flex gap-2">
             <Button
@@ -321,7 +320,7 @@ export function TicTacToe() {
           ) : (
             <section className="space-y-4">
               <div>
-                <h3 className="font-semibold">Player names</h3>
+                <h3 className="font-semibold">Player Names</h3>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
                   {setupPath === "computer"
                     ? "You play as O. The computer takes X."

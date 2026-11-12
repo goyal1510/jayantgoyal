@@ -224,7 +224,7 @@ export function Budgets({
       </ul>
       {deleting && (
         <ConfirmDialog
-          title="Remove budget?"
+          title="Remove Budget?"
           description="Transactions will remain. This removes the planned limit or target for this month."
           actionLabel="Remove budget"
           onConfirm={() => remove(deleting)}

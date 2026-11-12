@@ -30,7 +30,7 @@ describe("tool reference navigation", () => {
       const tool = getToolByPath(pathname);
       if (!content || !tool) throw new Error(`Missing tool: ${pathname}`);
 
-      expect(markup).toContain(`${tool.title} reference`);
+      expect(markup).toContain(`${tool.title} Reference`);
       expect(markup).toContain(content.considerations);
       const schemas = [
         ...markup.matchAll(

@@ -162,7 +162,7 @@ export function ResetPasswordForm({
           <CardContent className="p-6 md:p-8">
             <div className="flex flex-col items-center text-center gap-4">
               <AlertCircle className="size-12 text-destructive" />
-              <h1 className="text-2xl font-bold">Invalid or Expired Link</h1>
+              <h1 className="text-2xl font-bold">Invalid Or Expired Link</h1>
               <p className="text-muted-foreground">
                 This password reset link is invalid or has expired. Please
                 request a new one.

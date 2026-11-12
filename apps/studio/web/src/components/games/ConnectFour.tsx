@@ -120,7 +120,7 @@ export function ConnectFour() {
             </p>
             <CardTitle className="mt-1 text-2xl tracking-[-0.035em]">
               {winner
-                ? "Match complete"
+                ? "Match Complete"
                 : isDraw
                   ? "Draw"
                   : playerLabels.current}
@@ -279,8 +279,7 @@ export function ConnectFour() {
       <GameSetupSheet
         open={showSetupSheet}
         onOpenChange={setShowSetupSheet}
-        title="Set up Connect Four"
-        description="Choose one match type, then configure only the settings it needs."
+        title="Set Up Connect Four"
         footer={
           <div className="flex gap-2">
             <Button
@@ -380,7 +379,7 @@ export function ConnectFour() {
           ) : (
             <section className="space-y-4">
               <div>
-                <h3 className="font-semibold">Player names</h3>
+                <h3 className="font-semibold">Player Names</h3>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
                   {setupPath === "computer"
                     ? "You play as Red. The computer takes Yellow."

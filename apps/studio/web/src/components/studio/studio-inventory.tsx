@@ -51,8 +51,8 @@ export function StudioInventory() {
             {APP_BRANDS.studio.publicName}
           </p>
           <h1 className="mt-7 max-w-3xl text-balance text-5xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-6xl lg:mt-4 lg:text-5xl 2xl:mt-7 2xl:text-7xl">
-            A studio for
-            <span className="block">practical ideas.</span>
+            A Studio For
+            <span className="block">Practical Ideas.</span>
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl lg:mt-4 lg:text-base lg:leading-7 2xl:mt-7 2xl:text-xl 2xl:leading-8">
             Tools, workspaces, and experiments designed to solve real everyday

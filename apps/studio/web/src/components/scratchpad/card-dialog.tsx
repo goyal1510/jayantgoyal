@@ -7,7 +7,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@jayantgoyal/web-ui/dialog";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
@@ -95,12 +94,12 @@ export function CardDialog({
         if (!open && !busy && !uploading) onClose();
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent
+        aria-describedby={undefined}
+        className="max-h-[90vh] overflow-y-auto sm:max-w-3xl"
+      >
         <DialogHeader>
-          <DialogTitle>{card ? "Edit card" : "New card"}</DialogTitle>
-          <DialogDescription>
-            Keep a note, task, code snippet, links and files together.
-          </DialogDescription>
+          <DialogTitle>{card ? "Edit Card" : "New Card"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-5">
           <fieldset disabled={busy || uploading} className="min-w-0 space-y-4">

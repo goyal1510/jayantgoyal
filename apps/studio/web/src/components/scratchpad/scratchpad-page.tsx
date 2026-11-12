@@ -69,7 +69,7 @@ export function ScratchpadPage({
       <CompactPageHeader
         title={
           view === "settings"
-            ? "Scratchpad settings"
+            ? "Scratchpad Settings"
             : (activeBoard?.name ?? "Sync Scratchpad")
         }
         actions={
@@ -199,7 +199,7 @@ export function ScratchpadPage({
                     aria-hidden="true"
                   />
                   <h2 className="text-xl font-semibold">
-                    A place for everything you’re working on
+                    Create Your First Board
                   </h2>
                   <p className="text-muted-foreground">
                     Create a board, shape your own statuses and tags, then add

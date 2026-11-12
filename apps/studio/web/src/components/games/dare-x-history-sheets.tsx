@@ -39,8 +39,7 @@ export function DareXCustomListSheet({
     <GameSetupSheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Custom dares"
-      description="Manage the custom prompts available to Dare X. Built-in dares are not shown here."
+      title="Custom Dares"
       className="sm:max-w-lg"
     >
       <div className="space-y-2 text-sm">
@@ -109,8 +108,7 @@ export function DareXHistorySheet({
     <GameSetupSheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Dare history"
-      description="Review completed and skipped dares for each active player."
+      title="Dare History"
     >
       <div className="space-y-5">
         <div className="space-y-2">

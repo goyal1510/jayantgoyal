@@ -129,10 +129,10 @@ export function MemoryMatch() {
             </p>
             <CardTitle className="mt-1 text-2xl tracking-[-0.035em]">
               {gameOver
-                ? "Match complete"
+                ? "Match Complete"
                 : gameStarted
                   ? playerLabels.current
-                  : "Ready to begin"}
+                  : "Ready To Begin"}
             </CardTitle>
           </div>
           <div className="flex items-center gap-2">
@@ -265,8 +265,7 @@ export function MemoryMatch() {
       <GameSetupSheet
         open={showSetupSheet}
         onOpenChange={setShowSetupSheet}
-        title="Set up Memory Match"
-        description="Choose a play path and board size without mixing local and online settings."
+        title="Set Up Memory Match"
         footer={
           <div className="flex gap-2">
             <Button
@@ -405,7 +404,7 @@ export function MemoryMatch() {
           ) : (
             <section className="space-y-4">
               <div>
-                <h3 className="font-semibold">Player names</h3>
+                <h3 className="font-semibold">Player Names</h3>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
                   {setupPath === "computer"
                     ? "You are Player 1. The computer takes Player 2."

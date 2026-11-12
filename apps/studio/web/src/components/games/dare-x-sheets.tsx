@@ -99,8 +99,7 @@ export function DareXSetupSheet({
     <GameSetupSheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Set up Dare X"
-      description="Choose local or online play, then configure the players and dare deck for that session."
+      title="Set Up Dare X"
       footer={
         <div className="flex gap-2">
           <Button

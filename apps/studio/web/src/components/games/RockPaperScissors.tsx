@@ -160,7 +160,7 @@ export function RockPaperScissors() {
               Solo match
             </p>
             <CardTitle className="mt-1 text-2xl tracking-[-0.035em]">
-              {isSubmitting ? "Playing round" : message}
+              {isSubmitting ? "Playing Round" : message}
             </CardTitle>
           </div>
           <div className="flex items-center gap-2">
@@ -277,8 +277,7 @@ export function RockPaperScissors() {
       <GameSetupSheet
         open={showOnlineSetup}
         onOpenChange={setShowOnlineSetup}
-        title="Play Rock Paper Scissors online"
-        description="Create a new challenge or join a room someone shared with you."
+        title="Play Rock Paper Scissors Online"
         footer={
           <div className="flex gap-2">
             <Button

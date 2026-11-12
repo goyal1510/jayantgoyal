@@ -249,8 +249,7 @@ export function ChessGame() {
       <GameSetupSheet
         open={showOnlineSetup}
         onOpenChange={setShowOnlineSetup}
-        title="Play Chess online"
-        description="Create a new table or join a room using its code."
+        title="Play Chess Online"
         footer={
           <div className="flex gap-2">
             <Button

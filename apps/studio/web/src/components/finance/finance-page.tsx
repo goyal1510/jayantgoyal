@@ -27,11 +27,11 @@ import { Budgets } from "./budgets";
 import { FinanceSettings } from "./settings";
 
 const pageTitles = {
-  entry: "New record",
+  entry: "New Record",
   dashboard: "Expense Tracker",
   accounts: "Accounts",
   categories: "Categories",
-  budgets: "Budget planning",
+  budgets: "Budget Planning",
   settings: "Finance settings",
 };
 
@@ -276,7 +276,7 @@ export function FinancePage({
           {view === "dashboard" && (
             <section className="space-y-4 rounded-[1.75rem] border border-border/80 bg-card p-5 sm:p-6">
               <h2 className="text-lg font-medium">
-                Spending by top-level group
+                Spending By Top-Level Group
               </h2>
               <ul className="divide-y">
                 {data.categories
@@ -317,7 +317,7 @@ export function FinancePage({
       )}
       {deleting && (
         <ConfirmDialog
-          title="Delete record?"
+          title="Delete Record?"
           description="This cannot be undone. Account balances and budgets will be recalculated."
           onConfirm={() => removeRecord(deleting)}
           onClose={() => setDeleting(null)}

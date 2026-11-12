@@ -179,7 +179,7 @@ export function RecordForm({
             {kind !== "transfer" ? (
               <>
                 <h2 className="text-lg font-semibold tracking-tight">
-                  What is this {kind} for?
+                  Record Category
                 </h2>
                 <CategoryPicker
                   categories={categories}
@@ -205,7 +205,7 @@ export function RecordForm({
             ) : (
               <>
                 <h2 className="text-lg font-semibold tracking-tight">
-                  Move money between your accounts
+                  Transfer Between Accounts
                 </h2>
                 <p className="text-sm leading-6 text-muted-foreground">
                   Transfers don’t need a category and won’t count toward your
@@ -240,7 +240,7 @@ export function RecordForm({
           </section>
           <aside className="min-w-0 space-y-5 rounded-[1.75rem] border border-border/80 bg-card p-5 sm:p-6">
             <h2 className="text-lg font-semibold tracking-tight">
-              Record details
+              Record Details
             </h2>
             <div className="space-y-2">
               <Label htmlFor="record-account">

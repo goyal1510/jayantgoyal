@@ -3,7 +3,6 @@ import { useState } from "react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@jayantgoyal/web-ui/dialog";
@@ -28,12 +27,12 @@ export function RecordDialog({
         if (!open && !busy) onClose();
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent
+        aria-describedby={undefined}
+        className="max-h-[90vh] overflow-y-auto sm:max-w-3xl"
+      >
         <DialogHeader>
-          <DialogTitle>Edit record</DialogTitle>
-          <DialogDescription>
-            Update the category, notes, calculation and account details.
-          </DialogDescription>
+          <DialogTitle>Edit Record</DialogTitle>
         </DialogHeader>
         <RecordForm
           onBusyChange={setBusy}

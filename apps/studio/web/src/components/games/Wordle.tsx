@@ -92,14 +92,14 @@ export function Wordle() {
         <div className="space-y-4">
           <Card className="mx-auto w-full max-w-3xl overflow-hidden rounded-[1.75rem] border-border/80 bg-card shadow-none">
             <CardHeader className="border-b border-border/70 p-5 sm:p-6">
-              <p className="font-[family-name:var(--font-ibm-plex-mono)] text-[0.7rem] uppercase tracking-[0.15em] text-muted-foreground">
-                Choose a challenge
-              </p>
               <CardTitle className="text-2xl tracking-[-0.035em]">
-                Guess one five-letter word in six tries.
+                Choose A Challenge
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-5 p-5 sm:p-6">
+              <p className="text-sm text-muted-foreground">
+                Guess one five-letter word in six tries.
+              </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <button
                   type="button"
@@ -178,8 +178,7 @@ export function Wordle() {
         <GameSetupSheet
           open={showOnlineSetup}
           onOpenChange={setShowOnlineSetup}
-          title="Play Wordle online"
-          description="Create a shared challenge or join an existing room."
+          title="Play Wordle Online"
           footer={
             <div className="flex gap-2">
               <Button

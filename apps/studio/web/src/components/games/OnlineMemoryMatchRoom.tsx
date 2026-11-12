@@ -297,7 +297,7 @@ export function OnlineMemoryMatchRoom({ roomCode }: { roomCode: string }) {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <Users className="h-4 w-4" />
-                Join room
+                Join Room
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
