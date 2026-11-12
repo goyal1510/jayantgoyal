@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { Loader2, Save, Plus, X } from "lucide-react";
 import { createPortfolioData, updatePortfolioData } from "@/lib/portfolio-api";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { FormMessage } from "@jayantgoyal/web-ui/form-message";
 import { IconAction } from "@jayantgoyal/web-ui/icon-action";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
@@ -29,7 +28,6 @@ interface AboutFormProps {
 export function AboutForm({ initialData }: AboutFormProps) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     summary: initialData?.summary ?? "",
     headline: initialData?.headline ?? "",
@@ -54,7 +52,6 @@ export function AboutForm({ initialData }: AboutFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setFormError(null);
 
     try {
       if (initialData?.id) {
@@ -76,7 +73,6 @@ export function AboutForm({ initialData }: AboutFormProps) {
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save about section";
-      setFormError(message);
       toast.error(message);
     } finally {
       setSaving(false);
@@ -345,7 +341,6 @@ export function AboutForm({ initialData }: AboutFormProps) {
       </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <FormMessage>{formError}</FormMessage>
         <Button type="submit" disabled={saving}>
           {saving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

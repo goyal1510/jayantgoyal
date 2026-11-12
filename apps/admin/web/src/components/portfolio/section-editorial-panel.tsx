@@ -88,10 +88,6 @@ export function SectionEditorialPanel({
 }: SectionEditorialPanelProps) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
-  const [saveState, setSaveState] = useState<"idle" | "saved" | "error">(
-    "idle",
-  );
-  const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
     eyebrow?: string;
     navigationLabel?: string;
@@ -137,8 +133,6 @@ export function SectionEditorialPanel({
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     setSaving(true);
-    setSaveState("idle");
-    setFormError(null);
     setFieldErrors({});
 
     try {
@@ -146,13 +140,13 @@ export function SectionEditorialPanel({
         setFieldErrors({
           eyebrow: "Add an eyebrow so visitors understand this section.",
         });
-        throw new Error("Add an eyebrow so visitors understand this section.");
+        return;
       }
       if (navigation && !nav.label.trim()) {
         setFieldErrors({
           navigationLabel: "Add a navigation label before saving this section.",
         });
-        throw new Error("Add a navigation label before saving this section.");
+        return;
       }
 
       const result = await savePortfolioSectionPresentation({
@@ -169,17 +163,13 @@ export function SectionEditorialPanel({
       }
 
       toast.success("Section presentation saved");
-      setSaveState("saved");
-      setFormError(null);
       setSavedSnapshot(currentSnapshot);
       router.refresh();
     } catch (error) {
-      setSaveState("error");
       const message =
         error instanceof Error
           ? error.message
           : "Unable to save section presentation";
-      setFormError(message);
       toast.error(message);
     } finally {
       setSaving(false);
@@ -416,19 +406,9 @@ export function SectionEditorialPanel({
               Include this section in the public Portfolio
             </label>
             <div className="flex items-center gap-3">
-              <FormMessage>{formError}</FormMessage>
               {sectionContent?.updated_at ? (
                 <span className="hidden text-xs text-muted-foreground sm:inline">
                   Updated {new Date(sectionContent.updated_at).toLocaleString()}
-                </span>
-              ) : null}
-              {saveState === "saved" ? (
-                <span
-                  className="text-xs text-emerald-600 dark:text-emerald-400"
-                  role="status"
-                  aria-live="polite"
-                >
-                  Saved just now
                 </span>
               ) : null}
               <Button type="submit" disabled={saving}>

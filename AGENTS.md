@@ -124,6 +124,10 @@ In Auth, center MFA code inputs and setup QR codes. Ask for the authenticator
 code after the user requests to turn it off, and keep the switch on until the
 change is verified.
 
+Show submit, save, and other action results through the shared Sonner toaster
+across Auth, Studio, Admin, and Portfolio. Keep field validation, recovery
+instructions, and page load failures beside the controls or content they affect.
+
 Studio registries are the source of truth for its catalog and navigation:
 
 - `apps/studio/web/src/lib/config/studio-inventory.ts`

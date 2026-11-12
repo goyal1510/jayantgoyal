@@ -36,7 +36,6 @@ interface ContactFormProps {
 export function ContactForm({ initialData }: ContactFormProps) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const [invalidSocialIndex, setInvalidSocialIndex] = useState<number | null>(
     null,
   );
@@ -59,7 +58,6 @@ export function ContactForm({ initialData }: ContactFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormError(null);
     const invalidSocialIndex = formData.socials.findIndex(
       (social) =>
         !social.label.trim() || !social.href.trim() || !social.icon_key,
@@ -70,7 +68,6 @@ export function ContactForm({ initialData }: ContactFormProps) {
     if (invalidSocialIndex !== -1) {
       const message =
         "Complete each social link label, URL, and icon before saving";
-      setFormError(message);
       toast.error(message);
       return;
     }
@@ -96,7 +93,6 @@ export function ContactForm({ initialData }: ContactFormProps) {
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save contact info";
-      setFormError(message);
       toast.error(message);
     } finally {
       setSaving(false);
@@ -292,7 +288,6 @@ export function ContactForm({ initialData }: ContactFormProps) {
       </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <FormMessage>{formError}</FormMessage>
         <Button type="submit" disabled={saving}>
           {saving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

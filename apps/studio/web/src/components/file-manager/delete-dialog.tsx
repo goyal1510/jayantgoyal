@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@jayantgoyal/web-ui/sonner";
+
 import * as React from "react";
 import {
   Dialog,
@@ -27,19 +29,10 @@ export function DeleteDialog({
   onSuccess,
 }: DeleteDialogProps) {
   const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-
-  // Reset error when dialog opens/closes
-  React.useEffect(() => {
-    if (!open) {
-      setError(null);
-    }
-  }, [open]);
 
   const handleDelete = async () => {
     if (!file) return;
 
-    setError(null);
     setLoading(true);
 
     try {
@@ -55,11 +48,12 @@ export function DeleteDialog({
 
       // Success
       onOpenChange(false);
+      toast.success("Item deleted.");
       if (onSuccess) {
         onSuccess();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      toast.error(err instanceof Error ? err.message : "An error occurred");
     } finally {
       setLoading(false);
     }
@@ -92,7 +86,6 @@ export function DeleteDialog({
             </span>
           </DialogDescription>
         </DialogHeader>
-        {error && <div className="text-sm text-destructive">{error}</div>}
         <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
           <Button
             type="button"

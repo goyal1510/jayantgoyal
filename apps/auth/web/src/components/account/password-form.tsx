@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { changePasswordAction } from "@/app/actions/account";
-import { ActionMessage } from "@/components/auth/action-message";
+import { ActionToast } from "@/components/auth/action-toast";
 import { SubmitButton } from "@/components/auth/submit-button";
 import { PasswordField } from "@jayantgoyal/web-ui/auth-presentation";
 
@@ -37,7 +37,7 @@ export function PasswordForm() {
       <p className="text-muted-foreground text-xs">
         Use at least 8 characters with an uppercase letter, number, and symbol.
       </p>
-      <ActionMessage state={state} />
+      <ActionToast state={state} />
       <SubmitButton idleLabel="Update password" pendingLabel="Updating..." />
     </form>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@jayantgoyal/web-ui/sonner";
+
 import * as React from "react";
 import {
   Dialog,
@@ -34,7 +36,6 @@ export function MoveDialog({
 }: MoveDialogProps) {
   const [targetPath, setTargetPath] = React.useState("/");
   const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
   const [conflict, setConflict] = React.useState<FileConflictInfo | null>(null);
   const [conflictResolver, setConflictResolver] = React.useState<
     ((resolution: FileConflictResolution | null) => void) | null
@@ -43,7 +44,6 @@ export function MoveDialog({
   React.useEffect(() => {
     if (!open) {
       setTargetPath("/");
-      setError(null);
       setConflict(null);
       setConflictResolver(null);
     }
@@ -80,11 +80,10 @@ export function MoveDialog({
 
     const currentParent = getCurrentParentPath();
     if (targetPath === currentParent) {
-      setError("File is already in this location");
+      toast.error("File is already in this location");
       return;
     }
 
-    setError(null);
     setLoading(true);
 
     try {
@@ -132,11 +131,12 @@ export function MoveDialog({
       }
 
       onOpenChange(false);
+      toast.success("Item moved.");
       if (onSuccess) {
         onSuccess();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      toast.error(err instanceof Error ? err.message : "An error occurred");
     } finally {
       setLoading(false);
     }
@@ -169,7 +169,6 @@ export function MoveDialog({
                   excludePath={excludePath}
                   disabled={loading}
                 />
-                {error && <p className="text-sm text-destructive">{error}</p>}
                 {targetPath && (
                   <p className="text-sm text-muted-foreground">
                     Moving to: <span className="font-mono">{targetPath}</span>

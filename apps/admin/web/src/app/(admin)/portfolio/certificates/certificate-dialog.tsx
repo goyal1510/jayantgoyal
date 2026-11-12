@@ -4,7 +4,6 @@ import { DateField } from "@jayantgoyal/web-ui/date-field";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@jayantgoyal/web-ui/button";
-import { FormMessage } from "@jayantgoyal/web-ui/form-message";
 import {
   Dialog,
   DialogContent,
@@ -50,7 +49,6 @@ export function CertificateDialog({
   setFormData,
   onSubmit,
   saving,
-  errorMessage,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -59,7 +57,6 @@ export function CertificateDialog({
   setFormData: (data: CertificateFormData) => void;
   onSubmit: (event: React.FormEvent) => void;
   saving: boolean;
-  errorMessage?: string | null;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -230,7 +227,6 @@ export function CertificateDialog({
             </div>
           </div>
           <DialogFooter>
-            <FormMessage>{errorMessage}</FormMessage>
             <Button
               type="button"
               variant="outline"

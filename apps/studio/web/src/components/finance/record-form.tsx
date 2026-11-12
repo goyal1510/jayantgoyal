@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@jayantgoyal/web-ui/sonner";
+
 import { DateField } from "@jayantgoyal/web-ui/date-field";
 import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import Link from "next/link";
@@ -85,8 +87,6 @@ export function RecordForm({
         }).format(new Date()),
     );
   const [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [success, setSuccess] = useState(""),
     [clientId, setClientId] = useState(() => crypto.randomUUID());
   const categories = data.categories.filter(
     (c) => c.kind === kind && activeCategory(c, data.categories),
@@ -108,8 +108,6 @@ export function RecordForm({
     e.preventDefault();
     setBusy(true);
     onBusyChange?.(true);
-    setError("");
-    setSuccess("");
     try {
       const amount = calculateRecordAmount(expression, data.settings.currency);
       await saveFinance("record.save", {
@@ -123,7 +121,7 @@ export function RecordForm({
         occurred_on: date,
         note,
       });
-      setSuccess(
+      toast.success(
         `${kinds.find((k) => k.id === kind)?.label} of ${money(amount.minor, data.settings.currency)} saved.`,
       );
       if (!record) {
@@ -133,7 +131,7 @@ export function RecordForm({
       }
       onSaved();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to save record.");
+      toast.error(e instanceof Error ? e.message : "Unable to save record.");
     } finally {
       setBusy(false);
       onBusyChange?.(false);
@@ -150,8 +148,6 @@ export function RecordForm({
           onValueChange={(value) => {
             setKind(value as FinanceKind);
             setCategory("");
-            setError("");
-            setSuccess("");
           }}
         >
           {kinds.map((type) => (
@@ -186,7 +182,6 @@ export function RecordForm({
                   value={category}
                   onChange={(id) => {
                     setCategory(id);
-                    setSuccess("");
                   }}
                   disabled={busy}
                 />
@@ -220,7 +215,6 @@ export function RecordForm({
                 value={note}
                 onChange={(e) => {
                   setNote(e.target.value);
-                  setSuccess("");
                 }}
                 maxLength={2000}
                 rows={3}
@@ -232,7 +226,6 @@ export function RecordForm({
               expression={expression}
               onChange={(value) => {
                 setExpression(value);
-                setSuccess("");
               }}
               currency={data.settings.currency}
               disabled={busy}
@@ -278,7 +271,6 @@ export function RecordForm({
                   value={destination}
                   onValueChange={(value) => {
                     setDestination(value);
-                    setSuccess("");
                   }}
                 >
                   <option value="">Choose destination</option>
@@ -301,7 +293,6 @@ export function RecordForm({
                 value={date}
                 onValueChange={(value) => {
                   setDate(value);
-                  setSuccess("");
                 }}
                 className="h-12 rounded-xl"
               />
@@ -333,11 +324,6 @@ export function RecordForm({
                 A transfer needs two active accounts.
               </p>
             )}
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
             <Button
               disabled={busy || !canSave}
               className="h-12 w-full rounded-xl"
@@ -348,14 +334,6 @@ export function RecordForm({
           </aside>
         </div>
       </fieldset>
-      {success && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"
-        >
-          {success}
-        </p>
-      )}
     </form>
   );
 }

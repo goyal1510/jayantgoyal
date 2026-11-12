@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@jayantgoyal/web-ui/sonner";
+
 import { ConfirmDialog } from "@jayantgoyal/web-ui/confirm-dialog";
 import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useState } from "react";
@@ -22,14 +24,12 @@ export function Budgets({
 }) {
   const [kind, setKind] = useState<"expense" | "income">("expense");
   const [editing, setEditing] = useState<FinanceBudget | null>(null);
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setBusy(true);
-    setError("");
     try {
       await saveFinance("budget.save", {
         id: editing?.id,
@@ -42,9 +42,10 @@ export function Budgets({
         ),
       });
       setEditing(null);
+      toast.success("Budget saved.");
       onSaved();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to save.");
+      toast.error(e instanceof Error ? e.message : "Unable to save.");
     } finally {
       setBusy(false);
     }
@@ -54,10 +55,11 @@ export function Budgets({
     try {
       await saveFinance("budget.delete", { id });
       if (editing?.id === id) setEditing(null);
+      toast.success("Budget removed.");
       onSaved();
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to remove.");
+      toast.error(e instanceof Error ? e.message : "Unable to remove.");
       return false;
     } finally {
       setBusy(false);
@@ -138,11 +140,6 @@ export function Budgets({
           )}
         </div>
       </form>
-      {error && (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
-      )}
       <ul className="divide-y">
         {data.budgets.map((b) => {
           const actual = BigInt(

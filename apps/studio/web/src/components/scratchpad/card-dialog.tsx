@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@jayantgoyal/web-ui/sonner";
+
 import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useState } from "react";
 import {
@@ -32,8 +34,7 @@ export function CardDialog({
   timeZone?: string;
 }) {
   const [clientId] = useState(() => crypto.randomUUID());
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const [type, setType] = useState(card?.entry_type ?? "text");
   const [uploading, setUploading] = useState(false);
   const [selected, setSelected] = useState(() =>
@@ -56,7 +57,6 @@ export function CardDialog({
     if (busy || uploading) return;
     const form = new FormData(e.currentTarget);
     setBusy(true);
-    setError("");
     try {
       await saveBoard("card.save", {
         id: card?.id,
@@ -79,10 +79,11 @@ export function CardDialog({
           .filter(Boolean),
         files: selected,
       });
+      toast.success("Card saved.");
       onSaved();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to save.");
+      toast.error(e instanceof Error ? e.message : "Unable to save.");
     } finally {
       setBusy(false);
     }
@@ -185,11 +186,6 @@ export function CardDialog({
             disabled={busy}
             onUploadingChange={setUploading}
           />
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
           <Button className="min-h-11 w-full" disabled={busy || uploading}>
             {uploading ? "Uploading…" : busy ? "Saving…" : "Save card"}
           </Button>

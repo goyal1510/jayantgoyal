@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@jayantgoyal/web-ui/sonner";
+
 import * as React from "react";
 import {
   Dialog,
@@ -34,7 +36,6 @@ export function CopyDialog({
 }: CopyDialogProps) {
   const [targetPath, setTargetPath] = React.useState("/");
   const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
   const [conflict, setConflict] = React.useState<FileConflictInfo | null>(null);
   const [conflictResolver, setConflictResolver] = React.useState<
     ((resolution: FileConflictResolution | null) => void) | null
@@ -43,7 +44,6 @@ export function CopyDialog({
   React.useEffect(() => {
     if (!open) {
       setTargetPath("/");
-      setError(null);
       setConflict(null);
       setConflictResolver(null);
     }
@@ -70,7 +70,6 @@ export function CopyDialog({
     e.preventDefault();
     if (!file) return;
 
-    setError(null);
     setLoading(true);
 
     try {
@@ -118,11 +117,12 @@ export function CopyDialog({
       }
 
       onOpenChange(false);
+      toast.success("File copied.");
       if (onSuccess) {
         onSuccess();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      toast.error(err instanceof Error ? err.message : "An error occurred");
     } finally {
       setLoading(false);
     }
@@ -174,7 +174,6 @@ export function CopyDialog({
                   onChange={setTargetPath}
                   disabled={loading}
                 />
-                {error && <p className="text-sm text-destructive">{error}</p>}
                 {targetPath && (
                   <p className="text-sm text-muted-foreground">
                     Copying to: <span className="font-mono">{targetPath}</span>

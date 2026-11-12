@@ -8,7 +8,7 @@ import {
   githubAction,
   googleAction,
 } from "@/app/actions/entry";
-import { ActionMessage } from "@/components/auth/action-message";
+import { ActionToast } from "@/components/auth/action-toast";
 import { SubmitButton } from "@/components/auth/submit-button";
 import {
   AuthDivider,
@@ -88,7 +88,7 @@ export function WelcomeForm({ returnTo }: { returnTo: string }) {
           className="h-12 rounded-xl border-[#d8d1c5] bg-white/55 px-4 text-base shadow-none placeholder:text-[#9b9489] focus-visible:border-[#b46f3d] focus-visible:ring-[#b46f3d]/20 dark:border-white/15 dark:bg-white/5 dark:placeholder:text-white/35"
           required
         />
-        <ActionMessage state={state} />
+        <ActionToast state={state} />
         <SubmitButton idleLabel="Continue" pendingLabel="Checking…" />
       </form>
 

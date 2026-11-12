@@ -5,7 +5,6 @@ import { Loader2, X } from "lucide-react";
 
 import { Badge } from "@jayantgoyal/web-ui/badge";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { FormMessage } from "@jayantgoyal/web-ui/form-message";
 import {
   Dialog,
   DialogContent,
@@ -37,7 +36,6 @@ export function WorkDialog({
   setFormData,
   onSubmit,
   saving,
-  errorMessage,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -46,7 +44,6 @@ export function WorkDialog({
   setFormData: (data: WorkFormData) => void;
   onSubmit: (event: React.FormEvent) => void;
   saving: boolean;
-  errorMessage?: string | null;
 }) {
   const [tagInput, setTagInput] = useState("");
 
@@ -292,7 +289,6 @@ export function WorkDialog({
             </div>
           </div>
           <DialogFooter>
-            <FormMessage>{errorMessage}</FormMessage>
             <Button
               type="button"
               variant="outline"

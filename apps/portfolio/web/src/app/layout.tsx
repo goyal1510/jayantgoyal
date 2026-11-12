@@ -1,5 +1,6 @@
 import { ConsentedAnalytics } from "@jayantgoyal/web-ui/consented-analytics";
 import { PrivacyControls } from "@jayantgoyal/web-ui/privacy-controls";
+import { Toaster } from "@jayantgoyal/web-ui/sonner";
 import "./globals.css";
 
 import type { Metadata } from "next";
@@ -88,6 +89,15 @@ export default function RootLayout({
       <body
         className={`portfolio-site ${sans.variable} ${serif.variable} ${wordmark.variable}`}
       >
+        <Toaster
+          toastOptions={{
+            style: {
+              background: "var(--paper-bright)",
+              color: "var(--ink)",
+              borderColor: "var(--line)",
+            },
+          }}
+        />
         <a className="portfolio-skip-link" href="#page-content">
           Skip to content
         </a>

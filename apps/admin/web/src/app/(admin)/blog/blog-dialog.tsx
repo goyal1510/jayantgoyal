@@ -4,7 +4,6 @@ import { DateField } from "@jayantgoyal/web-ui/date-field";
 import { useState } from "react";
 import { Loader2, X, Wand2 } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { FormMessage } from "@jayantgoyal/web-ui/form-message";
 import { IconAction } from "@jayantgoyal/web-ui/icon-action";
 import {
   Dialog,
@@ -46,7 +45,6 @@ interface BlogDialogProps {
   setFormData: (data: BlogFormData) => void;
   onSubmit: (e: React.FormEvent) => void;
   saving: boolean;
-  errorMessage?: string | null;
   focusField?: string;
 }
 
@@ -77,7 +75,6 @@ export function BlogDialog({
   setFormData,
   onSubmit,
   saving,
-  errorMessage,
   focusField,
 }: BlogDialogProps) {
   const [tagInput, setTagInput] = useState("");
@@ -307,7 +304,6 @@ export function BlogDialog({
             </div>
           </div>
           <DialogFooter>
-            <FormMessage>{errorMessage}</FormMessage>
             <Button
               type="button"
               variant="outline"

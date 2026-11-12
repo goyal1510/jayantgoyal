@@ -10,6 +10,7 @@ import {
 } from "@/app/actions/mfa";
 import type { MfaEnrollmentResult } from "@/lib/auth/action-support";
 import { Button } from "@jayantgoyal/web-ui/button";
+import { notifyAuthResult } from "@/components/auth/action-toast";
 import { VerificationCodeInput } from "@/components/auth/verification-code-input";
 import { SecuritySection } from "./security-section";
 import { Label } from "@jayantgoyal/web-ui/label";
@@ -26,21 +27,13 @@ export function MfaManager({
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
   const [confirmDisable, setConfirmDisable] = useState(false);
   const [code, setCode] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState(false);
   const [pending, setPending] = useState(false);
   const authenticatorSwitch = useRef<HTMLButtonElement>(null);
 
-  function showResult(result: { error?: string; success?: string }) {
-    setError(Boolean(result.error));
-    setMessage(result.error ?? result.success ?? "");
-  }
-
   async function startEnrollment() {
     setPending(true);
-    setMessage("");
     const result = await startMfaEnrollmentAction();
-    showResult(result);
+    notifyAuthResult(result);
     if (result.enrollment) setEnrollment(result.enrollment);
     setPending(false);
   }
@@ -49,7 +42,7 @@ export function MfaManager({
     if (!enrollment) return;
     setPending(true);
     const result = await cancelMfaEnrollmentAction(enrollment.factorId);
-    showResult(result);
+    notifyAuthResult(result);
     if (!result.error) {
       setEnrollment(null);
       setCode("");
@@ -64,7 +57,7 @@ export function MfaManager({
       factorId: enrollment.factorId,
       code,
     });
-    showResult(result);
+    notifyAuthResult(result);
     if (!result.error) {
       setFactorId(enrollment.factorId);
       setEnrollment(null);
@@ -76,10 +69,9 @@ export function MfaManager({
   async function disableMfa() {
     if (!factorId || !confirmDisable || pending || code.length !== 6) return;
     setPending(true);
-    setMessage("");
     try {
       const result = await disableMfaAction({ factorId, code });
-      showResult(result);
+      notifyAuthResult(result);
       if (!result.error) {
         setFactorId(null);
         setConfirmDisable(false);
@@ -87,7 +79,9 @@ export function MfaManager({
         requestAnimationFrame(() => authenticatorSwitch.current?.focus());
       }
     } catch {
-      showResult({ error: "Unable to turn off the authenticator. Try again." });
+      notifyAuthResult({
+        error: "Unable to turn off the authenticator. Try again.",
+      });
     } finally {
       setPending(false);
     }
@@ -96,7 +90,6 @@ export function MfaManager({
   function resetConfirmation() {
     setConfirmDisable(false);
     setCode("");
-    setMessage("");
   }
 
   // Keep the switch in its verified state while a change awaits confirmation.
@@ -105,15 +98,6 @@ export function MfaManager({
     if (nextEnabled) void startEnrollment();
     else if (!confirmDisable) setConfirmDisable(true);
   }
-
-  const resultMessage = message ? (
-    <p
-      role={error ? "alert" : "status"}
-      className={error ? "text-destructive text-sm" : "text-sm"}
-    >
-      {message}
-    </p>
-  ) : null;
 
   function renderControls() {
     if (enrollment) {
@@ -216,7 +200,6 @@ export function MfaManager({
           />
         </div>
         {renderControls()}
-        {resultMessage}
       </div>
     </SecuritySection>
   );

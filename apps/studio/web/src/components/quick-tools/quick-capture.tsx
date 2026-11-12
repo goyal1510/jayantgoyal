@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import {
@@ -18,6 +18,7 @@ import { Input } from "@jayantgoyal/web-ui/input";
 import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { loadBoard, saveBoard } from "@/lib/scratchpad/client";
 import type { BoardData } from "@/lib/scratchpad/types";
 
@@ -35,7 +36,7 @@ export function QuickCapture({
   const [content, setContent] = useState("");
   const [pageLink, setPageLink] = useState("");
   const [error, setError] = useState("");
-  const [savedHref, setSavedHref] = useState("");
+  const router = useRouter();
   const [refresh, setRefresh] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -72,8 +73,6 @@ export function QuickCapture({
       return;
     pending.current = true;
     setSaving(true);
-    setError("");
-    setSavedHref("");
     try {
       const result = await saveBoard("card.save", {
         board_id: data.boardId,
@@ -86,14 +85,15 @@ export function QuickCapture({
         tags: [],
       });
       if (!result.id) throw new Error("Could not confirm the saved card.");
-      setSavedHref(
-        `/scratchpad?${new URLSearchParams({ board: data.boardId, card: result.id })}`,
-      );
+      const href = `/scratchpad?${new URLSearchParams({ board: data.boardId, card: result.id })}`;
+      toast.success("Card saved.", {
+        action: { label: "View card", onClick: () => router.push(href) },
+      });
       setTitle("");
       setContent("");
       setPageLink("");
     } catch (error) {
-      setError(
+      toast.error(
         error instanceof Error ? error.message : "Could not save the card.",
       );
     } finally {
@@ -244,19 +244,6 @@ export function QuickCapture({
       >
         {saving ? "Saving…" : "Save card"}
       </Button>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-      {savedHref && (
-        <p role="status" className="text-sm">
-          Card saved.{" "}
-          <Link href={savedHref} className="underline">
-            View card
-          </Link>
-        </p>
-      )}
     </form>
   );
 }

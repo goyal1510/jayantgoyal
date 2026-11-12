@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@jayantgoyal/web-ui/sonner";
+
 import * as React from "react";
 import {
   Dialog,
@@ -29,19 +31,16 @@ export function CreateFolderDialog({
 }: CreateFolderDialogProps) {
   const [folderName, setFolderName] = React.useState("");
   const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
 
   // Reset form when dialog opens/closes
   React.useEffect(() => {
     if (open) {
       setFolderName("");
-      setError(null);
     }
   }, [open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
     setLoading(true);
 
     try {
@@ -65,11 +64,12 @@ export function CreateFolderDialog({
       // Success
       onOpenChange(false);
       setFolderName("");
+      toast.success("Folder created.");
       if (onSuccess) {
         onSuccess();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      toast.error(err instanceof Error ? err.message : "An error occurred");
     } finally {
       setLoading(false);
     }
@@ -100,7 +100,6 @@ export function CreateFolderDialog({
                 autoFocus
                 required
               />
-              {error && <p className="text-sm text-destructive">{error}</p>}
             </div>
           </div>
           <DialogFooter className="flex-col-reverse sm:flex-row gap-2">

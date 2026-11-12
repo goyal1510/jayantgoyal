@@ -3,8 +3,9 @@
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useRef, useState } from "react";
 import { Button } from "./button";
+import { toast } from "./sonner";
 
-/** Confirms a destructive operation; failed saves stay open and pending saves cannot be dismissed or repeated. */
+/** Confirms a destructive operation. Returning false keeps the dialog open after the caller reports a failure. */
 export function ConfirmDialog({
   title,
   description,
@@ -19,22 +20,16 @@ export function ConfirmDialog({
   onClose: () => void;
 }) {
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
   const returnFocus = useRef<HTMLElement | null>(null);
   const inFlight = useRef(false);
   async function confirm() {
     if (inFlight.current) return;
     inFlight.current = true;
     setPending(true);
-    setError("");
     try {
-      if ((await onConfirm()) === false) {
-        setError("Unable to complete this action. Please try again.");
-      } else {
-        onClose();
-      }
+      if ((await onConfirm()) !== false) onClose();
     } catch (cause) {
-      setError(
+      toast.error(
         cause instanceof Error
           ? cause.message
           : "Unable to complete this action.",
@@ -77,11 +72,6 @@ export function ConfirmDialog({
           <AlertDialog.Description className="text-sm leading-6 text-muted-foreground">
             {description}
           </AlertDialog.Description>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <AlertDialog.Cancel asChild>
               <Button variant="outline" disabled={pending}>

@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@jayantgoyal/web-ui/sonner";
+
 import { Checkbox } from "@jayantgoyal/web-ui/checkbox";
 import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useState } from "react";
@@ -17,15 +19,11 @@ export function FinanceSettings({
   data: FinanceData;
   onSaved: () => void;
 }) {
-  const [busy, setBusy] = useState(false),
-    [message, setMessage] = useState(""),
-    [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setBusy(true);
-    setMessage("");
-    setError("");
     try {
       await saveFinance("settings.save", {
         currency: f.get("currency"),
@@ -35,9 +33,9 @@ export function FinanceSettings({
         date_format: f.get("date_format"),
       });
       onSaved();
-      setMessage("Settings saved.");
+      toast.success("Settings saved.");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to save settings.");
+      toast.error(e instanceof Error ? e.message : "Unable to save settings.");
     } finally {
       setBusy(false);
     }
@@ -107,16 +105,6 @@ export function FinanceSettings({
           Show decimal places in dashboard totals
         </label>
       </fieldset>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-      {message && (
-        <p role="status" className="text-sm">
-          {message}
-        </p>
-      )}
       <div className="flex flex-wrap gap-3 border-t border-border/70 pt-5">
         <Button disabled={busy} className="h-11 rounded-xl">
           {busy ? "Saving…" : "Save preferences"}

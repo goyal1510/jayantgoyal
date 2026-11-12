@@ -57,9 +57,9 @@ export default function RootLayout({
         className={`${manrope.variable} ${instrumentSerif.variable} ${ibmPlexMono.variable}`}
       >
         <ThemeProvider attribute="class" disableTransitionOnChange>
+          <Toaster />
           {children}
           <PrivacyControls />
-          <Toaster />
         </ThemeProvider>
       </body>
     </html>

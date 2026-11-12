@@ -53,15 +53,11 @@ export function SkillsManager({ initialData }: SkillsManagerProps) {
   const [categoryForm, setCategoryForm] =
     useState<CategoryFormData>(emptyCategoryForm);
   const [savingCategory, setSavingCategory] = useState(false);
-  const [categoryFormError, setCategoryFormError] = useState<string | null>(
-    null,
-  );
 
   const [skillDialogOpen, setSkillDialogOpen] = useState(false);
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
   const [skillForm, setSkillForm] = useState<SkillFormData>(emptySkillForm);
   const [savingSkill, setSavingSkill] = useState(false);
-  const [skillFormError, setSkillFormError] = useState<string | null>(null);
 
   const [deleting, setDeleting] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<
@@ -93,7 +89,6 @@ export function SkillsManager({ initialData }: SkillsManagerProps) {
           ? Math.max(...categories.map((c) => c.sort_order)) + 1
           : 0,
     });
-    setCategoryFormError(null);
     setCategoryDialogOpen(true);
   };
 
@@ -105,14 +100,12 @@ export function SkillsManager({ initialData }: SkillsManagerProps) {
       sort_order: category.sort_order,
       is_visible: category.is_visible,
     });
-    setCategoryFormError(null);
     setCategoryDialogOpen(true);
   };
 
   const handleCategorySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingCategory(true);
-    setCategoryFormError(null);
 
     try {
       if (editingCategory) {
@@ -137,7 +130,6 @@ export function SkillsManager({ initialData }: SkillsManagerProps) {
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save category";
-      setCategoryFormError(message);
       toast.error(message);
     } finally {
       setSavingCategory(false);
@@ -175,7 +167,6 @@ export function SkillsManager({ initialData }: SkillsManagerProps) {
       category_id: categoryId,
       sort_order: category?.skills.length ?? 0,
     });
-    setSkillFormError(null);
     setSkillDialogOpen(true);
   };
 
@@ -189,14 +180,12 @@ export function SkillsManager({ initialData }: SkillsManagerProps) {
       sort_order: skill.sort_order,
       is_visible: skill.is_visible,
     });
-    setSkillFormError(null);
     setSkillDialogOpen(true);
   };
 
   const handleSkillSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingSkill(true);
-    setSkillFormError(null);
 
     try {
       if (editingSkill) {
@@ -218,7 +207,6 @@ export function SkillsManager({ initialData }: SkillsManagerProps) {
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save skill";
-      setSkillFormError(message);
       toast.error(message);
     } finally {
       setSavingSkill(false);
@@ -329,7 +317,6 @@ export function SkillsManager({ initialData }: SkillsManagerProps) {
         setFormData={setCategoryForm}
         onSubmit={handleCategorySubmit}
         saving={savingCategory}
-        errorMessage={categoryFormError}
       />
 
       <SkillDialog
@@ -340,7 +327,6 @@ export function SkillsManager({ initialData }: SkillsManagerProps) {
         setFormData={setSkillForm}
         onSubmit={handleSkillSubmit}
         saving={savingSkill}
-        errorMessage={skillFormError}
       />
       <ConfirmationDialog
         open={pendingDelete !== null}

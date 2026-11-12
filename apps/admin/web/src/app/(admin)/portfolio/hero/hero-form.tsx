@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { Loader2, Save } from "lucide-react";
 import { createPortfolioData, updatePortfolioData } from "@/lib/portfolio-api";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { FormMessage } from "@jayantgoyal/web-ui/form-message";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
@@ -30,7 +29,6 @@ interface HeroFormProps {
 export function HeroForm({ initialData }: HeroFormProps) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     role: initialData?.role ?? "",
     tagline: initialData?.tagline ?? "",
@@ -61,7 +59,6 @@ export function HeroForm({ initialData }: HeroFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setFormError(null);
 
     try {
       if (initialData?.id) {
@@ -83,7 +80,6 @@ export function HeroForm({ initialData }: HeroFormProps) {
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save hero section";
-      setFormError(message);
       toast.error(message);
     } finally {
       setSaving(false);
@@ -263,7 +259,6 @@ export function HeroForm({ initialData }: HeroFormProps) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <FormMessage>{formError}</FormMessage>
             <Button type="submit" disabled={saving}>
               {saving ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

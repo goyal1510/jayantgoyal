@@ -2,16 +2,12 @@
 
 import { Send } from "lucide-react";
 import { useRef, useState } from "react";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 import { CONTACT_LIMITS } from "@/lib/contact/limits";
 import { EditorialInput, EditorialTextarea } from "./form-controls";
 import { trackPortfolioEvent } from "@/lib/analytics/events";
 import type { FormEvent } from "react";
-
-type FormStatus =
-  | { type: "idle" }
-  | { type: "success"; message: string }
-  | { type: "error"; message: string };
 
 export function ContactForm({
   initialMessage,
@@ -22,12 +18,10 @@ export function ContactForm({
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, setPending] = useState(false);
-  const [status, setStatus] = useState<FormStatus>({ type: "idle" });
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
-    setStatus({ type: "idle" });
 
     const formData = new FormData(event.currentTarget);
     const payload = Object.fromEntries(formData.entries());
@@ -54,18 +48,11 @@ export function ContactForm({
         form_name: "portfolio_contact",
         lead_source: leadSource,
       });
-      setStatus({
-        type: "success",
-        message: "Message sent. I’ll get back to you as soon as possible.",
-      });
+      toast.success("Message sent. I’ll get back to you as soon as possible.");
     } catch (error) {
-      setStatus({
-        type: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Unable to send your message.",
-      });
+      toast.error(
+        error instanceof Error ? error.message : "Unable to send your message.",
+      );
     } finally {
       setPending(false);
     }
@@ -113,20 +100,7 @@ export function ContactForm({
           {pending ? "Sending…" : "Send message"}
           <Send aria-hidden="true" />
         </button>
-        <p
-          className={
-            status.type === "error"
-              ? "is-error"
-              : status.type === "success"
-                ? "is-success"
-                : undefined
-          }
-          aria-live="polite"
-        >
-          {status.type === "idle"
-            ? "I normally reply within one business day."
-            : status.message}
-        </p>
+        <p>I normally reply within one business day.</p>
       </div>
     </form>
   );

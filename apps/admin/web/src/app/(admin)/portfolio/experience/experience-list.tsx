@@ -48,7 +48,6 @@ export function ExperienceList({ initialData }: ExperienceListProps) {
   const [formData, setFormData] =
     useState<ExperienceFormData>(emptyExperienceForm);
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Experience | null>(null);
 
@@ -63,7 +62,6 @@ export function ExperienceList({ initialData }: ExperienceListProps) {
       sort_order:
         items.length > 0 ? Math.max(...items.map((i) => i.sort_order)) + 1 : 0,
     });
-    setFormError(null);
     setDialogOpen(true);
   };
 
@@ -84,14 +82,12 @@ export function ExperienceList({ initialData }: ExperienceListProps) {
       sort_order: item.sort_order,
       is_visible: item.is_visible,
     });
-    setFormError(null);
     setDialogOpen(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setFormError(null);
 
     try {
       if (editingItem) {
@@ -113,7 +109,6 @@ export function ExperienceList({ initialData }: ExperienceListProps) {
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save experience";
-      setFormError(message);
       toast.error(message);
     } finally {
       setSaving(false);
@@ -241,7 +236,6 @@ export function ExperienceList({ initialData }: ExperienceListProps) {
         setFormData={setFormData}
         onSubmit={handleSubmit}
         saving={saving}
-        errorMessage={formError}
       />
       <ConfirmationDialog
         open={pendingDelete !== null}

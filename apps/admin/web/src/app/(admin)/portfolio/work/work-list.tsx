@@ -46,7 +46,6 @@ export function WorkList({ initialData }: WorkListProps) {
   const [editingItem, setEditingItem] = useState<WorkItem | null>(null);
   const [formData, setFormData] = useState<WorkFormData>(emptyWorkForm);
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<WorkItem | null>(null);
 
@@ -61,7 +60,6 @@ export function WorkList({ initialData }: WorkListProps) {
       sort_order:
         items.length > 0 ? Math.max(...items.map((i) => i.sort_order)) + 1 : 0,
     });
-    setFormError(null);
     setDialogOpen(true);
   };
 
@@ -85,14 +83,12 @@ export function WorkList({ initialData }: WorkListProps) {
       sort_order: item.sort_order,
       is_visible: item.is_visible,
     });
-    setFormError(null);
     setDialogOpen(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setFormError(null);
 
     try {
       if (editingItem) {
@@ -114,7 +110,6 @@ export function WorkList({ initialData }: WorkListProps) {
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save work";
-      setFormError(message);
       toast.error(message);
     } finally {
       setSaving(false);
@@ -289,7 +284,6 @@ export function WorkList({ initialData }: WorkListProps) {
         setFormData={setFormData}
         onSubmit={handleSubmit}
         saving={saving}
-        errorMessage={formError}
       />
       <ConfirmationDialog
         open={pendingDelete !== null}

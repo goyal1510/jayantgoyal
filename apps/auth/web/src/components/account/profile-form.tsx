@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { updateProfileAction } from "@/app/actions/account";
-import { ActionMessage } from "@/components/auth/action-message";
+import { ActionToast } from "@/components/auth/action-toast";
 import { SubmitButton } from "@/components/auth/submit-button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
@@ -44,7 +44,7 @@ export function ProfileForm({
           />
         </Field>
       </div>
-      <ActionMessage state={state} />
+      <ActionToast state={state} />
       <SubmitButton idleLabel="Save profile" pendingLabel="Saving..." />
     </form>
   );

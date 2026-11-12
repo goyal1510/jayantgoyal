@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@jayantgoyal/web-ui/sonner";
+
 import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useState } from "react";
 import {
@@ -37,7 +39,6 @@ export function StructureDialog({
   const [kind, setKind] = useState(
     item?.kind ?? (type === "account" ? "bank" : "expense"),
   );
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const descendants =
     type === "category" && item
@@ -47,7 +48,6 @@ export function StructureDialog({
     event.preventDefault();
     const f = new FormData(event.currentTarget);
     setBusy(true);
-    setError("");
     try {
       await saveFinance(`${type}.save`, {
         id: item?.id,
@@ -61,10 +61,11 @@ export function StructureDialog({
             ? parseMoney(String(f.get("opening")), data.settings.currency, true)
             : undefined,
       });
+      toast.success("Settings saved.");
       onSaved();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to save.");
+      toast.error(e instanceof Error ? e.message : "Unable to save.");
     } finally {
       setBusy(false);
     }
@@ -159,11 +160,6 @@ export function StructureDialog({
             initialIcon={item?.icon ?? (type === "account" ? "wallet" : "tag")}
             initialColor={item?.color}
           />
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
           <Button disabled={busy} className="min-h-11 w-full">
             {busy ? "Saving…" : "Save"}
           </Button>

@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { evaluateMath } from "@/lib/tools/math-expression";
 
 export function QuickCalculator() {
   const [expression, setExpression] = useState("");
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
 
   return (
     <form
@@ -23,7 +23,6 @@ export function QuickCalculator() {
             : String(Number(result.result.toPrecision(15))),
         );
         setError(result.error ?? "");
-        setNotice("");
       }}
     >
       <Input
@@ -36,7 +35,6 @@ export function QuickCalculator() {
           setExpression(event.target.value);
           setAnswer("");
           setError("");
-          setNotice("");
         }}
       />
       {error && (
@@ -58,9 +56,9 @@ export function QuickCalculator() {
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(answer);
-                setNotice("Result copied.");
+                toast.success("Result copied.");
               } catch {
-                setNotice("Clipboard unavailable. Select and copy the result.");
+                toast.error("Clipboard unavailable. Select and copy the result.");
               }
             }}
           >
@@ -68,11 +66,6 @@ export function QuickCalculator() {
           </Button>
         )}
       </div>
-      {notice && (
-        <p role="status" className="text-sm">
-          {notice}
-        </p>
-      )}
     </form>
   );
 }

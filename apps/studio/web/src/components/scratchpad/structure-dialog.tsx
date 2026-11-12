@@ -1,4 +1,6 @@
 "use client";
+
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { useState } from "react";
 import {
   Dialog,
@@ -30,13 +32,11 @@ export function BoardStructureDialog({
 }) {
   const { type, item } = selection;
   const column = item as BoardColumn | undefined;
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     setBusy(true);
-    setError("");
     try {
       const result = await saveBoard(
         type === "board" && !item ? "board.create" : `${type}.save`,
@@ -49,10 +49,11 @@ export function BoardStructureDialog({
           color: form.get("color"),
         },
       );
+      toast.success("Workspace settings saved.");
       onSaved(type === "board" ? result.id : undefined);
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to save.");
+      toast.error(e instanceof Error ? e.message : "Unable to save.");
     } finally {
       setBusy(false);
     }
@@ -105,11 +106,6 @@ export function BoardStructureDialog({
               </>
             )}
           </fieldset>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
           <Button className="min-h-11 w-full" disabled={busy}>
             {busy ? "Saving…" : "Save"}
           </Button>

@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 
 import { forgotPasswordAction } from "@/app/actions/recovery";
-import { ActionMessage } from "@/components/auth/action-message";
+import { ActionToast } from "@/components/auth/action-toast";
 import { SubmitButton } from "@/components/auth/submit-button";
 import { AuthCard } from "@jayantgoyal/web-ui/auth-presentation";
 import { Input } from "@jayantgoyal/web-ui/input";
@@ -28,7 +28,7 @@ export function ForgotPasswordForm() {
             required
           />
         </div>
-        <ActionMessage state={state} />
+        <ActionToast state={state} />
         <SubmitButton
           idleLabel="Send recovery link"
           pendingLabel="Sending..."

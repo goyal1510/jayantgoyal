@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 
 import { resetPasswordAction } from "@/app/actions/recovery";
-import { ActionMessage } from "@/components/auth/action-message";
+import { ActionToast } from "@/components/auth/action-toast";
 import { SubmitButton } from "@/components/auth/submit-button";
 import { AuthCard, PasswordField } from "@jayantgoyal/web-ui/auth-presentation";
 import { Label } from "@jayantgoyal/web-ui/label";
@@ -46,7 +46,7 @@ export function ResetPasswordForm() {
             onCheckedChange={setGlobalLogout}
           />
         </div>
-        <ActionMessage state={state} />
+        <ActionToast state={state} />
         <SubmitButton idleLabel="Update password" pendingLabel="Updating..." />
       </form>
     </AuthCard>

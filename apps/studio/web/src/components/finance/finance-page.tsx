@@ -107,6 +107,7 @@ export function FinancePage({
         id: item.id,
         archived: !item.archived,
       });
+      toast.success(item.archived ? "Restored." : "Archived.");
       reload();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Unable to update.");
@@ -115,6 +116,7 @@ export function FinancePage({
   async function removeRecord(record: FinanceRecord) {
     try {
       await saveFinance("record.delete", { id: record.id });
+      toast.success("Record deleted.");
       reload();
       return true;
     } catch (e) {

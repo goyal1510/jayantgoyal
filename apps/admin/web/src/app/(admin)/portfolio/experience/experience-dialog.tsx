@@ -3,7 +3,6 @@
 import { Loader2, Plus, X } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { IconAction } from "@jayantgoyal/web-ui/icon-action";
-import { FormMessage } from "@jayantgoyal/web-ui/form-message";
 import {
   Dialog,
   DialogContent,
@@ -47,7 +46,6 @@ interface ExperienceDialogProps {
   setFormData: (data: ExperienceFormData) => void;
   onSubmit: (e: React.FormEvent) => void;
   saving: boolean;
-  errorMessage?: string | null;
 }
 
 export function ExperienceDialog({
@@ -58,7 +56,6 @@ export function ExperienceDialog({
   setFormData,
   onSubmit,
   saving,
-  errorMessage,
 }: ExperienceDialogProps) {
   const addBullet = () => {
     setFormData({
@@ -308,7 +305,6 @@ export function ExperienceDialog({
             </div>
           </div>
           <DialogFooter>
-            <FormMessage>{errorMessage}</FormMessage>
             <Button
               type="button"
               variant="outline"

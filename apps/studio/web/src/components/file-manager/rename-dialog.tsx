@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@jayantgoyal/web-ui/sonner";
+
 import * as React from "react";
 import {
   Dialog,
@@ -30,7 +32,6 @@ export function RenameDialog({
 }: RenameDialogProps) {
   const [name, setName] = React.useState("");
   const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
 
   // Update name when file changes
   React.useEffect(() => {
@@ -48,7 +49,6 @@ export function RenameDialog({
             : displayName,
         );
       }
-      setError(null);
     }
   }, [file]);
 
@@ -56,7 +56,6 @@ export function RenameDialog({
   React.useEffect(() => {
     if (!open) {
       setName("");
-      setError(null);
     }
   }, [open]);
 
@@ -64,7 +63,6 @@ export function RenameDialog({
     e.preventDefault();
     if (!file) return;
 
-    setError(null);
     setLoading(true);
 
     try {
@@ -86,11 +84,12 @@ export function RenameDialog({
 
       // Success
       onOpenChange(false);
+      toast.success("Item renamed.");
       if (onSuccess) {
         onSuccess();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      toast.error(err instanceof Error ? err.message : "An error occurred");
     } finally {
       setLoading(false);
     }
@@ -125,7 +124,6 @@ export function RenameDialog({
                 autoFocus
                 required
               />
-              {error && <p className="text-sm text-destructive">{error}</p>}
             </div>
           </div>
           <DialogFooter className="flex-col-reverse sm:flex-row gap-2">

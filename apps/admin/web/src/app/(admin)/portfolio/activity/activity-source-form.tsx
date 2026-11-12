@@ -12,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@jayantgoyal/web-ui/card";
-import { FormMessage } from "@jayantgoyal/web-ui/form-message";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 
@@ -32,24 +31,20 @@ export function ActivitySourceForm({
   const router = useRouter();
   const [username, setUsername] = useState(initialData?.github_username ?? "");
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setFormError(null);
     const normalized = username.trim();
 
     if (!GITHUB_USERNAME_PATTERN.test(normalized)) {
       const message =
         "Enter a valid GitHub username (letters, numbers, or hyphens).";
-      setFormError(message);
       toast.error(message);
       return;
     }
 
     if (!initialData?.id) {
       const message = "Create the Home record before configuring GitHub.";
-      setFormError(message);
       toast.error(message);
       return;
     }
@@ -66,7 +61,6 @@ export function ActivitySourceForm({
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Unable to save GitHub source";
-      setFormError(message);
       toast.error(message);
     } finally {
       setSaving(false);
@@ -102,7 +96,6 @@ export function ActivitySourceForm({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:shrink-0">
-            <FormMessage>{formError}</FormMessage>
             <Button type="submit" disabled={saving} className="shrink-0">
               {saving ? (
                 <Loader2 className="size-4 animate-spin" />

@@ -12,6 +12,7 @@ import {
   DialogDescription,
 } from "./dialog";
 import { Button } from "./button";
+import { toast } from "./sonner";
 
 /** Required account-policy acknowledgement never changes optional analytics consent. */
 export function PolicyAcceptanceGate() {
@@ -68,14 +69,14 @@ export function PolicyAcceptanceGate() {
       const data = await res.json();
       if (res.status === 409) {
         await load();
-        setError(data.error);
+        toast.error(data.error || "The policies changed. Review them again.");
         return;
       }
       if (!res.ok) throw new Error(data.error || "Unable to save acceptance");
       // Initial product requests may have been blocked; reload their client state after approval.
       window.location.reload();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Please retry");
+      toast.error(e instanceof Error ? e.message : "Please retry");
     } finally {
       setBusy(false);
     }

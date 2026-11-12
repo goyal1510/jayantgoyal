@@ -64,7 +64,6 @@ export function BlogList({
     initialPost ? postFormData(initialPost) : emptyBlogForm,
   );
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<BlogPost | null>(null);
 
@@ -77,14 +76,12 @@ export function BlogList({
     setFormData({
       ...emptyBlogForm,
     });
-    setFormError(null);
     setDialogOpen(true);
   };
 
   const openEditDialog = (item: BlogPost) => {
     setEditingItem(item);
     setFormData(postFormData(item));
-    setFormError(null);
     setDialogOpen(true);
   };
 
@@ -97,7 +94,6 @@ export function BlogList({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setFormError(null);
 
     try {
       const payload = { ...formData };
@@ -127,7 +123,6 @@ export function BlogList({
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to save blog post";
-      setFormError(message);
       toast.error(message);
     } finally {
       setSaving(false);
@@ -268,7 +263,6 @@ export function BlogList({
         setFormData={setFormData}
         onSubmit={handleSubmit}
         saving={saving}
-        errorMessage={formError}
       />
       <ConfirmationDialog
         open={pendingDelete !== null}

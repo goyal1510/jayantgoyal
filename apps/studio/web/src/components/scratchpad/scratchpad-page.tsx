@@ -280,14 +280,17 @@ export function ScratchpadPage({
                   ? `Delete ${deleting.item.name} and remove this tag from all cards? Your cards will remain.`
                   : `Delete ${deleting.item.name}? Move cards to another status first.`
           }
-          onConfirm={() =>
-            deleting.type === "card"
-              ? mutate("card.delete", {
-                  id: deleting.item.id,
-                  expected: deleting.item.updated_at,
-                })
-              : remove(deleting.type, deleting.item)
-          }
+          onConfirm={async () => {
+            const deleted =
+              deleting.type === "card"
+                ? await mutate("card.delete", {
+                    id: deleting.item.id,
+                    expected: deleting.item.updated_at,
+                  })
+                : await remove(deleting.type, deleting.item);
+            if (deleted) toast.success("Deleted.");
+            return deleted;
+          }}
           onClose={() => setDeleting(null)}
         />
       )}

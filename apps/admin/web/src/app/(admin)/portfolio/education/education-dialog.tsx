@@ -2,7 +2,6 @@
 
 import { Loader2 } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { FormMessage } from "@jayantgoyal/web-ui/form-message";
 import {
   Dialog,
   DialogContent,
@@ -39,7 +38,6 @@ interface EducationDialogProps {
   setFormData: (data: EducationFormData) => void;
   onSubmit: (e: React.FormEvent) => void;
   saving: boolean;
-  errorMessage?: string | null;
 }
 
 export function EducationDialog({
@@ -50,7 +48,6 @@ export function EducationDialog({
   setFormData,
   onSubmit,
   saving,
-  errorMessage,
 }: EducationDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -148,7 +145,6 @@ export function EducationDialog({
             </div>
           </div>
           <DialogFooter>
-            <FormMessage>{errorMessage}</FormMessage>
             <Button
               type="button"
               variant="outline"

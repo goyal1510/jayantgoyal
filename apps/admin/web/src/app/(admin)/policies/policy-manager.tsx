@@ -5,6 +5,7 @@ import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { PolicyMarkdown } from "@jayantgoyal/web-ui/policy-markdown";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import type { PolicyRelease } from "@jayantgoyal/web-auth/policy-contract";
 
 type Release = PolicyRelease & { fingerprint: string };
@@ -23,7 +24,7 @@ export function PolicyManager() {
   const [rows, setRows] = useState<Release[]>([]),
     [selected, setSelected] = useState<Release | null>(null),
     [form, setForm] = useState(blank),
-    [error, setError] = useState(""),
+    [loadError, setLoadError] = useState(""),
     [busy, setBusy] = useState(false),
     [preview, setPreview] = useState(false),
     [confirm, setConfirm] = useState(false);
@@ -32,15 +33,15 @@ export function PolicyManager() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     setRows(data.rows as Release[]);
+    setLoadError("");
     return data.rows as Release[];
   }
   useEffect(() => {
-    load().catch((e) => setError(String(e.message)));
+    load().catch(() => setLoadError("Unable to load policies. Refresh to retry."));
   }, []);
   function open(row: Release) {
     setSelected(row);
     setForm({ ...row, effective_at: row.effective_at.slice(0, 16) });
-    setError("");
     setConfirm(false);
   }
   function newVersion() {
@@ -60,11 +61,9 @@ export function PolicyManager() {
         : blank(),
     );
     setConfirm(false);
-    setError("");
   }
   async function save(action: "create" | "save" | "publish") {
     setBusy(true);
-    setError("");
     try {
       const res = await fetch("/api/policy-releases", {
         method: "POST",
@@ -81,11 +80,17 @@ export function PolicyManager() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.conflict || data.error);
-      const fresh = await load();
+      toast.success(action === "publish" ? "Policy published." : "Draft saved.");
+      const fresh = await load().catch(() => {
+        setLoadError(
+          "Unable to reload policies. Refresh to see the latest versions.",
+        );
+        return [];
+      });
       const row = fresh.find((r) => r.id === data.row?.id);
       if (row) open(row);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Please retry");
+      toast.error(e instanceof Error ? e.message : "Please retry");
     } finally {
       setBusy(false);
       setConfirm(false);
@@ -231,9 +236,9 @@ export function PolicyManager() {
               />
             </label>
           )}
-          {error && (
+          {loadError && (
             <p role="alert" className="text-sm text-destructive">
-              {error}
+              {loadError}
             </p>
           )}
           {published ? (
@@ -241,7 +246,7 @@ export function PolicyManager() {
           ) : (
             <div className="flex flex-wrap gap-3">
               <Button
-                disabled={busy}
+                disabled={busy || Boolean(loadError)}
                 onClick={() => void save(selected ? "save" : "create")}
               >
                 Save draft
@@ -249,7 +254,7 @@ export function PolicyManager() {
               {selected && (
                 <Button
                   variant="outline"
-                  disabled={busy}
+                  disabled={busy || Boolean(loadError)}
                   onClick={() => setConfirm(true)}
                 >
                   Publish version

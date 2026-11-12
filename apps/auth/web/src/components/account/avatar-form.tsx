@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 
 import { removeAvatarAction, uploadAvatarAction } from "@/app/actions/account";
-import { ActionMessage } from "@/components/auth/action-message";
+import { ActionToast } from "@/components/auth/action-toast";
 import { SubmitButton } from "@/components/auth/submit-button";
 import type { AuthActionState } from "@/lib/auth/action-support";
 import {
@@ -86,13 +86,13 @@ export function AvatarForm({
             variant="outline"
           />
         </form>
-        <ActionMessage state={uploadState} />
+        <ActionToast state={uploadState} />
+        <ActionToast state={removeState} />
         {hasUploadedAvatar ? (
           <form action={removeAction}>
             <Button type="submit" variant="ghost" className="px-0">
               Remove uploaded avatar
             </Button>
-            <ActionMessage state={removeState} />
           </form>
         ) : null}
       </div>
