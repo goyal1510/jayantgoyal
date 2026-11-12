@@ -93,14 +93,12 @@ export default async function proxy(request: NextRequest) {
 
   const {
     data: { user },
+    error: userError,
   } = await supabase.auth.getUser();
 
-  const isAuthed = Boolean(user);
-
-  response.headers.set("x-auth-status", isAuthed ? "authed" : "anon");
-
   // --- Unauthenticated users ---
-  if (!isAuthed) {
+  if (userError || !user) {
+    response.headers.set("x-auth-status", "anon");
     if (!isPublic) {
       return withAuthState(
         response,
@@ -118,44 +116,53 @@ export default async function proxy(request: NextRequest) {
 
   // --- Everything below requires authentication ---
 
-  // MFA enforcement: if user has TOTP enrolled but is at AAL1, block everything except
-  // the MFA verify page, auth callback, and essential APIs.
-  if (pathname.startsWith("/auth/callback")) return response;
+  if (pathname === "/auth/callback") return response;
 
-  const { data: aalData } =
+  const { data: assurance, error: assuranceError } =
     await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  const needsMfa =
-    aalData?.currentLevel === "aal1" && aalData?.nextLevel === "aal2";
-
-  if (needsMfa) {
-    const { data: factorsData } = await supabase.auth.mfa.listFactors();
-    const hasVerifiedFactor = factorsData?.totp.some(
-      (f) => f.status === "verified",
+  const { currentLevel, nextLevel } = assurance ?? {};
+  const hasKnownAssurance =
+    currentLevel === "aal2" ||
+    (currentLevel === "aal1" && (nextLevel === "aal1" || nextLevel === "aal2"));
+  if (assuranceError || !hasKnownAssurance) {
+    return withAuthState(
+      response,
+      NextResponse.json(
+        { error: "Unable to verify session assurance. Try again." },
+        { status: 503, headers: { "Cache-Control": "private, no-store" } },
+      ),
     );
+  }
 
-    if (hasVerifiedFactor) {
-      if (pathname.startsWith("/api/")) {
-        return withAuthState(
-          response,
-          NextResponse.json(
-            { error: "MFA verification required." },
-            { status: 403 },
-          ),
-        );
-      }
-
+  // Use verified factors from the live user as well as the session's next level.
+  const needsMfa =
+    currentLevel === "aal1" &&
+    (nextLevel === "aal2" ||
+      user.factors?.some((factor) => factor.status === "verified"));
+  if (needsMfa) {
+    if (pathname.startsWith("/api/")) {
       return withAuthState(
         response,
-        NextResponse.redirect(
-          buildAuthMfaUrl({
-            requestUrl: request.url,
-            requestHeaders: request.headers,
-            returnPath: `${pathname}${request.nextUrl.search}`,
-          }),
+        NextResponse.json(
+          { error: "MFA verification required." },
+          { status: 403 },
         ),
       );
     }
+
+    return withAuthState(
+      response,
+      NextResponse.redirect(
+        buildAuthMfaUrl({
+          requestUrl: request.url,
+          requestHeaders: request.headers,
+          returnPath: `${pathname}${request.nextUrl.search}`,
+        }),
+      ),
+    );
   }
+
+  response.headers.set("x-auth-status", "authed");
 
   // Admin role check (skip only for the unauthorized page).
   if (!isPublic && pathname !== "/unauthorized") {

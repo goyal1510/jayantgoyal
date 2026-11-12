@@ -28,6 +28,10 @@ factor exists, and evaluates the live `admin.console.enter` capability through
 IAM. Roles bundle capabilities; clients do not infer authorization from role
 names or JWT metadata.
 
+If Admin cannot verify the session's MFA status, it returns a temporary error
+before checking capabilities. Users with a verified factor must complete MFA
+before opening Admin pages or using its APIs.
+
 `admin.full_access` grants the current Admin, Portfolio, and access-management
 capabilities. `admin.viewer` grants Admin entry plus read-only users, access,
 and unpublished Portfolio content. The preserved operator accounts

@@ -28,9 +28,10 @@ import adminProxy from "./proxy";
 type SupabaseScenario = {
   user?: { id: string } | null;
   access?: "none" | "viewer" | "full_access";
-  currentLevel?: "aal1" | "aal2";
-  nextLevel?: "aal1" | "aal2";
+  currentLevel?: "aal1" | "aal2" | null;
+  nextLevel?: "aal1" | "aal2" | null;
   hasVerifiedFactor?: boolean;
+  assuranceError?: Error;
   exchangeError?: Error | null;
 };
 
@@ -40,6 +41,7 @@ function useSupabaseScenario({
   currentLevel = "aal2",
   nextLevel = "aal2",
   hasVerifiedFactor = false,
+  assuranceError,
   exchangeError = null,
 }: SupabaseScenario = {}) {
   checkCapabilityMock.mockImplementation(async (_client, capability) => ({
@@ -53,17 +55,20 @@ function useSupabaseScenario({
       exchangeCodeForSession: vi
         .fn()
         .mockResolvedValue({ data: {}, error: exchangeError }),
-      getUser: vi.fn().mockResolvedValue({ data: { user } }),
-      mfa: {
-        getAuthenticatorAssuranceLevel: vi.fn().mockResolvedValue({
-          data: { currentLevel, nextLevel },
-        }),
-        listFactors: vi.fn().mockResolvedValue({
-          data: {
-            totp: hasVerifiedFactor
+      getUser: vi.fn().mockResolvedValue({
+        data: {
+          user: user && {
+            ...user,
+            factors: hasVerifiedFactor
               ? [{ id: "test-factor", status: "verified" }]
               : [],
           },
+        },
+      }),
+      mfa: {
+        getAuthenticatorAssuranceLevel: vi.fn().mockResolvedValue({
+          data: assuranceError ? null : { currentLevel, nextLevel },
+          error: assuranceError ?? null,
         }),
       },
     },
@@ -237,6 +242,56 @@ describe("Admin Proxy authentication contract", () => {
       "https://auth.jayantgoyal.com/mfa?return_to=https%3A%2F%2Fadmin.jayantgoyal.com%2Fusers",
     );
     expect(response.cookies.get("session-cookie")?.value).toBe("refreshed");
+  });
+
+  it.each(["/users", "/api/users"])(
+    "blocks %s before checking capabilities when the assurance lookup fails",
+    async (path) => {
+      useSupabaseScenario({ assuranceError: new Error("Auth unavailable") });
+      const response = await adminProxy(
+        new NextRequest(`https://admin.jayantgoyal.com${path}`),
+      );
+
+      expect(response.status).toBe(503);
+      expect(response.headers.get("x-auth-status")).toBeNull();
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(checkCapabilityMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("blocks access when a first-factor session has no next assurance level", async () => {
+    useSupabaseScenario({ currentLevel: "aal1", nextLevel: null });
+    const response = await adminProxy(
+      new NextRequest("https://admin.jayantgoyal.com/users"),
+    );
+
+    expect(response.status).toBe(503);
+    expect(checkCapabilityMock).not.toHaveBeenCalled();
+  });
+
+  it("requires MFA for a verified live factor even if the session next level is stale", async () => {
+    useSupabaseScenario({
+      currentLevel: "aal1",
+      nextLevel: "aal1",
+      hasVerifiedFactor: true,
+    });
+    const response = await adminProxy(
+      new NextRequest("https://admin.jayantgoyal.com/api/users"),
+    );
+
+    expect(response.status).toBe(403);
+    expect(checkCapabilityMock).not.toHaveBeenCalled();
+  });
+
+  it("allows a first-factor session without MFA enrollment to reach the role check", async () => {
+    useSupabaseScenario({ currentLevel: "aal1", nextLevel: "aal1" });
+    const response = await adminProxy(
+      new NextRequest("https://admin.jayantgoyal.com/users"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-auth-status")).toBe("authed");
+    expect(checkCapabilityMock).toHaveBeenCalled();
   });
 });
 
