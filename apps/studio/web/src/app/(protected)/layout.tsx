@@ -1,11 +1,6 @@
 import type { ReactNode } from "react";
 import { cookies, headers } from "next/headers";
 
-import {
-  hasAuthSessionCookie,
-  resolveAuthSessionMode,
-} from "@jayantgoyal/web-auth/cookies";
-
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { DynamicBreadcrumb } from "@/components/sidebar/dynamic-breadcrumb";
 import { LazyMotionProvider } from "@jayantgoyal/web-ui/lazy-motion-provider";
@@ -87,16 +82,7 @@ export default async function ProtectedLayout({
 }) {
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
 
-  // Check auth via cookie — zero network cost (no getUser() call)
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-  const isAuthenticated = supabaseUrl
-    ? hasAuthSessionCookie({
-        supabaseUrl,
-        hostname: headerStore.get("host"),
-        mode: resolveAuthSessionMode(),
-        cookies: cookieStore.getAll(),
-      })
-    : false;
+  const isAuthenticated = Boolean(headerStore.get("x-user-id"));
   const sidebarPreferences = parseSidebarPreferences({
     state: cookieStore.get(SIDEBAR_STATE_COOKIE_NAME)?.value,
     width: cookieStore.get(SIDEBAR_WIDTH_COOKIE_NAME)?.value,

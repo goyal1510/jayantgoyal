@@ -67,14 +67,14 @@ describe("Studio Auth entry cutover", () => {
     ).toBe(false);
   });
 
-  it("keeps the protected layout on the shared session-cookie contract", () => {
+  it("uses only the proxy-verified user for the protected layout", () => {
     const layout = readFileSync(
       new URL("./app/(protected)/layout.tsx", import.meta.url),
       "utf8",
     );
 
-    expect(layout).toContain("hasAuthSessionCookie");
-    expect(layout).toContain("resolveAuthSessionMode");
+    expect(layout).toContain('headerStore.get("x-user-id")');
+    expect(layout).not.toContain("hasAuthSessionCookie");
     expect(layout).not.toContain("sb-${projectRef}-auth-token");
   });
 

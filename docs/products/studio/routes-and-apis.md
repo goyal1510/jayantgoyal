@@ -74,8 +74,9 @@ with an Auth entry CTA.
 | `POST /api/account/accept-terms` | authenticated/exempt       | Record terms acceptance        |
 | `DELETE /api/account/delete`     | authenticated current user | Delete the caller's account    |
 
-The init and terms endpoints are exempt from terms/MFA blocking only so the
-account can reach the state required by later APIs.
+The init and terms endpoints are exempt from prior terms acceptance. For users
+with a verified factor, both require completed MFA before returning account data
+or accepting terms.
 
 ## Expense Tracker APIs
 
@@ -167,15 +168,16 @@ Static/zero-cost path
   → immediate pass-through
 
 Public page
-  → public marker without getUser()
-  → layout/AuthGate public classification
+  → skip Auth when there is no session cookie
+  → verify identity and assurance before showing signed-in controls
+  → render public content even when MFA is pending
 
 Protected/API request
   → shared cookie detection
   → Supabase getUser()
-  → route guard
   → MFA guard
   → recovery guard
+  → route guard
   → terms guard
   → verified route handler or page
 ```

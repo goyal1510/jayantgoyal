@@ -20,24 +20,25 @@ const fallbackUser: StudioUser = {
   email: "user@example.com",
   avatarUrl: null,
 };
-let cachedUser: StudioUser | null | undefined;
-
 export function TopbarUserMenu({ inSidebar = false }: { inSidebar?: boolean }) {
-  const [user, setUser] = React.useState<StudioUser | null>(cachedUser ?? null);
-  const [displayName, setDisplayName] = React.useState(
-    cachedUser?.name ?? fallbackUser.name,
-  );
-  const [isUserLoading, setIsUserLoading] = React.useState(
-    cachedUser === undefined,
-  );
+  const [user, setUser] = React.useState<StudioUser | null>(null);
+  const [isUserLoading, setIsUserLoading] = React.useState(true);
+  const requestRef = React.useRef<AbortController | null>(null);
   const [isSigningOut, startSigningOut] = React.useTransition();
 
-  const loadUser = React.useCallback(async (silent = false, retries = 2) => {
+  const loadUser = React.useCallback(async () => {
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
     try {
-      if (!silent) setIsUserLoading(true);
-      const response = await fetch("/api/account/init", { cache: "no-store" });
-
-      if (!response.ok) throw new Error("Failed to load user.");
+      const response = await fetch("/api/account/init", {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        if (!controller.signal.aborted) setUser(null);
+        return;
+      }
 
       const payload = (await response.json()) as
         | {
@@ -49,8 +50,8 @@ export function TopbarUserMenu({ inSidebar = false }: { inSidebar?: boolean }) {
           }
         | undefined;
 
+      if (controller.signal.aborted) return;
       if (!payload?.user) {
-        cachedUser = null;
         setUser(null);
         return;
       }
@@ -60,51 +61,50 @@ export function TopbarUserMenu({ inSidebar = false }: { inSidebar?: boolean }) {
         email: payload.user.email?.trim() || fallbackUser.email,
         avatarUrl: payload.user.avatarUrl?.trim() || null,
       };
-      cachedUser = userData;
       setUser(userData);
-      setDisplayName(userData.name);
     } catch {
-      if (retries > 0) {
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        return loadUser(true, retries - 1);
-      }
-      cachedUser = null;
-      setUser(null);
+      if (!controller.signal.aborted) setUser(null);
     } finally {
-      setIsUserLoading(false);
+      if (!controller.signal.aborted) setIsUserLoading(false);
     }
   }, []);
 
   React.useEffect(() => {
-    if (cachedUser === undefined) void loadUser();
+    void loadUser();
+    const refresh = () => void loadUser();
+    window.addEventListener("focus", refresh);
 
     let unsubscribe: (() => void) | undefined;
+    let disposed = false;
     void import("@/lib/supabase/client")
       .then(({ createSupabaseBrowserClient: createClient }) => {
+        if (disposed) return;
         const supabase = createClient();
         const {
           data: { subscription },
         } = supabase.auth.onAuthStateChange((event) => {
           if (event === "SIGNED_OUT") {
-            cachedUser = undefined;
+            requestRef.current?.abort();
             setUser(null);
             setIsUserLoading(false);
-          } else if (event === "INITIAL_SESSION") {
-            if (!cachedUser) void loadUser();
-          } else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
-            cachedUser = undefined;
+          } else if (
+            event === "SIGNED_IN" ||
+            event === "TOKEN_REFRESHED" ||
+            event === "MFA_CHALLENGE_VERIFIED"
+          ) {
             void loadUser();
           }
         });
         unsubscribe = () => subscription.unsubscribe();
       })
-      .catch(() => {
-        cachedUser = null;
-        setUser(null);
-        setIsUserLoading(false);
-      });
+      .catch(() => undefined);
 
-    return () => unsubscribe?.();
+    return () => {
+      disposed = true;
+      requestRef.current?.abort();
+      window.removeEventListener("focus", refresh);
+      unsubscribe?.();
+    };
   }, [loadUser]);
 
   const handleSettings = React.useCallback(() => {
@@ -164,7 +164,7 @@ export function TopbarUserMenu({ inSidebar = false }: { inSidebar?: boolean }) {
 
   return (
     <ApplicationUserMenu
-      user={{ ...user, name: displayName }}
+      user={user}
       inSidebar={inSidebar}
       termsHref="/terms-conditions"
       onSettings={handleSettings}

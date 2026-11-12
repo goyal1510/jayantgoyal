@@ -1,18 +1,15 @@
 import type { NextRequest, NextResponse } from "next/server";
-import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { StudioMfaStatus } from "@/lib/auth/mfa-status";
 
 export interface ProxyContext {
   request: NextRequest;
   response: NextResponse;
-  supabase: SupabaseClient;
-  user: User | null;
   pathname: string;
   isAuthed: boolean;
   productAccess: boolean;
   termsAccepted: boolean;
   isPublic: boolean;
-  /** AAL level from the JWT — "aal1" or "aal2". No network call needed. */
-  aalLevel: string | null;
+  mfaStatus: StudioMfaStatus | null;
 }
 
 /**

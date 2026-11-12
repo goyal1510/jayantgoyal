@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { mfaMiddleware } from "./mfa";
 import { recoveryMiddleware } from "./recovery";
@@ -14,8 +14,7 @@ function createContext({
   isPublic = false,
   termsAccepted = true,
   productAccess = true,
-  aalLevel = "aal2",
-  verifiedFactor = false,
+  mfaStatus = "ready",
   cookies,
 }: {
   url?: string;
@@ -23,8 +22,7 @@ function createContext({
   isPublic?: boolean;
   termsAccepted?: boolean;
   productAccess?: boolean;
-  aalLevel?: string | null;
-  verifiedFactor?: boolean;
+  mfaStatus?: ProxyContext["mfaStatus"];
   cookies?: Record<string, string>;
 } = {}): ProxyContext {
   const request = new NextRequest(url, {
@@ -37,32 +35,17 @@ function createContext({
       : undefined,
   });
   const response = NextResponse.next();
-  const supabase = {
-    auth: {
-      mfa: {
-        listFactors: vi.fn().mockResolvedValue({
-          data: {
-            totp: verifiedFactor
-              ? [{ id: "test-factor", status: "verified" }]
-              : [],
-          },
-        }),
-      },
-    },
-  };
 
   return {
     request,
     response,
-    supabase,
-    user: isAuthed ? { id: "test-user" } : null,
     pathname: request.nextUrl.pathname,
     isAuthed,
     termsAccepted,
     productAccess,
     isPublic,
-    aalLevel,
-  } as unknown as ProxyContext;
+    mfaStatus,
+  };
 }
 
 describe("Studio authentication middleware policy", () => {
@@ -88,7 +71,7 @@ describe("Studio authentication middleware policy", () => {
 
   it("requires MFA for an AAL1 user with a verified factor", async () => {
     const result = await mfaMiddleware(
-      createContext({ aalLevel: "aal1", verifiedFactor: true }),
+      createContext({ mfaStatus: "required" }),
     );
 
     expect(result?.headers.get("location")).toBe(

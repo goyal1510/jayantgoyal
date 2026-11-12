@@ -23,6 +23,7 @@ import { routeGuardMiddleware } from "@/proxy/route-guard";
 import type { ProxyContext } from "@/proxy/types";
 import { matchesPathOrChild } from "@/lib/seo/config";
 import { hasAcceptedStudioTerms } from "@/lib/terms";
+import { readStudioMfaStatus } from "@/lib/auth/mfa-status";
 
 export const config = {
   matcher: [
@@ -45,14 +46,13 @@ const ZERO_COST_PATHS = [
   "/llms.txt",
 ];
 
-/** Public pages — viewable without auth. Skip getUser(), use fast cookie check. */
+/** Public pages remain viewable while sign-in is pending. */
 const PUBLIC_PAGES = [
   "/",
   "/about",
   "/products",
   "/tools",
   "/blogs",
-  "/blog",
   "/blog",
   "/terms-conditions",
   "/reset-password",
@@ -146,7 +146,6 @@ export default async function proxy(request: NextRequest) {
   const authSessionMode = resolveAuthSessionMode();
   const requestHeaders = new Headers(request.headers);
   // Strip internal headers to prevent client forgery
-  requestHeaders.delete("x-page-public");
   requestHeaders.delete("x-user-id");
   requestHeaders.delete("x-user-email");
   requestHeaders.delete("x-pathname");
@@ -169,14 +168,7 @@ export default async function proxy(request: NextRequest) {
 
   const isPublicPage = matchPath(pathname, PUBLIC_PAGES);
 
-  // ──────────────────────────────────────────────────────────────
-  // PUBLIC PAGES — fast path. No getUser() call (~800ms saved).
-  // Just check if auth cookies exist for sidebar login/logout state.
-  // ──────────────────────────────────────────────────────────────
-  if (isPublicPage) {
-    requestHeaders.set("x-page-public", "true");
-    return NextResponse.next({ request: { headers: requestHeaders } });
-  }
+  if (pathname === "/auth/callback") return response;
 
   // ──────────────────────────────────────────────────────────────
   // PAGE ROUTES (non-API) — allow unauthenticated access for SEO.
@@ -196,7 +188,7 @@ export default async function proxy(request: NextRequest) {
   }
 
   // ──────────────────────────────────────────────────────────────
-  // PROTECTED PAGES + AUTH PATHS — full auth check with getUser()
+  // Requests that can carry identity need server verification.
   // ──────────────────────────────────────────────────────────────
   const supabase = await createSupabaseRequestClient({
     supabaseUrl,
@@ -210,51 +202,58 @@ export default async function proxy(request: NextRequest) {
 
   const {
     data: { user },
+    error: userError,
   } = await supabase.auth.getUser();
-  const isAuthed = Boolean(user);
-  const productAccess = user
-    ? (await checkProductAccess(supabase, "studio")).allowed
-    : false;
+  const verifiedUser = userError ? null : user;
+  const isAuthed = Boolean(verifiedUser);
+  const mfaStatus = verifiedUser
+    ? await readStudioMfaStatus(supabase, verifiedUser)
+    : null;
+  const readyUser =
+    mfaStatus === "ready" &&
+    request.cookies.get("recovery_mode")?.value !== "true"
+      ? verifiedUser
+      : null;
 
-  // Required releases are live database state; an old consent cookie cannot bypass them.
-  const termsAccepted =
-    isAuthed && pathname.startsWith("/api/") && pathname !== "/api/policies"
-      ? await hasAcceptedStudioTerms(supabase)
-      : false;
-
-  const { data: aalData } =
-    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  const aalLevel = aalData?.currentLevel ?? null;
-
-  if (user) {
-    requestHeaders.set("x-user-id", user.id);
-    if (user.email) requestHeaders.set("x-user-email", user.email);
+  if (readyUser) {
+    requestHeaders.set("x-user-id", readyUser.id);
+    if (readyUser.email) requestHeaders.set("x-user-email", readyUser.email);
   }
 
   const protectedResponse = forwardVerifiedRequestHeaders(
     requestHeaders,
     response,
   );
+  if (isPublicPage) return protectedResponse;
+
+  const productAccess = readyUser
+    ? (await checkProductAccess(supabase, "studio")).allowed
+    : false;
+
+  // Required releases are live database state; an old consent cookie cannot bypass them.
+  const termsAccepted =
+    readyUser && pathname.startsWith("/api/") && pathname !== "/api/policies"
+      ? await hasAcceptedStudioTerms(supabase)
+      : false;
+
   const isPublic =
     !pathname.startsWith("/api/") || matchPath(pathname, AUTH_PUBLIC_PATHS);
 
   const ctx: ProxyContext = {
     request,
     response: protectedResponse,
-    supabase,
-    user,
     pathname,
     isAuthed,
     productAccess,
     termsAccepted,
     isPublic,
-    aalLevel,
+    mfaStatus,
   };
 
   return runMiddleware(ctx, [
-    routeGuardMiddleware,
     mfaMiddleware,
     recoveryMiddleware,
+    routeGuardMiddleware,
     termsMiddleware,
   ]);
 }
