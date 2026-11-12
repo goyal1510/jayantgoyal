@@ -95,10 +95,10 @@ export function MfaManager({
     if (enrollment) {
       return (
         <div className="space-y-4">
-          <p className="text-sm">
+          <p className="text-center text-sm">
             Scan the QR code, then enter the six-digit code.
           </p>
-          <div className="w-fit rounded-lg border bg-white p-3">
+          <div className="mx-auto w-fit rounded-lg border bg-white p-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={enrollment.qrCode}
@@ -107,10 +107,10 @@ export function MfaManager({
               height={180}
             />
           </div>
-          <p className="text-muted-foreground break-all font-mono text-xs">
+          <p className="text-muted-foreground break-all text-center font-mono text-xs">
             Manual key: {enrollment.secret}
           </p>
-          <div className="grid gap-2">
+          <div className="grid justify-items-center gap-2">
             <Label htmlFor="enrollment-code">Verification code</Label>
             <VerificationCodeInput
               id="enrollment-code"

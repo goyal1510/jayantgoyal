@@ -23,12 +23,7 @@ export function ResetPasswordForm() {
           name="scope"
           value={globalLogout ? "global" : "local"}
         />
-        <div className="text-center">
-          <h1 className="text-2xl font-bold">Choose a new password</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            The recovery session is consumed after this change.
-          </p>
-        </div>
+        <h1 className="text-center text-2xl font-bold">Choose a new password</h1>
         <PasswordField
           id="password"
           name="password"

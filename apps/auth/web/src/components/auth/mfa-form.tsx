@@ -17,13 +17,10 @@ export function MfaForm({ returnTo }: { returnTo: string }) {
     <AuthCard bare>
       <form action={action} className="space-y-5">
         <input type="hidden" name="return_to" value={returnTo} />
-        <div className="text-center">
-          <h1 className="text-2xl font-bold">Two-factor authentication</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Enter the six digits from your authenticator app.
-          </p>
-        </div>
-        <div className="grid gap-2">
+        <h1 className="text-center text-2xl font-bold">
+          Two-factor authentication
+        </h1>
+        <div className="grid justify-items-center gap-2">
           <Label htmlFor="code">Verification code</Label>
           <VerificationCodeInput
             id="code"
