@@ -28,7 +28,7 @@ import type { UserRole } from "@/lib/types";
 const quickTools = [
   {
     id: "content-queue",
-    label: "Content queue",
+    label: "Content Queue",
     icon: (
       <ListTodo
         aria-hidden="true"
@@ -39,7 +39,7 @@ const quickTools = [
   },
   {
     id: "publish-checks",
-    label: "Publish checks",
+    label: "Publish Checks",
     icon: (
       <ListChecks
         aria-hidden="true"

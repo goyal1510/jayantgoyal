@@ -16,7 +16,7 @@ export default async function WorkWorkspacePage() {
       <CompactPageHeader title="Work" />
       <SectionEditorialPanel
         sectionKey="work"
-        title="Work presentation"
+        title="Work Presentation"
         description="Featured work and archive framing. The count noun on the archive hero is the named label below, not a second phrase in Supporting text."
         {...editorial}
       />

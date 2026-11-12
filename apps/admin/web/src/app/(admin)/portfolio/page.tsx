@@ -233,7 +233,7 @@ export default async function PortfolioPage() {
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">Content workspaces</h2>
+          <h2 className="text-lg font-semibold">Content Workspaces</h2>
           <span className="text-sm text-muted-foreground tabular-nums">
             {completed}/{workspaces.length} ready
           </span>
@@ -277,10 +277,7 @@ export default async function PortfolioPage() {
       <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">Editorial guardrails</CardTitle>
-            <CardDescription>
-              A few rules keep the CMS and the public Portfolio in sync.
-            </CardDescription>
+            <CardTitle className="text-xl">Editorial Guardrails</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
             {[
@@ -301,10 +298,7 @@ export default async function PortfolioPage() {
         </Card>
         <Card className="bg-primary text-primary-foreground">
           <CardHeader>
-            <CardTitle className="text-xl">Need the full picture?</CardTitle>
-            <CardDescription className="text-primary-foreground/70">
-              Open the live site to validate the complete editorial flow.
-            </CardDescription>
+            <CardTitle className="text-xl">Live Portfolio</CardTitle>
           </CardHeader>
           <CardContent>
             <Button asChild variant="secondary">
@@ -320,10 +314,7 @@ export default async function PortfolioPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">Content health</CardTitle>
-            <CardDescription>
-              Signals from the same records the public Portfolio reads.
-            </CardDescription>
+            <CardTitle className="text-xl">Content Health</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex items-center justify-between gap-4">
@@ -363,7 +354,7 @@ export default async function PortfolioPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">Recently updated</CardTitle>
+            <CardTitle className="text-xl">Recently Updated</CardTitle>
             <CardDescription>
               Latest section presentation changes recorded by the CMS.
             </CardDescription>

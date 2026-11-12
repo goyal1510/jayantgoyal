@@ -349,8 +349,8 @@ export function SkillsManager({ initialData }: SkillsManagerProps) {
         }}
         title={
           pendingDelete?.kind === "category"
-            ? "Delete this skill category?"
-            : "Delete this skill?"
+            ? "Delete Skill Category?"
+            : "Delete Skill?"
         }
         description={
           pendingDelete?.kind === "category"

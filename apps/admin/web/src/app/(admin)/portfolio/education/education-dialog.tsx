@@ -6,7 +6,6 @@ import { FormMessage } from "@jayantgoyal/web-ui/form-message";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -55,16 +54,11 @@ export function EducationDialog({
 }: EducationDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>
             {editing ? "Edit Education" : "Add Education"}
           </DialogTitle>
-          <DialogDescription>
-            {editing
-              ? "Update the education entry details."
-              : "Add a new education entry to your portfolio."}
-          </DialogDescription>
         </DialogHeader>
         <AccessibleForm onSubmit={onSubmit}>
           <div className="space-y-4 py-4">

@@ -245,7 +245,7 @@ export function UserManagement({
         onOpenChange={(open) => {
           if (!open) setPendingRemoval(null);
         }}
-        title="Remove Admin access?"
+        title="Remove Admin Access?"
         description={`This will revoke Admin membership and assigned Admin roles for ${pendingRemoval?.name ?? "this user"}.`}
         confirmLabel="Remove access"
         destructive

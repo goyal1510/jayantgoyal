@@ -16,7 +16,7 @@ export default async function AnalyticsWorkspacePage() {
       <CompactPageHeader title="Analytics" />
       <SectionEditorialPanel
         sectionKey="analytics"
-        title="Analytics presentation"
+        title="Analytics Presentation"
         description="Copy and menu visibility for the public /analytics page. GitHub contributions stay on the GitHub workspace."
         {...editorial}
       />

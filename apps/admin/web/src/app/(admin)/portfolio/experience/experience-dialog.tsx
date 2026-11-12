@@ -7,7 +7,6 @@ import { FormMessage } from "@jayantgoyal/web-ui/form-message";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -83,16 +82,14 @@ export function ExperienceDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent
+        aria-describedby={undefined}
+        className="max-w-2xl max-h-[90vh] overflow-y-auto"
+      >
         <DialogHeader>
           <DialogTitle>
             {editing ? "Edit Experience" : "Add Experience"}
           </DialogTitle>
-          <DialogDescription>
-            {editing
-              ? "Update the experience entry details."
-              : "Add a new experience entry to your portfolio."}
-          </DialogDescription>
         </DialogHeader>
         <AccessibleForm onSubmit={onSubmit}>
           <div className="space-y-4 py-4">

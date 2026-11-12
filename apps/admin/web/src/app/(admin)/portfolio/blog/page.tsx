@@ -27,13 +27,13 @@ export default async function BlogWorkspacePage({
       <CompactPageHeader title="Blog" />
       <SectionEditorialPanel
         sectionKey="blog"
-        title="Blog presentation"
+        title="Blog Presentation"
         description="Home blog block and index framing. The article-card action is the named label below, not a second phrase in Primary action."
         {...editorial}
       />
       <SectionEditorialPanel
         sectionKey="article"
-        title="Blog article presentation"
+        title="Blog Article Presentation"
         description="Shape the public blog index without splitting its copy into a detached settings screen."
         {...editorialBySection.article!}
       />

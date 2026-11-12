@@ -7,7 +7,6 @@ import { FormMessage } from "@jayantgoyal/web-ui/form-message";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -53,14 +52,9 @@ export function SkillDialog({
 }: SkillDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{editing ? "Edit Skill" : "Add Skill"}</DialogTitle>
-          <DialogDescription>
-            {editing
-              ? "Update the skill details."
-              : "Add a new skill to this category."}
-          </DialogDescription>
         </DialogHeader>
         <AccessibleForm onSubmit={onSubmit}>
           <div className="space-y-4 py-4">

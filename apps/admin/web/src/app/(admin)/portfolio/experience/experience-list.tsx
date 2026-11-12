@@ -248,7 +248,7 @@ export function ExperienceList({ initialData }: ExperienceListProps) {
         onOpenChange={(open) => {
           if (!open) setPendingDelete(null);
         }}
-        title="Delete this role?"
+        title="Delete Role?"
         description="This removes the role from the Experience timeline in the public Portfolio."
         confirmLabel="Delete role"
         destructive

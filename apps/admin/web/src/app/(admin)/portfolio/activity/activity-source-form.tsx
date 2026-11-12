@@ -78,7 +78,7 @@ export function ActivitySourceForm({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <Github className="size-5" />
-          GitHub source
+          GitHub Source
         </CardTitle>
       </CardHeader>
       <CardContent>

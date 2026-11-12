@@ -34,7 +34,7 @@ export default async function GithubActivityWorkspacePage() {
               <Radio className="text-emerald-500" aria-hidden="true" />
               Live source
             </Badge>
-            <CardTitle className="text-base">GitHub profile</CardTitle>
+            <CardTitle className="text-base">GitHub Profile</CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
             The public Portfolio reads the configured GitHub username from the
@@ -55,7 +55,7 @@ export default async function GithubActivityWorkspacePage() {
         <Card className="bg-muted/30">
           <CardHeader>
             <Github className="size-5 text-muted-foreground" />
-            <CardTitle className="text-base">What is editable</CardTitle>
+            <CardTitle className="text-base">What Is Editable</CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
             Edit the heading copy here. Keep GitHub metrics derived so the
@@ -65,7 +65,7 @@ export default async function GithubActivityWorkspacePage() {
         <Card className="bg-muted/30">
           <CardHeader>
             <ExternalLink className="size-5 text-muted-foreground" />
-            <CardTitle className="text-base">Open source</CardTitle>
+            <CardTitle className="text-base">Open Source</CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
             Verify the latest contribution history directly on the linked GitHub

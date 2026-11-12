@@ -9,7 +9,6 @@ import { IconAction } from "@jayantgoyal/web-ui/icon-action";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -116,6 +115,7 @@ export function BlogDialog({
       }}
     >
       <DialogContent
+        aria-describedby={undefined}
         className="max-w-2xl max-h-[90vh] overflow-y-auto"
         onOpenAutoFocus={(event) => {
           if (
@@ -141,11 +141,6 @@ export function BlogDialog({
           <DialogTitle>
             {editing ? "Edit Blog Post" : "Add Blog Post"}
           </DialogTitle>
-          <DialogDescription>
-            {editing
-              ? "Update the blog post details."
-              : "Create a new blog post."}
-          </DialogDescription>
         </DialogHeader>
         <AccessibleForm onSubmit={onSubmit}>
           <PublishChecks post={formData} collapsible />

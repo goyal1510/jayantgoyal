@@ -95,7 +95,7 @@ export function PolicyManager() {
   return (
     <div className="space-y-6">
       <CompactPageHeader
-        title="Legal policies"
+        title="Legal Policies"
         actions={
           <Button size="sm" onClick={newVersion}>
             New version
@@ -122,10 +122,10 @@ export function PolicyManager() {
           <div className="flex flex-wrap justify-between gap-3">
             <h2 className="font-semibold">
               {published
-                ? "Published version · read only"
+                ? "Published Version · Read Only"
                 : selected
-                  ? "Edit draft"
-                  : "New draft"}
+                  ? "Edit Draft"
+                  : "New Draft"}
             </h2>
             <Button variant="outline" onClick={() => setPreview(!preview)}>
               {preview ? "Edit content" : "Preview"}

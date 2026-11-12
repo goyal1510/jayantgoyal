@@ -6,7 +6,6 @@ import { FormMessage } from "@jayantgoyal/web-ui/form-message";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -53,16 +52,11 @@ export function CategoryDialog({
 }: CategoryDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>
             {editing ? "Edit Category" : "Add Category"}
           </DialogTitle>
-          <DialogDescription>
-            {editing
-              ? "Update the skill category details."
-              : "Add a new skill category to organize your skills."}
-          </DialogDescription>
         </DialogHeader>
         <AccessibleForm onSubmit={onSubmit}>
           <div className="space-y-4 py-4">

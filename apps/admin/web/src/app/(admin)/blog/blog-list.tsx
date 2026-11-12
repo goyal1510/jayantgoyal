@@ -275,7 +275,7 @@ export function BlogList({
         onOpenChange={(open) => {
           if (!open) setPendingDelete(null);
         }}
-        title="Delete this article?"
+        title="Delete Article?"
         description="This permanently removes the article from the CMS and the public Portfolio."
         confirmLabel="Delete article"
         destructive

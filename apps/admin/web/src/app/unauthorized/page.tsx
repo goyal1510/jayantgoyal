@@ -8,9 +8,7 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from "@jayantgoyal/web-ui/card";
 
 export default function UnauthorizedPage() {
@@ -30,17 +28,11 @@ export default function UnauthorizedPage() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive">
             <ShieldX className="h-6 w-6 text-destructive-foreground" />
           </div>
-          <CardTitle className="text-2xl">Access Denied</CardTitle>
-          <CardDescription>
-            You do not have permission to access the admin panel.
-            <br />
-            Only administrators can access this area.
-          </CardDescription>
+          <h1 className="text-2xl font-semibold">Access Denied</h1>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            If you believe this is an error, please contact the super
-            administrator to request access.
+            Contact your super administrator to request access.
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Button variant="outline" onClick={handleLogout}>

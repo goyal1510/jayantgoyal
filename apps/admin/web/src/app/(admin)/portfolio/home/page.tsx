@@ -17,25 +17,25 @@ export default async function HomeWorkspacePage() {
       <CompactPageHeader title="Home" />
       <SectionEditorialPanel
         sectionKey="home"
-        title="Home navigation"
+        title="Home Navigation"
         description="The public Home menu item. Visibility here is independent of the hero story below."
         {...editorialBySection.home!}
       />
       <SectionEditorialPanel
         sectionKey="hero"
-        title="Hero presentation"
+        title="Hero Presentation"
         description="Eyebrow, résumé action, availability kicker, and the three fact labels on the home hero card. The large title still comes from the profile headline below."
         {...editorial}
       />
       <SectionEditorialPanel
         sectionKey="engineering"
-        title="Product proof strip"
+        title="Product Proof Strip"
         description="The four-cell strip under the hero. Named labels own the delivery cell so those values are not hidden in supporting text."
         {...editorialBySection.engineering!}
       />
       <SectionEditorialPanel
         sectionKey="resume"
-        title="Resume presentation"
+        title="Resume Presentation"
         description="Shape the heading and supporting copy for the public resume page alongside its source link."
         {...editorialBySection.resume!}
       />

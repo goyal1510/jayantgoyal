@@ -267,7 +267,7 @@ export function CertificatesList({ initialData }: CertificatesListProps) {
         onOpenChange={(open) => {
           if (!open) setPendingDelete(null);
         }}
-        title="Delete this credential?"
+        title="Delete Credential?"
         description="This removes the credential from the Experience workspace and public Portfolio."
         confirmLabel="Delete credential"
         destructive

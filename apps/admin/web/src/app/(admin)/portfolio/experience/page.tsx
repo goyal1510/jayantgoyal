@@ -21,7 +21,7 @@ export default async function ExperiencePage() {
       <ExperienceList initialData={experience} />
       <SectionEditorialPanel
         sectionKey="credentials"
-        title="Credentials presentation"
+        title="Credentials Presentation"
         description="Shape the certificate deck's heading and visibility alongside the experience it supports."
         {...editorialBySection.credentials!}
       />

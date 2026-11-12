@@ -239,7 +239,7 @@ export function EducationList({ initialData }: EducationListProps) {
         onOpenChange={(open) => {
           if (!open) setPendingDelete(null);
         }}
-        title="Delete this education entry?"
+        title="Delete Education Entry?"
         description="This removes the entry from the About timeline in the public Portfolio."
         confirmLabel="Delete entry"
         destructive

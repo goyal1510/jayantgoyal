@@ -21,7 +21,7 @@ export default async function AboutPage() {
       <AboutForm initialData={about} />
       <SectionEditorialPanel
         sectionKey="education"
-        title="Education presentation"
+        title="Education Presentation"
         description="Shape the heading and visibility for the education timeline without leaving the About workspace."
         {...editorialBySection.education!}
       />

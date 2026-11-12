@@ -64,7 +64,7 @@ export function WorkCaseStudyFields({
     <section className="space-y-4 rounded-lg border p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-medium">Detailed case study</h3>
+          <h3 className="font-medium">Detailed Case Study</h3>
           <p className="text-sm text-muted-foreground">
             Capture the decisions and tradeoffs behind flagship work.
           </p>

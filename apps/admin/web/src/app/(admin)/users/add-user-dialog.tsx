@@ -67,7 +67,7 @@ export function AddUserDialog({
       <DialogContent>
         <AccessibleForm onSubmit={onSubmit}>
           <DialogHeader>
-            <DialogTitle>Grant Admin access</DialogTitle>
+            <DialogTitle>Grant Admin Access</DialogTitle>
             <DialogDescription>
               Activate Admin membership for an existing identity and assign an
               approved role.

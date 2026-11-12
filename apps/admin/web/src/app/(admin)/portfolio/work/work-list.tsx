@@ -296,7 +296,7 @@ export function WorkList({ initialData }: WorkListProps) {
         onOpenChange={(open) => {
           if (!open) setPendingDelete(null);
         }}
-        title="Delete this work?"
+        title="Delete Work?"
         description="This permanently removes the work story and its screenshot from the CMS."
         confirmLabel="Delete work"
         destructive
