@@ -23,7 +23,7 @@ export function ResetPasswordForm() {
           name="scope"
           value={globalLogout ? "global" : "local"}
         />
-        <h1 className="text-center text-2xl font-bold">Choose a new password</h1>
+        <h1 className="text-center text-2xl font-bold">Choose A New Password</h1>
         <PasswordField
           id="password"
           name="password"

@@ -50,7 +50,7 @@ export default async function AccountLayout({
       ? [
           {
             id: "recovery-readiness",
-            label: "Recovery readiness",
+            label: "Recovery Readiness",
             icon: (
               <ListChecks
                 aria-hidden="true"

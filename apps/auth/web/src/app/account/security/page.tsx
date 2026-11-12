@@ -7,7 +7,7 @@ import { SignInMethods } from "@/components/account/sign-in-methods";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 
-export const metadata: Metadata = { title: "Account security" };
+export const metadata: Metadata = { title: "Account Security" };
 export const dynamic = "force-dynamic";
 
 export default async function AccountSecurityPage() {
@@ -28,12 +28,11 @@ export default async function AccountSecurityPage() {
 
   return (
     <div className="space-y-4">
-      <CompactPageHeader title="Account security" />
+      <CompactPageHeader title="Account Security" />
       <div className="divide-y rounded-xl border bg-card">
         <SecuritySection
           section="password"
           title="Password"
-          description="Confirm your current password to choose a new one."
           action="Change"
         >
           <PasswordForm />
@@ -41,12 +40,12 @@ export default async function AccountSecurityPage() {
         {factorsResult.error ? (
           <SecuritySection
             section="mfa"
-            title="Two-factor authentication"
-            description="Authenticator status is temporarily unavailable."
+            title="Two-Factor Authentication"
+            status="Unavailable"
             action="Details"
           >
             <p className="text-sm text-muted-foreground">
-              Reload the page to try again.
+              Authenticator status is unavailable. Reload the page to try again.
             </p>
           </SecuritySection>
         ) : (
@@ -54,8 +53,7 @@ export default async function AccountSecurityPage() {
         )}
         <SecuritySection
           section="providers"
-          title="Sign-in methods"
-          description="Manage your connected Google and GitHub accounts."
+          title="Sign-In Methods"
           status={
             userResult.error
               ? "Unavailable"

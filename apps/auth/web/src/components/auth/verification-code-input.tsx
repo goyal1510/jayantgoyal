@@ -21,11 +21,17 @@ export function VerificationCodeInput(
       minLength={6}
       inputMode="numeric"
       autoComplete="one-time-code"
+      aria-label={props["aria-label"] ?? "Authenticator code"}
+      containerClassName="justify-center"
       pattern="^[0-9]*$"
     >
       <InputOTPGroup>
         {Array.from({ length: 6 }, (_, index) => (
-          <InputOTPSlot key={index} index={index} className="size-11" />
+          <InputOTPSlot
+            key={index}
+            index={index}
+            className="size-10 border-muted-foreground min-[360px]:size-11"
+          />
         ))}
       </InputOTPGroup>
     </InputOTP>

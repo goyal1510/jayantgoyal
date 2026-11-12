@@ -9,7 +9,7 @@ export default function NotFound() {
     <AuthWelcomeShell>
       <AuthCard bare>
         <div className="space-y-4 text-center">
-          <h1 className="text-2xl font-bold">Page not found</h1>
+          <h1 className="text-2xl font-bold">Page Not Found</h1>
           <Button asChild className="w-full">
             <Link href="/">Return to Auth</Link>
           </Button>

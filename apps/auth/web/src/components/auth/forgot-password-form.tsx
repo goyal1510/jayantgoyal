@@ -17,12 +17,7 @@ export function ForgotPasswordForm() {
   return (
     <AuthCard bare>
       <form action={action} className="space-y-5">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold">Reset your password</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            We will send a recovery link if the account exists.
-          </p>
-        </div>
+        <h1 className="text-center text-2xl font-bold">Reset Your Password</h1>
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
           <Input

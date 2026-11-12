@@ -7,7 +7,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -16,16 +15,16 @@ import {
 export function SecuritySection({
   section,
   title,
-  description,
   status,
   action,
+  onClose,
   children,
 }: {
   section: "password" | "mfa" | "providers";
   title: string;
-  description: string;
   status?: string;
   action: string;
+  onClose?: () => void;
   children: ReactNode;
 }) {
   const searchParams = useSearchParams();
@@ -35,19 +34,17 @@ export function SecuritySection({
   function changeOpen(next: boolean) {
     const url = new URL(window.location.href);
     if (next) url.searchParams.set("section", section);
-    else if (url.searchParams.get("section") === section)
+    else if (url.searchParams.get("section") === section) {
       url.searchParams.delete("section");
-    else return;
+      onClose?.();
+    } else return;
     window.history.replaceState(null, "", url);
   }
 
   return (
     <Sheet open={open} onOpenChange={changeOpen}>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-5">
-        <div className="min-w-0 flex-1 basis-52">
-          <h2 className="font-semibold">{title}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-        </div>
+        <h2 className="min-w-0 flex-1 basis-52 font-semibold">{title}</h2>
         <div className="flex items-center gap-3">
           {status && (
             <span className="text-sm text-muted-foreground">{status}</span>
@@ -65,21 +62,21 @@ export function SecuritySection({
         </div>
       </div>
       <SheetContent
-        className="w-full gap-0 sm:max-w-md motion-reduce:animate-none"
+        aria-describedby={undefined}
+        className="application-surface w-full gap-0 text-foreground sm:max-w-md motion-reduce:animate-none"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           heading.current?.focus({ preventScroll: true });
         }}
       >
-        <SheetHeader className="border-b p-5 pr-12">
+        <SheetHeader className="h-(--application-header-height) shrink-0 justify-center border-b border-border px-5 py-0 pr-12">
           <SheetTitle
             ref={heading}
             tabIndex={-1}
-            className="text-lg outline-none"
+            className="text-base outline-none"
           >
             {title}
           </SheetTitle>
-          <SheetDescription>{description}</SheetDescription>
         </SheetHeader>
         <div className="p-5">{children}</div>
       </SheetContent>

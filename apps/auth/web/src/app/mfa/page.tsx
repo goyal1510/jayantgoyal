@@ -8,7 +8,7 @@ import { requestOriginFromHeaders } from "@/lib/auth/origin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AuthWelcomeShell } from "@/components/auth/auth-welcome-shell";
 
-export const metadata: Metadata = { title: "Verify MFA" };
+export const metadata: Metadata = { title: "Two-Factor Authentication" };
 export const dynamic = "force-dynamic";
 
 export default async function MfaPage({

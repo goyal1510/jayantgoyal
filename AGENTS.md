@@ -108,6 +108,22 @@ task explicitly authorizes that remote validation.
 
 ## Product conventions
 
+Auth, Studio, and Admin headings use title case. Capitalize each word and each
+part of a hyphenated word, as in “Two-Factor Authentication” and “Sign-In Methods”.
+Apply this to application-authored page, section, card, dialog, and sheet
+titles, including browser titles. Preserve names and content supplied by users.
+Use sentence case for instructions, control labels, buttons, and status messages.
+
+Side-sheet headers contain the title and close control. Use the shared
+application header height so the divider aligns with the top bar. Put
+instructions beside the action that needs them. Skip subtitles or visible
+labels that repeat the heading or action, and keep an accessible name for every
+input. Keep descriptions that explain consequences, prerequisites, or errors.
+
+In Auth, center MFA code inputs and setup QR codes. Ask for the authenticator
+code after the user requests to turn it off, and keep the switch on until the
+change is verified.
+
 Studio registries are the source of truth for its catalog and navigation:
 
 - `apps/studio/web/src/lib/config/studio-inventory.ts`

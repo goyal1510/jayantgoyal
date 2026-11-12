@@ -15,7 +15,7 @@ export function RecoveryReadiness({
 }) {
   const checks = [
     {
-      title: "Account email",
+      title: "Account Email",
       status: emailVerified ? "Verified" : "Needs verification",
       ready: emailVerified,
     },
@@ -27,7 +27,7 @@ export function RecoveryReadiness({
       action: "Two-factor settings",
     },
     {
-      title: "Connected sign-in",
+      title: "Connected Sign-In",
       status: providers.length ? providers.join(", ") : "None connected",
       ready: providers.length > 0,
       href: "/account/security?section=providers",

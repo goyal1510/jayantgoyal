@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { resolveAuthReturnTarget } from "@/lib/auth/returns";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign In" };
 
 export default async function LoginPage({
   searchParams,

@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AuthWelcomeShell } from "@/components/auth/auth-welcome-shell";
 import { hasVerifiedTotpFactor, requiresRecoveryMfa } from "@/lib/auth/policy";
 
-export const metadata: Metadata = { title: "Reset password" };
+export const metadata: Metadata = { title: "Reset Password" };
 
 export const dynamic = "force-dynamic";
 

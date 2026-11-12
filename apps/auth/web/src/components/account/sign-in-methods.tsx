@@ -10,7 +10,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@jayantgoyal/web-ui/card";
@@ -30,9 +29,6 @@ export function SignInMethods({
           <CardTitle className="flex items-center gap-2">
             <GoogleIcon className="size-5" /> Google
           </CardTitle>
-          <CardDescription>
-            {google ? "Connected" : "Not connected"}
-          </CardDescription>
         </CardHeader>
         <CardContent>
           {google ? (
@@ -67,9 +63,6 @@ export function SignInMethods({
           <CardTitle className="flex items-center gap-2">
             <GithubIcon className="size-5" /> GitHub
           </CardTitle>
-          <CardDescription>
-            {github ? "Connected" : "Not connected"}
-          </CardDescription>
         </CardHeader>
         <CardContent>
           {github ? (

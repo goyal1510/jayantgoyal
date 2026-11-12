@@ -6,7 +6,7 @@ import { AuthCard } from "@jayantgoyal/web-ui/auth-presentation";
 import { AuthWelcomeShell } from "@/components/auth/auth-welcome-shell";
 import { Button } from "@jayantgoyal/web-ui/button";
 
-export const metadata: Metadata = { title: "Sign out" };
+export const metadata: Metadata = { title: "Sign Out" };
 
 export default async function LogoutPage({
   searchParams,
@@ -19,10 +19,7 @@ export default async function LogoutPage({
     <AuthWelcomeShell>
       <AuthCard bare>
         <div className="space-y-5 text-center">
-          <h1 className="text-2xl font-bold">Sign out</h1>
-          <p className="text-muted-foreground text-sm">
-            Choose whether to end this session or every session.
-          </p>
+          <h1 className="text-2xl font-bold">Sign Out</h1>
           <form action={logoutAction}>
             <input type="hidden" name="scope" value="local" />
             <input type="hidden" name="return_to" value={safeReturnTo} />

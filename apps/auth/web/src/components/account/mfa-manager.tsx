@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   cancelMfaEnrollmentAction,
@@ -13,6 +13,7 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { VerificationCodeInput } from "@/components/auth/verification-code-input";
 import { SecuritySection } from "./security-section";
 import { Label } from "@jayantgoyal/web-ui/label";
+import { Switch } from "@jayantgoyal/web-ui/switch";
 
 type Enrollment = NonNullable<MfaEnrollmentResult["enrollment"]>;
 
@@ -23,10 +24,12 @@ export function MfaManager({
 }) {
   const [factorId, setFactorId] = useState(initialFactorId);
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
+  const [confirmDisable, setConfirmDisable] = useState(false);
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
   const [pending, setPending] = useState(false);
+  const authenticatorSwitch = useRef<HTMLButtonElement>(null);
 
   function showResult(result: { error?: string; success?: string }) {
     setError(Boolean(result.error));
@@ -71,15 +74,36 @@ export function MfaManager({
   }
 
   async function disableMfa() {
-    if (!factorId) return;
+    if (!factorId || !confirmDisable || pending || code.length !== 6) return;
     setPending(true);
-    const result = await disableMfaAction({ factorId, code });
-    showResult(result);
-    if (!result.error) {
-      setFactorId(null);
-      setCode("");
+    setMessage("");
+    try {
+      const result = await disableMfaAction({ factorId, code });
+      showResult(result);
+      if (!result.error) {
+        setFactorId(null);
+        setConfirmDisable(false);
+        setCode("");
+        requestAnimationFrame(() => authenticatorSwitch.current?.focus());
+      }
+    } catch {
+      showResult({ error: "Unable to turn off the authenticator. Try again." });
+    } finally {
+      setPending(false);
     }
-    setPending(false);
+  }
+
+  function resetConfirmation() {
+    setConfirmDisable(false);
+    setCode("");
+    setMessage("");
+  }
+
+  // Keep the switch in its verified state while a change awaits confirmation.
+  function requestChange(nextEnabled: boolean) {
+    resetConfirmation();
+    if (nextEnabled) void startEnrollment();
+    else if (!confirmDisable) setConfirmDisable(true);
   }
 
   const resultMessage = message ? (
@@ -110,17 +134,7 @@ export function MfaManager({
           <p className="text-muted-foreground break-all text-center font-mono text-xs">
             Manual key: {enrollment.secret}
           </p>
-          <div className="grid justify-items-center gap-2">
-            <Label htmlFor="enrollment-code">Verification code</Label>
-            <VerificationCodeInput
-              id="enrollment-code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              value={code}
-              onChange={setCode}
-            />
-          </div>
-          {resultMessage}
+          <VerificationCodeInput value={code} onChange={setCode} />
           <div className="grid grid-cols-2 gap-2">
             <Button
               onClick={verifyEnrollment}
@@ -140,59 +154,70 @@ export function MfaManager({
       );
     }
 
-    if (!factorId) {
-      return (
-        <div className="space-y-3">
-          <p className="text-muted-foreground text-sm">
-            Add an authenticator app for stronger account protection.
-          </p>
-          {resultMessage}
-          <Button
-            className="w-full"
-            onClick={startEnrollment}
-            disabled={pending}
-          >
-            Set up authenticator
-          </Button>
-        </div>
-      );
-    }
+    if (!confirmDisable) return null;
 
     return (
-      <div className="space-y-4">
-        <p className="text-sm">An authenticator is enabled.</p>
-        <div className="grid gap-2">
-          <Label htmlFor="disable-code">Code required to disable</Label>
-          <VerificationCodeInput
-            id="disable-code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            value={code}
-            onChange={setCode}
-          />
+      <form
+        className="space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void disableMfa();
+        }}
+      >
+        <VerificationCodeInput
+          aria-label="Authenticator code to turn off two-factor authentication"
+          autoFocus
+          required
+          value={code}
+          onChange={setCode}
+        />
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            type="submit"
+            variant="destructive"
+            disabled={pending || code.length !== 6}
+          >
+            {pending ? "Turning off…" : "Turn off"}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={pending}
+            onClick={() => {
+              resetConfirmation();
+              authenticatorSwitch.current?.focus();
+            }}
+          >
+            Cancel
+          </Button>
         </div>
-        {resultMessage}
-        <Button
-          className="w-full"
-          variant="destructive"
-          onClick={disableMfa}
-          disabled={pending || code.length !== 6}
-        >
-          Disable authenticator
-        </Button>
-      </div>
+      </form>
     );
   }
 
   return (
     <SecuritySection
       section="mfa"
-      title="Two-factor authentication"
-      description="Use an authenticator app to protect sign-in and password recovery."
+      title="Two-Factor Authentication"
       status={factorId ? "Enabled" : "Not set up"}
       action={factorId ? "Manage" : "Set up"}
+      onClose={resetConfirmation}
     >
-      {renderControls()}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <Label htmlFor="authenticator">Authenticator</Label>
+          <Switch
+            ref={authenticatorSwitch}
+            id="authenticator"
+            className="border-muted-foreground data-[state=checked]:bg-foreground"
+            checked={Boolean(factorId)}
+            disabled={pending || Boolean(enrollment)}
+            onCheckedChange={requestChange}
+          />
+        </div>
+        {renderControls()}
+        {resultMessage}
+      </div>
     </SecuritySection>
   );
 }

@@ -19,7 +19,7 @@ const MESSAGES: Record<string, string> = {
     "The provider is unavailable right now. Try again later.",
 };
 
-export const metadata: Metadata = { title: "Authentication error" };
+export const metadata: Metadata = { title: "Authentication Error" };
 
 export default async function AuthErrorPage({
   searchParams,
@@ -32,7 +32,7 @@ export default async function AuthErrorPage({
     <AuthWelcomeShell>
       <AuthCard bare>
         <div className="space-y-4 text-center">
-          <h1 className="text-2xl font-bold">Unable to continue</h1>
+          <h1 className="text-2xl font-bold">Unable To Continue</h1>
           <p className="text-muted-foreground text-sm">{message}</p>
           <Button asChild className="w-full">
             <Link href="/welcome">Try again</Link>

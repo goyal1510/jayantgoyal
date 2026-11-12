@@ -12,7 +12,6 @@ import {
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@jayantgoyal/web-ui/card";
@@ -36,10 +35,7 @@ export default async function AccountProfilePage() {
       <CompactPageHeader title="Profile" />
       <Card>
         <CardHeader>
-          <CardTitle>Public identity</CardTitle>
-          <CardDescription>
-            This is the name displayed across your connected workspaces.
-          </CardDescription>
+          <CardTitle>Public Identity</CardTitle>
         </CardHeader>
         <CardContent>
           <ProfileForm
@@ -51,10 +47,6 @@ export default async function AccountProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle>Avatar</CardTitle>
-          <CardDescription>
-            Keep a personal avatar or use the provider avatar for the current
-            sign-in.
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <AvatarForm
