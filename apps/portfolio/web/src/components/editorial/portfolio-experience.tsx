@@ -1,6 +1,6 @@
 import { getSectionLabel } from "@jayantgoyal/portfolio-contracts";
+import { applicationUrl } from "@jayantgoyal/web-urls";
 import { PERSON_BRAND } from "@jayantgoyal/web-brand";
-import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import Link from "next/link";
 
@@ -223,7 +223,16 @@ export function PortfolioExperience({
                 Start a conversation <ArrowDown aria-hidden="true" />
               </Link>
             ) : null}
-            <AppsLauncher currentApp="portfolio" editorial />
+            <a
+              className="portfolio-studio-link"
+              href={applicationUrl(
+                "studio",
+                "/",
+                process.env.NEXT_PUBLIC_STUDIO_URL,
+              )}
+            >
+              Studio <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            </a>
           </div>
         </div>
       </header>

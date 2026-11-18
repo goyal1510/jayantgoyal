@@ -152,8 +152,7 @@ opens over the page beside the rail. The shell owns selection, layout, and focus
 app supplies its tools and panel content. Studio offers Calculator, Scratchpad
 Quick Capture, and File Picker. Admin offers the Blog Content Queue and
 Publish Checks, which also run against unsaved changes inside the editor.
-Auth's account pages show Recovery Readiness. The top bars center Constella
-over the rail.
+Auth's account pages show Recovery Readiness.
 
 ## Browser privacy choices
 
@@ -182,30 +181,23 @@ column and details rail. IAM stores versioned policy content; Admin manages draf
 the current effective policy, without an archive. Required releases trigger the shared review flow
 across Studio, Admin and Auth, independently of browser cookie preferences.
 
-## Cross-application launcher
+## Cross-product navigation
 
-Constella (`@jayantgoyal/web-ui/apps-launcher`) supplies the same nine-dot navigation control
-in Portfolio's editorial header, Studio and Admin's top bars, Admin's denied
-page, and Auth's entry/account headers. Its links appear left to right across rows
-in this order: Account, Studio, Portfolio, Blog, and Admin. It highlights the
-current destination. Account opens Auth's `/account/security`, and Blog stays
-within Portfolio. Portfolio
-uses its editorial colors without importing the application shell or stylesheet.
-The square launcher button sits at the right edge of each header, including
-Portfolio's home and subpage headers on mobile. The panel title is centered.
+Portfolio and Blog headers link directly to Studio. Blog remains part of
+Portfolio's editorial navigation. Studio, Admin, and Account retain their own
+product navigation without a global application grid.
 
-Opening the panel fetches `GET /api/apps` from the configured Auth origin with
-credentials. The endpoint verifies the live user and `admin.console.enter`
-capability. Signed-out visitors and authorized users see Admin; authenticated
-users without access do not. Pending, failed, or malformed access responses hide
-Admin. Refocusing an open launcher refreshes the hint, and cancelled/older
-responses cannot update a closed or newer panel. No account data is fetched on
-initial page render, preserving Portfolio's public rendering/cache behavior.
+The shared account menu opens Auth's `/account/security`. Admin and Account
+menus include a direct Studio link; Auth entry pages and Admin's denied page
+also provide Back to Studio. Account and logout continue to use Auth-owned
+routes and existing shared-session contracts.
 
-Auth permits credentialed reads only from exact first-party origins, supported
-local origins, and explicitly configured Preview return origins; other origins
-are rejected before identity lookup. Responses remain private/no-store and
-preserve refreshed session cookies. The launcher is discovery only: Admin still
-enforces admission and privileged capabilities. CSP permits the resolved Auth
-origin for the lookup; destination links use each client's public origin
-configuration with canonical fallbacks.
+Studio and Account menus check `GET /api/apps` on opening and refocusing to
+show Admin only for a live authenticated user with Admin entry access. Pending,
+failed, malformed, aborted, or signed-out responses hide that link. The shared
+UI receives product-owned links and loaders; the Auth package owns the access
+hint reader. No identity lookup is added to public Portfolio rendering.
+
+Auth's credentialed CORS remains restricted to trusted origins. Responses are
+private/no-store and preserve refreshed session cookies. These links control
+discovery only: Admin independently enforces admission, MFA, and capabilities.

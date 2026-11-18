@@ -2,12 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { User } from "lucide-react";
+import { User, ShieldCheck } from "lucide-react";
 
 import {
   buildAuthAccountSecurityUrl,
   buildAuthLogoutUrl,
 } from "@jayantgoyal/web-auth/entry";
+import { readAdminNavigationAccess } from "@jayantgoyal/web-auth/navigation";
+import { applicationUrl } from "@jayantgoyal/web-urls";
 import { ApplicationUserMenu } from "@jayantgoyal/web-ui/application-user-menu";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Skeleton } from "@jayantgoyal/web-ui/skeleton";
@@ -107,6 +109,26 @@ export function TopbarUserMenu({ inSidebar = false }: { inSidebar?: boolean }) {
     };
   }, [loadUser]);
 
+  const loadNavigationLinks = React.useCallback(async (signal: AbortSignal) => {
+    const allowed = await readAdminNavigationAccess(
+      window.location.href,
+      signal,
+    );
+    return allowed
+      ? [
+          {
+            label: "Admin",
+            href: applicationUrl(
+              "admin",
+              "/",
+              process.env.NEXT_PUBLIC_ADMIN_URL,
+            ),
+            icon: <ShieldCheck className="size-4 text-muted-foreground" />,
+          },
+        ]
+      : [];
+  }, []);
+
   const handleSettings = React.useCallback(() => {
     window.location.href = buildAuthAccountSecurityUrl({
       requestUrl: window.location.href,
@@ -165,6 +187,7 @@ export function TopbarUserMenu({ inSidebar = false }: { inSidebar?: boolean }) {
   return (
     <ApplicationUserMenu
       user={user}
+      loadNavigationLinks={loadNavigationLinks}
       inSidebar={inSidebar}
       termsHref="/terms-conditions"
       onSettings={handleSettings}

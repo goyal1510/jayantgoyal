@@ -46,11 +46,11 @@ callback compatibility path are the only public destinations.
 
 ## Current workspaces
 
-| Domain     | Active workspace                                                            | Viewer                   | Full access                        |
-| ---------- | --------------------------------------------------------------------------- | ------------------------ | ---------------------------------- |
+| Domain     | Active workspace                                                         | Viewer                   | Full access                        |
+| ---------- | ------------------------------------------------------------------------ | ------------------------ | ---------------------------------- |
 | Portfolio  | Overview, Home, About, Skills, Experience, Activity, Work, Blog, Contact | Read unpublished content | Read and mutate canonical CMS data |
-| Operations | Users                                                                       | Read users               | Manage access                      |
-| Studio     | None                                                                        | No implemented workspace | No implemented workspace           |
+| Operations | Users                                                                    | Read users               | Manage access                      |
+| Studio     | None                                                                     | No implemented workspace | No implemented workspace           |
 
 Several older granular URLs redirect to the current section-owned workspaces;
 they are compatibility paths, not additional features. See [routes and
@@ -114,7 +114,7 @@ requirement, explicit resource allowlist, validation, elevated credential
 boundary, audit/observability need, and degraded behavior. Update navigation,
 route catalog, environment ownership, tests, and owning product documentation.
 
-The shared Apps launcher provides cross-application navigation; see the
+Direct product links and account menus provide cross-product navigation; see the
 [shared navigation contract](../../shared-systems/design-and-brand/README.md).
 
 Admin uses the shared application shell and compact footer.

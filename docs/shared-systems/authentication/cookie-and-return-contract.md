@@ -75,7 +75,7 @@ matches strict `.localhost` or `.test` validation.
 
 ## Return validation
 
-Constella and account-menu Account links open Auth's `/account/security`
+Account-menu Account links open Auth's `/account/security`
 without a `return_to` parameter. Login, MFA, and logout flows retain their
 validated return targets for continuation.
 

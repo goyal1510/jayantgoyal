@@ -1,5 +1,5 @@
+import { applicationUrl } from "@jayantgoyal/web-urls";
 import { ApplicationFooter } from "@jayantgoyal/web-ui/application-footer";
-import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -47,7 +47,16 @@ export function AuthWelcomeShell({ children }: { children: ReactNode }) {
               {PERSON_BRAND.name}
             </Link>
             <ThemeMenu />
-            <AppsLauncher currentApp="auth" />
+            <a
+              className="inline-flex min-h-10 items-center rounded-md px-3 text-sm underline-offset-4 hover:underline focus-visible:outline-2"
+              href={applicationUrl(
+                "studio",
+                "/",
+                process.env.NEXT_PUBLIC_STUDIO_URL,
+              )}
+            >
+              Back to Studio
+            </a>
           </header>
 
           <div className="flex flex-1 items-center justify-center px-6 py-10 sm:px-10 lg:px-12">

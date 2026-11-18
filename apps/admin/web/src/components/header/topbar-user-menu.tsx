@@ -1,5 +1,7 @@
 "use client";
 
+import { LayoutGrid } from "lucide-react";
+import { applicationUrl } from "@jayantgoyal/web-urls";
 import { useTransition } from "react";
 
 import {
@@ -31,6 +33,17 @@ export function TopbarUserMenu({
 
   return (
     <ApplicationUserMenu
+      navigationLinks={[
+        {
+          label: "Studio",
+          icon: <LayoutGrid className="size-4 text-muted-foreground" />,
+          href: applicationUrl(
+            "studio",
+            "/",
+            process.env.NEXT_PUBLIC_STUDIO_URL,
+          ),
+        },
+      ]}
       user={user}
       inSidebar={inSidebar}
       onSettings={openSettings}

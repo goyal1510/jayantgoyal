@@ -8,13 +8,11 @@ import { ApplicationHeader } from "./application-shell";
 export function ApplicationTopbar({
   breadcrumb,
   actions,
-  railAction,
   className,
   sidebarControl,
 }: {
   breadcrumb: ReactNode;
   actions?: ReactNode;
-  railAction?: ReactNode;
   className?: string;
   sidebarControl?: ReactNode;
 }) {
@@ -22,7 +20,6 @@ export function ApplicationTopbar({
     <ApplicationHeader
       breadcrumb={breadcrumb}
       actions={actions}
-      railAction={railAction}
       className={className}
       sidebarControl={sidebarControl}
     />

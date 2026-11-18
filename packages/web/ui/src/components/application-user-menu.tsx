@@ -128,14 +128,14 @@ function UserMenuTrigger({
   );
 }
 
-function MenuSettingsItem({ onSettings }: { onSettings: () => void }) {
+function MenuAccountItem({ onSettings }: { onSettings: () => void }) {
   return (
     <DropdownMenuItem
       className="h-10 rounded-none px-3 text-sm"
       onSelect={onSettings}
     >
       <Settings className="size-4 text-muted-foreground" />
-      <span>Settings</span>
+      <span>Account</span>
       <ChevronRight className="ml-auto size-4 text-muted-foreground" />
     </DropdownMenuItem>
   );
@@ -183,6 +183,8 @@ export function ApplicationUserMenu({
   onSignOut,
   isSigningOut = false,
   inSidebar = false,
+  navigationLinks = [],
+  loadNavigationLinks,
 }: {
   user: { name: string; email: string; avatarUrl?: string | null };
   onSettings?: () => void;
@@ -190,9 +192,52 @@ export function ApplicationUserMenu({
   onSignOut: () => void | Promise<void>;
   isSigningOut?: boolean;
   inSidebar?: boolean;
+  navigationLinks?: readonly {
+    label: string;
+    href: string;
+    icon?: React.ReactNode;
+  }[];
+  loadNavigationLinks?: (
+    signal: AbortSignal,
+  ) => Promise<
+    readonly { label: string; href: string; icon?: React.ReactNode }[]
+  >;
 }) {
+  const [open, setOpen] = React.useState(false);
+  const [loadedLinks, setLoadedLinks] = React.useState<
+    readonly { label: string; href: string; icon?: React.ReactNode }[]
+  >([]);
+  React.useEffect(() => {
+    if (!open || !loadNavigationLinks) return;
+    let controller: AbortController | undefined;
+    const refresh = () => {
+      controller?.abort();
+      controller = new AbortController();
+      const request = controller;
+      setLoadedLinks([]);
+      void loadNavigationLinks(request.signal)
+        .then((links) => {
+          if (!request.signal.aborted) setLoadedLinks(links);
+        })
+        .catch(() => {
+          if (!request.signal.aborted) setLoadedLinks([]);
+        });
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => {
+      controller?.abort();
+      window.removeEventListener("focus", refresh);
+    };
+  }, [open, loadNavigationLinks]);
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next) => {
+        setLoadedLinks([]);
+        setOpen(next);
+      }}
+    >
       <DropdownMenuTrigger asChild>
         <UserMenuTrigger user={user} inSidebar={inSidebar} />
       </DropdownMenuTrigger>
@@ -214,7 +259,20 @@ export function ApplicationUserMenu({
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="my-0" />
-        {onSettings ? <MenuSettingsItem onSettings={onSettings} /> : null}
+        {onSettings ? <MenuAccountItem onSettings={onSettings} /> : null}
+        {[...navigationLinks, ...loadedLinks].map((link) => (
+          <DropdownMenuItem
+            key={link.href}
+            asChild
+            className="h-10 rounded-none px-3 text-sm"
+          >
+            <a href={link.href}>
+              {link.icon}
+              <span>{link.label}</span>
+              <ChevronRight className="ml-auto size-4 text-muted-foreground" />
+            </a>
+          </DropdownMenuItem>
+        ))}
         {termsHref ? <MenuTermsItem termsHref={termsHref} /> : null}
         <DarkModeToggle />
         <DropdownMenuSeparator className="my-0" />

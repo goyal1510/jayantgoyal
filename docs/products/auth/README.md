@@ -118,12 +118,12 @@ host behavior, MFA/recovery interaction, recent-sign-in behavior, logout scope,
 and Studio/Admin entry integration. Update the Auth flow and shared session
 documents together when the cross-product contract changes.
 
-The shared Apps launcher provides cross-application navigation; see the
+Direct product links and account menus provide cross-product navigation; see the
 [shared navigation contract](../../shared-systems/design-and-brand/README.md).
 
 The entry shell shows artwork beside the form on desktop (1024px and wider).
 On smaller screens it shows only the form and its header, with a Portfolio
-brand link, theme control, and Constella launcher; no artwork or image spacer
+brand link, theme control, and Back to Studio link; no artwork or image spacer
 appears above sign-in, recovery, or logout content.
 
 Auth account pages use the shared sidebar shell; standalone entry and recovery

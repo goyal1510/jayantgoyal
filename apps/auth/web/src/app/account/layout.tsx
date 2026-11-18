@@ -1,5 +1,4 @@
 import { PolicyAcceptanceGate } from "@jayantgoyal/web-ui/policy-acceptance-gate";
-import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 import { readOwnProfile } from "@/lib/account-profile";
 import { cookies } from "next/headers";
 
@@ -93,14 +92,6 @@ export default async function AccountLayout({
         }
         header={
           <ApplicationTopbar
-            railAction={
-              quickTools.length ? <AppsLauncher currentApp="auth" /> : undefined
-            }
-            actions={
-              !quickTools.length ? (
-                <AppsLauncher currentApp="auth" />
-              ) : undefined
-            }
             className="bg-background/90"
             breadcrumb={
               <div className="w-full [&_[data-slot=breadcrumb-link]]:inline-flex [&_[data-slot=breadcrumb-link]]:h-8 [&_[data-slot=breadcrumb-link]]:items-center [&_[data-slot=breadcrumb-link]]:justify-center [&_[data-slot=breadcrumb-link]]:rounded-md [&_[data-slot=breadcrumb-link]]:px-2 [&_[data-slot=breadcrumb-link]]:transition-colors [&_[data-slot=breadcrumb-link]]:hover:bg-accent [&_[data-slot=breadcrumb-link]]:hover:text-accent-foreground">

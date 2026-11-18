@@ -50,7 +50,7 @@ export function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: allowed ? 204 : 403, headers });
 }
 
-/** Read only launcher visibility; destination apps retain all authorization gates. */
+/** Read only account-menu navigation visibility; destination apps retain all authorization gates. */
 export async function GET(request: NextRequest) {
   const headers = responseHeaders(request);
   if (

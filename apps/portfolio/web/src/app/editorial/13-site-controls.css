@@ -267,3 +267,21 @@
   flex-wrap: wrap;
   gap: 16px;
 }
+
+.portfolio-studio-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 8px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.portfolio-studio-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.portfolio-studio-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

@@ -1,5 +1,4 @@
 import { PolicyAcceptanceGate } from "@jayantgoyal/web-ui/policy-acceptance-gate";
-import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 import { readAdminShell } from "@/lib/shell-data";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -86,7 +85,6 @@ export default async function AdminLayout({
         <ApplicationTopbar
           breadcrumb={<DynamicBreadcrumb />}
           actions={<AdminCommandPalette role={authUser.role} />}
-          railAction={<AppsLauncher currentApp="admin" />}
         />
       }
       contentClassName="gap-4 p-4 sm:p-6"

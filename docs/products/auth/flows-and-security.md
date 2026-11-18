@@ -136,10 +136,10 @@ rather than constructing a second logout implementation.
 - AAL2 and recent sign-in are separate concepts and are applied intentionally.
 - Auth never imports or creates a Supabase service-role client.
 
-## Application launcher access
+## Account-menu access discovery
 
 `GET /api/apps` supplies live identity and Admin entry visibility to the shared
-launcher on all four sites. The Auth route verifies identity itself and bypasses
+account menus in Studio and Account. The Auth route verifies identity itself and bypasses
 page-level redirects. Credentialed CORS is limited to exact app/local/explicit
 Preview origins; `OPTIONS` rejects other origins before looking up identity.
 Responses are private/no-store and preserve session refresh cookies. Failures

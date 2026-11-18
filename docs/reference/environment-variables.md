@@ -5,24 +5,24 @@ clients. The `.env.example` files remain the executable contract.
 
 ## Shared Supabase and Auth variables
 
-| Variable                         | Clients                        | Exposure      | Purpose and missing behavior                                                                                      |
-| -------------------------------- | ------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`       | Portfolio, Studio, Admin, Auth | public        | Supabase project origin. Required for canonical data/auth; product-specific public fallbacks are limited.         |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`  | Portfolio, Studio, Admin, Auth | public        | RLS-bound anonymous key. It is not a service-role secret.                                                         |
-| `SUPABASE_SERVICE_ROLE_KEY`      | Studio, Admin                  | secret/server | Elevated operations after independent authorization. Never used by Portfolio/Auth or client modules.              |
-| `NEXT_PUBLIC_AUTH_SESSION_MODE`  | Studio, Admin, Auth            | public        | `platform`, `compatibility`, or `legacy`; defaults to shared `platform`.                                          |
-| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` | Studio, Admin, Auth            | public        | Optional validated `.localhost`/`.test` shared development domain; production domain is code-owned.               |
-| `NEXT_PUBLIC_AUTH_URL`           | Portfolio, Studio, Admin, Auth | public        | Canonical/local Auth entry and launcher origin; strict resolution falls back to canonical production or recognized local Auth. |
+| Variable                         | Clients                        | Exposure      | Purpose and missing behavior                                                                                                              |
+| -------------------------------- | ------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`       | Portfolio, Studio, Admin, Auth | public        | Supabase project origin. Required for canonical data/auth; product-specific public fallbacks are limited.                                 |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`  | Portfolio, Studio, Admin, Auth | public        | RLS-bound anonymous key. It is not a service-role secret.                                                                                 |
+| `SUPABASE_SERVICE_ROLE_KEY`      | Studio, Admin                  | secret/server | Elevated operations after independent authorization. Never used by Portfolio/Auth or client modules.                                      |
+| `NEXT_PUBLIC_AUTH_SESSION_MODE`  | Studio, Admin, Auth            | public        | `platform`, `compatibility`, or `legacy`; defaults to shared `platform`.                                                                  |
+| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` | Studio, Admin, Auth            | public        | Optional validated `.localhost`/`.test` shared development domain; production domain is code-owned.                                       |
+| `NEXT_PUBLIC_AUTH_URL`           | Portfolio, Studio, Admin, Auth | public        | Canonical/local Auth entry and account-menu lookup origin; strict resolution falls back to canonical production or recognized local Auth. |
 
 ## Application origin variables
 
-| Variable                          | Clients                 | Exposure | Purpose                                                                                       |
-| --------------------------------- | ----------------------- | -------- | --------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`            | Portfolio, Studio, Auth | public   | Current client's canonical origin. Auth Preview may derive its generated origin when omitted. |
-| `NEXT_PUBLIC_PORTFOLIO_URL`       | Portfolio, Studio, Admin, Auth | public   | Portfolio launcher links and allowed Auth return origin.                                               |
-| `NEXT_PUBLIC_STUDIO_URL`          | Portfolio, Studio, Admin, Auth | public   | Studio launcher links/current origin and allowed Auth return origin.                                   |
-| `NEXT_PUBLIC_ADMIN_URL`           | Portfolio, Studio, Admin, Auth | public   | Admin launcher destination and allowed Admin return origin.                                   |
-| `NEXT_PUBLIC_AUTH_RETURN_ORIGINS` | Auth                    | public   | Optional comma-separated exact Preview origins; never use wildcard or secret values.          |
+| Variable                          | Clients                        | Exposure | Purpose                                                                                       |
+| --------------------------------- | ------------------------------ | -------- | --------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`            | Portfolio, Studio, Auth        | public   | Current client's canonical origin. Auth Preview may derive its generated origin when omitted. |
+| `NEXT_PUBLIC_PORTFOLIO_URL`       | Portfolio, Studio, Admin, Auth | public   | Portfolio links and allowed Auth return origin.                                               |
+| `NEXT_PUBLIC_STUDIO_URL`          | Portfolio, Studio, Admin, Auth | public   | Studio direct links/current origin and allowed Auth return origin.                            |
+| `NEXT_PUBLIC_ADMIN_URL`           | Portfolio, Studio, Admin, Auth | public   | Admin account-menu destination and allowed Admin return origin.                               |
+| `NEXT_PUBLIC_AUTH_RETURN_ORIGINS` | Auth                           | public   | Optional comma-separated exact Preview origins; never use wildcard or secret values.          |
 
 Canonical production and development origins are owned by
 `@jayantgoyal/identity`. `@jayantgoyal/web-urls` projects that registry into

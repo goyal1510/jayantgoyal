@@ -19,7 +19,6 @@ import { AuthGateWrapper } from "@/components/auth/auth-gate";
 import { LazyCommandPalette } from "@/components/providers/lazy-components";
 import { AuthToast } from "@/components/auth/auth-toast";
 import { DynamicBreadcrumbJsonLd } from "@/components/seo/dynamic-breadcrumb-jsonld";
-import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 
 import { QuickCalculator } from "@/components/quick-tools/calculator";
 import { QuickCapture } from "@/components/quick-tools/quick-capture";
@@ -105,7 +104,6 @@ export default async function ProtectedLayout({
               </div>
             }
             actions={<LazyCommandPalette />}
-            railAction={<AppsLauncher currentApp="studio" />}
           />
         }
         contentClassName="gap-4 p-4 sm:p-6 lg:p-8 xl:p-10"

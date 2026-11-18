@@ -202,7 +202,7 @@ Sitemap and article metadata normalize known publication/update timestamps to
 ISO 8601. Sitemap entries without reliable content modification dates omit
 `lastmod`; deployments and request times must not fabricate content freshness.
 
-The shared Apps launcher provides cross-application navigation; see the
+Direct product links and account menus provide cross-product navigation; see the
 [shared navigation contract](../../shared-systems/design-and-brand/README.md).
 
 Public `/terms`, `/privacy` and `/cookies` pages provide the canonical policy

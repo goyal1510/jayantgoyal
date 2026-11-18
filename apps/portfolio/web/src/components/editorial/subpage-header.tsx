@@ -1,6 +1,6 @@
-import { ArrowDown } from "lucide-react";
+import { applicationUrl } from "@jayantgoyal/web-urls";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { AppsLauncher } from "@jayantgoyal/web-ui/apps-launcher";
 
 import { PortfolioNavigation } from "@/components/editorial/portfolio-navigation";
 import type {
@@ -44,7 +44,16 @@ export function EditorialSubpageHeader({
             {contact?.accent || contact?.supportingText || "Get in touch"}{" "}
             <ArrowDown aria-hidden="true" />
           </Link>
-          <AppsLauncher currentApp="portfolio" editorial />
+          <a
+            className="portfolio-studio-link"
+            href={applicationUrl(
+              "studio",
+              "/",
+              process.env.NEXT_PUBLIC_STUDIO_URL,
+            )}
+          >
+            Studio <ArrowUpRight aria-hidden="true" className="size-3.5" />
+          </a>
         </div>
       </div>
     </header>

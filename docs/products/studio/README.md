@@ -18,10 +18,11 @@ It does not own credential entry, Portfolio editorial content, or access
 administration. Auth owns account entry/security. Portfolio owns Blog even
 when Studio links to it. No commerce surface is currently implemented.
 
-The header uses the shared Apps launcher to switch between Studio, Portfolio,
-Blog, Auth-owned Account, and Admin. Blog remains a Portfolio destination.
-Admin discovery follows live Auth-owned access hints; destination applications
-retain their own sign-in and authorization checks. See the
+Studio uses product-owned navigation and its account menu. Account opens
+Auth-owned security settings; Admin appears only after a successful live
+access check for an authenticated user. Blog and Portfolio remain available
+through Portfolio's editorial site and the shared footer credit. Destination
+applications retain their own authorization checks. See the
 [shared navigation contract](../../shared-systems/design-and-brand/README.md).
 
 File Manager, Scratchpad, Expense Tracker, and individual tools use compact
