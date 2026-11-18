@@ -29,6 +29,17 @@ The first covers the application dependency graph; the second also covers
 operator and build tooling. Root `pnpm.overrides` keep security fixes in
 transitive dependencies whose parents still select affected releases.
 
+The Next.js runtime is pinned to 16.4.6 across all clients, including the fixes
+for the root-parameter cache disclosure advisories
+[GHSA-mfr8-8qww-v76h](https://github.com/advisories/GHSA-mfr8-8qww-v76h) and
+[GHSA-vc7v-qv4w-wrv8](https://github.com/advisories/GHSA-vc7v-qv4w-wrv8).
+
+Picomatch remains in the Knip and Vitest development dependency graphs.
+[GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf)
+affects the available releases and currently has no upstream patched release.
+The full audit reports these findings; no advisory allowlist suppresses them.
+The production dependency audit excludes these development-only paths.
+
 The optional Vercel CLI is excluded because it ships affected Undici and
 Busboy dependencies and bundles older Undici code that dependency overrides
 cannot replace. Use the dashboard and existing Git deployment integration.
