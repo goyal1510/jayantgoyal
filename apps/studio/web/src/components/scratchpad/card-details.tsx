@@ -12,10 +12,14 @@ export function CardDetails({
   data,
   card,
   timeZone,
+  onDraftChange,
+  visibleSection,
 }: {
   data: BoardData;
   card?: BoardCard;
   timeZone?: string;
+  onDraftChange: () => void;
+  visibleSection?: "tags" | "due";
 }) {
   const [tagSearch, setTagSearch] = useState("");
   const [date, setDate] = useState(card?.due_date ?? "");
@@ -30,7 +34,10 @@ export function CardDetails({
   );
   return (
     <>
-      <fieldset className="space-y-3 rounded-2xl border bg-muted/20 p-4">
+      <fieldset
+        hidden={visibleSection === "due"}
+        className="space-y-3 rounded-lg border bg-muted/20 p-4"
+      >
         <legend className="px-1 text-sm font-medium">
           Tags (optional, up to 20)
         </legend>
@@ -63,13 +70,14 @@ export function CardDetails({
                 value={tag.id}
                 checked={tags.includes(tag.id)}
                 disabled={!tags.includes(tag.id) && tags.length >= 20}
-                onCheckedChange={(checked) =>
+                onCheckedChange={(checked) => {
+                  onDraftChange();
                   setTags(
                     checked === true
                       ? [...tags, tag.id]
                       : tags.filter((id) => id !== tag.id),
-                  )
-                }
+                  );
+                }}
                 className="size-4 accent-primary"
               />
               <ItemIcon icon={tag.icon ?? "folder"} color={tag.color} />
@@ -93,7 +101,10 @@ export function CardDetails({
           </p>
         )}
       </fieldset>
-      <section className="space-y-3 rounded-2xl border bg-muted/20 p-4">
+      <section
+        hidden={visibleSection === "tags"}
+        className="space-y-3 rounded-lg border bg-muted/20 p-4"
+      >
         <h3 className="text-sm font-medium">Due Date & Time (Optional)</h3>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="min-w-0 space-y-2">
@@ -105,6 +116,7 @@ export function CardDetails({
               value={date}
               onValueChange={(value) => {
                 setDate(value);
+                onDraftChange();
                 if (!value) setTime("");
               }}
               className="min-w-0"
@@ -118,7 +130,10 @@ export function CardDetails({
               type="time"
               value={time}
               disabled={!date}
-              onChange={(e) => setTime(e.target.value)}
+              onChange={(e) => {
+                setTime(e.target.value);
+                onDraftChange();
+              }}
               className="min-w-0"
             />
           </div>

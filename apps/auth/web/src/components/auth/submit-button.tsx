@@ -23,7 +23,7 @@ export function SubmitButton({
   return (
     <Button
       type="submit"
-      className="w-full"
+      className="h-12 w-full rounded-xl"
       variant={variant}
       disabled={pending}
     >

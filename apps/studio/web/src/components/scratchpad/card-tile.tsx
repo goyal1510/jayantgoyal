@@ -1,6 +1,5 @@
 "use client";
 
-import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { useDraggable } from "@dnd-kit/core";
 import {
   GripVertical,
@@ -57,7 +56,7 @@ export function CardTile({
     <article
       ref={setNodeRef}
       aria-label={card.title}
-      className={`min-w-0 space-y-3 rounded-2xl border border-border/80 bg-card p-4 shadow-sm transition-shadow hover:shadow-md ${isDragging ? "opacity-35" : ""}`}
+      className={`min-w-0 space-y-3 rounded-xl border border-border/80 bg-card p-4 ${isDragging ? "opacity-35" : ""}`}
     >
       <div className="flex items-start gap-2">
         {draggable && (
@@ -69,7 +68,7 @@ export function CardTile({
             variant="ghost"
             size="icon"
             disabled={busy}
-            className="-ml-2 -mt-1 size-11 shrink-0 touch-none cursor-grab active:cursor-grabbing"
+            className="-ml-2 -mt-1 h-11 w-6 shrink-0 touch-none cursor-grab active:cursor-grabbing"
           >
             <GripVertical className="size-4" />
           </Button>
@@ -97,6 +96,16 @@ export function CardTile({
             <DropdownMenuItem onSelect={() => onEdit(card)}>
               Edit card
             </DropdownMenuItem>
+            {data.statuses
+              .filter((item) => item.id !== card.status_id)
+              .map((item) => (
+                <DropdownMenuItem
+                  key={item.id}
+                  onSelect={() => onMove(card, item.id)}
+                >
+                  Move to {item.name}
+                </DropdownMenuItem>
+              ))}
             <DropdownMenuItem onSelect={() => onArchive(card)}>
               {card.archived ? "Unarchive" : "Archive"}
             </DropdownMenuItem>
@@ -111,7 +120,7 @@ export function CardTile({
       </div>
       {card.content && (
         <p
-          className={`line-clamp-4 whitespace-pre-wrap break-words text-sm leading-6 text-muted-foreground ${card.entry_type === "code" ? "rounded-lg bg-muted/50 p-3 font-mono" : ""}`}
+          className={`line-clamp-3 whitespace-pre-wrap break-words text-sm leading-6 text-muted-foreground ${card.entry_type === "code" ? "rounded-lg bg-muted/50 p-3 font-mono" : ""}`}
         >
           {card.content.slice(0, 260)}
           {card.content.length > 260 && "…"}
@@ -124,20 +133,18 @@ export function CardTile({
         {tags.map((tag) => (
           <span
             key={tag.id}
-            className="inline-flex max-w-full items-center gap-1 rounded-lg bg-muted/60 px-2 py-1"
+            className="inline-flex max-w-full items-center gap-1 rounded-lg bg-muted/60 px-2 py-1 [&>span[aria-hidden]]:size-5 [&>span[aria-hidden]>svg]:size-3"
           >
             <ItemIcon icon={tag.icon ?? "folder"} color={tag.color} />
             <span className="min-w-0 break-words">{tag.name}</span>
           </span>
         ))}
-        <span className="inline-flex items-center gap-1">
-          {card.entry_type === "code" ? (
+        {card.entry_type === "code" && (
+          <span className="inline-flex items-center gap-1">
             <Code2 className="size-3.5" />
-          ) : (
-            <FileText className="size-3.5" />
-          )}
-          {card.entry_type === "code" ? (card.language ?? "Code") : "Note"}
-        </span>
+            {card.language ?? "Code"}
+          </span>
+        )}
       </div>
       {card.due_date && (
         <p className="flex items-start gap-2 break-words text-xs leading-5 text-muted-foreground">
@@ -205,19 +212,6 @@ export function CardTile({
           )}
         </div>
       )}
-      <SelectField
-        aria-label={`Status for ${card.title}`}
-        value={card.status_id}
-        disabled={busy}
-        className="min-h-11 w-full min-w-0 rounded-xl border border-border/70 bg-background px-3 text-sm"
-        onValueChange={(value) => onMove(card, value)}
-      >
-        {data.statuses.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.name}
-          </option>
-        ))}
-      </SelectField>
     </article>
   );
 }

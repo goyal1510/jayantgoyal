@@ -14,8 +14,8 @@ import {
 } from "@jayantgoyal/web-ui/card";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
-import { cn } from "@jayantgoyal/web-ui/lib/utils";
 
+import { ChessBoard } from "./chess-board";
 import { OnlineRoomHeader } from "@/components/games/online-room-header";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type {
@@ -23,7 +23,6 @@ import type {
   OnlineSessionBundle,
 } from "@/lib/games/online-sessions";
 import {
-  CHESS_PIECES,
   parseChessState,
   seatToColor,
   type ChessSquare,
@@ -55,85 +54,6 @@ function coerceBundle(bundle: OnlineSessionBundle | null): {
     session: bundle.session as Session,
     participants: bundle.participants as Participant[],
   };
-}
-
-function ChessBoard({
-  chess,
-  selected,
-  legalTargets,
-  lastMove,
-  orientation,
-  disabled,
-  onSquareClick,
-}: {
-  chess: Chess;
-  selected: ChessSquare | null;
-  legalTargets: Set<string>;
-  lastMove: ChessState["lastMove"];
-  orientation: "w" | "b";
-  disabled: boolean;
-  onSquareClick: (square: ChessSquare) => void;
-}) {
-  const board = chess.board();
-  const rows =
-    orientation === "w"
-      ? board
-      : [...board].reverse().map((row) => [...row].reverse());
-
-  return (
-    <div className="grid aspect-square w-full max-w-[min(88vw,640px)] grid-cols-8 overflow-hidden rounded-xl border border-stone-950/20 bg-stone-900 shadow-2xl shadow-stone-950/25">
-      {rows.flat().map((piece, index) => {
-        const visualRow = Math.floor(index / 8);
-        const visualCol = index % 8;
-        const row = orientation === "w" ? visualRow : 7 - visualRow;
-        const col = orientation === "w" ? visualCol : 7 - visualCol;
-        const file = "abcdefgh"[col]!;
-        const rank = String(8 - row);
-        const square = `${file}${rank}` as ChessSquare;
-        const light = (row + col) % 2 === 0;
-        const isSelected = selected === square;
-        const isLegal = legalTargets.has(square);
-        const isLastMove = lastMove?.from === square || lastMove?.to === square;
-
-        return (
-          <button
-            key={square}
-            type="button"
-            disabled={disabled}
-            onClick={() => onSquareClick(square)}
-            className={cn(
-              "relative flex items-center justify-center text-3xl font-semibold transition sm:text-5xl",
-              light ? "bg-[#e8d7b2]" : "bg-[#8b5f3c]",
-              !disabled && "hover:brightness-110",
-              isSelected && "ring-4 ring-amber-400 ring-inset",
-              isLastMove &&
-                "after:absolute after:inset-0 after:bg-amber-300/28",
-              isLegal &&
-                "before:absolute before:h-4 before:w-4 before:rounded-full before:bg-emerald-500/75 sm:before:h-5 sm:before:w-5",
-            )}
-            aria-label={square}
-          >
-            <span
-              className={cn(
-                "relative z-10",
-                piece?.color === "w"
-                  ? "text-stone-50 drop-shadow-[0_2px_2px_rgba(0,0,0,0.45)]"
-                  : "text-stone-950 drop-shadow-[0_1px_1px_rgba(255,255,255,0.35)]",
-              )}
-            >
-              {piece ? CHESS_PIECES[`${piece.color}${piece.type}`] : ""}
-            </span>
-            {(visualRow === 7 || visualCol === 0) && (
-              <span className="absolute bottom-1 left-1 z-10 text-[10px] font-bold text-black/45">
-                {visualCol === 0 ? rank : ""}
-                {visualRow === 7 ? file : ""}
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </div>
-  );
 }
 
 export function OnlineChessRoom({ roomCode }: { roomCode: string }) {
@@ -404,41 +324,31 @@ export function OnlineChessRoom({ roomCode }: { roomCode: string }) {
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Status
-              </div>
+              <div className="text-xs text-muted-foreground">Status</div>
               <div className="text-lg font-semibold">{status}</div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg border p-3">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  White
-                </div>
+                <div className="text-xs text-muted-foreground">White</div>
                 <div className="truncate font-medium">
                   {white?.display_name ?? "Open"}
                 </div>
               </div>
               <div className="rounded-lg border p-3">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Black
-                </div>
+                <div className="text-xs text-muted-foreground">Black</div>
                 <div className="truncate font-medium">
                   {black?.display_name ?? "Open"}
                 </div>
               </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Turn
-              </div>
+              <div className="text-xs text-muted-foreground">Turn</div>
               <div className="font-medium">
                 {currentParticipant?.display_name ?? "Waiting"}
               </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Last move
-              </div>
+              <div className="text-xs text-muted-foreground">Last move</div>
               <div className="font-mono text-lg">
                 {state.lastMove?.san ?? "—"}
               </div>

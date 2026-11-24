@@ -1,22 +1,24 @@
 "use client";
 
+import { LogIn } from "lucide-react";
+import { GamePageHeader } from "./game-page-frame";
+import { GameAction } from "./game-action";
+
 import Image from "next/image";
 import { useState } from "react";
-import { Globe2, Loader2 } from "lucide-react";
+import { Globe2, Loader2, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@jayantgoyal/web-ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@jayantgoyal/web-ui/card";
+import { Card, CardContent } from "@jayantgoyal/web-ui/card";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 
-import { GameSetupSheet } from "@/components/games/game-setup-sheet";
+import {
+  GameSetupSheet,
+  GameSetupFooter,
+} from "@/components/games/game-setup-sheet";
 import { EMPTY_RPS_STATE } from "@/lib/games/rock-paper-scissors";
 
 type Choice = "rock" | "paper" | "scissors";
@@ -153,56 +155,52 @@ export function RockPaperScissors() {
 
   return (
     <>
-      <Card className="overflow-hidden rounded-[1.75rem] border-border/80 bg-card shadow-none">
-        <CardHeader className="flex flex-row items-center justify-between border-b border-border/70 p-5 sm:p-6">
-          <div>
-            <p className="font-[family-name:var(--font-ibm-plex-mono)] text-[0.7rem] uppercase tracking-[0.15em] text-muted-foreground">
-              Solo match
-            </p>
-            <CardTitle className="mt-1 text-2xl tracking-[-0.035em]">
-              {isSubmitting ? "Playing Round" : message}
-            </CardTitle>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
+      <GamePageHeader
+        game="rock-paper-scissors"
+        actions={
+          <>
+            <GameAction
+              icon={Globe2}
+              label="Play online"
               onClick={() => setShowOnlineSetup(true)}
-            >
-              <Globe2 className="mr-2 size-4" />
-              Play online
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
+            />
+            <GameAction
+              icon={RotateCcw}
+              label="Reset score"
               onClick={resetLocal}
               disabled={isSubmitting}
-            >
-              Reset score
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-5 p-5 sm:p-6">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            />
+          </>
+        }
+      />
+      <Card className="border-0 bg-transparent shadow-none">
+        <CardContent className="space-y-5 p-0">
+          <p role="status" className="text-sm text-muted-foreground">
+            {isSubmitting ? "Playing round…" : message}
+          </p>
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {CHOICES.map((choice) => (
               <Button
                 key={choice.key}
                 variant="secondary"
-                className="flex min-h-[160px] flex-col items-center gap-3 rounded-2xl border border-[#cfc0e4] bg-[#e8dcf5] py-6 text-[#211512] shadow-none hover:bg-[#ddcaef] dark:border-[#5c5068] dark:bg-[#2f2938] dark:text-[#fff8ef] dark:hover:bg-[#393144]"
+                aria-label={choice.label}
+                className="flex min-h-20 flex-col items-center gap-2 rounded-xl border border-[#cfc0e4] bg-[#e8dcf5] px-1 py-3 text-[#211512] shadow-none hover:bg-[#ddcaef] sm:min-h-40 sm:gap-3 sm:py-6 dark:border-[#5c5068] dark:bg-[#2f2938] dark:text-[#fff8ef] dark:hover:bg-[#393144]"
                 disabled={isSubmitting}
                 onClick={() => playRound(choice.key)}
               >
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-current/15 bg-white/45 dark:bg-black/10">
+                <div className="flex size-12 items-center justify-center rounded-xl border border-current/15 bg-white/45 sm:size-20 sm:rounded-2xl dark:bg-black/10">
                   <Image
                     src={choice.image}
-                    alt={choice.label}
+                    alt=""
                     width={64}
                     height={64}
-                    className="h-16 w-16 object-contain"
+                    className="size-10 object-contain sm:size-16"
                     priority={choice.key === "rock"}
                   />
                 </div>
-                <span className="text-sm font-medium">{choice.label}</span>
+                <span className="sr-only text-sm font-medium sm:not-sr-only">
+                  {choice.label}
+                </span>
               </Button>
             ))}
           </div>
@@ -213,7 +211,7 @@ export function RockPaperScissors() {
             <StatBadge label="Draws" value={totals.draws} />
           </div>
 
-          <div className="rounded-[1.5rem] border border-border/70 bg-muted/25 p-4 text-sm">
+          <div className="border-t pt-4 text-sm">
             <div className="flex items-center justify-between">
               <div className="font-medium">Last round</div>
               {isSubmitting && (
@@ -279,26 +277,14 @@ export function RockPaperScissors() {
         onOpenChange={setShowOnlineSetup}
         title="Play Rock Paper Scissors Online"
         footer={
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setShowOnlineSetup(false)}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={createOnlineRoom}
-              disabled={creatingRoom}
-              className="flex-[1.35]"
-            >
-              {creatingRoom ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                "Create room"
-              )}
-            </Button>
-          </div>
+          <GameSetupFooter
+            onCancel={() => setShowOnlineSetup(false)}
+            onConfirm={() => {
+              void createOnlineRoom();
+            }}
+            label={"Create room"}
+            pending={creatingRoom}
+          />
         }
       >
         <div className="space-y-5">
@@ -322,9 +308,12 @@ export function RockPaperScissors() {
                 placeholder="Room code"
                 maxLength={10}
               />
-              <Button variant="outline" onClick={joinOnlineRoom}>
-                Join room
-              </Button>
+              <GameAction
+                variant="outline"
+                onClick={joinOnlineRoom}
+                icon={LogIn}
+                label="Join room"
+              />
             </div>
           </div>
         </div>
@@ -343,10 +332,7 @@ function StatBadge({
   highlight?: boolean;
 }) {
   return (
-    <div
-      className="rounded-2xl border border-border/70 bg-background p-3 text-center"
-      data-highlight={highlight}
-    >
+    <div className="border-b py-3 text-center" data-highlight={highlight}>
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="text-xl font-semibold">{value}</div>
     </div>

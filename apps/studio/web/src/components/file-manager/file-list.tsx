@@ -15,6 +15,7 @@ import { UploadDialog } from "@/components/file-manager/upload-dialog";
 import { FileViewer } from "@/components/file-manager/file-viewer";
 import { MoveDialog } from "@/components/file-manager/move-dialog";
 import { CopyDialog } from "@/components/file-manager/copy-dialog";
+import { TrashFiles } from "./trash-files";
 import { FileListToolbar } from "@/components/file-manager/file-list-toolbar";
 import { FileGridView } from "@/components/file-manager/file-grid-view";
 import { FileListView } from "@/components/file-manager/file-list-view";
@@ -22,15 +23,14 @@ import { useFileList } from "@/components/file-manager/use-file-list";
 
 interface FileListProps {
   initialPath?: string;
+  trash?: boolean;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function FileList({ initialPath = "/" }: FileListProps) {
+export function FileList({ initialPath = "/", trash = false }: FileListProps) {
   const {
     files,
     loadError,
     showTrash,
-    setShowTrash,
     currentPath,
     sortField,
     sortOrder,
@@ -63,23 +63,49 @@ export function FileList({ initialPath = "/" }: FileListProps) {
     handleSortFieldChange,
     handleSortOrderToggle,
     navigateToPath,
-  } = useFileList();
+  } = useFileList({ initialPath, trash });
 
+  const [filter, setFilter] = useState({
+    path: currentPath,
+    trash: showTrash,
+    query: "",
+  });
+  const query =
+    filter.path === currentPath && filter.trash === showTrash
+      ? filter.query
+      : "";
+  const visibleFiles = files.filter((file) =>
+    (file.display_name || file.file_name)
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
   const [restoring, setRestoring] = useState<string | null>(null);
   const restore = async (id: string) => {
     setRestoring(id);
     try {
-      const response=await fetch(`/api/files/${id}/restore`,{method:"POST"});
-      const result=await response.json();
-      if(!response.ok || !result.success) throw new Error(result.error || "Unable to restore file.");
-      toast.success("Restored");handleRefresh();
-    } catch(error) {toast.error(error instanceof Error ? error.message : "Unable to restore.");}
-    finally {setRestoring(null);}
+      const response = await fetch(`/api/files/${id}/restore`, {
+        method: "POST",
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success)
+        throw new Error(result.error || "Unable to restore file.");
+      toast.success("Restored");
+      setFileViewerOpen(false);
+      setSelectedFile(null);
+      if (currentPath !== "/") navigateToPath("/");
+      else handleRefresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to restore.",
+      );
+    } finally {
+      setRestoring(null);
+    }
   };
   return (
     <div className="space-y-4">
       <CompactPageHeader
-        title="File Manager"
+        title={showTrash ? "Trash" : "Files"}
         actions={
           !showTrash && (
             <>
@@ -87,64 +113,60 @@ export function FileList({ initialPath = "/" }: FileListProps) {
                 type="button"
                 size="sm"
                 variant="outline"
+                className="min-h-11 min-w-11 rounded-lg px-3 sm:min-h-10"
+                title="New folder"
                 onClick={() => setCreateFolderOpen(true)}
               >
                 <FolderPlus aria-hidden="true" />
-                New folder
+                <span className="sr-only sm:not-sr-only">New folder</span>
               </Button>
               <Button
                 type="button"
                 size="sm"
+                className="min-h-11 min-w-11 rounded-lg px-3 sm:min-h-10"
+                title="Upload files"
                 onClick={() => setUploadDialogOpen(true)}
               >
                 <Upload aria-hidden="true" />
-                Upload files
+                <span className="sr-only sm:not-sr-only">Upload files</span>
               </Button>
             </>
           )
         }
       />
-      <div
-        role="group"
-        aria-label="File view"
-        className="flex gap-1 border-b pb-2"
-      >
-        <Button
-          size="sm"
-          variant={!showTrash ? "secondary" : "ghost"}
-          aria-pressed={!showTrash}
-          onClick={() => setShowTrash(false)}
-        >
-          Files
-        </Button>
-        <Button
-          size="sm"
-          variant={showTrash ? "secondary" : "ghost"}
-          aria-pressed={showTrash}
-          onClick={() => setShowTrash(true)}
-        >
-          Trash
-        </Button>
-      </div>
-      {!showTrash && (
-        <FileListToolbar
-          currentPath={currentPath}
-          sortField={sortField}
-          sortOrder={sortOrder}
-          viewMode={viewMode}
-          onSortFieldChange={handleSortFieldChange}
-          onSortOrderToggle={handleSortOrderToggle}
-          onViewModeChange={setViewMode}
-          onBreadcrumbClick={navigateToPath}
-        />
-      )}
+      <FileListToolbar
+        currentPath={currentPath}
+        rootLabel={showTrash ? "Trash" : "Files"}
+        hideViewControls={showTrash}
+        query={query}
+        onQueryChange={(next) =>
+          setFilter({ path: currentPath, trash: showTrash, query: next })
+        }
+        sortField={sortField}
+        sortOrder={sortOrder}
+        viewMode={viewMode}
+        onSortFieldChange={handleSortFieldChange}
+        onSortOrderToggle={handleSortOrderToggle}
+        onViewModeChange={setViewMode}
+        onBreadcrumbClick={navigateToPath}
+      />
 
       {loading && files.length === 0 ? (
         <PendingIndicator label="Loading files" className="min-h-32" />
       ) : loadError ? (
-        <Card className="space-y-3 p-6" role="alert"><p>{loadError}</p><Button variant="outline" onClick={handleRefresh}>Retry loading folder</Button></Card>
+        <Card className="space-y-3 p-6" role="alert">
+          <p>{loadError}</p>
+          <Button variant="outline" onClick={handleRefresh}>
+            Retry loading folder
+          </Button>
+        </Card>
       ) : showTrash ? (
-        <Card className="p-5"><p className="mb-3 text-sm text-muted-foreground">Restore deleted items and their deleted parent folders. Path conflicts leave everything in trash. Showing up to 200 items.</p>{files.length === 0 ? <p>Trash is empty.</p> : <ul className="divide-y">{files.map(file => <li key={file.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="min-w-0 break-all">{file.file_path}</span><Button disabled={!!restoring} variant="outline" onClick={() => void restore(file.id)}>{restoring===file.id ? "Restoring…" : "Restore"}</Button></li>)}</ul>}</Card>
+        <TrashFiles
+          files={visibleFiles}
+          restoring={restoring}
+          onOpen={handleItemClick}
+          onRestore={restore}
+        />
       ) : files.length === 0 ? (
         <Card className="p-12">
           <div className="text-center space-y-2">
@@ -163,20 +185,26 @@ export function FileList({ initialPath = "/" }: FileListProps) {
             />
           )}
           <div inert={loading}>
-            <FileGridView
-              files={files}
-              viewMode={viewMode}
-              onItemClick={handleItemClick}
-              onDownload={handleDownload}
-              onRename={handleRename}
-              onDelete={handleDelete}
-              onMove={handleMove}
-              onCopy={handleCopy}
-            />
+            {!visibleFiles.length && (
+              <p className="py-10 text-center text-sm text-muted-foreground">
+                No files match your search.
+              </p>
+            )}
+            {viewMode === "grid" && (
+              <FileGridView
+                files={visibleFiles}
+                onItemClick={handleItemClick}
+                onDownload={handleDownload}
+                onRename={handleRename}
+                onDelete={handleDelete}
+                onMove={handleMove}
+                onCopy={handleCopy}
+              />
+            )}
 
             {viewMode === "list" && (
               <FileListView
-                files={files}
+                files={visibleFiles}
                 onItemClick={handleItemClick}
                 onDownload={handleDownload}
                 onRename={handleRename}
@@ -230,6 +258,11 @@ export function FileList({ initialPath = "/" }: FileListProps) {
         onOpenChange={setFileViewerOpen}
         file={selectedFile}
         files={files}
+        trash={showTrash}
+        onRestore={
+          showTrash ? () => selectedFile && restore(selectedFile.id) : undefined
+        }
+        restoring={!!restoring}
         onFileChange={setSelectedFile}
       />
     </div>

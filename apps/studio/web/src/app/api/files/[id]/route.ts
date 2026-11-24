@@ -5,7 +5,7 @@ import { deleteFile } from "@/lib/file-manager/database";
 import { handlePatchFile } from "./handlers";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
@@ -31,7 +31,11 @@ export async function GET(
         filters: [
           ["id", "eq", fileId],
           ["user_id", "eq", user.id],
-          ["is_deleted", "eq", false],
+          [
+            "is_deleted",
+            "eq",
+            request.nextUrl.searchParams.get("trash") === "1",
+          ],
         ],
       },
     );
@@ -66,7 +70,7 @@ export async function GET(
         .from("studio-files")
         .createSignedUrl(file.storage_path, 60);
 
-    if (signedUrlError) {
+    if (signedUrlError || !signedUrlData?.signedUrl) {
       console.error("Error creating signed URL:", signedUrlError);
       return NextResponse.json(
         { error: "Failed to generate file URL" },
@@ -74,23 +78,26 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      file: {
-        id: file.id,
-        name: file.file_name,
-        display_name: file.display_name,
-        original_filename: file.original_filename,
-        path: file.file_path,
-        mime_type: file.mime_type,
-        size_bytes: file.size_bytes,
-        file_type: file.file_type,
-        is_directory: false,
-        created_at: file.created_at,
-        updated_at: file.updated_at,
-        url: signedUrlData.signedUrl,
+    return NextResponse.json(
+      {
+        success: true,
+        file: {
+          id: file.id,
+          name: file.file_name,
+          display_name: file.display_name,
+          original_filename: file.original_filename,
+          path: file.file_path,
+          mime_type: file.mime_type,
+          size_bytes: file.size_bytes,
+          file_type: file.file_type,
+          is_directory: false,
+          created_at: file.created_at,
+          updated_at: file.updated_at,
+          url: signedUrlData.signedUrl,
+        },
       },
-    });
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   } catch (error) {
     console.error("Error getting file:", error);
     return NextResponse.json(

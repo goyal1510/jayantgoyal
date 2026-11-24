@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
-
-import { WorkspaceHeader } from "@jayantgoyal/web-ui/workspace-header";
-import { getGamePlayLabels } from "@/lib/games/catalog";
 import { GAME_META, type GameSlug } from "@/lib/games/config";
-import { GAME_PRESENTATION } from "@/lib/games/presentation";
 
+/** Keeps the playable surface above the fold instead of repeating catalog artwork. */
 export function GamePageFrame({
   game,
   children,
@@ -12,25 +9,32 @@ export function GamePageFrame({
   game: GameSlug;
   children: ReactNode;
 }) {
-  const meta = GAME_META[game];
-  const presentation = GAME_PRESENTATION[game];
-  const Icon = presentation.icon;
-
   return (
-    <article className="mx-auto w-full max-w-[1280px] space-y-6">
-      <WorkspaceHeader
-        icon={Icon}
-        title={meta.name}
-        description={meta.description}
-        toneClassName={presentation.tone}
-        details={
-          <p className="font-[family-name:var(--font-ibm-plex-mono)] text-[0.7rem] font-medium uppercase tracking-[0.16em] opacity-80">
-            {getGamePlayLabels(game).join(" · ")}
-          </p>
-        }
-      />
-
+    <article
+      aria-label={GAME_META[game].name}
+      className="mx-auto w-full max-w-6xl space-y-5"
+    >
       {children}
     </article>
+  );
+}
+
+/** Gives each game one title with its own controls in the available header space. */
+export function GamePageHeader({
+  game,
+  actions,
+}: {
+  game: GameSlug;
+  actions?: ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="min-w-0 text-2xl font-semibold tracking-tight">
+        {GAME_META[game].name}
+      </h1>
+      {actions && (
+        <div className="ml-auto flex items-center gap-2">{actions}</div>
+      )}
+    </header>
   );
 }

@@ -4,7 +4,6 @@ import * as React from "react";
 import { usePathname } from "next/navigation";
 import { ShieldCheck, UserRound } from "lucide-react";
 
-import { APP_BRANDS } from "@jayantgoyal/web-brand";
 import { AccountTopbarUserMenu } from "@/components/account/account-topbar-user-menu";
 import {
   ApplicationSidebarFrame,
@@ -13,7 +12,7 @@ import {
 } from "@jayantgoyal/web-ui/application-shell";
 
 const authBrand = {
-  name: APP_BRANDS.auth.name,
+  name: "Account",
   href: "/account/security",
   icon: ShieldCheck,
 };

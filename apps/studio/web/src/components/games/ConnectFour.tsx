@@ -1,5 +1,9 @@
 "use client";
 
+import { LogIn } from "lucide-react";
+import { GamePageHeader } from "./game-page-frame";
+import { GameAction } from "./game-action";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -15,12 +19,7 @@ import {
 import { toast } from "sonner";
 
 import { Button } from "@jayantgoyal/web-ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@jayantgoyal/web-ui/card";
+import { Card, CardContent } from "@jayantgoyal/web-ui/card";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { cn } from "@jayantgoyal/web-ui/lib/utils";
@@ -28,6 +27,7 @@ import { cn } from "@jayantgoyal/web-ui/lib/utils";
 import {
   GameSetupPathPicker,
   GameSetupSheet,
+  GameSetupFooter,
   type GameSetupPath,
 } from "@/components/games/game-setup-sheet";
 import {
@@ -40,7 +40,6 @@ export function ConnectFour() {
   const router = useRouter();
   const {
     mode,
-    setMode,
     board,
     currentPlayer,
     winner,
@@ -56,7 +55,6 @@ export function ConnectFour() {
     winningLine,
     animatingCell,
     isProcessingMove,
-    playerLabels,
     resetBoard,
     startSession,
     handleColumnClick,
@@ -105,87 +103,81 @@ export function ConnectFour() {
 
   const selectSetupPath = (path: GameSetupPath) => {
     setSetupPath(path);
-    if (path !== "online") {
-      setMode(path === "computer" ? "vs_computer" : "local_pvp");
-    }
   };
 
   return (
     <>
-      <Card className="overflow-hidden rounded-[1.75rem] border-border/80 bg-card shadow-none">
-        <CardHeader className="flex flex-row items-center justify-between border-b border-border/70 p-5 sm:p-6">
-          <div>
-            <p className="font-[family-name:var(--font-ibm-plex-mono)] text-[0.7rem] uppercase tracking-[0.15em] text-muted-foreground">
-              Current match
-            </p>
-            <CardTitle className="mt-1 text-2xl tracking-[-0.035em]">
-              {winner
-                ? "Match Complete"
-                : isDraw
-                  ? "Draw"
-                  : playerLabels.current}
-            </CardTitle>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
+      <GamePageHeader
+        game="connect-four"
+        actions={
+          <>
+            <GameAction
+              icon={Settings}
+              label="Setup"
               onClick={() => setShowSetupSheet(true)}
               disabled={isLoading}
-            >
-              <Settings className="mr-2 h-4 w-4" />
-              Setup
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
+            />
+            <GameAction
+              icon={RefreshCcw}
+              label="Reset board"
               onClick={resetBoard}
               disabled={isLoading}
-            >
-              <span className="sr-only">Reset board</span>
-              <RefreshCcw className="h-4 w-4" />
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-5 p-5 sm:p-6">
+            />
+          </>
+        }
+      />
+      <Card className="border-0 bg-transparent shadow-none">
+        <CardContent className="space-y-5 p-0">
           <div
-            className={cn(
-              "rounded-2xl border p-4 transition-colors",
-              winner
-                ? "border-emerald-400 bg-emerald-100 dark:bg-emerald-900/20"
-                : "border-border/70 bg-muted/25",
-            )}
+            className="flex flex-wrap items-center gap-5 text-sm"
+            role="status"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div
-                className={cn(
-                  "text-sm font-semibold",
-                  winner && "text-green-700 dark:text-green-400",
+            {(
+              [
+                { id: "R", name: playerR, color: "text-red-600" },
+                { id: "Y", name: playerY, color: "text-yellow-500" },
+              ] as const
+            ).map((player) => (
+              <span key={player.id} className="inline-flex items-center gap-2">
+                <Circle
+                  aria-hidden="true"
+                  className={cn("size-4 fill-current", player.color)}
+                />
+                <span className="sr-only">
+                  {player.id === "R" ? "Red" : "Yellow"}:{" "}
+                </span>
+                <span
+                  className={
+                    currentPlayer === player.id
+                      ? "font-semibold"
+                      : "text-muted-foreground"
+                  }
+                >
+                  {player.name}
+                </span>
+                {!winner && !isDraw && currentPlayer === player.id && (
+                  <span className="text-muted-foreground">· To play</span>
                 )}
-              >
+              </span>
+            ))}
+            {(winner || isDraw) && (
+              <span className="font-semibold">
                 {winner
                   ? `Winner: ${winner === "R" ? playerR : playerY}`
-                  : isDraw
-                    ? "Game Draw"
-                    : `Turn: ${playerLabels.current}`}
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {playerLabels.modeLabel} · {playerR} (Red) vs {playerY} (Yellow)
-                {winningLine.length > 0 &&
-                  ` · ${winningLine.length} winning cells`}
-              </div>
-            </div>
+                  : "Draw"}
+              </span>
+            )}
           </div>
-
-          <div className="flex justify-center rounded-[1.5rem] bg-[#f2e2c8]/70 p-3 sm:p-6 dark:bg-[#332d28]">
-            <div className="inline-block rounded-[1.5rem] border-4 border-[#315fb5] bg-[#4b7fea] p-2 shadow-lg shadow-[#315fb5]/20">
+          <div className="flex justify-center">
+            <div className="w-full max-w-lg rounded-xl border-4 border-[#315fb5] bg-[#4b7fea] p-2">
               <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                 {Array.from({ length: COLS }).map((_, col) => (
                   <div key={col} className="flex flex-col">
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-8 w-full mb-1"
+                      className="mb-1 h-10 w-full px-0"
+                      aria-label={`Drop in column ${col + 1}`}
                       onClick={() => handleColumnClick(col)}
                       disabled={
                         !!winner ||
@@ -197,7 +189,7 @@ export function ConnectFour() {
                     >
                       <ArrowDown className="size-4" />
                     </Button>
-                    <div className="relative">
+                    <div className="relative space-y-1">
                       {Array.from({ length: ROWS }).map((_, row) => {
                         const cell = board[row]![col]!;
                         const isLastMove =
@@ -209,7 +201,7 @@ export function ConnectFour() {
                           <div
                             key={`${row}-${col}`}
                             className={cn(
-                              "w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 flex items-center justify-center transition-all relative",
+                              "aspect-square w-full min-w-0 rounded-full border-2 flex items-center justify-center transition-all relative",
                               cell === "R" && "bg-red-500 border-red-600",
                               cell === "Y" && "bg-yellow-400 border-yellow-500",
                               cell === "" &&
@@ -281,36 +273,24 @@ export function ConnectFour() {
         onOpenChange={setShowSetupSheet}
         title="Set Up Connect Four"
         footer={
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowSetupSheet(false)}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              onClick={
-                setupPath === "online"
-                  ? createOnlineRoom
-                  : () => startSession(mode)
-              }
-              disabled={isLoading || isCreatingOnlineRoom}
-              className="flex-[1.35]"
-            >
-              {isLoading || isCreatingOnlineRoom ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : setupPath === "online" ? (
-                "Create room"
-              ) : setupPath === "computer" ? (
-                "Play computer"
-              ) : (
-                "Start local match"
-              )}
-            </Button>
-          </div>
+          <GameSetupFooter
+            onCancel={() => setShowSetupSheet(false)}
+            onConfirm={() => {
+              void (setupPath === "online"
+                ? createOnlineRoom()
+                : startSession(
+                    setupPath === "computer" ? "vs_computer" : "local_pvp",
+                  ));
+            }}
+            label={
+              setupPath === "online"
+                ? "Create room"
+                : setupPath === "computer"
+                  ? "Play computer"
+                  : "Start local match"
+            }
+            pending={isLoading || isCreatingOnlineRoom}
+          />
         }
       >
         <div className="space-y-7">
@@ -366,13 +346,13 @@ export function ConnectFour() {
                     placeholder="Room code"
                     maxLength={10}
                   />
-                  <Button
+                  <GameAction
                     type="button"
                     variant="outline"
                     onClick={joinOnlineRoom}
-                  >
-                    Join room
-                  </Button>
+                    icon={LogIn}
+                    label="Join room"
+                  />
                 </div>
               </div>
             </section>

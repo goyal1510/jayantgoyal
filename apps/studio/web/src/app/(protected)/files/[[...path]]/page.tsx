@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import FilesPageClient from "./client";
+import { FileList } from "@/components/file-manager/file-list";
 
 export const metadata: Metadata = {
   title: "File Manager",
@@ -7,10 +7,11 @@ export const metadata: Metadata = {
     "Cloud file manager with folders, upload, download, and file preview support.",
 };
 
-export default function FilesPage({
+export default async function FilesPage({
   params,
 }: {
   params: Promise<{ path?: string[] }>;
 }) {
-  return <FilesPageClient params={params} />;
+  const { path = [] } = await params;
+  return <FileList initialPath={path.length ? `/${path.join("/")}/` : "/"} />;
 }

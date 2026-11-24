@@ -117,6 +117,10 @@ export function DynamicBreadcrumb() {
       };
     }
 
+    if (pathname === "/trash" || pathname.startsWith("/trash/")) {
+      return { appName: "File Manager", appHref: "/files", pageName: "Trash" };
+    }
+
     if (pathname === "/files" || pathname.startsWith("/files/")) {
       return getSurfaceBreadcrumb("file-manager");
     }

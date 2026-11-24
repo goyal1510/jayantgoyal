@@ -183,7 +183,12 @@ export function ApplicationShell({
       {sidebar}
       <SidebarInset className={cn("min-h-0 min-w-0", insetClassName)}>
         {header}
-        <div className="relative flex min-h-0 flex-1">
+        <div
+          className={cn(
+            "relative flex min-h-0 flex-1",
+            quickTools?.length && "pb-16 md:pb-0",
+          )}
+        >
           <div
             className={cn(
               "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-y-contain",
@@ -191,10 +196,11 @@ export function ApplicationShell({
             )}
           >
             {children}
+            <div className="mt-auto md:hidden">{footer}</div>
           </div>
           <ApplicationQuickTools tools={quickTools} />
         </div>
-        {footer}
+        <div className="hidden md:contents">{footer}</div>
       </SidebarInset>
     </SidebarProvider>
   );

@@ -80,7 +80,8 @@ export function StructureDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {item ? "Edit" : "Create"} {type}
+            {item ? "Edit" : "Create"}{" "}
+            {type === "account" ? "Account" : "Category"}
           </DialogTitle>
         </DialogHeader>
         <form className="space-y-3" onSubmit={submit}>

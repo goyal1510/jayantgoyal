@@ -1,25 +1,17 @@
 "use client";
 
+import { LogIn } from "lucide-react";
+import { GamePageHeader } from "./game-page-frame";
+import { GameAction } from "./game-action";
+
+import { useIsMobile } from "@jayantgoyal/web-ui/hooks/use-mobile";
+import { RadioGroup, RadioGroupCard } from "@jayantgoyal/web-ui/radio-group";
 import { useState } from "react";
-import {
-  Bot,
-  Loader2,
-  Globe2,
-  RefreshCcw,
-  Settings,
-  Square,
-  Users,
-} from "lucide-react";
+import { Bot, Globe2, RefreshCcw, Settings, Square, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { Button } from "@jayantgoyal/web-ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@jayantgoyal/web-ui/card";
+import { Card, CardContent, CardHeader } from "@jayantgoyal/web-ui/card";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { cn } from "@jayantgoyal/web-ui/lib/utils";
@@ -27,6 +19,7 @@ import { cn } from "@jayantgoyal/web-ui/lib/utils";
 import {
   GameSetupPathPicker,
   GameSetupSheet,
+  GameSetupFooter,
   type GameSetupPath,
 } from "@/components/games/game-setup-sheet";
 import { useTicTacToe } from "@/components/games/use-tic-tac-toe";
@@ -36,7 +29,6 @@ export function TicTacToe() {
   const router = useRouter();
   const {
     mode,
-    setMode,
     board,
     winner,
     isDraw,
@@ -44,15 +36,16 @@ export function TicTacToe() {
     showSetupSheet,
     setShowSetupSheet,
     playerO,
-    setPlayerO,
     playerX,
-    setPlayerX,
     moveHistory,
     playerLabels,
     resetBoard,
     startSession,
     handleBoxClick,
   } = useTicTacToe();
+  const isMobile = useIsMobile();
+  const [historyExpanded, setHistoryExpanded] = useState(false);
+  const [names, setNames] = useState({ O: playerO, X: playerX });
   const [setupPath, setSetupPath] = useState<GameSetupPath>("local");
   const [onlineName, setOnlineName] = useState("Player X");
   const [joinCode, setJoinCode] = useState("");
@@ -96,69 +89,74 @@ export function TicTacToe() {
     router.push(`/games/tic-tac-toe/room/${roomCode}`);
   };
 
-  const selectSetupPath = (path: GameSetupPath) => {
-    setSetupPath(path);
-    if (path !== "online") {
-      setMode(path === "computer" ? "vs_computer" : "local_pvp");
-    }
+  const selectSetupPath = (path: GameSetupPath) => setSetupPath(path);
+  const openSetup = () => {
+    setSetupPath(mode === "local_pvp" ? "local" : "computer");
+    setNames({ O: playerO, X: playerX });
+    setShowSetupSheet(true);
   };
+  const matchControls = (
+    <>
+      <GameAction
+        icon={Settings}
+        label="Setup"
+        onClick={openSetup}
+        disabled={isLoading}
+      />
+      <GameAction
+        icon={RefreshCcw}
+        label="Reset"
+        onClick={resetBoard}
+        disabled={isLoading}
+      />
+    </>
+  );
 
   return (
     <>
-      <Card className="overflow-hidden rounded-[1.75rem] border-border/80 bg-card shadow-none">
-        <CardHeader className="flex flex-row items-center justify-between border-b border-border/70 p-5 sm:p-6">
-          <div>
-            <p className="font-[family-name:var(--font-ibm-plex-mono)] text-[0.7rem] uppercase tracking-[0.15em] text-muted-foreground">
-              Current match
-            </p>
-            <CardTitle className="mt-1 text-2xl tracking-[-0.035em]">
-              {winner
-                ? "Match Complete"
-                : isDraw
-                  ? "Draw"
-                  : playerLabels.current}
-            </CardTitle>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowSetupSheet(true)}
-              disabled={isLoading}
-            >
-              <Settings className="mr-2 h-4 w-4" />
-              Setup
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={resetBoard}
-              disabled={isLoading}
-            >
-              <span className="sr-only">Reset board</span>
-              <RefreshCcw className="h-4 w-4" />
-            </Button>
-          </div>
+      <GamePageHeader game="tic-tac-toe" actions={matchControls} />
+      <Card className="overflow-hidden rounded-xl border-0 bg-transparent shadow-none gap-4">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 p-0">
+          <RadioGroup
+            aria-label="Game mode"
+            value={mode === "local_pvp" ? "local" : "computer"}
+            onValueChange={(value) => {
+              setSetupPath(value as GameSetupPath);
+              setNames({ O: playerO, X: playerX });
+              setShowSetupSheet(true);
+            }}
+            className="grid w-full grid-cols-3 gap-1 rounded-lg border p-1 sm:max-w-md"
+          >
+            {(
+              [
+                { id: "local", label: "Local", icon: Users },
+                { id: "computer", label: "Computer", icon: Bot },
+                { id: "online", label: "Online", icon: Globe2 },
+              ] as const
+            ).map((item) => (
+              <RadioGroupCard
+                key={item.id}
+                value={item.id}
+                aria-label={item.label}
+                className="min-h-10 justify-center gap-2 rounded-md border-0 bg-transparent p-2 text-sm data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
+              >
+                <item.icon aria-hidden="true" className="size-4" />
+                <span className="sr-only sm:not-sr-only">{item.label}</span>
+              </RadioGroupCard>
+            ))}
+          </RadioGroup>
         </CardHeader>
-        <CardContent className="grid items-start gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
+        <CardContent className="grid min-w-0 items-start gap-6 p-0 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="space-y-5">
-            <div className="rounded-2xl border border-border/70 bg-muted/25 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-sm font-semibold">
-                  {winner
-                    ? `Winner: ${winner === "O" ? playerO : playerX}`
-                    : isDraw
-                      ? "Game Draw"
-                      : `Turn: ${playerLabels.current}`}
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {playerLabels.modeLabel} · {playerO} (O) vs {playerX} (X)
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-center rounded-[1.5rem] bg-[#ff5a4f]/10 p-4 sm:p-6">
-              <div className="grid w-full max-w-md grid-cols-3 gap-2 sm:gap-3">
+            <p className="text-lg font-semibold" aria-live="polite">
+              {winner
+                ? `Winner: ${winner === "O" ? playerO : playerX}`
+                : isDraw
+                  ? "Game Draw"
+                  : `${playerLabels.current}’s turn`}
+            </p>
+            <div className="flex justify-center lg:justify-start lg:pl-8">
+              <div className="grid w-full max-w-80 grid-cols-3 sm:max-w-md gap-2 sm:gap-3">
                 {board.map((value, index) => (
                   <button
                     key={index}
@@ -170,10 +168,10 @@ export function TicTacToe() {
                         : `Play cell ${index + 1}`
                     }
                     className={cn(
-                      "flex aspect-square cursor-pointer items-center justify-center rounded-2xl border-2 border-border/80 bg-background text-4xl font-semibold transition hover:-translate-y-0.5 hover:border-[#d93328] hover:bg-[#fff8ef] sm:text-5xl",
+                      "flex aspect-square cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-6xl font-semibold transition-colors hover:border-ring hover:bg-accent sm:text-7xl",
                       "disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0",
-                      value === "O" && "text-[#d93328]",
-                      value === "X" && "text-[#6f4aa8]",
+                      value === "O" && "text-[#8d9c76] dark:text-[#bfc8aa]",
+                      value === "X" && "text-foreground",
                     )}
                   >
                     {value}
@@ -183,41 +181,54 @@ export function TicTacToe() {
             </div>
           </div>
 
-          <div className="flex h-full min-h-[22rem] flex-col space-y-3 rounded-[1.5rem] border border-border/70 bg-muted/25 p-4">
-            <div className="flex items-center justify-between">
-              <div className="font-medium">Move history</div>
-              <div className="text-xs text-muted-foreground">
-                {moveHistory.length} move{moveHistory.length === 1 ? "" : "s"}
-              </div>
-            </div>
+          <details
+            open={!isMobile || historyExpanded}
+            onToggle={(event) => {
+              if (isMobile) setHistoryExpanded(event.currentTarget.open);
+            }}
+            className="min-w-0 space-y-3 self-stretch"
+          >
+            <summary className="min-h-10 cursor-pointer py-2 font-medium lg:pointer-events-none lg:list-none">
+              Move History ({moveHistory.length})
+            </summary>
             {moveHistory.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
                 <Square className="size-5" />
                 Your moves will appear here.
               </div>
             ) : (
-              <div className="space-y-2 flex-1 max-h-[480px] overflow-y-auto pr-1 text-sm">
+              <div className="max-h-[480px] flex-1 divide-y overflow-y-auto pr-1 text-sm">
                 {moveHistory.map((move, idx) => (
                   <div
                     key={move.id}
-                    className="flex items-center justify-between rounded-md border bg-background p-2"
+                    className="flex items-start gap-2 py-3"
+                    title={new Date(move.at).toLocaleString()}
                   >
-                    <div className="space-y-0.5">
-                      <div className="text-xs text-muted-foreground">
-                        Move {moveHistory.length - idx} ·{" "}
-                        {new Date(move.at).toLocaleTimeString()}
-                      </div>
-                      <div className="font-medium">{move.playerName}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {move.symbol} to cell {move.cell + 1}
-                      </div>
-                    </div>
-                    <Square className="h-4 w-4 text-muted-foreground" />
+                    <span className="tabular-nums text-muted-foreground">
+                      {moveHistory.length - idx}.
+                    </span>
+                    <span className="min-w-0 break-words">
+                      <span className="font-medium">{move.playerName}</span>
+                      {" — "}
+                      {
+                        [
+                          "Top left",
+                          "Top middle",
+                          "Top right",
+                          "Middle left",
+                          "Center",
+                          "Middle right",
+                          "Bottom left",
+                          "Bottom middle",
+                          "Bottom right",
+                        ][move.cell]
+                      }
+                    </span>
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </details>
         </CardContent>
       </Card>
 
@@ -226,36 +237,25 @@ export function TicTacToe() {
         onOpenChange={setShowSetupSheet}
         title="Set Up Tic Tac Toe"
         footer={
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowSetupSheet(false)}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              onClick={
-                setupPath === "online"
-                  ? createOnlineRoom
-                  : () => startSession(mode)
-              }
-              disabled={isLoading || creatingRoom}
-              className="flex-[1.35]"
-            >
-              {isLoading || creatingRoom ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : setupPath === "online" ? (
-                "Create room"
-              ) : setupPath === "computer" ? (
-                "Play computer"
-              ) : (
-                "Start local match"
-              )}
-            </Button>
-          </div>
+          <GameSetupFooter
+            onCancel={() => setShowSetupSheet(false)}
+            onConfirm={() => {
+              void (setupPath === "online"
+                ? createOnlineRoom()
+                : startSession(
+                    setupPath === "computer" ? "vs_computer" : "local_pvp",
+                    names,
+                  ));
+            }}
+            label={
+              setupPath === "online"
+                ? "Create room"
+                : setupPath === "computer"
+                  ? "Play computer"
+                  : "Start local match"
+            }
+            pending={isLoading || creatingRoom}
+          />
         }
       >
         <div className="space-y-7">
@@ -290,7 +290,7 @@ export function TicTacToe() {
           </section>
 
           {setupPath === "online" ? (
-            <section className="space-y-5 rounded-2xl border border-border/70 bg-muted/25 p-4">
+            <section className="space-y-5 space-y-2">
               <div className="space-y-2">
                 <Label htmlFor="tic-online-name">Your display name</Label>
                 <Input
@@ -311,9 +311,11 @@ export function TicTacToe() {
                     placeholder="Room code"
                     maxLength={10}
                   />
-                  <Button variant="outline" onClick={joinOnlineRoom}>
-                    Join room
-                  </Button>
+                  <GameAction
+                    icon={LogIn}
+                    label="Join room"
+                    onClick={joinOnlineRoom}
+                  />
                 </div>
               </div>
             </section>
@@ -332,16 +334,20 @@ export function TicTacToe() {
                   <Label htmlFor="tic-player-o">Player O</Label>
                   <Input
                     id="tic-player-o"
-                    value={playerO}
-                    onChange={(event) => setPlayerO(event.target.value)}
+                    value={names.O}
+                    onChange={(event) =>
+                      setNames({ ...names, O: event.target.value })
+                    }
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="tic-player-x">Player X</Label>
                   <Input
                     id="tic-player-x"
-                    value={playerX}
-                    onChange={(event) => setPlayerX(event.target.value)}
+                    value={names.X}
+                    onChange={(event) =>
+                      setNames({ ...names, X: event.target.value })
+                    }
                     disabled={setupPath === "computer"}
                   />
                 </div>

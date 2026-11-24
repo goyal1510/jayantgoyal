@@ -10,7 +10,7 @@ import {
   ContextMenu,
   ContextMenuTrigger,
 } from "@jayantgoyal/web-ui/context-menu";
-import { MoreVertical } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { formatFileSize, formatDate } from "@/lib/file-manager/format-utils";
 import type { DirectoryListingItem } from "@/lib/file-manager/types";
 import {
@@ -47,67 +47,76 @@ export function FileListView({
   };
 
   return (
-    <div className="hidden sm:block border rounded-lg overflow-hidden">
-      <div className="grid grid-cols-[1fr_100px_120px_140px_40px] gap-4 px-4 py-2 bg-muted/50 border-b text-xs font-medium text-muted-foreground">
-        <div>Name</div>
-        <div className="text-right">Size</div>
-        <div>Type</div>
-        <div>Modified</div>
-        <div></div>
+    <div className="min-w-0">
+      <div
+        aria-hidden="true"
+        className="hidden grid-cols-[minmax(0,1fr)_6rem_6rem_10rem_2.75rem] gap-4 border-b py-3 text-sm text-muted-foreground lg:grid"
+      >
+        <span>Name</span>
+        <span className="text-right">Size</span>
+        <span>Type</span>
+        <span>Modified</span>
+        <span />
       </div>
       <div className="divide-y">
         {files.map((file) => {
           const displayName = file.display_name || file.file_name;
-          const isDirectory = file.is_directory;
-          const fileType = isDirectory
-            ? `Folder${file.child_count > 0 ? ` (${file.child_count})` : ""}`
+          const fileType = file.is_directory
+            ? "Folder"
             : file.file_type || "File";
           return (
             <ContextMenu key={file.id}>
               <ContextMenuTrigger asChild>
-                <div
-                  className="grid grid-cols-[1fr_100px_120px_140px_40px] gap-4 px-4 py-2 cursor-pointer transition-colors hover:bg-accent items-center group"
-                  onClick={() => onItemClick(file)}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
+                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-3 py-2 transition-colors hover:bg-accent/50 lg:grid-cols-[minmax(0,1fr)_6rem_6rem_10rem_2.75rem] lg:gap-4">
+                  <button
+                    type="button"
+                    onClick={() => onItemClick(file)}
+                    className="flex min-h-12 min-w-0 items-center gap-3 rounded-lg px-2 text-left focus-visible:outline-2 focus-visible:outline-ring"
+                  >
                     <FileFolderIcon
-                      isFolder={isDirectory}
+                      isFolder={file.is_directory}
                       name={file.file_name}
-                      size={20}
+                      size={24}
                     />
-                    <span className="text-sm truncate" title={displayName}>
-                      {displayName}
+                    <span className="min-w-0">
+                      <span
+                        className="block truncate text-sm font-medium"
+                        title={displayName}
+                      >
+                        {displayName}
+                      </span>
+                      <span className="mt-1 block text-xs text-muted-foreground lg:hidden">
+                        {file.is_directory
+                          ? "Folder"
+                          : formatFileSize(file.size_bytes || 0)}{" "}
+                        · {formatDate(file.updated_at)}
+                      </span>
                     </span>
-                  </div>
-                  <div className="text-sm text-muted-foreground text-right">
-                    {isDirectory
-                      ? "\u2014"
+                  </button>
+                  <span className="hidden text-right text-sm text-muted-foreground lg:block">
+                    {file.is_directory
+                      ? "—"
                       : formatFileSize(file.size_bytes || 0)}
-                  </div>
-                  <div className="text-sm text-muted-foreground capitalize truncate">
+                  </span>
+                  <span className="hidden truncate text-sm capitalize text-muted-foreground lg:block">
                     {fileType}
-                  </div>
-                  <div className="text-sm text-muted-foreground">
+                  </span>
+                  <span className="hidden text-sm text-muted-foreground lg:block">
                     {formatDate(file.updated_at)}
-                  </div>
-                  <div className="flex justify-end">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <FileItemDropdownContent
-                        file={file}
-                        handlers={handlers}
-                      />
-                    </DropdownMenu>
-                  </div>
+                  </span>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-11 rounded-lg"
+                        aria-label={`Actions for ${displayName}`}
+                      >
+                        <MoreHorizontal aria-hidden="true" className="size-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <FileItemDropdownContent file={file} handlers={handlers} />
+                  </DropdownMenu>
                 </div>
               </ContextMenuTrigger>
               <FileItemContextContent file={file} handlers={handlers} />

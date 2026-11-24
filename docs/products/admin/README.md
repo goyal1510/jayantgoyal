@@ -120,3 +120,14 @@ Direct product links and account menus provide cross-product navigation; see the
 Admin uses the shared application shell and compact footer.
 See the [shared layout contract](../../shared-systems/design-and-brand/README.md#application-shell-and-footer)
 for divider alignment, scrolling, and account-menu sizing.
+
+## Blog editor
+
+Blog creation and editing use a broad editor with title and content first,
+Edit/Preview views and a persistent save footer. Post Settings groups the slug,
+excerpt, cover, tags, publication date and visibility without duplicating a long
+preview beside the editor. A Markdown toolbar formats selected text; stored
+content remains Markdown. On desktop the editor fits beside the current sidebar
+width and below the application header. Post Settings starts collapsed on phones.
+Required-field errors reveal settings before focus
+moves there. Publication semantics and capability checks remain unchanged.

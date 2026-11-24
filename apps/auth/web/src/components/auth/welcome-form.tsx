@@ -59,21 +59,19 @@ export function WelcomeForm({ returnTo }: { returnTo: string }) {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-serif text-5xl leading-none tracking-[-0.05em] text-[#1a1a1c] dark:text-[#f5f1e9]">
+      <h1 className="text-3xl font-semibold leading-tight tracking-tight text-[#1a1a1c] dark:text-[#f5f1e9]">
         Welcome
       </h1>
       <form action={action} className="space-y-5">
         <input type="hidden" name="return_to" value={returnTo} />
         <div className="grid gap-2">
-          <Label htmlFor="email" className="sr-only">
-            Email
-          </Label>
+          <Label htmlFor="email">Email</Label>
           <Input
             id="email"
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="Email"
+            placeholder="you@example.com"
             className="h-12 rounded-xl border-[#d8d1c5] bg-white/55 px-4 text-base shadow-none placeholder:text-[#9b9489] focus-visible:border-[#b46f3d] focus-visible:ring-[#b46f3d]/20 dark:border-white/15 dark:bg-white/5 dark:placeholder:text-white/35"
             required
           />
@@ -81,7 +79,6 @@ export function WelcomeForm({ returnTo }: { returnTo: string }) {
         <PasswordField
           id="password"
           name="password"
-          labelClassName="sr-only"
           autoComplete="current-password"
           placeholder="Password"
           forgotPasswordHref="/forgot-password"
@@ -90,6 +87,9 @@ export function WelcomeForm({ returnTo }: { returnTo: string }) {
         />
         <ActionToast state={state} />
         <SubmitButton idleLabel="Continue" pendingLabel="Checking…" />
+        <p className="text-sm text-muted-foreground">
+          New here? Continue to create your account.
+        </p>
       </form>
 
       <div className="space-y-5">

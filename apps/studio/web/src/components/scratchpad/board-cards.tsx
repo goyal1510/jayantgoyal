@@ -21,6 +21,14 @@ import type { DirectoryListingItem } from "@/lib/file-manager/types";
 import type { BoardCard, BoardColumn, BoardData } from "@/lib/scratchpad/types";
 import { CardTile, type CardActions } from "./card-tile";
 
+const laneTints: Record<string, string> = {
+  sage: "bg-emerald-50 dark:bg-emerald-950/30",
+  blue: "bg-blue-50 dark:bg-blue-950/30",
+  lavender: "bg-violet-50 dark:bg-violet-950/30",
+  rose: "bg-rose-50 dark:bg-rose-950/30",
+  amber: "bg-amber-50 dark:bg-amber-950/30",
+};
+
 /** Arrow keys target whole lanes, including empty lanes and lanes outside the scroll viewport. */
 const columnKeyboardCoordinates: KeyboardCoordinateGetter = (
   event,
@@ -82,9 +90,11 @@ function BoardLane({
     <section
       ref={setNodeRef}
       aria-label={`${column.name} column`}
-      className={`min-h-80 min-w-0 snap-start space-y-3 rounded-[1.5rem] border p-3 transition-colors ${isOver ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "border-border/70 bg-muted/30"}`}
+      className={`min-h-80 min-w-0 snap-start space-y-3 rounded-xl p-0 transition-colors ${isOver ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "border-transparent bg-transparent"}`}
     >
-      <h2 className="flex min-h-11 items-center gap-2 px-1 text-sm font-semibold">
+      <h2
+        className={`flex min-h-14 items-center gap-2 rounded-t-xl px-3 text-sm font-semibold ${laneTints[column.color] ?? "bg-muted/60"}`}
+      >
         <ItemIcon icon={column.icon ?? "folder"} color={column.color} />
         <span className="min-w-0 break-words">{column.name}</span>
         <span className="ml-auto rounded-full bg-background px-2 py-1 text-xs tabular-nums text-muted-foreground">

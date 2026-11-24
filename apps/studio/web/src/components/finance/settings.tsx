@@ -43,7 +43,7 @@ export function FinanceSettings({
   return (
     <form
       onSubmit={submit}
-      className="space-y-6 rounded-[1.75rem] border border-border/80 bg-card p-5 sm:p-6"
+      className="space-y-6 rounded-xl border border-border/80 bg-card p-5 sm:p-6"
     >
       <fieldset disabled={busy} className="grid gap-6 md:grid-cols-2">
         <legend className="sr-only">Finance preferences</legend>

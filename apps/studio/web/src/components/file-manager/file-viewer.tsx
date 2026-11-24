@@ -9,12 +9,23 @@ import {
 } from "@jayantgoyal/web-ui/dialog";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Spinner } from "@jayantgoyal/web-ui/spinner";
-import { AlertCircle, ChevronLeft, ChevronRight, Download } from "lucide-react";
+import {
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  RotateCcw,
+} from "lucide-react";
+import { toast } from "sonner";
+import { IconAction } from "@jayantgoyal/web-ui/icon-action";
 import type { DirectoryListingItem } from "@/lib/file-manager/types";
 import { FilePreview } from "@/components/file-manager/file-preview";
 import type { FileDetails } from "@/components/file-manager/file-preview";
 
 interface FileViewerProps {
+  trash?: boolean;
+  onRestore?: () => void;
+  restoring?: boolean;
   file: DirectoryListingItem | null;
   files: DirectoryListingItem[];
   open: boolean;
@@ -23,6 +34,9 @@ interface FileViewerProps {
 }
 
 export function FileViewer({
+  trash = false,
+  onRestore,
+  restoring = false,
   file,
   files,
   open,
@@ -71,6 +85,7 @@ export function FileViewer({
 
     try {
       const response = await fetch(fileDetails.url);
+      if (!response.ok) throw new Error("Download unavailable.");
       const blob = await response.blob();
 
       const downloadUrl = window.URL.createObjectURL(blob);
@@ -85,7 +100,7 @@ export function FileViewer({
       document.body.removeChild(link);
       window.URL.revokeObjectURL(downloadUrl);
     } catch (err) {
-      console.error("Download failed:", err);
+      toast.error(err instanceof Error ? err.message : "Download failed.");
     }
   }, [fileDetails]);
 
@@ -107,61 +122,54 @@ export function FileViewer({
   }, [open, goToPrev, goToNext]);
 
   React.useEffect(() => {
-    if (open && file && !file.is_directory) {
-      setLoading(true);
-      setError(null);
-
-      fetch(`/api/files/${file.id}`)
-        .then((res) => res.json())
-        .then(async (data) => {
-          if (data.success && data.file) {
-            const mimeType = data.file.mime_type || "";
-            if (mimeType.startsWith("image/")) {
-              try {
-                const imageResponse = await fetch(data.file.url);
-                const blob = await imageResponse.blob();
-                const blobUrl = URL.createObjectURL(blob);
-                setFileDetails({
-                  ...data.file,
-                  url: blobUrl,
-                  _blobUrl: true,
-                });
-              } catch {
-                setFileDetails(data.file);
-              }
-            } else {
-              setFileDetails(data.file);
-            }
-          } else {
-            setError(data.error || "Failed to load file");
-          }
-        })
-        .catch((err) => {
-          console.error("Error fetching file:", err);
-          setError("Failed to load file");
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    }
-  }, [open, file]);
-
-  React.useEffect(() => {
-    if (!open) {
-      const timer = setTimeout(() => {
+    if (!open || !file || file.is_directory) return;
+    const controller = new AbortController();
+    let blobUrl: string | null = null;
+    setLoading(true);
+    setError(null);
+    setFileDetails(null);
+    void (async () => {
+      try {
+        const response = await fetch(
+          `/api/files/${file.id}${trash ? "?trash=1" : ""}`,
+          { signal: controller.signal, cache: "no-store" },
+        );
+        const data = await response.json();
+        if (!response.ok || !data.success || !data.file)
+          throw new Error(data.error || "Failed to load file.");
+        let details = data.file as FileDetails;
         if (
-          fileDetails?.url &&
-          (fileDetails as unknown as { _blobUrl?: boolean })._blobUrl
+          details.mime_type?.startsWith("image/") ||
+          details.mime_type === "application/pdf"
         ) {
-          URL.revokeObjectURL(fileDetails.url);
+          const imageResponse = await fetch(details.url, {
+            signal: controller.signal,
+          });
+          if (!imageResponse.ok) throw new Error("Unable to load preview.");
+          const blob = await imageResponse.blob();
+          if (controller.signal.aborted) return;
+          blobUrl = URL.createObjectURL(
+            details.mime_type === "application/pdf"
+              ? blob.slice(0, blob.size, "application/pdf")
+              : blob,
+          );
+          details = { ...details, url: blobUrl };
         }
-        setFileDetails(null);
-        setError(null);
-        setLoading(true);
-      }, 200);
-      return () => clearTimeout(timer);
-    }
-  }, [open, fileDetails]);
+        if (!controller.signal.aborted) setFileDetails(details);
+      } catch (error) {
+        if (!controller.signal.aborted)
+          setError(
+            error instanceof Error ? error.message : "Failed to load file.",
+          );
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    })();
+    return () => {
+      controller.abort();
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+    };
+  }, [open, file, trash]);
 
   if (!file) return null;
 
@@ -169,7 +177,10 @@ export function FileViewer({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-6xl w-[95vw] sm:w-[95vw] max-h-[90vh] sm:max-h-[95vh] flex flex-col p-4 sm:p-6">
+      <DialogContent
+        aria-describedby={undefined}
+        className="max-w-6xl w-[95vw] sm:w-[95vw] max-h-[90vh] sm:max-h-[95vh] flex flex-col p-4 sm:p-6"
+      >
         <DialogHeader className="flex-shrink-0">
           <div className="flex items-center justify-between pr-8">
             <DialogTitle className="truncate flex-1 text-sm sm:text-base">
@@ -181,7 +192,19 @@ export function FileViewer({
                   {currentIndex + 1} / {viewableFiles.length}
                 </span>
               )}
+              {onRestore && (
+                <IconAction
+                  icon={RotateCcw}
+                  label="Restore file"
+                  variant="outline"
+                  className="size-11"
+                  onClick={onRestore}
+                  disabled={restoring}
+                />
+              )}
               <Button
+                aria-label="Download file"
+                title="Download file"
                 variant="outline"
                 size="sm"
                 onClick={handleDownload}
@@ -201,6 +224,7 @@ export function FileViewer({
               variant="ghost"
               size="icon"
               className="absolute left-0 sm:left-2 top-1/2 -translate-y-1/2 z-10 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-background/80 hover:bg-background shadow-md disabled:opacity-30"
+              aria-label="Previous file"
               onClick={goToPrev}
               disabled={!hasPrev}
             >
@@ -213,6 +237,7 @@ export function FileViewer({
               variant="ghost"
               size="icon"
               className="absolute right-0 sm:right-2 top-1/2 -translate-y-1/2 z-10 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-background/80 hover:bg-background shadow-md disabled:opacity-30"
+              aria-label="Next file"
               onClick={goToNext}
               disabled={!hasNext}
             >

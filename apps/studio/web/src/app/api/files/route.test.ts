@@ -98,3 +98,83 @@ it("rejects traversal and malformed paths", () => {
     expect(() => normalizeDirectoryPath(path)).toThrow();
   expect(normalizeDirectoryPath("/documents")).toBe("/documents/");
 });
+
+it("lists owned trash without caching or initializing folders", async () => {
+  mocks.query.mockResolvedValue({ data: [], error: null });
+  const response = await GET(
+    new NextRequest("http://localhost/api/files?trash=1"),
+  );
+  expect(response.status).toBe(200);
+  expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  expect(mocks.query).toHaveBeenCalledWith(
+    expect.anything(),
+    "studio.file_entries",
+    expect.objectContaining({
+      filters: [
+        ["user_id", "eq", "owner"],
+        ["is_deleted", "eq", true],
+      ],
+    }),
+  );
+  expect(mocks.create).not.toHaveBeenCalled();
+});
+
+it("scopes deleted folder browsing to the owned deleted parent", async () => {
+  mocks.query
+    .mockResolvedValueOnce({ data: { id: "deleted-folder" }, error: null })
+    .mockResolvedValueOnce({ data: [], error: null });
+  expect(
+    (
+      await GET(
+        new NextRequest("http://localhost/api/files?trash=1&path=%2Fnotes%2F"),
+      )
+    ).status,
+  ).toBe(200);
+  expect(mocks.query).toHaveBeenNthCalledWith(
+    1,
+    expect.anything(),
+    "studio.file_entries",
+    expect.objectContaining({
+      filters: [
+        ["user_id", "eq", "owner"],
+        ["is_deleted", "eq", true],
+        ["is_directory", "eq", true],
+        ["file_path", "eq", "/notes/"],
+      ],
+    }),
+  );
+  expect(mocks.query).toHaveBeenNthCalledWith(
+    2,
+    expect.anything(),
+    "studio.file_entries",
+    expect.objectContaining({
+      filters: [
+        ["user_id", "eq", "owner"],
+        ["is_deleted", "eq", true],
+        ["parent_id", "eq", "deleted-folder"],
+      ],
+    }),
+  );
+});
+
+it("does not fall back to root when a deleted folder is missing", async () => {
+  mocks.query.mockResolvedValueOnce({ data: null, error: null });
+  expect(
+    (
+      await GET(
+        new NextRequest(
+          "http://localhost/api/files?trash=1&path=%2Fmissing%2F",
+        ),
+      )
+    ).status,
+  ).toBe(404);
+  expect(mocks.query).toHaveBeenCalledTimes(1);
+});
+
+it("rejects inherited property names as trash sort columns", async () => {
+  const response = await GET(
+    new NextRequest("http://localhost/api/files?trash=1&sort=constructor"),
+  );
+  expect(response.status).toBe(400);
+  expect(mocks.query).not.toHaveBeenCalled();
+});

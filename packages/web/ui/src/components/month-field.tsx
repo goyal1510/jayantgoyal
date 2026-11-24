@@ -33,10 +33,12 @@ export function MonthField({
   value,
   onValueChange,
   disabled,
+  className,
 }: {
   value: string;
   onValueChange: (value: string) => void;
   disabled?: boolean;
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [selectedYear, selectedMonth] = value.split("-");
@@ -60,6 +62,7 @@ export function MonthField({
           type="button"
           variant="outline"
           disabled={disabled}
+          className={className}
           aria-label={month ? `Choose month, ${label}` : label}
         >
           <CalendarDays aria-hidden="true" />

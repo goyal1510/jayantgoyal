@@ -22,7 +22,6 @@ import {
 
 interface FileGridViewProps {
   files: DirectoryListingItem[];
-  viewMode: "grid" | "list";
   onItemClick: (file: DirectoryListingItem) => void;
   onDownload: (e: React.MouseEvent, file: DirectoryListingItem) => void;
   onRename: (e: React.MouseEvent, file: DirectoryListingItem) => void;
@@ -33,7 +32,6 @@ interface FileGridViewProps {
 
 export function FileGridView({
   files,
-  viewMode,
   onItemClick,
   onDownload,
   onRename,
@@ -51,12 +49,7 @@ export function FileGridView({
   };
 
   return (
-    <div
-      className={cn(
-        "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4",
-        viewMode === "list" ? "sm:hidden" : "",
-      )}
-    >
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
       {files.map((file) => {
         const displayName = file.display_name || file.file_name;
         const isDirectory = file.is_directory;
@@ -75,7 +68,8 @@ export function FileGridView({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="absolute top-1 right-1 h-7 w-7 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                      className="absolute right-1 top-1 size-9 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+                      aria-label={`Actions for ${displayName}`}
                       onClick={(e) => e.stopPropagation()}
                     >
                       <MoreVertical className="h-4 w-4" />

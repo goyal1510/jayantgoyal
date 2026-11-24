@@ -62,6 +62,44 @@ export async function GET(request: NextRequest) {
     }
     // URLSearchParams.get() already decodes the value, so we get the decoded path
     if (searchParams.get("trash") === "1") {
+      const path = normalizeDirectoryPath(searchParams.get("path") || "/");
+      const sort = searchParams.get("sort") || "name";
+      const order = searchParams.get("order") || "asc";
+      const columns = {
+        name: "file_name",
+        date: "deleted_at",
+        size: "size_bytes",
+        type: "file_type",
+      } as const;
+      if (!Object.hasOwn(columns, sort) || !["asc", "desc"].includes(order))
+        return NextResponse.json(
+          { error: "Invalid trash sort." },
+          { status: 400 },
+        );
+      let parentId: string | null = null;
+      if (path !== "/") {
+        const parent = await queryData(supabase, "studio.file_entries", {
+          select: "id",
+          one: "maybe",
+          filters: [
+            ["user_id", "eq", user.id],
+            ["is_deleted", "eq", true],
+            ["is_directory", "eq", true],
+            ["file_path", "eq", path],
+          ],
+        });
+        if (parent.error)
+          throw new DirectoryOperationError(
+            parent.error.code,
+            "Unable to open deleted folder.",
+          );
+        if (!parent.data)
+          return NextResponse.json(
+            { error: "Deleted folder not found." },
+            { status: 404 },
+          );
+        parentId = parent.data.id;
+      }
       const { data, error } = await queryData(supabase, "studio.file_entries", {
         select:
           "id,file_path,file_name,display_name,mime_type,size_bytes,file_type,is_directory,child_count,created_at,updated_at",
@@ -69,16 +107,20 @@ export async function GET(request: NextRequest) {
         filters: [
           ["user_id", "eq", user.id],
           ["is_deleted", "eq", true],
+          ...(parentId ? [["parent_id", "eq", parentId] as const] : []),
         ],
-        order: [["deleted_at", false]],
+        order: [[columns[sort as keyof typeof columns], order === "asc"]],
       });
       if (error)
         throw new DirectoryOperationError(error.code, "Unable to load trash.");
-      return NextResponse.json({
-        files: data ?? [],
-        directoryPath: "/",
-        count: data?.length ?? 0,
-      });
+      return NextResponse.json(
+        {
+          files: data ?? [],
+          directoryPath: path,
+          count: data?.length ?? 0,
+        },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
     }
     const directoryPath = normalizeDirectoryPath(
       searchParams.get("path") || "/",

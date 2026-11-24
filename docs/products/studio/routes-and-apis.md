@@ -24,17 +24,18 @@ and client AuthGate must classify the same public routes.
 
 ## Account workspace pages
 
-| Route                  | Capability                                                    |
-| ---------------------- | ------------------------------------------------------------- |
-| `/expenses`            | New record with income/expense/transfer and amount calculator |
-| `/expenses/dashboard`  | Monthly totals, spending breakdown and record management      |
-| `/expenses/accounts`   | Account balances and account management                       |
-| `/expenses/categories` | Nested income/expense category management                     |
-| `/expenses/budgets`    | Monthly budget planning and income targets                    |
-| `/expenses/settings`   | Currency, default account, display preferences and backup     |
-| `/files/[[...path]]`   | Private file/folder tree                                      |
+| Route                  | Capability                                                         |
+| ---------------------- | ------------------------------------------------------------------ |
+| `/expenses`            | Compatibility redirect to `/expenses/dashboard`                    |
+| `/expenses/dashboard`  | Monthly totals, spending breakdown and record create/edit sheets   |
+| `/expenses/accounts`   | Account balances and account management                            |
+| `/expenses/categories` | Nested income/expense category management                          |
+| `/expenses/budgets`    | Monthly budget planning and income targets                         |
+| `/expenses/settings`   | Currency, default account, display preferences and backup          |
+| `/trash/[[...path]]`   | Preview deleted files, browse deleted folders and restore them     |
+| `/files/[[...path]]`   | Private file/folder tree                                           |
 | `/scratchpad`          | Personal Kanban boards; `?board=<id>&card=<id>` opens a saved card |
-| `/scratchpad/settings` | Board, status, tag and due-time preferences                   |
+| `/scratchpad/settings` | Board, status, tag and due-time preferences                        |
 
 ## Game pages
 
@@ -93,18 +94,18 @@ and Drizzle transaction validation.
 
 ## File Manager APIs
 
-| Methods and route                   | Operation                                                  |
-| ----------------------------------- | ---------------------------------------------------------- |
-| `GET /api/files`                    | List directory contents; `?recent=1` lists up to 30 owned files across folders |
-| `GET /api/files/[id]`               | Read owned metadata/detail                                 |
-| `PATCH /api/files/[id]`             | Rename/update owned metadata                               |
-| `DELETE /api/files/[id]`            | Trash an owned file/folder and its descendants             |
-| `POST /api/files/[id]/restore`      | Atomically restore owned metadata and its deleted children |
-| `POST /api/files/folder`            | Create an owned directory path                             |
-| `POST /api/files/[id]/copy`         | Copy an owned object/tree                                  |
-| `POST /api/files/[id]/move`         | Move an owned object/tree                                  |
-| `POST /api/files/upload/signed-url` | Validate metadata and create signed upload target          |
-| `POST /api/files/upload/complete`   | Verify uploaded object and finalize metadata               |
+| Methods and route                   | Operation                                                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/files`                    | List directory contents; `?recent=1` lists up to 30 owned files; `?trash=1&path=/` lists owned Trash, optionally scoped to a deleted folder |
+| `GET /api/files/[id]`               | Read owned active metadata/detail; `?trash=1` previews owned deleted files with a 60-second signed URL                                      |
+| `PATCH /api/files/[id]`             | Rename/update owned metadata                                                                                                                |
+| `DELETE /api/files/[id]`            | Trash an owned file/folder and its descendants                                                                                              |
+| `POST /api/files/[id]/restore`      | Atomically restore owned metadata and its deleted children                                                                                  |
+| `POST /api/files/folder`            | Create an owned directory path                                                                                                              |
+| `POST /api/files/[id]/copy`         | Copy an owned object/tree                                                                                                                   |
+| `POST /api/files/[id]/move`         | Move an owned object/tree                                                                                                                   |
+| `POST /api/files/upload/signed-url` | Validate metadata and create signed upload target                                                                                           |
+| `POST /api/files/upload/complete`   | Verify uploaded object and finalize metadata                                                                                                |
 
 File APIs authorize the current user, validate paths/conflicts, coordinate
 `studio.file_entries` with `studio-files`, and remove storage objects

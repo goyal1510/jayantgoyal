@@ -313,33 +313,25 @@ export function OnlineTicTacToeRoom({ roomCode }: { roomCode: string }) {
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Status
-              </div>
+              <div className="text-xs text-muted-foreground">Status</div>
               <div className="text-lg font-semibold">{status}</div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg border p-3">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  X
-                </div>
+                <div className="text-xs text-muted-foreground">X</div>
                 <div className="truncate font-medium">
                   {playerX?.display_name ?? "Open"}
                 </div>
               </div>
               <div className="rounded-lg border p-3">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  O
-                </div>
+                <div className="text-xs text-muted-foreground">O</div>
                 <div className="truncate font-medium">
                   {playerO?.display_name ?? "Open"}
                 </div>
               </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Turn
-              </div>
+              <div className="text-xs text-muted-foreground">Turn</div>
               <div className="font-medium">
                 {currentParticipant?.display_name ?? "Waiting"}
               </div>

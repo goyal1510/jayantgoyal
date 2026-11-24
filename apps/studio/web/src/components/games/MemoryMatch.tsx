@@ -1,5 +1,9 @@
 "use client";
 
+import { LogIn } from "lucide-react";
+import { GamePageHeader } from "./game-page-frame";
+import { GameAction } from "./game-action";
+
 import { useState } from "react";
 import {
   Bot,
@@ -14,12 +18,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@jayantgoyal/web-ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@jayantgoyal/web-ui/card";
+import { Card, CardContent } from "@jayantgoyal/web-ui/card";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { cn } from "@jayantgoyal/web-ui/lib/utils";
@@ -27,6 +26,7 @@ import { cn } from "@jayantgoyal/web-ui/lib/utils";
 import {
   GameSetupPathPicker,
   GameSetupSheet,
+  GameSetupFooter,
   type GameSetupPath,
 } from "@/components/games/game-setup-sheet";
 import {
@@ -42,7 +42,6 @@ export function MemoryMatch() {
   const router = useRouter();
   const {
     mode,
-    setMode,
     gridSize,
     setGridSize,
     cards,
@@ -114,50 +113,32 @@ export function MemoryMatch() {
 
   const selectSetupPath = (path: GameSetupPath) => {
     setSetupPath(path);
-    if (path !== "online") {
-      setMode(path === "computer" ? "vs_computer" : "local_pvp");
-    }
   };
 
   return (
     <>
-      <Card className="overflow-hidden rounded-[1.75rem] border-border/80 bg-card shadow-none">
-        <CardHeader className="flex flex-row items-center justify-between border-b border-border/70 p-5 sm:p-6">
-          <div>
-            <p className="font-[family-name:var(--font-ibm-plex-mono)] text-[0.7rem] uppercase tracking-[0.15em] text-muted-foreground">
-              Current match
-            </p>
-            <CardTitle className="mt-1 text-2xl tracking-[-0.035em]">
-              {gameOver
-                ? "Match Complete"
-                : gameStarted
-                  ? playerLabels.current
-                  : "Ready To Begin"}
-            </CardTitle>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
+      <GamePageHeader
+        game="memory-match"
+        actions={
+          <>
+            <GameAction
+              icon={Settings}
+              label="Setup"
               onClick={() => setShowSetupSheet(true)}
               disabled={isLoading}
-            >
-              <Settings className="mr-2 h-4 w-4" />
-              Setup
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
+            />
+            <GameAction
+              icon={RefreshCcw}
+              label="Reset cards"
               onClick={resetGame}
               disabled={isLoading}
-            >
-              <span className="sr-only">Reset cards</span>
-              <RefreshCcw className="h-4 w-4" />
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-5 p-5 sm:p-6">
-          <div className="rounded-2xl border border-border/70 bg-muted/25 p-4">
+            />
+          </>
+        }
+      />
+      <Card className="border-0 bg-transparent shadow-none">
+        <CardContent className="space-y-5 p-0">
+          <div className="text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-sm font-semibold">
                 {gameOver
@@ -173,18 +154,18 @@ export function MemoryMatch() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-2xl border border-border/70 bg-background p-3 text-center">
+            <div className="border-b py-3 text-center">
               <div className="text-xs text-muted-foreground">{player1Name}</div>
               <div className="text-xl font-semibold">{scores.player1}</div>
             </div>
-            <div className="rounded-2xl border border-border/70 bg-background p-3 text-center">
+            <div className="border-b py-3 text-center">
               <div className="text-xs text-muted-foreground">{player2Name}</div>
               <div className="text-xl font-semibold">{scores.player2}</div>
             </div>
           </div>
 
           {gameStarted && (
-            <div className="flex justify-center rounded-[1.5rem] bg-muted/25 p-4 sm:p-6">
+            <div className="flex justify-center">
               <div
                 className={cn(
                   "grid gap-2",
@@ -196,6 +177,11 @@ export function MemoryMatch() {
                 {cards.map((card) => (
                   <button
                     key={card.id}
+                    aria-label={
+                      card.flipped || card.matched
+                        ? `Card ${card.id + 1}: ${card.value}${card.matched ? ", matched" : ""}`
+                        : `Reveal card ${card.id + 1}`
+                    }
                     onClick={() => handleCardClick(card.id)}
                     disabled={
                       isLoading ||
@@ -267,36 +253,24 @@ export function MemoryMatch() {
         onOpenChange={setShowSetupSheet}
         title="Set Up Memory Match"
         footer={
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowSetupSheet(false)}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              onClick={
-                setupPath === "online"
-                  ? () => void createOnlineRoom()
-                  : () => startSession(mode)
-              }
-              disabled={isLoading || creatingOnlineRoom}
-              className="flex-[1.35]"
-            >
-              {isLoading || creatingOnlineRoom ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : setupPath === "online" ? (
-                "Create room"
-              ) : setupPath === "computer" ? (
-                "Play computer"
-              ) : (
-                "Start local match"
-              )}
-            </Button>
-          </div>
+          <GameSetupFooter
+            onCancel={() => setShowSetupSheet(false)}
+            onConfirm={() => {
+              void (setupPath === "online"
+                ? createOnlineRoom()
+                : startSession(
+                    setupPath === "computer" ? "vs_computer" : "local_pvp",
+                  ));
+            }}
+            label={
+              setupPath === "online"
+                ? "Create room"
+                : setupPath === "computer"
+                  ? "Play computer"
+                  : "Start local match"
+            }
+            pending={isLoading || creatingOnlineRoom}
+          />
         }
       >
         <div className="space-y-7">
@@ -386,18 +360,14 @@ export function MemoryMatch() {
                     placeholder="Room code"
                     className="uppercase"
                   />
-                  <Button
+                  <GameAction
                     type="button"
                     variant="outline"
                     onClick={joinOnlineRoom}
                     disabled={joiningOnlineRoom}
-                  >
-                    {joiningOnlineRoom ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      "Join room"
-                    )}
-                  </Button>
+                    icon={LogIn}
+                    label="Join room"
+                  />
                 </div>
               </div>
             </section>

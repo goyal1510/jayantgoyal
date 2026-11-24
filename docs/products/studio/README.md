@@ -25,6 +25,25 @@ through Portfolio's editorial site and the shared footer credit. Destination
 applications retain their own authorization checks. See the
 [shared navigation contract](../../shared-systems/design-and-brand/README.md).
 
+Expense Tracker creates and edits records in a dashboard side sheet, full-screen
+on phones. Amount comes first; the calculator keypad and optional note expand
+on request. Save stays visible while fields scroll, pending writes block
+repeat submission/dismissal, and unsaved edits require a discard decision.
+Scratchpad uses the same sheet layout with title and content first, optional
+status, tags, due date and attachment controls below, and discard protection.
+Links and the code format are available under More card options. Switching
+detail panels retains the unsaved values. Card menus retain
+status movement alongside drag-and-drop without a repeated status select.
+File Manager uses labelled icons for folder creation and uploads on phones,
+with visible button text retained on wider screens. Files and Trash have separate sidebar routes, including deleted-folder browsing and preview/restore controls. Text previews render escaped content with a 2 MiB limit, PDFs use temporary blob frames, and preview object URLs are revoked on close or file changes. Both list and grid views
+work on phones; search filters the currently displayed folder. Game pages use compact
+headings with actions beside the title. Mobile action buttons show icons with accessible names; game choices and input values retain visible labels. Play areas and history use flat sections instead of nested cards. Chess uses square tracks and shared Chessnut artwork in both modes (Apache 2.0; license and attribution accompany the assets). Ludo rooms show the board, dice, turn status, colored player progress and 44px alternative token controls on phones.
+
+Expense Tracker keeps export and the spending breakdown under Record options.
+The breakdown opens in a separate side sheet and can filter the record register
+by a spending group. Tic Tac Toe exposes Local, Computer and Online mode controls;
+setup changes apply when a match starts, and move history collapses on phones.
+
 File Manager, Scratchpad, Expense Tracker, and individual tools use compact
 titles with their primary actions beside them. File Manager places upload and folder creation
 above the file list. Scratchpad shows the active board name, board switcher,
@@ -32,7 +51,7 @@ and card creation above the board. Expense Tracker keeps the month selector
 beside the title on monthly views. Individual tools put Favorite beside the
 title and keep instructions with the tool content.
 
-Studio uses the shared application shell, compact persistent footer, aligned
+Studio uses the shared application shell, responsive footer, aligned
 sidebar dividers, and account controls described in the
 [shared layout contract](../../shared-systems/design-and-brand/README.md#application-shell-and-footer).
 

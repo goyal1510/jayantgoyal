@@ -13,7 +13,6 @@ import {
   Brain,
   LayoutDashboard,
   Wallet,
-  Plus,
   Tags,
   Target,
   Settings2,
@@ -21,6 +20,8 @@ import {
   Puzzle,
   Crown,
   Dice5,
+  FolderOpen,
+  Trash2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -238,13 +239,6 @@ const GAME_HUB_NAV: NavItem[] = [
 
 const FINANCE_NAV: NavItem[] = [
   {
-    id: "entry",
-    label: "New Record",
-    icon: Plus,
-    url: "/expenses",
-    color: "text-emerald-600",
-  },
-  {
     id: "dashboard",
     label: "Dashboard",
     icon: LayoutDashboard,
@@ -287,7 +281,10 @@ export const HUB_APPS: AppConfig[] = [
   // --- Private apps (dropdowns first) ---
   createSurfaceApp("game-hub", GAME_HUB_NAV),
   createSurfaceApp("expense-tracker", FINANCE_NAV),
-  createSurfaceApp("file-manager"),
+  createSurfaceApp("file-manager", [
+    { id: "files", label: "Files", icon: FolderOpen, color: "text-blue-500", url: "/files" },
+    { id: "trash", label: "Trash", icon: Trash2, color: "text-muted-foreground", url: "/trash" },
+  ]),
   createSurfaceApp("scratchpad", [
     {
       id: "board",

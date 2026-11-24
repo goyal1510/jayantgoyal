@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { Button } from "./button";
 import {
   Command,
@@ -41,12 +41,12 @@ export function Combobox({
           role="combobox"
           aria-expanded={open}
           className={cn(
-            "min-h-11 w-full min-w-0 justify-between rounded-xl font-normal",
+            "min-h-11 w-full min-w-0 justify-between rounded-lg font-normal shadow-none",
             className,
           )}
         >
           <span className="truncate">{selected?.label ?? placeholder}</span>
-          <ChevronsUpDown
+          <ChevronDown
             className="size-4 shrink-0 opacity-50"
             aria-hidden="true"
           />

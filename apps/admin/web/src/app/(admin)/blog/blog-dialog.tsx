@@ -1,7 +1,10 @@
 "use client";
 
+import { useSidebar } from "@jayantgoyal/web-ui/sidebar";
+import { useIsMobile } from "@jayantgoyal/web-ui/hooks/use-mobile";
+import { MarkdownEditor } from "@/components/portfolio/markdown-editor";
 import { DateField } from "@jayantgoyal/web-ui/date-field";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Loader2, X, Wand2 } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { IconAction } from "@jayantgoyal/web-ui/icon-action";
@@ -77,7 +80,10 @@ export function BlogDialog({
   saving,
   focusField,
 }: BlogDialogProps) {
+  const { state: sidebarState, sidebarWidth } = useSidebar();
+  const isMobile = useIsMobile();
   const [tagInput, setTagInput] = useState("");
+  const [preview, setPreview] = useState(false);
 
   const addTag = () => {
     if (tagInput.trim() && !formData.tags.includes(tagInput.trim())) {
@@ -107,13 +113,24 @@ export function BlogDialog({
     <Dialog
       open={open}
       onOpenChange={(o) => {
+        if (saving) return;
         onOpenChange(o);
-        if (!o) setTagInput("");
+        if (!o) {
+          setTagInput("");
+          setPreview(false);
+        }
       }}
     >
       <DialogContent
         aria-describedby={undefined}
-        className="max-w-2xl max-h-[90vh] overflow-y-auto"
+        overlayClassName="lg:bg-transparent"
+        style={
+          {
+            "--editor-sidebar-width":
+              sidebarState === "collapsed" ? "3rem" : `${sidebarWidth}px`,
+          } as CSSProperties
+        }
+        className="flex h-dvh w-full max-w-none flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-none lg:left-[var(--editor-sidebar-width)] lg:top-[var(--application-header-height)] lg:h-[calc(100dvh_-_var(--application-header-height))] lg:w-[calc(100vw_-_var(--editor-sidebar-width))] lg:translate-x-0 lg:translate-y-0 lg:border-0"
         onOpenAutoFocus={(event) => {
           if (
             !focusField ||
@@ -128,192 +145,244 @@ export function BlogDialog({
           )
             return;
           const field = document.getElementById(focusField);
+          const details = field?.closest("details");
+          if (details) details.open = true;
           if (field) {
             event.preventDefault();
             field.focus();
           }
         }}
       >
-        <DialogHeader>
-          <DialogTitle>
-            {editing ? "Edit Blog Post" : "Add Blog Post"}
+        <DialogHeader className="h-[var(--application-header-height)] shrink-0 justify-center border-b px-5 pr-12 text-left lg:h-20 lg:border-b-0 lg:px-8">
+          <DialogTitle className="lg:text-2xl">
+            {editing ? "Edit Post" : "New Post"}
           </DialogTitle>
         </DialogHeader>
-        <AccessibleForm onSubmit={onSubmit}>
-          <PublishChecks post={formData} collapsible />
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="title">Title</Label>
-              <Input
-                id="title"
-                value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
-                }
-                placeholder="My Blog Post Title"
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="slug">Slug</Label>
-              <div className="flex gap-2">
-                <Input
-                  id="slug"
-                  value={formData.slug}
-                  onChange={(e) =>
-                    setFormData({ ...formData, slug: e.target.value })
-                  }
-                  placeholder="my-blog-post-title"
-                  required
-                  className="font-mono"
-                />
-                <IconAction
-                  onClick={() =>
-                    setFormData({
-                      ...formData,
-                      slug: generateSlug(formData.title),
-                    })
-                  }
-                  icon={Wand2}
-                  label="Generate slug from title"
-                  variant="outline"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="excerpt">Excerpt</Label>
-              <Textarea
-                id="excerpt"
-                value={formData.excerpt ?? ""}
-                onChange={(e) =>
-                  setFormData({ ...formData, excerpt: e.target.value })
-                }
-                placeholder="A brief summary of the post..."
-                rows={2}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-3">
-                <Label htmlFor="content">Content</Label>
-                <span className="text-xs text-muted-foreground">
-                  Markdown · preview matches public syntax
-                </span>
-              </div>
-              <div className="grid gap-3 lg:grid-cols-2">
-                <Textarea
-                  id="content"
-                  value={formData.content}
-                  onChange={(e) =>
-                    setFormData({ ...formData, content: e.target.value })
-                  }
-                  placeholder="Write your blog post in Markdown..."
-                  rows={12}
-                  required
-                />
-                <MarkdownPreview content={formData.content} />
-              </div>
-            </div>
-
-            <PortfolioAssetUpload
-              id="cover_image"
-              label="Cover Image"
-              kind="blog-cover"
-              value={formData.cover_image ?? ""}
-              onChange={(cover_image) =>
-                setFormData({ ...formData, cover_image })
-              }
-            />
-
-            <div className="space-y-2">
-              <Label htmlFor="blog-tag-input">Tags</Label>
-              <div className="flex gap-2">
-                <Input
-                  id="blog-tag-input"
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  onKeyDown={handleTagKeyDown}
-                  placeholder="Type a tag and press Enter"
-                />
-                <Button type="button" variant="outline" onClick={addTag}>
-                  Add
-                </Button>
-              </div>
-              {formData.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {formData.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary">
-                      {tag}
-                      <button
-                        type="button"
-                        onClick={() => removeTag(tag)}
-                        aria-label={`Remove tag ${tag}`}
-                        className="ml-1 cursor-pointer rounded-sm p-0.5 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </Badge>
-                  ))}
+        <AccessibleForm
+          onSubmit={onSubmit}
+          className="flex min-h-0 flex-1 flex-col"
+          onInvalid={(event) => {
+            const target = event.target as HTMLElement;
+            const details = target.closest("details");
+            if (details) details.open = true;
+            setPreview(false);
+            if (target.id === "content") {
+              event.preventDefault();
+              requestAnimationFrame(() => target.focus());
+            }
+          }}
+        >
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-5 lg:px-8 lg:pb-6 lg:pt-0">
+            <div className="mx-auto grid max-w-6xl min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+              <div className="min-w-0 space-y-4">
+                <div
+                  className="flex items-center gap-2"
+                  aria-label="Editor view"
+                >
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="min-h-11"
+                    variant={preview ? "ghost" : "secondary"}
+                    aria-pressed={!preview}
+                    onClick={() => setPreview(false)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="min-h-11"
+                    variant={preview ? "secondary" : "ghost"}
+                    aria-pressed={preview}
+                    onClick={() => setPreview(true)}
+                  >
+                    Preview
+                  </Button>
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    {formData.is_published ? "Published" : "Unpublished"}
+                    {!formData.is_visible ? " · Hidden" : ""}
+                  </span>
                 </div>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="published_at">Published At</Label>
-              <DateField
-                id="published_at"
-                type="datetime-local"
-                value={toDatetimeLocalValue(formData.published_at)}
-                required={formData.is_published}
-                onValueChange={(value) =>
-                  setFormData({
-                    ...formData,
-                    published_at: value ? new Date(value).toISOString() : "",
-                  })
-                }
-              />
-              <p className="text-xs text-muted-foreground">
-                Choose this date manually. Published posts are never assigned
-                today&apos;s date automatically.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-6">
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="is_published"
-                  checked={formData.is_published}
-                  onCheckedChange={(checked) =>
-                    setFormData({ ...formData, is_published: checked })
-                  }
-                />
-                <Label htmlFor="is_published">Published</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="title">Title</Label>
+                  <Input
+                    id="title"
+                    value={formData.title}
+                    onChange={(event) =>
+                      setFormData({ ...formData, title: event.target.value })
+                    }
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="content">Content</Label>
+                  <div hidden={preview}>
+                    <MarkdownEditor
+                      value={formData.content}
+                      onChange={(content) =>
+                        setFormData({ ...formData, content })
+                      }
+                      disabled={saving}
+                    />
+                  </div>
+                  {preview && <MarkdownPreview content={formData.content} />}
+                </div>
               </div>
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="is_visible"
-                  checked={formData.is_visible}
-                  onCheckedChange={(checked) =>
-                    setFormData({ ...formData, is_visible: checked })
-                  }
-                />
-                <Label htmlFor="is_visible">Visible</Label>
-              </div>
+              <details
+                open={!isMobile}
+                id="blog-post-settings"
+                className="min-w-0 border-t pt-3 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0"
+              >
+                <summary className="min-h-11 cursor-pointer rounded-lg border px-3 py-2 font-medium">
+                  Post Settings
+                </summary>
+                <div className="min-w-0 space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="slug">Slug</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        id="slug"
+                        value={formData.slug}
+                        onChange={(e) =>
+                          setFormData({ ...formData, slug: e.target.value })
+                        }
+                        placeholder="my-blog-post-title"
+                        required
+                        className="font-mono"
+                      />
+                      <IconAction
+                        onClick={() =>
+                          setFormData({
+                            ...formData,
+                            slug: generateSlug(formData.title),
+                          })
+                        }
+                        icon={Wand2}
+                        label="Generate slug from title"
+                        variant="outline"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="excerpt">Excerpt</Label>
+                    <Textarea
+                      id="excerpt"
+                      value={formData.excerpt ?? ""}
+                      onChange={(e) =>
+                        setFormData({ ...formData, excerpt: e.target.value })
+                      }
+                      placeholder="A brief summary of the post..."
+                      rows={2}
+                    />
+                  </div>
+
+                  <PortfolioAssetUpload
+                    id="cover_image"
+                    label="Cover Image"
+                    kind="blog-cover"
+                    value={formData.cover_image ?? ""}
+                    onChange={(cover_image) =>
+                      setFormData({ ...formData, cover_image })
+                    }
+                  />
+
+                  <div className="space-y-2">
+                    <Label htmlFor="blog-tag-input">Tags</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        id="blog-tag-input"
+                        value={tagInput}
+                        onChange={(e) => setTagInput(e.target.value)}
+                        onKeyDown={handleTagKeyDown}
+                        placeholder="Type a tag and press Enter"
+                      />
+                      <Button type="button" variant="outline" onClick={addTag}>
+                        Add
+                      </Button>
+                    </div>
+                    {formData.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {formData.tags.map((tag) => (
+                          <Badge key={tag} variant="secondary">
+                            {tag}
+                            <button
+                              type="button"
+                              onClick={() => removeTag(tag)}
+                              aria-label={`Remove tag ${tag}`}
+                              className="ml-1 cursor-pointer rounded-sm p-0.5 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="published_at">Published At</Label>
+                    <DateField
+                      id="published_at"
+                      type="datetime-local"
+                      value={toDatetimeLocalValue(formData.published_at)}
+                      required={formData.is_published}
+                      onValueChange={(value) =>
+                        setFormData({
+                          ...formData,
+                          published_at: value
+                            ? new Date(value).toISOString()
+                            : "",
+                        })
+                      }
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Choose this date manually. Published posts are never
+                      assigned today&apos;s date automatically.
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-6">
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        id="is_published"
+                        checked={formData.is_published}
+                        onCheckedChange={(checked) =>
+                          setFormData({ ...formData, is_published: checked })
+                        }
+                      />
+                      <Label htmlFor="is_published">Published</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        id="is_visible"
+                        checked={formData.is_visible}
+                        onCheckedChange={(checked) =>
+                          setFormData({ ...formData, is_visible: checked })
+                        }
+                      />
+                      <Label htmlFor="is_visible">Visible</Label>
+                    </div>
+                  </div>
+                </div>
+                <PublishChecks post={formData} collapsible />
+              </details>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="shrink-0 flex-row justify-end border-t bg-background p-4">
             <Button
               type="button"
               variant="outline"
+              className="min-h-11"
+              disabled={saving}
               onClick={() => onOpenChange(false)}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving} className="min-h-11">
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {editing ? "Update" : "Add"}
+              {editing ? "Save changes" : "Create post"}
             </Button>
           </DialogFooter>
         </AccessibleForm>

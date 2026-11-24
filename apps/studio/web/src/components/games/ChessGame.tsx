@@ -1,90 +1,27 @@
 "use client";
 
 import * as React from "react";
+import { LogIn } from "lucide-react";
 import { Chess } from "chess.js";
 import { useRouter } from "next/navigation";
-import { Globe2, Loader2, RotateCcw } from "lucide-react";
+import { Globe2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@jayantgoyal/web-ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@jayantgoyal/web-ui/card";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
-import { cn } from "@jayantgoyal/web-ui/lib/utils";
 
-import { GameSetupSheet } from "@/components/games/game-setup-sheet";
+import { ChessBoard } from "./chess-board";
+import { GamePageHeader } from "./game-page-frame";
+import { GameAction } from "./game-action";
 import {
-  CHESS_PIECES,
+  GameSetupSheet,
+  GameSetupFooter,
+} from "@/components/games/game-setup-sheet";
+import {
   createChessState,
   getChessCompletion,
   type ChessSquare,
 } from "@/lib/games/chess";
-
-function ChessBoard({
-  chess,
-  selected,
-  legalTargets,
-  onSquareClick,
-}: {
-  chess: Chess;
-  selected: ChessSquare | null;
-  legalTargets: Set<string>;
-  onSquareClick: (square: ChessSquare) => void;
-}) {
-  const board = chess.board();
-
-  return (
-    <div className="grid aspect-square w-full max-w-[min(86vw,620px)] grid-cols-8 overflow-hidden rounded-xl border border-stone-950/20 bg-stone-900 shadow-2xl shadow-stone-950/20">
-      {board.flat().map((piece, index) => {
-        const row = Math.floor(index / 8);
-        const col = index % 8;
-        const file = "abcdefgh"[col]!;
-        const rank = String(8 - row);
-        const square = `${file}${rank}` as ChessSquare;
-        const light = (row + col) % 2 === 0;
-        const isSelected = selected === square;
-        const isLegal = legalTargets.has(square);
-
-        return (
-          <button
-            key={square}
-            type="button"
-            onClick={() => onSquareClick(square)}
-            className={cn(
-              "relative flex items-center justify-center text-3xl font-semibold transition sm:text-5xl",
-              light ? "bg-[#e8d7b2]" : "bg-[#8b5f3c]",
-              isSelected && "ring-4 ring-amber-400 ring-inset",
-              isLegal &&
-                "after:absolute after:h-4 after:w-4 after:rounded-full after:bg-emerald-500/70 sm:after:h-5 sm:after:w-5",
-            )}
-            aria-label={square}
-          >
-            <span
-              className={
-                piece?.color === "w"
-                  ? "text-stone-50 drop-shadow-[0_2px_2px_rgba(0,0,0,0.45)]"
-                  : "text-stone-950 drop-shadow-[0_1px_1px_rgba(255,255,255,0.35)]"
-              }
-            >
-              {piece ? CHESS_PIECES[`${piece.color}${piece.type}`] : ""}
-            </span>
-            {(row === 7 || col === 0) && (
-              <span className="absolute bottom-1 left-1 text-[10px] font-bold text-black/45">
-                {col === 0 ? rank : ""}
-                {row === 7 ? file : ""}
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 export function ChessGame() {
   const router = useRouter();
@@ -189,88 +126,72 @@ export function ChessGame() {
 
   return (
     <>
-      <Card className="overflow-hidden rounded-[1.75rem] border-border/80 bg-card shadow-none">
-        <CardHeader className="flex flex-row items-center justify-between border-b border-border/70 p-5 sm:p-6">
-          <div>
-            <p className="font-[family-name:var(--font-ibm-plex-mono)] text-[0.7rem] uppercase tracking-[0.15em] text-muted-foreground">
-              Local board
-            </p>
-            <CardTitle className="mt-1 text-2xl tracking-[-0.035em]">
-              {status}
-            </CardTitle>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
+      <GamePageHeader
+        game="chess"
+        actions={
+          <>
+            <GameAction
+              icon={Globe2}
+              label="Play online"
               onClick={() => setShowOnlineSetup(true)}
-            >
-              <Globe2 className="mr-2 size-4" />
-              Play online
-            </Button>
-            <Button variant="ghost" size="sm" onClick={reset}>
-              <RotateCcw className="mr-2 h-4 w-4" />
-              Reset board
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="grid items-start gap-5 p-5 sm:p-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="flex justify-center rounded-[1.5rem] bg-muted/25 p-3 sm:p-5">
-            <ChessBoard
-              chess={chess}
-              selected={selected}
-              legalTargets={legalTargets}
-              onSquareClick={onSquareClick}
             />
+            <GameAction icon={RotateCcw} label="Reset board" onClick={reset} />
+          </>
+        }
+      />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,620px)_minmax(12rem,1fr)]">
+        <div className="min-w-0 space-y-3">
+          <p role="status" className="text-sm font-medium">
+            {status}
+          </p>
+          <ChessBoard
+            chess={chess}
+            selected={selected}
+            legalTargets={legalTargets}
+            onSquareClick={onSquareClick}
+          />
+        </div>
+        <aside className="min-w-0 space-y-5 text-sm">
+          <div className="flex items-center justify-between gap-3 border-b pb-3">
+            <span>White · Black</span>
+            <span className="text-muted-foreground">
+              {chess.history().length} moves
+            </span>
           </div>
-
-          <aside className="space-y-3 rounded-[1.5rem] border border-border/70 bg-muted/25 p-4 text-sm">
-            <p className="font-semibold">Match details</p>
-            <div className="rounded-xl border border-border/70 bg-background p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Status
-              </div>
-              <div className="text-lg font-semibold">{status}</div>
-            </div>
-            <div className="rounded-xl border border-border/70 bg-background p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Last move
-              </div>
-              <div className="font-mono text-lg">{lastSan ?? "—"}</div>
-            </div>
-            <p className="text-xs leading-5 text-muted-foreground">
-              Select one of the current player&apos;s pieces to reveal legal
-              moves.
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-muted-foreground">Last move</span>
+            <span className="font-mono">{lastSan ?? "—"}</span>
+          </div>
+          <h2 className="font-semibold">Move History</h2>
+          {!chess.history().length ? (
+            <p className="text-muted-foreground">
+              Play a move to start the history.
             </p>
-          </aside>
-        </CardContent>
-      </Card>
+          ) : (
+            <ol className="max-h-80 space-y-2 overflow-y-auto font-mono">
+              {chess.history().map((move, i) => (
+                <li key={i}>
+                  {i + 1}. {move}
+                </li>
+              ))}
+            </ol>
+          )}
+        </aside>
+      </div>
 
       <GameSetupSheet
         open={showOnlineSetup}
         onOpenChange={setShowOnlineSetup}
         title="Play Chess Online"
         footer={
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setShowOnlineSetup(false)}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={createOnlineRoom}
-              disabled={creating}
-              className="flex-[1.35]"
-            >
-              {creating ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                "Create table"
-              )}
-            </Button>
-          </div>
+          <GameSetupFooter
+            onCancel={() => setShowOnlineSetup(false)}
+            onConfirm={() => {
+              void createOnlineRoom();
+            }}
+            label={"Create table"}
+            pending={creating}
+          />
         }
       >
         <div className="space-y-5">
@@ -294,9 +215,12 @@ export function ChessGame() {
                 placeholder="Room code"
                 maxLength={10}
               />
-              <Button variant="outline" onClick={joinOnlineRoom}>
-                Join table
-              </Button>
+              <GameAction
+                variant="outline"
+                onClick={joinOnlineRoom}
+                icon={LogIn}
+                label="Join room"
+              />
             </div>
           </div>
         </div>

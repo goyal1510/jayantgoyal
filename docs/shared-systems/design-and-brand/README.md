@@ -120,9 +120,10 @@ authorized account, and review them for private data before publication.
 ## Application shell and footer
 
 Studio, Admin, and Auth's account pages use `ApplicationShell` and
-`ApplicationSidebarFrame` for a shared viewport layout. Only page content
+`ApplicationSidebarFrame` for a shared viewport layout. On desktop, only page content
 scrolls: the compact 49px footer stays visible and its divider meets the
-sidebar account row. The sidebar brand row and content top bar share a 48px
+sidebar account row. On phones the footer follows the page content instead
+of reserving permanent viewport height. The sidebar brand row and content top bar share a 48px
 height with the sidebar expanded or collapsed. Border colors, bottom-row
 spacing, and compact account-menu triggers are shared across clients.
 The outer shell clips overflow without becoming a scroll container. The page
@@ -147,8 +148,8 @@ desktop rail hides them. Studio's signed-out drawer keeps its Sign in label.
 Quick tools uses an icon rail on the right of the shared shell. Selecting an
 icon slides its panel open beside the rail. Select the same icon again to
 close it, or another icon to switch tools. The rail and panel sit within the page
-content area, between the top bar and footer. On narrow screens the panel
-opens over the page beside the rail. The shell owns selection, layout, and focus, while each
+content area, between the top bar and footer. On phones a compact Quick tools trigger opens a full-width sheet with labelled
+tool choices, leaving the page its full width. The shell owns selection, layout, and focus, while each
 app supplies its tools and panel content. Studio offers Calculator, Scratchpad
 Quick Capture, and File Picker. Admin offers the Blog Content Queue and
 Publish Checks, which also run against unsaved changes inside the editor.

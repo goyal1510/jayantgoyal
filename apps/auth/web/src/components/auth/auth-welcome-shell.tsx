@@ -38,7 +38,7 @@ export function AuthWelcomeShell({ children }: { children: ReactNode }) {
           </div>
         </section>
 
-        <section className="flex flex-col bg-[#f4efe6] text-[#1a1a1c] dark:bg-[#191a1d] dark:text-[#f5f1e9] lg:min-h-[620px]">
+        <section className="application-surface flex flex-col bg-[#f4efe6] text-[#1a1a1c] dark:bg-[#191a1d] dark:text-[#f5f1e9] lg:min-h-[620px]">
           <header className="flex items-center justify-end gap-2 px-6 py-6 sm:px-10 sm:py-8 lg:px-12">
             <Link
               href={PERSON_BRAND.canonicalUrl}

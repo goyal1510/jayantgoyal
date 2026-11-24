@@ -239,29 +239,31 @@ export function ScratchpadPage({
                       setDeleting({ type: "card", item: card })
                     }
                   />
-                  <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card p-4">
-                    <p className="text-sm text-muted-foreground">
-                      Page {page} · {data.total} cards · up to 100 per page
-                    </p>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        disabled={page === 1 || loading || busy}
-                        onClick={() => setPage((n) => n - 1)}
-                        className="min-h-11 rounded-xl"
-                      >
-                        Previous
-                      </Button>
-                      <Button
-                        variant="outline"
-                        disabled={page * 100 >= data.total || loading || busy}
-                        onClick={() => setPage((n) => n + 1)}
-                        className="min-h-11 rounded-xl"
-                      >
-                        Next
-                      </Button>
-                    </div>
-                  </footer>
+                  {(data.total > 100 || page > 1) && (
+                    <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card p-4">
+                      <p className="text-sm text-muted-foreground">
+                        Page {page} · {data.total} cards · up to 100 per page
+                      </p>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          disabled={page === 1 || loading || busy}
+                          onClick={() => setPage((n) => n - 1)}
+                          className="min-h-11 rounded-xl"
+                        >
+                          Previous
+                        </Button>
+                        <Button
+                          variant="outline"
+                          disabled={page * 100 >= data.total || loading || busy}
+                          onClick={() => setPage((n) => n + 1)}
+                          className="min-h-11 rounded-xl"
+                        >
+                          Next
+                        </Button>
+                      </div>
+                    </footer>
+                  )}
                 </>
               )}
             </>

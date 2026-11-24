@@ -1,20 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Users } from "lucide-react";
+import { Loader2, Plus, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { GamePageHeader } from "./game-page-frame";
+import { GameAction } from "./game-action";
 import { Button } from "@jayantgoyal/web-ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@jayantgoyal/web-ui/card";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
-import { cn } from "@jayantgoyal/web-ui/lib/utils";
 
 import { createLudoState } from "@/lib/games/ludo";
 
@@ -69,128 +64,106 @@ export function Ludo() {
   };
 
   return (
-    <Card className="mx-auto w-full max-w-5xl overflow-hidden rounded-[1.75rem] border-border/80 bg-card shadow-none">
-      <CardHeader className="border-b border-border/70 p-5 sm:p-6">
-        <CardTitle className="text-2xl tracking-[-0.035em]">
-          Online Races
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[1.2fr_0.8fr]">
-        <section className="space-y-5 rounded-[1.5rem] border border-[#d93328] bg-[#ff5a4f] p-5 text-[#211512] sm:p-6">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-[-0.035em]">
-              New Room
-            </h2>
-            <p className="mt-2 text-sm leading-6 opacity-80">
-              Choose the race size before sharing the room code.
-            </p>
-          </div>
+    <>
+      <GamePageHeader
+        game="ludo"
+        actions={
+          <GameAction
+            type="submit"
+            form="ludo-options"
+            icon={creating ? Loader2 : Plus}
+            label={creating ? "Creating room…" : "Create Ludo room"}
+            variant="default"
+            disabled={creating}
+          />
+        }
+      />
+      <div className="grid max-w-4xl gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
+        <form
+          id="ludo-options"
+          className="space-y-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void createRoom();
+          }}
+        >
           <div className="space-y-2">
             <Label htmlFor="ludo-online-name">Your display name</Label>
             <Input
               id="ludo-online-name"
+              required
+              maxLength={80}
               value={onlineName}
-              onChange={(event) => setOnlineName(event.target.value)}
-              className="border-black/20 bg-white/55 text-[#211512] placeholder:text-[#211512]/55"
+              onChange={(e) => setOnlineName(e.target.value)}
             />
           </div>
-          <div className="space-y-2">
-            <Label>Players</Label>
+          <fieldset className="space-y-2">
+            <legend className="mb-2 text-sm font-medium">Players</legend>
             <div className="grid grid-cols-3 gap-2">
               {[2, 3, 4].map((count) => (
                 <Button
                   key={count}
                   type="button"
+                  className="h-11"
                   variant={playerCount === count ? "secondary" : "outline"}
+                  aria-pressed={playerCount === count}
                   onClick={() => setPlayerCount(count)}
-                  className={cn(
-                    "border-black/20 text-[#211512] hover:bg-white/65",
-                    playerCount === count ? "bg-white/80" : "bg-white/35",
-                  )}
                 >
                   {count}
                 </Button>
               ))}
             </div>
-          </div>
-          <div className="space-y-2">
-            <Label>Finish target</Label>
+          </fieldset>
+          <fieldset className="space-y-2">
+            <legend className="mb-2 text-sm font-medium">Finish target</legend>
             <div className="grid grid-cols-2 gap-2">
-              <Button
-                type="button"
-                variant={targetTokens === 1 ? "secondary" : "outline"}
-                onClick={() => setTargetTokens(1)}
-                className={cn(
-                  "border-black/20 text-[#211512] hover:bg-white/65",
-                  targetTokens === 1 ? "bg-white/80" : "bg-white/35",
-                )}
-              >
-                Quick · 1 token
-              </Button>
-              <Button
-                type="button"
-                variant={targetTokens === 4 ? "secondary" : "outline"}
-                onClick={() => setTargetTokens(4)}
-                className={cn(
-                  "border-black/20 text-[#211512] hover:bg-white/65",
-                  targetTokens === 4 ? "bg-white/80" : "bg-white/35",
-                )}
-              >
-                Classic · 4 tokens
-              </Button>
+              {[1, 4].map((count) => (
+                <Button
+                  key={count}
+                  type="button"
+                  className="h-11"
+                  variant={targetTokens === count ? "secondary" : "outline"}
+                  aria-pressed={targetTokens === count}
+                  onClick={() => setTargetTokens(count)}
+                >
+                  {count === 1 ? "Quick · 1 token" : "Classic · 4 tokens"}
+                </Button>
+              ))}
             </div>
-          </div>
-          <Button
-            onClick={() => void createRoom()}
-            disabled={creating}
-            className="w-full bg-[#211512] text-[#fff8ef] hover:bg-[#211512]/90"
-          >
-            {creating ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              "Create Ludo room"
-            )}
-          </Button>
-        </section>
-
-        <section className="flex flex-col justify-between gap-6 rounded-[1.5rem] border border-border/70 bg-muted/25 p-5 sm:p-6">
-          <div>
-            <span className="grid size-11 place-items-center rounded-xl border border-border/70 bg-background">
-              <Users className="size-5" />
-            </span>
-            <h2 className="mt-5 text-2xl font-semibold tracking-[-0.035em]">
-              Join A Room
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Enter the code shared by the room creator.
-            </p>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="ludo-room-code">Room code</Label>
+          </fieldset>
+          <p className="text-sm leading-6 text-muted-foreground">
+            Create a room, then share its code with the other players.
+          </p>
+        </form>
+        <form
+          className="space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            joinRoom();
+          }}
+        >
+          <h2 className="text-base font-semibold">Join A Room</h2>
+          <p className="text-sm text-muted-foreground">
+            Enter the code shared by the room creator.
+          </p>
+          <Label htmlFor="ludo-room-code">Room code</Label>
+          <div className="flex gap-2">
             <Input
               id="ludo-room-code"
+              required
               value={roomCode}
-              onChange={(event) =>
-                setRoomCode(event.target.value.toUpperCase())
-              }
+              onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
               placeholder="Room code"
-              className="uppercase"
             />
-            <Button
-              variant="outline"
-              onClick={joinRoom}
+            <GameAction
+              type="submit"
+              icon={joining ? Loader2 : LogIn}
+              label="Join room"
               disabled={joining}
-              className="w-full"
-            >
-              {joining ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                "Join room"
-              )}
-            </Button>
+            />
           </div>
-        </section>
-      </CardContent>
-    </Card>
+        </form>
+      </div>
+    </>
   );
 }

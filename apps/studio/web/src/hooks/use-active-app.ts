@@ -22,7 +22,8 @@ const ROUTE_MAP: {
     navResolver: (pathname) =>
       pathname === "/expenses" ? "entry" : pathname.split("/")[2],
   },
-  { prefix: "/files", appId: "file-manager" },
+  { prefix: "/files", appId: "file-manager", navResolver: () => "files" },
+  { prefix: "/trash", appId: "file-manager", navResolver: () => "trash" },
   { prefix: "/about", appId: "portfolio", navResolver: () => "about" },
   { prefix: "/writing", appId: "blog" },
   { prefix: "/blogs", appId: "blog" },

@@ -4,7 +4,6 @@ import { ConfirmDialog } from "@jayantgoyal/web-ui/confirm-dialog";
 import { MonthField } from "@jayantgoyal/web-ui/month-field";
 import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@jayantgoyal/web-ui/button";
@@ -17,8 +16,7 @@ import type {
   FinanceRecord,
 } from "@/lib/finance/types";
 import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
-import { RecordForm } from "./record-form";
-import { ItemIcon } from "@/components/workspace/appearance-picker";
+import { SpendingSheet } from "./spending-sheet";
 import { FinanceRecords } from "./records";
 import { FinanceStructureLists } from "./structure-lists";
 import { RecordDialog } from "./record-dialog";
@@ -27,16 +25,15 @@ import { Budgets } from "./budgets";
 import { FinanceSettings } from "./settings";
 
 const pageTitles = {
-  entry: "New Record",
   dashboard: "Expense Tracker",
   accounts: "Accounts",
   categories: "Categories",
   budgets: "Budget Planning",
-  settings: "Finance settings",
+  settings: "Finance Settings",
 };
 
 export function FinancePage({
-  view = "entry",
+  view = "dashboard",
 }: {
   view: keyof typeof pageTitles;
 }) {
@@ -46,6 +43,7 @@ export function FinancePage({
     view === "dashboard" || view === "categories" || view === "budgets";
   const structureType =
     view === "accounts" ? "account" : view === "categories" ? "category" : null;
+  const [spendingOpen, setSpendingOpen] = useState(false);
   const [deleting, setDeleting] = useState<FinanceRecord | null>(null);
   const [period, setPeriod] = useState(() =>
     new Intl.DateTimeFormat("en-CA", {
@@ -64,7 +62,7 @@ export function FinancePage({
     [loading, setLoading] = useState(true),
     [refresh, setRefresh] = useState(0);
   const [dialog, setDialog] = useState<
-    | { type: "record"; item: FinanceRecord }
+    | { type: "record"; item?: FinanceRecord }
     | { type: "account"; item?: FinanceAccount }
     | { type: "category"; item?: FinanceCategory }
     | null
@@ -170,6 +168,7 @@ export function FinancePage({
               {showsMonth && (
                 <MonthField
                   value={period}
+                  className="h-10 rounded-lg shadow-none"
                   onValueChange={(value) => {
                     setPeriod(value);
                     setPage(1);
@@ -186,11 +185,13 @@ export function FinancePage({
                 </Button>
               )}
               {view === "dashboard" && (
-                <Button asChild>
-                  <Link href="/expenses">
-                    <Plus aria-hidden="true" />
-                    New record
-                  </Link>
+                <Button
+                  disabled={!data}
+                  className="h-10 rounded-lg"
+                  onClick={() => setDialog({ type: "record" })}
+                >
+                  <Plus aria-hidden="true" />
+                  New record
                 </Button>
               )}
             </>
@@ -216,27 +217,25 @@ export function FinancePage({
       )}
       {data && !error && (
         <>
-          {view === "entry" && <RecordForm data={data} onSaved={reload} />}
           {view === "dashboard" && (
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 divide-y border-y py-2 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               {[
                 { label: "Income", value: data.income_minor },
                 { label: "Expenses", value: data.expense_minor },
                 {
-                  label: "Net movement",
+                  label: "Monthly Change",
                   value: (
                     BigInt(data.income_minor) - BigInt(data.expense_minor)
                   ).toString(),
                 },
               ].map((item) => (
-                <section
-                  key={item.label}
-                  className="min-w-0 rounded-[1.75rem] border border-border/80 bg-card p-5 sm:p-6"
-                >
+                <section key={item.label} className="min-w-0 px-3 py-4 sm:px-5">
                   <h2 className="text-sm text-muted-foreground">
                     {item.label}
                   </h2>
-                  <p className="mt-3 break-all text-3xl font-semibold tabular-nums tracking-tight">
+                  <p
+                    className={`mt-1 break-all text-2xl font-semibold tabular-nums tracking-tight ${item.label === "Monthly Change" ? (BigInt(item.value) >= 0n ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400") : ""}`}
+                  >
                     {amount(item.value)}
                   </p>
                 </section>
@@ -257,6 +256,7 @@ export function FinancePage({
               setPage={setPage}
               loading={loading}
               exportData={exportData}
+              onSpending={() => setSpendingOpen(true)}
               onEdit={(record) => setDialog({ type: "record", item: record })}
               onDelete={setDeleting}
             />
@@ -275,47 +275,18 @@ export function FinancePage({
           {view === "settings" && (
             <FinanceSettings data={data} onSaved={reload} />
           )}
-          {view === "dashboard" && (
-            <section className="space-y-4 rounded-[1.75rem] border border-border/80 bg-card p-5 sm:p-6">
-              <h2 className="text-lg font-medium">
-                Spending By Top-Level Group
-              </h2>
-              <ul className="divide-y">
-                {data.categories
-                  .filter((c) => c.kind === "expense" && !c.parent_id)
-                  .map((c) => (
-                    <li key={c.id} className="py-3">
-                      <button
-                        className="flex min-h-11 w-full items-center justify-between gap-3 text-left"
-                        onClick={() => {
-                          setCategory(c.id);
-                          setPage(1);
-                        }}
-                      >
-                        <span className="inline-flex items-center gap-2">
-                          <ItemIcon icon={c.icon} color={c.color} />
-                          {c.name}
-                        </span>
-                        <span>{amount(c.actual_minor)}</span>
-                      </button>
-                      <div className="h-2 rounded bg-muted">
-                        <div
-                          className="h-full rounded bg-emerald-600"
-                          style={{
-                            width: `${BigInt(data.expense_minor) > 0n ? Math.min(100, Number((BigInt(c.actual_minor) * 100n) / BigInt(data.expense_minor))) : 0}%`,
-                          }}
-                        />
-                      </div>
-                    </li>
-                  ))}
-              </ul>
-              <p className="text-sm text-muted-foreground">
-                Select a group to inspect its records. Transfers are excluded
-                from spending and income.
-              </p>
-            </section>
-          )}
         </>
+      )}
+      {spendingOpen && data && (
+        <SpendingSheet
+          data={data}
+          amount={amount}
+          onCategory={(id) => {
+            setCategory(id);
+            setPage(1);
+          }}
+          onClose={() => setSpendingOpen(false)}
+        />
       )}
       {deleting && (
         <ConfirmDialog

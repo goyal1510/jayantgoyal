@@ -106,7 +106,7 @@ export function useDareX() {
   useEffect(() => {
     const loadBuiltIns = async () => {
       try {
-        const response = await fetch("/assets/games/Dare-X/dares.json")
+        const response = await fetch("/assets/games/Dare-X/dares.json?v=sentence-case")
         if (!response.ok) throw new Error("Failed to load dares")
         const data = (await response.json()) as string[]
         if (Array.isArray(data) && data.length > 0) {

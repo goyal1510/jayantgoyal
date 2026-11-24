@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchField } from "@/components/workspace/search-field";
 import { Button } from "@jayantgoyal/web-ui/button";
 import {
   DropdownMenu,
@@ -29,6 +30,10 @@ type ViewMode = "grid" | "list";
 
 interface FileListToolbarProps {
   currentPath: string;
+  rootLabel?: string;
+  hideViewControls?: boolean;
+  query: string;
+  onQueryChange: (query: string) => void;
   sortField: SortField;
   sortOrder: SortOrder;
   viewMode: ViewMode;
@@ -38,13 +43,13 @@ interface FileListToolbarProps {
   onBreadcrumbClick: (path: string) => void;
 }
 
-function getBreadcrumbSegments(path: string) {
+function getBreadcrumbSegments(path: string, rootLabel: string) {
   if (path === "/") {
-    return [{ name: "Home", path: "/" }];
+    return [{ name: rootLabel, path: "/" }];
   }
 
   const segments = path.split("/").filter(Boolean);
-  const breadcrumbs = [{ name: "Home", path: "/" }];
+  const breadcrumbs = [{ name: rootLabel, path: "/" }];
 
   let currentPath = "";
   for (const segment of segments) {
@@ -60,6 +65,10 @@ function getBreadcrumbSegments(path: string) {
 
 export function FileListToolbar({
   currentPath,
+  rootLabel = "Files",
+  hideViewControls = false,
+  query,
+  onQueryChange,
   sortField,
   sortOrder,
   viewMode,
@@ -89,7 +98,7 @@ export function FileListToolbar({
       <Breadcrumb className="min-w-0 flex-1">
         <BreadcrumbList>
           {(() => {
-            const segments = getBreadcrumbSegments(currentPath);
+            const segments = getBreadcrumbSegments(currentPath, rootLabel);
             const currentSegment = segments[segments.length - 1];
             const parentSegments = segments.slice(0, -1);
 
@@ -139,13 +148,20 @@ export function FileListToolbar({
         </BreadcrumbList>
       </Breadcrumb>
 
+      <SearchField
+        aria-label="Search files"
+        placeholder="Search files"
+        value={query}
+        onChange={(event) => onQueryChange(event.target.value)}
+        className="order-last h-10 w-full rounded-lg sm:order-none sm:ml-auto sm:max-w-64"
+      />
       <div className="flex flex-wrap items-center gap-2 sm:justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="outline"
               size="sm"
-              className="gap-1"
+              className="h-10 gap-1 rounded-lg"
               aria-label={`Sort by ${sortField}, ${sortOrder === "asc" ? "ascending" : "descending"}`}
             >
               <ArrowUpDown className="h-4 w-4" />
@@ -169,28 +185,30 @@ export function FileListToolbar({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <div className="hidden sm:flex items-center border rounded-md">
-          <Button
-            variant={viewMode === "list" ? "default" : "ghost"}
-            size="sm"
-            className="rounded-r-none"
-            aria-label="List view"
-            aria-pressed={viewMode === "list"}
-            onClick={() => onViewModeChange("list")}
-          >
-            <List className="h-4 w-4" />
-          </Button>
-          <Button
-            variant={viewMode === "grid" ? "default" : "ghost"}
-            size="sm"
-            className="rounded-l-none"
-            aria-label="Grid view"
-            aria-pressed={viewMode === "grid"}
-            onClick={() => onViewModeChange("grid")}
-          >
-            <Grid3x3 className="h-4 w-4" />
-          </Button>
-        </div>
+        {!hideViewControls && (
+          <div className="flex items-center rounded-lg border">
+            <Button
+              variant={viewMode === "list" ? "default" : "ghost"}
+              size="sm"
+              className="h-10 rounded-l-lg rounded-r-none"
+              aria-label="List view"
+              aria-pressed={viewMode === "list"}
+              onClick={() => onViewModeChange("list")}
+            >
+              <List className="h-4 w-4" />
+            </Button>
+            <Button
+              variant={viewMode === "grid" ? "default" : "ghost"}
+              size="sm"
+              className="h-10 rounded-l-none rounded-r-lg"
+              aria-label="Grid view"
+              aria-pressed={viewMode === "grid"}
+              onClick={() => onViewModeChange("grid")}
+            >
+              <Grid3x3 className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

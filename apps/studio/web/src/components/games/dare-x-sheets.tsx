@@ -1,9 +1,18 @@
 "use client";
+import { GameAction } from "./game-action";
 
 import type { ChangeEvent, RefObject } from "react";
-import { Download, Globe2, Loader2, Upload, Users } from "lucide-react";
+import { LogIn } from "lucide-react";
+import {
+  Download,
+  Globe2,
+  Upload,
+  Users,
+  Plus,
+  List,
+  RotateCcw,
+} from "lucide-react";
 
-import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import {
@@ -19,6 +28,7 @@ import { cn } from "@jayantgoyal/web-ui/lib/utils";
 import {
   GameSetupPathPicker,
   GameSetupSheet,
+  GameSetupFooter,
   type GameSetupPath,
 } from "@/components/games/game-setup-sheet";
 import type {
@@ -101,38 +111,26 @@ export function DareXSetupSheet({
       onOpenChange={onOpenChange}
       title="Set Up Dare X"
       footer={
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            className="flex-1"
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            onClick={
-              setupPath === "online" ? createOnlineRoom : handleStartGame
-            }
-            disabled={
-              isSpinning ||
-              creatingRoom ||
-              (setupPath === "online" && !canCreateOnlineRoom)
-            }
-            className="flex-[1.35]"
-          >
-            {creatingRoom ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : setupPath === "online" ? (
-              "Create room"
-            ) : configLocked ? (
-              "Restart local game"
-            ) : (
-              "Start local game"
-            )}
-          </Button>
-        </div>
+        <GameSetupFooter
+          onCancel={() => onOpenChange(false)}
+          onConfirm={() => {
+            void (setupPath === "online"
+              ? createOnlineRoom()
+              : handleStartGame());
+          }}
+          label={
+            setupPath === "online"
+              ? "Create room"
+              : configLocked
+                ? "Restart local game"
+                : "Start local game"
+          }
+          pending={
+            isSpinning ||
+            creatingRoom ||
+            (setupPath === "online" && !canCreateOnlineRoom)
+          }
+        />
       }
     >
       <div className="space-y-7">
@@ -182,13 +180,13 @@ export function DareXSetupSheet({
                   placeholder="Room code"
                   maxLength={10}
                 />
-                <Button
+                <GameAction
                   type="button"
                   variant="outline"
                   onClick={joinOnlineRoom}
-                >
-                  Join room
-                </Button>
+                  icon={LogIn}
+                  label="Join room"
+                />
               </div>
             </div>
           </section>
@@ -292,31 +290,23 @@ export function DareXSetupSheet({
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium">Custom dares</div>
             <div className="flex items-center gap-2">
-              <Button
+              <GameAction
                 variant="outline"
-                size="sm"
                 className="gap-2"
                 onClick={handleExport}
                 disabled={!customDares.length}
                 title="Download custom dares (built-in cannot be downloaded)"
-              >
-                <Download className="h-4 w-4" />
-                Download
-              </Button>
-              <Button
+                icon={Download}
+                label="Download custom dares"
+              />
+              <GameAction
                 variant="outline"
-                size="sm"
                 className="gap-2"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isImporting || configLocked}
-              >
-                {isImporting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Upload className="h-4 w-4" />
-                )}
-                Import
-              </Button>
+                icon={Upload}
+                label="Import custom dares"
+              />
               <input
                 ref={fileInputRef}
                 type="file"
@@ -330,6 +320,7 @@ export function DareXSetupSheet({
           <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
             <Input
               placeholder="Add a custom dare..."
+              aria-label="Custom dare"
               value={newCustomDare}
               onChange={(event) => setNewCustomDare(event.target.value)}
               onKeyDown={(event) => {
@@ -340,39 +331,36 @@ export function DareXSetupSheet({
               }}
               disabled={configLocked}
             />
-            <Button
+            <GameAction
               variant="secondary"
               onClick={() => addCustomDare(newCustomDare)}
               disabled={configLocked}
-            >
-              Add
-            </Button>
+              icon={Plus}
+              label="Add custom dare"
+            />
           </div>
           <div className="flex items-center gap-2">
             <div className="text-xs text-muted-foreground">
               {customDares.length} custom dare
               {customDares.length === 1 ? "" : "s"}
             </div>
-            <Button
+            <GameAction
               variant="outline"
-              size="sm"
               className="gap-2"
               onClick={() => setShowCustomListSheet(true)}
-            >
-              View custom dares
-            </Button>
+              icon={List}
+              label="View custom dares"
+            />
           </div>
         </section>
 
         {configLocked ? (
-          <Button
-            type="button"
-            variant="outline"
+          <GameAction
+            icon={RotateCcw}
+            label="Unlock and clear session"
             onClick={() => resetSession(true)}
             className="w-full"
-          >
-            Unlock and clear this session
-          </Button>
+          />
         ) : null}
       </div>
     </GameSetupSheet>

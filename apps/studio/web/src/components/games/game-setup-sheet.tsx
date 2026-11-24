@@ -2,6 +2,8 @@
 import { RadioGroup, RadioGroupCard } from "@jayantgoyal/web-ui/radio-group";
 
 import { useRef, type ReactNode } from "react";
+import { Play, X } from "lucide-react";
+import { GameAction } from "./game-action";
 
 import { cn } from "@jayantgoyal/web-ui/lib/utils";
 import {
@@ -12,6 +14,37 @@ import {
 } from "@jayantgoyal/web-ui/sheet";
 
 export type GameSetupPath = "local" | "computer" | "online";
+
+/** Setup confirmations follow the same responsive action convention as the game header. */
+export function GameSetupFooter({
+  onCancel,
+  onConfirm,
+  label,
+  pending = false,
+}: {
+  onCancel: () => void;
+  onConfirm: () => void;
+  label: string;
+  pending?: boolean;
+}) {
+  return (
+    <div className="flex justify-end gap-2">
+      <GameAction
+        icon={X}
+        label="Cancel"
+        onClick={onCancel}
+        disabled={pending}
+      />
+      <GameAction
+        icon={Play}
+        label={label}
+        onClick={onConfirm}
+        disabled={pending}
+        variant="default"
+      />
+    </div>
+  );
+}
 
 export function GameSetupSheet({
   open,

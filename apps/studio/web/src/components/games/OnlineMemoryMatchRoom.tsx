@@ -326,25 +326,19 @@ export function OnlineMemoryMatchRoom({ roomCode }: { roomCode: string }) {
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Status
-              </div>
+              <div className="text-xs text-muted-foreground">Status</div>
               <div className="text-lg font-semibold">{status}</div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg border p-3">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  P1
-                </div>
+                <div className="text-xs text-muted-foreground">P1</div>
                 <div className="truncate font-medium">
                   {playerOne?.display_name ?? "Open"}
                 </div>
                 <div className="text-2xl font-semibold">{state.scores.P1}</div>
               </div>
               <div className="rounded-lg border p-3">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  P2
-                </div>
+                <div className="text-xs text-muted-foreground">P2</div>
                 <div className="truncate font-medium">
                   {playerTwo?.display_name ?? "Open"}
                 </div>
@@ -352,24 +346,18 @@ export function OnlineMemoryMatchRoom({ roomCode }: { roomCode: string }) {
               </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Turn
-              </div>
+              <div className="text-xs text-muted-foreground">Turn</div>
               <div className="font-medium">
                 {currentParticipant?.display_name ?? "Waiting"}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg border p-3">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Moves
-                </div>
+                <div className="text-xs text-muted-foreground">Moves</div>
                 <div className="font-medium">{state.moves}</div>
               </div>
               <div className="rounded-lg border p-3">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Difficulty
-                </div>
+                <div className="text-xs text-muted-foreground">Difficulty</div>
                 <div className="font-medium">{difficulty.label}</div>
               </div>
             </div>

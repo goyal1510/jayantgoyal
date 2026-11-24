@@ -69,15 +69,15 @@ function getBestMove(board: Cell[]): number | null {
 }
 
 export function useTicTacToe() {
-  const [mode, setMode] = useState<Mode>("vs_computer")
+  const [mode, setMode] = useState<Mode>("local_pvp")
   const [board, setBoard] = useState<Cell[]>(Array<Cell>(9).fill(""))
   const [turnO, setTurnO] = useState(true)
   const [winner, setWinner] = useState<WinnerResult>(null)
   const [isDraw, setIsDraw] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [showSetupSheet, setShowSetupSheet] = useState(true)
-  const [playerO, setPlayerO] = useState("You (O)")
-  const [playerX, setPlayerX] = useState("Computer (X)")
+  const [playerO, setPlayerO] = useState(DEFAULT_NAMES.O)
+  const [playerX, setPlayerX] = useState(DEFAULT_NAMES.X)
   const [moveHistory, setMoveHistory] = useState<Move[]>([])
 
   const playerLabels = useMemo(() => {
@@ -103,17 +103,12 @@ export function useTicTacToe() {
     setShowSetupSheet(true);
   }
 
-  const startSession = (nextMode: Mode) => {
+  const startSession = (nextMode: Mode, names: { O: string; X: string }) => {
     setMode(nextMode)
     resetBoard()
     setShowSetupSheet(false)
-    if (nextMode === "vs_computer") {
-      setPlayerO("You (O)")
-      setPlayerX("Computer (X)")
-    } else {
-      setPlayerO(DEFAULT_NAMES.O)
-      setPlayerX(DEFAULT_NAMES.X)
-    }
+    setPlayerO(names.O.trim() || DEFAULT_NAMES.O)
+    setPlayerX(nextMode === "vs_computer" ? "Computer (X)" : names.X.trim() || DEFAULT_NAMES.X)
   }
 
   useEffect(() => {

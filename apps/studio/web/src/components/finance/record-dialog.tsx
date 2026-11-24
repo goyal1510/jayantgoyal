@@ -1,13 +1,19 @@
 "use client";
+
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@jayantgoyal/web-ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@jayantgoyal/web-ui/sheet";
+import { ConfirmDialog } from "@jayantgoyal/web-ui/confirm-dialog";
 import type { FinanceData, FinanceRecord } from "@/lib/finance/types";
+import { useDraftClose } from "@/components/workspace/use-draft-close";
 import { RecordForm } from "./record-form";
+
+/** The dashboard owns record creation and editing; mobile uses the full viewport. */
 export function RecordDialog({
   data,
   record,
@@ -15,36 +21,60 @@ export function RecordDialog({
   onSaved,
 }: {
   data: FinanceData;
-  record: FinanceRecord;
+  record?: FinanceRecord;
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const close = useDraftClose(dirty, busy, onClose);
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open && !busy) onClose();
-      }}
-    >
-      <DialogContent
-        aria-describedby={undefined}
-        className="max-h-[90vh] overflow-y-auto sm:max-w-3xl"
+    <>
+      <Sheet
+        open
+        onOpenChange={(open) => {
+          if (!open) close.requestClose();
+        }}
       >
-        <DialogHeader>
-          <DialogTitle>Edit Record</DialogTitle>
-        </DialogHeader>
-        <RecordForm
-          onBusyChange={setBusy}
-          compact
-          data={data}
-          record={record}
-          onSaved={() => {
-            onSaved();
-            onClose();
+        <SheetContent
+          aria-describedby={undefined}
+          className="w-full gap-0 overflow-hidden sm:max-w-lg"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            document.getElementById("record-expression")?.focus();
           }}
+        >
+          <SheetHeader className="h-[var(--application-header-height)] shrink-0 justify-center border-b px-5 py-0 pr-12">
+            <SheetTitle>{record ? "Edit Record" : "New Record"}</SheetTitle>
+          </SheetHeader>
+          <RecordForm
+            data={data}
+            record={record}
+            onBusyChange={setBusy}
+            onDirtyChange={setDirty}
+            onManage={(path) =>
+              close.requestClose(() => {
+                onClose();
+                router.push(path);
+              })
+            }
+            onSaved={() => {
+              onSaved();
+              onClose();
+            }}
+          />
+        </SheetContent>
+      </Sheet>
+      {close.confirming && (
+        <ConfirmDialog
+          title="Discard Changes?"
+          description="Your unsaved record will be lost."
+          actionLabel="Discard changes"
+          onConfirm={close.discard}
+          onClose={close.cancel}
         />
-      </DialogContent>
-    </Dialog>
+      )}
+    </>
   );
 }

@@ -1,25 +1,14 @@
 "use client";
 
+import { GamePageHeader } from "./game-page-frame";
+import { GameAction } from "./game-action";
+
 import { useState } from "react";
-import {
-  Check,
-  Loader2,
-  RefreshCcw,
-  Settings,
-  Users,
-  X,
-  Zap,
-} from "lucide-react";
+import { Check, History, RefreshCcw, Settings, X, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { Button } from "@jayantgoyal/web-ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@jayantgoyal/web-ui/card";
+import { Card, CardContent } from "@jayantgoyal/web-ui/card";
 
 import type { GameSetupPath } from "@/components/games/game-setup-sheet";
 import { useDareX } from "@/components/games/use-dare-x";
@@ -121,110 +110,69 @@ export function DareX() {
 
   return (
     <>
-      <Card className="overflow-hidden rounded-[1.75rem] border-border/80 bg-card shadow-none">
-        <CardHeader className="flex flex-col gap-3 border-b border-border/70 p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="font-[family-name:var(--font-ibm-plex-mono)] text-[0.7rem] uppercase tracking-[0.15em] text-muted-foreground">
-                Current session
-              </p>
-              <CardTitle className="mt-1 text-2xl tracking-[-0.035em]">
-                {configLocked
-                  ? (currentPlayer?.name ?? "In progress")
-                  : "Ready To Configure"}
-              </CardTitle>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setShowSetupSheet(true);
-                }}
-              >
-                <Settings className="mr-2 h-4 w-4" />
-                Setup
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => resetSession(true)}
-                title="New setup"
-              >
-                <span className="sr-only">Start a new setup</span>
-                <RefreshCcw className="h-4 w-4" />
-              </Button>
-            </div>
+      <GamePageHeader
+        game="dare-x"
+        actions={
+          <>
+            <GameAction
+              icon={Settings}
+              label="Setup"
+              onClick={() => setShowSetupSheet(true)}
+            />
+            <GameAction
+              icon={RefreshCcw}
+              label="New setup"
+              onClick={() => resetSession(true)}
+            />
+            <GameAction
+              icon={History}
+              label="History"
+              onClick={() => setShowHistorySheet(true)}
+              disabled={!history.length}
+            />
+          </>
+        }
+      />
+      <Card className="border-0 bg-transparent shadow-none">
+        <CardContent className="space-y-5 p-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <p>{currentPlayer?.name ?? "Choose Setup to begin"}</p>
+            <p className="text-muted-foreground">
+              {playerCount} players · {activeDares.length} dares
+            </p>
           </div>
-          <p className="flex flex-wrap items-center gap-2 font-[family-name:var(--font-ibm-plex-mono)] text-[0.7rem] uppercase tracking-[0.13em] text-muted-foreground">
-            <Users className="size-3.5" />
-            {playerCount} players · {activeDares.length} dares ·{" "}
-            {dareSource === "mixed" ? "Custom + built-in" : dareSource}
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-5 p-5 sm:p-6">
-          <div className="grid gap-4 lg:grid-cols-[0.65fr_1.35fr]">
-            <div className="rounded-[1.5rem] border border-border/70 bg-muted/25 p-5">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Current player</span>
-                <span>
-                  {playerCount} player{playerCount === 1 ? "" : "s"} •{" "}
-                  {activeDares.length} dares
-                </span>
-              </div>
-              <div className="mt-3 text-2xl font-semibold tracking-[-0.03em]">
-                {currentPlayer?.name ?? "—"}
-              </div>
-            </div>
-
-            <div className="rounded-[1.5rem] border border-[#cfc0e4] bg-[#e8dcf5] p-5 text-[#211512] dark:border-[#5c5068] dark:bg-[#2f2938] dark:text-[#fff8ef]">
-              <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                <span>Current dare</span>
-                <span>Dares locked after start</span>
-              </div>
-              <div className="mt-3 min-h-[72px] text-xl font-semibold leading-8 tracking-[-0.02em]">
-                {isSpinning ? (
-                  <div className="flex items-center gap-3 text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Generating new dare...
-                  </div>
-                ) : (
-                  currentDare
-                )}
-              </div>
-            </div>
+          <div className="min-h-32 py-6">
+            <p
+              className="text-xl font-medium leading-8 sm:text-2xl"
+              role="status"
+            >
+              {isSpinning ? "Getting a dare…" : currentDare}
+            </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button
+          <div className="flex gap-2">
+            <GameAction
+              icon={Zap}
+              label="Get dare"
+              variant="default"
               onClick={() => currentPlayer && spinNextDare(currentPlayer.id)}
               disabled={isSpinning || !configLocked}
-              className="flex-1 min-w-[140px]"
-            >
-              <Zap className="mr-2 h-4 w-4" />
-              Get dare
-            </Button>
-            <Button
-              variant="outline"
+            />
+            <GameAction
+              icon={Check}
+              label="Done"
               onClick={() => recordAttempt("done")}
               disabled={isSpinning || !configLocked}
-              className="flex-1 min-w-[140px]"
-            >
-              <Check className="mr-2 h-4 w-4" />
-              Done
-            </Button>
-            <Button
-              variant="outline"
+            />
+            <GameAction
+              icon={X}
+              label="Not done"
               onClick={() => recordAttempt("not_done")}
               disabled={isSpinning || !configLocked}
-              className="flex-1 min-w-[140px]"
-            >
-              <X className="mr-2 h-4 w-4" />
-              Not done
-            </Button>
+            />
           </div>
 
-          <div className="rounded-[1.5rem] border border-border/70 bg-muted/25 p-4">
+          <div className="border-t pt-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <div className="text-sm font-medium">History</div>
@@ -232,14 +180,6 @@ export function DareX() {
                   {history.length} record{history.length === 1 ? "" : "s"}
                 </div>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowHistorySheet(true)}
-                disabled={history.length === 0}
-              >
-                Detailed history
-              </Button>
             </div>
             <div className="mt-3 space-y-2">
               {activePlayers.map((player) => {
@@ -248,7 +188,7 @@ export function DareX() {
                 return (
                   <div
                     key={player.id}
-                    className="flex items-center justify-between rounded-xl border border-border/70 bg-background p-3 text-sm"
+                    className="flex items-center justify-between gap-3 border-b py-3 text-sm"
                   >
                     <div className="font-medium">{player.name}</div>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">

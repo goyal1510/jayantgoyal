@@ -249,9 +249,7 @@ export function OnlineDareXRoom({ roomCode }: { roomCode: string }) {
           </div>
 
           <div className="rounded-xl border bg-background/85 p-5">
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">
-              Current dare
-            </div>
+            <div className="text-xs text-muted-foreground">Current dare</div>
             <div className="mt-3 min-h-[110px] text-xl font-semibold leading-relaxed">
               {state.currentDare ??
                 (isMyTurn
@@ -330,9 +328,7 @@ export function OnlineDareXRoom({ roomCode }: { roomCode: string }) {
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Status
-              </div>
+              <div className="text-xs text-muted-foreground">Status</div>
               <div className="text-lg font-semibold">{status}</div>
             </div>
             {participants.map((participant) => {

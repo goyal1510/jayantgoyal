@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@jayantgoyal/web-ui/lib/utils";
+import { Star, House } from "lucide-react";
 
 import type { JsonObject } from "@/lib/games/online-sessions";
 import {
@@ -8,12 +9,13 @@ import {
   LUDO_PATH_COORDINATES,
   LUDO_SAFE_GLOBAL_INDICES,
   LUDO_SEATS,
+  LUDO_SEAT_META,
   type LudoSeat,
   type LudoState,
   type LudoToken,
 } from "@/lib/games/ludo";
 
-export const LUDO_TOKEN_CLASSES: Record<LudoSeat, string> = {
+const LUDO_TOKEN_CLASSES: Record<LudoSeat, string> = {
   P1: "border-red-700 bg-red-500 text-white shadow-red-900/30",
   P2: "border-emerald-700 bg-emerald-500 text-white shadow-emerald-900/30",
   P3: "border-amber-700 bg-amber-400 text-amber-950 shadow-amber-900/30",
@@ -100,7 +102,7 @@ function getCellClass(row: number, column: number) {
   const pathIndex = PATH_KEYS.get(key);
 
   if (row === 7 && column === 7) {
-    return "border-zinc-300 bg-zinc-950 text-white dark:border-zinc-600";
+    return "border-transparent bg-transparent text-white";
   }
   if (homePathSeat) return HOME_PATH_CLASSES[homePathSeat];
   if (typeof pathIndex === "number") {
@@ -110,7 +112,7 @@ function getCellClass(row: number, column: number) {
         "ring-2 ring-inset ring-zinc-500",
     );
   }
-  if (homeSeat) return HOME_CELL_CLASSES[homeSeat];
+  if (homeSeat) return cn(HOME_CELL_CLASSES[homeSeat], "border-transparent");
   return "border-transparent bg-transparent";
 }
 
@@ -144,7 +146,14 @@ export function OnlineLudoBoard({
   const tokenMap = tokensByCoordinate(state.tokens);
 
   return (
-    <div className="mx-auto grid w-full max-w-[min(92vw,720px)] grid-cols-[repeat(15,minmax(0,1fr))] rounded-2xl border bg-white/60 p-2 shadow-inner dark:bg-black/20">
+    <div
+      aria-label="Ludo board"
+      className="relative mx-auto grid aspect-square w-full max-w-[560px] grid-cols-[repeat(15,minmax(0,1fr))] grid-rows-[repeat(15,minmax(0,1fr))] overflow-hidden rounded-lg border border-border bg-background p-1"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-[40%] top-[40%] size-[20%] bg-[conic-gradient(from_45deg,#fbbf24_0_25%,#38bdf8_0_50%,#f87171_0_75%,#34d399_0)]"
+      />
       {Array.from({ length: 225 }, (_, index) => {
         const row = Math.floor(index / 15);
         const column = index % 15;
@@ -155,20 +164,29 @@ export function OnlineLudoBoard({
           <div
             key={key}
             className={cn(
-              "relative flex aspect-square min-w-0 items-center justify-center border text-[9px]",
+              "relative flex aspect-square min-h-0 min-w-0 items-center justify-center border text-[9px]",
               getCellClass(row, column),
             )}
           >
             {typeof pathIndex === "number" &&
               LUDO_SAFE_GLOBAL_INDICES.has(pathIndex) && (
-                <span className="absolute left-1 top-0.5 text-[8px] font-semibold text-zinc-500">
-                  S
-                </span>
+                <Star
+                  aria-label="Safe square"
+                  className="size-2 text-zinc-500 sm:size-3"
+                />
               )}
             {row === 7 && column === 7 && (
-              <span className="text-[8px] font-bold tracking-widest">HOME</span>
+              <House
+                aria-label="Home"
+                className="relative z-10 size-3 drop-shadow sm:size-4"
+              />
             )}
-            <div className="flex flex-wrap items-center justify-center gap-0.5">
+            <div
+              className={cn(
+                "absolute inset-0 z-20 grid items-center justify-items-center",
+                tokens.length > 1 && "grid-cols-2",
+              )}
+            >
               {tokens.map((token) => {
                 const canMove =
                   isMyTurn &&
@@ -183,13 +201,13 @@ export function OnlineLudoBoard({
                     }
                     disabled={!canMove || submittingAction}
                     className={cn(
-                      "flex h-5 w-5 items-center justify-center rounded-full border-2 text-[10px] font-black shadow-sm transition sm:h-6 sm:w-6",
+                      "flex aspect-square size-[85%] max-h-7 max-w-7 items-center justify-center rounded-full border text-[8px] font-semibold shadow-sm transition sm:text-xs",
                       LUDO_TOKEN_CLASSES[token.seat],
                       canMove &&
                         "scale-110 ring-2 ring-white hover:-translate-y-0.5",
                       !canMove && "disabled:cursor-default",
                     )}
-                    aria-label={`token ${token.id}`}
+                    aria-label={`${LUDO_SEAT_META[token.seat].label} token ${token.index + 1}`}
                   >
                     {token.index + 1}
                   </button>

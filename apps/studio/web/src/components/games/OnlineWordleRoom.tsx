@@ -288,7 +288,7 @@ export function OnlineWordleRoom({ roomCode }: { roomCode: string }) {
                 >
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                      <div className="text-xs text-muted-foreground">
                         {seat}
                       </div>
                       <div className="font-semibold">
@@ -389,25 +389,19 @@ export function OnlineWordleRoom({ roomCode }: { roomCode: string }) {
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Status
-              </div>
+              <div className="text-xs text-muted-foreground">Status</div>
               <div className="text-lg font-semibold">{status}</div>
             </div>
             {solution && (
               <div className="rounded-lg border p-3">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Answer
-                </div>
+                <div className="text-xs text-muted-foreground">Answer</div>
                 <div className="font-mono text-lg font-semibold uppercase tracking-[0.2em]">
                   {solution}
                 </div>
               </div>
             )}
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Mode
-              </div>
+              <div className="text-xs text-muted-foreground">Mode</div>
               <div className="font-medium">First solver wins</div>
             </div>
           </CardContent>

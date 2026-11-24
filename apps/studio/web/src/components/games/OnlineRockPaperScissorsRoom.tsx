@@ -354,16 +354,12 @@ export function OnlineRockPaperScissorsRoom({
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Status
-              </div>
+              <div className="text-xs text-muted-foreground">Status</div>
               <div className="text-lg font-semibold">{status}</div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg border p-3">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  P1
-                </div>
+                <div className="text-xs text-muted-foreground">P1</div>
                 <div className="truncate font-medium">
                   {playerOne?.display_name ?? "Open"}
                 </div>
@@ -372,9 +368,7 @@ export function OnlineRockPaperScissorsRoom({
                 </div>
               </div>
               <div className="rounded-lg border p-3">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  P2
-                </div>
+                <div className="text-xs text-muted-foreground">P2</div>
                 <div className="truncate font-medium">
                   {playerTwo?.display_name ?? "Open"}
                 </div>
@@ -384,9 +378,7 @@ export function OnlineRockPaperScissorsRoom({
               </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                Draws
-              </div>
+              <div className="text-xs text-muted-foreground">Draws</div>
               <div className="text-xl font-semibold">{state.scores.draws}</div>
             </div>
           </CardContent>

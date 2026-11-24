@@ -8,7 +8,6 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { CardHeader, CardTitle } from "@jayantgoyal/web-ui/card";
 
 import { GAME_META, type GameSlug } from "@/lib/games/config";
-import { GAME_PRESENTATION } from "@/lib/games/presentation";
 
 export function OnlineRoomHeader({
   game,
@@ -24,7 +23,6 @@ export function OnlineRoomHeader({
   actions?: ReactNode;
 }) {
   const meta = GAME_META[game];
-  const Icon = GAME_PRESENTATION[game].icon;
 
   return (
     <CardHeader className="flex flex-row items-center justify-between gap-4 border-b border-border/70 p-5 sm:p-6">
@@ -34,13 +32,8 @@ export function OnlineRoomHeader({
             <ArrowLeft className="size-4" />
           </Link>
         </Button>
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border/70 bg-background/65">
-          <Icon className="size-5" />
-        </span>
         <div className="min-w-0">
-          <p className="font-[family-name:var(--font-ibm-plex-mono)] text-[0.68rem] uppercase tracking-[0.14em] text-muted-foreground">
-            Online room · {status}
-          </p>
+          <p className="text-sm text-muted-foreground">{status}</p>
           <CardTitle className="mt-1 truncate text-xl tracking-[-0.03em]">
             {meta.name}
           </CardTitle>
@@ -52,10 +45,16 @@ export function OnlineRoomHeader({
           {roomCode}
         </span>
         {actions}
-        <Button variant="outline" size="sm" onClick={onCopyInvite}>
+        <Button
+          aria-label="Copy invite"
+          title="Copy invite"
+          className="min-h-11 min-w-11"
+          variant="outline"
+          size="sm"
+          onClick={onCopyInvite}
+        >
           <Copy className="mr-2 size-4" />
           <span className="hidden sm:inline">Copy invite</span>
-          <span className="sm:hidden">Copy</span>
         </Button>
       </div>
     </CardHeader>

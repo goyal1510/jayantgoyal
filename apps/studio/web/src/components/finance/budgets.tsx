@@ -66,7 +66,7 @@ export function Budgets({
     }
   }
   return (
-    <section className="space-y-5 rounded-[1.75rem] border border-border/80 bg-card p-5 sm:p-6">
+    <section className="space-y-5 rounded-xl border border-border/80 bg-card p-5 sm:p-6">
       <p className="text-sm text-muted-foreground">
         Monthly limits and income targets. Parent totals include their
         subgroups. Overlapping limits are evaluated separately and are never

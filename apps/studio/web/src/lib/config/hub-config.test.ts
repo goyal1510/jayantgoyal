@@ -35,11 +35,10 @@ describe("Studio navigation adapter", () => {
   });
 });
 
-it("keeps finance entry as home and management in separate sidebar routes", () => {
+it("opens finance on the dashboard without a separate entry navigation item", () => {
   const app = getSurfaceApps().find((a) => a.id === "expense-tracker")!;
   expect(app.url).toBe("/expenses");
   expect(app.navItems.map((n) => n.url)).toEqual([
-    "/expenses",
     "/expenses/dashboard",
     "/expenses/accounts",
     "/expenses/categories",

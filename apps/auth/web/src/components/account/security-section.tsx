@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, KeyRound, LockKeyhole, ShieldCheck } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import {
   Sheet,
@@ -27,6 +27,21 @@ export function SecuritySection({
   onClose?: () => void;
   children: ReactNode;
 }) {
+  const details = {
+    password: {
+      icon: LockKeyhole,
+      description: "Update your password after verifying your identity.",
+    },
+    mfa: {
+      icon: ShieldCheck,
+      description: "Require an authenticator code when you sign in.",
+    },
+    providers: {
+      icon: KeyRound,
+      description: "Manage your connected sign-in providers.",
+    },
+  }[section];
+  const Icon = details.icon;
   const searchParams = useSearchParams();
   const heading = useRef<HTMLHeadingElement>(null);
   const open = searchParams.get("section") === section;
@@ -43,22 +58,31 @@ export function SecuritySection({
 
   return (
     <Sheet open={open} onOpenChange={changeOpen}>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-5">
-        <h2 className="min-w-0 flex-1 basis-52 font-semibold">{title}</h2>
-        <div className="flex items-center gap-3">
-          {status && (
-            <span className="text-sm text-muted-foreground">{status}</span>
-          )}
-          <SheetTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label={`${action} ${title.toLowerCase()}`}
-            >
-              {action}
-              <ChevronRight aria-hidden="true" />
-            </Button>
-          </SheetTrigger>
+      <div className="flex items-start gap-4 px-4 py-5 sm:px-5">
+        <Icon aria-hidden="true" className="mt-1 size-5 shrink-0" />
+        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0 flex-1 basis-48">
+            <h2 className="font-semibold">{title}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {details.description}
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            {status && (
+              <span className="text-sm text-muted-foreground">{status}</span>
+            )}
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="min-h-10 rounded-lg"
+                aria-label={`${action} ${title.toLowerCase()}`}
+              >
+                {action}
+                <ChevronRight aria-hidden="true" />
+              </Button>
+            </SheetTrigger>
+          </div>
         </div>
       </div>
       <SheetContent

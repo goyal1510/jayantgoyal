@@ -11,24 +11,19 @@ type SortField = "name" | "date" | "size" | "type";
 type SortOrder = "asc" | "desc";
 type ViewMode = "grid" | "list";
 
-export function useFileList() {
+export function useFileList({
+  initialPath = "/",
+  trash = false,
+}: { initialPath?: string; trash?: boolean } = {}) {
   const router = useRouter();
   const pathname = usePathname();
 
-  const [showTrash, setShowTrash] = React.useState(false);
+  const showTrash = trash;
+  const basePath = trash ? "/trash" : "/files";
   const [loadError, setLoadError] = React.useState<string | null>(null);
   const [files, setFiles] = React.useState<DirectoryListingItem[]>([]);
 
-  const [currentPath, setCurrentPath] = React.useState(() => {
-    if (pathname.startsWith("/files")) {
-      const pathPart = pathname.replace(/^\/files\/?/, "").trim();
-      if (pathPart) {
-        const path = pathPart.startsWith("/") ? pathPart : `/${pathPart}`;
-        return path.endsWith("/") ? path : `${path}/`;
-      }
-    }
-    return "/";
-  });
+  const [currentPath, setCurrentPath] = React.useState(initialPath);
   const { preferences, setPreferences } = useFilePreferences();
   const sortField = preferences.sort;
   const sortOrder = preferences.order;
@@ -59,28 +54,34 @@ export function useFileList() {
 
   const requestRef = React.useRef<AbortController | null>(null);
 
-  const pathToUrl = React.useCallback((path: string): string => {
-    if (path === "/" || path === "") return "/files";
-    const cleanPath = path.replace(/^\/+|\/+$/g, "");
-    if (!cleanPath) return "/files";
-    const segments = cleanPath.split("/").filter(Boolean);
-    return `/files/${segments.join("/")}`;
-  }, []);
+  const pathToUrl = React.useCallback(
+    (path: string): string => {
+      if (path === "/" || path === "") return basePath;
+      const cleanPath = path.replace(/^\/+|\/+$/g, "");
+      if (!cleanPath) return basePath;
+      const segments = cleanPath.split("/").filter(Boolean);
+      return `${basePath}/${segments.map(encodeURIComponent).join("/")}`;
+    },
+    [basePath],
+  );
 
-  const urlToPath = React.useCallback((url: string): string => {
-    if (url === "/files" || url === "/files/") return "/";
-    let pathPart = url.replace(/^\/files\/?/, "").trim();
-    if (!pathPart) return "/";
-    try {
-      if (pathPart.includes("%")) {
-        pathPart = decodeURIComponent(pathPart);
+  const urlToPath = React.useCallback(
+    (url: string): string => {
+      if (url === basePath || url === `${basePath}/`) return "/";
+      let pathPart = url.slice(basePath.length).replace(/^\//, "").trim();
+      if (!pathPart) return "/";
+      try {
+        if (pathPart.includes("%")) {
+          pathPart = decodeURIComponent(pathPart);
+        }
+      } catch {
+        // If decoding fails, use as-is
       }
-    } catch {
-      // If decoding fails, use as-is
-    }
-    const path = pathPart.startsWith("/") ? pathPart : `/${pathPart}`;
-    return path.endsWith("/") ? path : `${path}/`;
-  }, []);
+      const path = pathPart.startsWith("/") ? pathPart : `/${pathPart}`;
+      return path.endsWith("/") ? path : `${path}/`;
+    },
+    [basePath],
+  );
 
   const navigateToPath = React.useCallback(
     (path: string) => {
@@ -93,14 +94,13 @@ export function useFileList() {
   );
 
   React.useEffect(() => {
-    if (pathname.startsWith("/files")) {
+    if (pathname === basePath || pathname.startsWith(`${basePath}/`)) {
       const urlPath = urlToPath(pathname);
       setCurrentPath(urlPath);
     } else {
       setCurrentPath("/");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }, [pathname, basePath, urlToPath]);
 
   const fetchFiles = React.useCallback(
     async (path: string) => {
@@ -232,7 +232,6 @@ export function useFileList() {
     files,
     loadError,
     showTrash,
-    setShowTrash,
     currentPath,
     sortField,
     sortOrder,

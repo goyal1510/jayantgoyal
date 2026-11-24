@@ -6,13 +6,13 @@ files.
 
 ## Product inventory
 
-| Product card    | Access  | Status    | Owned implementation                                             |
-| --------------- | ------- | --------- | ---------------------------------------------------------------- |
-| Tech Tools      | public  | available | 78 browser utility pages plus optional account usage history     |
-| Game Hub        | account | available | Nine local/computer games; eight online-room variants            |
-| Expense Tracker | account | available | Accounts, transfers, nested categories, budgets and settings     |
-| File Manager    | account | available | Private folders/files, upload, move, copy, rename, soft delete   |
-| Sync Scratchpad | account | beta      | Personal Kanban boards with notes, links, files and live updates |
+| Product card    | Access  | Status    | Owned implementation                                                          |
+| --------------- | ------- | --------- | ----------------------------------------------------------------------------- |
+| Tech Tools      | public  | available | 78 browser utility pages plus optional account usage history                  |
+| Game Hub        | account | available | Nine local/computer games; eight online-room variants                         |
+| Expense Tracker | account | available | Accounts, transfers, nested categories, budgets and settings                  |
+| File Manager    | account | available | Private folders/files, upload, move, copy, rename, Trash previews and restore |
+| Sync Scratchpad | account | beta      | Personal Kanban boards with notes, links, files and live updates              |
 
 Portfolio/Blog links in Studio navigation are external destinations owned by
 Portfolio, not Studio capabilities.
@@ -163,10 +163,12 @@ record the transition atomically.
 
 ### Expense Tracker
 
-`/expenses` opens directly to New record. Dashboard, Accounts, Categories,
+`/expenses` redirects to Dashboard, which owns record creation and editing in a
+side sheet. Accounts, Categories,
 Budget Planning and Settings have separate sidebar destinations and route pages.
-Entry shows Income/Expense/Transfer first, followed by category/subcategory
-selection, notes and an amount calculator. Category selection supports any
+The record sheet shows Income/Expense/Transfer and amount first, followed by
+category/subcategory selection, account, date and an optional note. The amount
+calculator keypad opens on request. Category selection supports any
 depth and can stop at a parent category. The calculator evaluates decimal
 arithmetic exactly and rounds only the final currency amount. Negative results
 become positive with an explicit warning; the record type determines money
