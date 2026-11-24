@@ -3,8 +3,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 
-import { useIsMobile } from "../hooks/use-mobile";
-import { MobileQuickTools } from "./mobile-quick-tools";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
@@ -22,7 +20,6 @@ export function ApplicationQuickTools({
 }: {
   tools?: readonly ApplicationQuickTool[];
 }) {
-  const isMobile = useIsMobile();
   const panelId = useId();
   const opener = useRef<HTMLButtonElement | null>(null);
   const [selectedId, setSelectedId] = useState<string>();
@@ -31,7 +28,6 @@ export function ApplicationQuickTools({
   const expanded = open && Boolean(selectedTool);
 
   if (!tools?.length) return null;
-  if (isMobile) return <MobileQuickTools tools={tools} />;
 
   function close() {
     setOpen(false);
