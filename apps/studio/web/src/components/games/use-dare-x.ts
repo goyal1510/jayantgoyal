@@ -7,7 +7,7 @@ import {
   useState,
   type ChangeEvent,
 } from "react"
-import { toast } from "sonner"
+import { toast } from "@jayantgoyal/web-ui/sonner"
 
 export type DareSource = "built-in" | "custom" | "mixed"
 export type AttemptStatus = "done" | "not_done"

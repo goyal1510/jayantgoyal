@@ -89,15 +89,7 @@ export default function RootLayout({
       <body
         className={`portfolio-site ${sans.variable} ${serif.variable} ${wordmark.variable}`}
       >
-        <Toaster
-          toastOptions={{
-            style: {
-              background: "var(--paper-bright)",
-              color: "var(--ink)",
-              borderColor: "var(--line)",
-            },
-          }}
-        />
+        <Toaster />
         <a className="portfolio-skip-link" href="#page-content">
           Skip to content
         </a>

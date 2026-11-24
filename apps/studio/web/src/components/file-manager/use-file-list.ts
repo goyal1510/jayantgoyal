@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import type { DirectoryListingItem } from "@/lib/file-manager/types";
 
 import { useFilePreferences } from "./use-file-preferences";

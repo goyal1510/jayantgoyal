@@ -5,7 +5,7 @@ import { LogIn } from "lucide-react";
 import { Chess } from "chess.js";
 import { useRouter } from "next/navigation";
 import { Globe2, RotateCcw } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";

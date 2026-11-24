@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { AdminAccessNotice } from "@/components/header/access-notice";
 import { AdminCommandPalette } from "@/components/header/command-palette";
 import { DynamicBreadcrumb } from "@/components/sidebar/dynamic-breadcrumb";
 import { ApplicationShell } from "@jayantgoyal/web-ui/application-shell";
@@ -88,6 +89,9 @@ export default async function AdminLayout({
       header={
         <ApplicationTopbar
           breadcrumb={<DynamicBreadcrumb />}
+          center={
+            profile.canUpdate ? undefined : <AdminAccessNotice readOnly />
+          }
           actions={<AdminCommandPalette role={authUser.role} />}
         />
       }

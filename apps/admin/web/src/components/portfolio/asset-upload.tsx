@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import { ExternalLink, Loader2, Upload } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";

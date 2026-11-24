@@ -139,3 +139,8 @@ internal navigation and reload protect unsaved changes; failed saves retain the
 draft. Publish Checks links to the relevant editor field for writers and shows
 read-only findings for viewers. Legacy `?edit=<id>&field=<field>` links redirect
 to the canonical editor, which sends viewers to article details.
+
+Portfolio read-only access is centered in the top bar, with the same responsive
+width and 36px height as Search, rather than a content banner. Desktop shows a yellow status with a focusable explanation; mobile
+shows a warning icon that opens an automatically dismissed notification.
+Breadcrumbs provide the return link from article details to Blog.

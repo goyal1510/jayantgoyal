@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { Loader2, Save, Plus, X } from "lucide-react";
 import { PORTFOLIO_SOCIAL_ICON_OPTIONS } from "@jayantgoyal/portfolio-contracts";
 import { createPortfolioData, updatePortfolioData } from "@/lib/portfolio-api";

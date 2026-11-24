@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Circle, Loader2, LogIn, RefreshCcw, Share2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 import { Button } from "@jayantgoyal/web-ui/button";
 import {

@@ -11,7 +11,7 @@ import {
 import { Button } from "@jayantgoyal/web-ui/button";
 import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import { Camera, Video, Download } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 import { useCamera } from "./use-camera";
 

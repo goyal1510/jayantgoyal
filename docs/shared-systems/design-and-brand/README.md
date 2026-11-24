@@ -202,3 +202,17 @@ hint reader. No identity lookup is added to public Portfolio rendering.
 Auth's credentialed CORS remains restricted to trusted origins. Responses are
 private/no-store and preserve refreshed session cookies. These links control
 discovery only: Admin independently enforces admission, MFA, and capabilities.
+
+## Notifications
+
+All products import `toast` and `Toaster` from `@jayantgoyal/web-ui/sonner`.
+The shared renderer owns icons, placement, close controls and light/dark colors
+in `packages/web/ui/src/styles/notifications.css`: green success, blue information,
+yellow warning and red error. Meaning is also conveyed by text and icons.
+Plain messages use information styling. Notifications appear below the top bar;
+mobile close controls have a 44px target. Default messages last 4.5 seconds,
+warnings 6 seconds and errors 7 seconds. Loading messages remain until updated
+or dismissed. Keep IDs when updating an existing message; use explicit duration
+overrides only when the interaction requires them. Product roots do not override
+the semantic palette. Field validation and page-load errors remain beside their
+controls or content.

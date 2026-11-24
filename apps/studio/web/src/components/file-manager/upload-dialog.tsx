@@ -12,7 +12,7 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { ScrollArea } from "@jayantgoyal/web-ui/scroll-area";
 import { Upload, X, FileIcon, AlertCircle } from "lucide-react";
 import { cn } from "@jayantgoyal/web-ui/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { formatFileSize } from "@/lib/file-manager/format-utils";
 import { uploadSingleFile } from "@/components/file-manager/upload-single-file";
 import { UploadConflictDialog } from "@/components/file-manager/upload-conflict-dialog";

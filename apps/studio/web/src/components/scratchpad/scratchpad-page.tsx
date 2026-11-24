@@ -3,7 +3,7 @@ import { ConfirmDialog } from "@jayantgoyal/web-ui/confirm-dialog";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, ChevronDown, Columns3, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";

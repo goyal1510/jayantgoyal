@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { useSonner } from "sonner"
+import { useSonner } from "@jayantgoyal/web-ui/sonner"
 import { playToastSound } from "@/lib/sound"
 
 export function ToastSoundProvider() {

@@ -16,7 +16,7 @@ import {
   Users,
   Globe2,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Card, CardContent } from "@jayantgoyal/web-ui/card";

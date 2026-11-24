@@ -143,9 +143,6 @@ importers:
       server-only:
         specifier: 0.0.1
         version: 0.0.1
-      sonner:
-        specifier: ^2.0.7
-        version: 2.0.7(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
     devDependencies:
       '@jayantgoyal/eslint-config':
         specifier: workspace:*
@@ -449,9 +446,6 @@ importers:
       smol-toml:
         specifier: 1.9.1
         version: 1.9.1
-      sonner:
-        specifier: ^2.0.7
-        version: 2.0.7(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
       sql-formatter:
         specifier: 15.9.0
         version: 15.9.0

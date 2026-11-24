@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 export type Mode = "local_pvp" | "vs_computer";
 export type Cell = "R" | "Y" | "";

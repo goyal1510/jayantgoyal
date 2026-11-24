@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { Plus } from "lucide-react";
 import {
   createPortfolioData,

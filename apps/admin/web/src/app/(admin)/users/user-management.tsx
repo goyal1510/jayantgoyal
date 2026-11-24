@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { Plus, RefreshCw } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";

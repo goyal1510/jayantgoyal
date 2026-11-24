@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Save, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { ConfirmationDialog } from "@jayantgoyal/web-ui/confirmation-dialog";
 import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";

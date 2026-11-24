@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { FolderPlus, Upload } from "lucide-react";
 
 import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";

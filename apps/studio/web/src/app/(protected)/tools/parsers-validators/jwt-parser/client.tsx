@@ -13,7 +13,7 @@ import { Button } from "@jayantgoyal/web-ui/button";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 import { parseJWT } from "@/lib/tools/jwt-parser";
 

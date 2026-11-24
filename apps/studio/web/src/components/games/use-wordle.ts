@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@jayantgoyal/web-ui/sonner"
 
 import { SOLUTION_WORDS, VALID_GUESSES } from "@/lib/games/words"
 

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { toast } from "sonner"
+import { toast } from "@jayantgoyal/web-ui/sonner"
 
 import { TYPING_TEXTS } from "@/lib/games/typing-texts"
 import type { TypingTestResult, PaginatedTypingResults } from "@/lib/typing-test/database"

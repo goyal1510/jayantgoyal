@@ -26,7 +26,7 @@ it("shows a viewer the article and findings without editing controls", () => {
     createElement(BlogDetail, { post, canEdit: false }),
   );
   expect(html).toContain("Private draft content");
-  expect(html).toContain("read-only access");
+  expect(html).not.toContain("Back to Blog");
   expect(html).not.toContain("/edit");
   expect(html).not.toContain("<input");
   expect(html).not.toContain("<button");

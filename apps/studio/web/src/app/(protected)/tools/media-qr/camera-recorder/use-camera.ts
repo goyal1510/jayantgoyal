@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { toast } from "sonner"
+import { toast } from "@jayantgoyal/web-ui/sonner"
 
 export function useCamera() {
   const [stream, setStream] = React.useState<MediaStream | null>(null)

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   loadBoard,

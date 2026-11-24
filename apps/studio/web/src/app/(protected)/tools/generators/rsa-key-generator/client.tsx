@@ -15,7 +15,7 @@ import {
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Copy, RefreshCw, Download } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 async function generateRSAKeyPair(
   modulusLength: number = 2048,

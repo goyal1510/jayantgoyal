@@ -8,7 +8,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Globe2, Loader2, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Card, CardContent } from "@jayantgoyal/web-ui/card";

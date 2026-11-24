@@ -16,7 +16,7 @@ import {
   Download,
   RotateCcw,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { IconAction } from "@jayantgoyal/web-ui/icon-action";
 import type { DirectoryListingItem } from "@/lib/file-manager/types";
 import { FilePreview } from "@/components/file-manager/file-preview";

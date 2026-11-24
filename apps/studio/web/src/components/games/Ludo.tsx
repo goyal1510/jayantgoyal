@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Loader2, Plus, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 import { GamePageHeader } from "./game-page-frame";
 import { GameAction } from "./game-action";

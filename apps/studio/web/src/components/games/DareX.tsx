@@ -6,7 +6,7 @@ import { GameAction } from "./game-action";
 import { useState } from "react";
 import { Check, History, RefreshCcw, Settings, X, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 import { Card, CardContent } from "@jayantgoyal/web-ui/card";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 /** Reports success only after the browser accepts the clipboard write. */
 export async function copyToolText(

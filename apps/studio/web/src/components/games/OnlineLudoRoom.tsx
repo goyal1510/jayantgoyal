@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Loader2, RotateCcw } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { GameAction } from "./game-action";
 import { LudoMatchView, type LudoPlayer } from "./ludo-match-view";
 import type {

@@ -13,7 +13,7 @@ import { Input } from "@jayantgoyal/web-ui/input";
 import { Label } from "@jayantgoyal/web-ui/label";
 import { Switch } from "@jayantgoyal/web-ui/switch";
 import { cn } from "@jayantgoyal/web-ui/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 
 type SessionState = "loading" | "none" | "ready";

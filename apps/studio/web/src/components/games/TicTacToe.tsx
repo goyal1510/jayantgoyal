@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupCard } from "@jayantgoyal/web-ui/radio-group";
 import { useState } from "react";
 import { Bot, Globe2, RefreshCcw, Settings, Square, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 import { Card, CardContent, CardHeader } from "@jayantgoyal/web-ui/card";
 import { Input } from "@jayantgoyal/web-ui/input";

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { StatusBadge } from "@jayantgoyal/web-ui/status-badge";
@@ -23,27 +23,14 @@ export function BlogDetail({
       <CompactPageHeader
         title={post.title}
         actions={
-          <>
-            <Button
-              asChild
-              variant="outline"
-              className="min-h-11 min-w-11"
-              title="Back to Blog"
-            >
-              <Link href="/portfolio/blog" aria-label="Back to Blog">
-                <ArrowLeft aria-hidden="true" />
-                <span className="sr-only sm:not-sr-only">Back to Blog</span>
+          canEdit && (
+            <Button asChild className="min-h-11 min-w-11" title="Edit post">
+              <Link href={blogPostHref(post.id, true)} aria-label="Edit post">
+                <Pencil aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">Edit post</span>
               </Link>
             </Button>
-            {canEdit && (
-              <Button asChild className="min-h-11 min-w-11" title="Edit post">
-                <Link href={blogPostHref(post.id, true)} aria-label="Edit post">
-                  <Pencil aria-hidden="true" />
-                  <span className="sr-only sm:not-sr-only">Edit post</span>
-                </Link>
-              </Button>
-            )}
-          </>
+          )
         }
       />
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
@@ -54,7 +41,6 @@ export function BlogDetail({
             {new Date(post.published_at).toLocaleString("en-IN")}
           </time>
         )}
-        {!canEdit && <span>You have read-only access.</span>}
       </div>
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="min-w-0 space-y-5">

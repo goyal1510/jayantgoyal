@@ -40,5 +40,18 @@ export function DynamicBreadcrumb() {
     });
   }
 
-  return <BreadcrumbTrail homeHref="/portfolio" items={items} />;
+  const mobileItems = pathname.startsWith("/portfolio/blog/")
+    ? items.filter((item) => item.id === "page")
+    : items.slice(-1);
+
+  return (
+    <>
+      <div className="sm:hidden">
+        <BreadcrumbTrail homeHref="/portfolio" items={mobileItems} />
+      </div>
+      <div className="hidden sm:block">
+        <BreadcrumbTrail homeHref="/portfolio" items={items} />
+      </div>
+    </>
+  );
 }

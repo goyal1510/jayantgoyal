@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 interface Preferences {
   view: "grid" | "list";
   sort: "name" | "date" | "size" | "type";

@@ -1,0 +1,70 @@
+/* One semantic palette for notifications and inline notification indicators. */
+:where(.notification-surface, [data-sonner-toaster]) {
+  --notification-success-bg: #ecfdf5;
+  --notification-success-border: #6ee7b7;
+  --notification-success-text: #064e3b;
+  --notification-info-bg: #f0f9ff;
+  --notification-info-border: #7dd3fc;
+  --notification-info-text: #0c4a6e;
+  --notification-warning-bg: #fffbeb;
+  --notification-warning-border: #fcd34d;
+  --notification-warning-text: #78350f;
+  --notification-error-bg: #fff1f2;
+  --notification-error-border: #fda4af;
+  --notification-error-text: #881337;
+  --notification-neutral-bg: #ffffff;
+  --notification-neutral-border: #d6d3d1;
+  --notification-neutral-text: #1c1917;
+}
+
+.dark :where(.notification-surface, [data-sonner-toaster]),
+[data-sonner-toaster][data-sonner-theme="dark"] {
+  --notification-success-bg: #052e24;
+  --notification-success-border: #047857;
+  --notification-success-text: #a7f3d0;
+  --notification-info-bg: #082f49;
+  --notification-info-border: #0369a1;
+  --notification-info-text: #bae6fd;
+  --notification-warning-bg: #422006;
+  --notification-warning-border: #a16207;
+  --notification-warning-text: #fef08a;
+  --notification-error-bg: #4c0519;
+  --notification-error-border: #be123c;
+  --notification-error-text: #fecdd3;
+  --notification-neutral-bg: #1f2937;
+  --notification-neutral-border: #4b5563;
+  --notification-neutral-text: #f9fafb;
+}
+
+.notification-surface[data-tone="warning"] {
+  background: var(--notification-warning-bg);
+  border-color: var(--notification-warning-border);
+  color: var(--notification-warning-text);
+}
+
+[data-sonner-toaster] [data-sonner-toast].application-toast {
+  border-radius: 0.65rem;
+  padding-right: 52px;
+  box-shadow: 0 8px 24px #0000001a;
+}
+
+[data-sonner-toaster] [data-sonner-toast].application-toast [data-close-button] {
+  left: auto;
+  right: 6px;
+  top: 6px;
+  transform: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+@media (max-width: 767px) {
+  [data-sonner-toaster] [data-sonner-toast].application-toast [data-close-button] {
+    width: 44px;
+    height: 44px;
+    top: 2px;
+    right: 2px;
+  }
+}

@@ -5,7 +5,7 @@ import { MonthField } from "@jayantgoyal/web-ui/month-field";
 import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import { useCallback, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { loadFinance, saveFinance } from "@/lib/finance/client";
 import { money } from "@/lib/finance/money";

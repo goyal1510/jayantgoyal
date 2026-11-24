@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Check, Copy, Loader2, Share2, Users, X, Zap } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@jayantgoyal/web-ui/sonner";
 
 import { Button } from "@jayantgoyal/web-ui/button";
 import {
