@@ -103,7 +103,11 @@ export function isAdminNavigationItemActive(
 ): boolean {
   const canonicalPath = getCanonicalAdminPath(pathname);
 
-  return canonicalPath === item.href;
+  return (
+    canonicalPath === item.href ||
+    (item.href === "/portfolio/blog" &&
+      canonicalPath.startsWith("/portfolio/blog/"))
+  );
 }
 
 export interface AdminNavigationContext {
@@ -118,7 +122,10 @@ export function getAdminNavigationContext(
 
   for (const domain of adminNavigationDomains) {
     const item = domain.items.find(
-      (candidate) => candidate.href === canonicalPath,
+      (candidate) =>
+        candidate.href === canonicalPath ||
+        (candidate.href === "/portfolio/blog" &&
+          canonicalPath.startsWith("/portfolio/blog/")),
     );
     if (item) return { domain, pageLabel: item.label };
   }

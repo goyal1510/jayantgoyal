@@ -5,35 +5,47 @@ admission paths, and privileged route handlers.
 
 ## Active page routes
 
-| Route                   | Minimum capability       | Purpose                                          |
-| ----------------------- | ------------------------ | ------------------------------------------------ |
-| `/`                     | `admin.console.enter`    | Admin landing/dashboard                          |
-| `/portfolio`            | `portfolio.content.read` | Portfolio CMS overview and section presentation  |
-| `/portfolio/home`       | `portfolio.content.read` | Home, hero, proof strip, and resume presentation |
-| `/portfolio/about`      | `portfolio.content.read` | About and education content                      |
-| `/portfolio/skills`     | `portfolio.content.read` | Skill categories and skills                      |
-| `/portfolio/experience` | `portfolio.content.read` | Experience and credentials                       |
-| `/portfolio/github`     | `portfolio.content.read` | GitHub contribution source and presentation      |
-| `/portfolio/analytics`  | `portfolio.content.read` | Public Analytics page copy and navigation        |
-| `/portfolio/work`       | `portfolio.content.read` | Work records, images, and case studies           |
-| `/portfolio/blog`       | `portfolio.content.read` | Blog records and publication                     |
-| `/portfolio/contact`    | `portfolio.content.read` | Contact presentation and destination             |
-| `/users`                | `admin.users.read`       | Identities and Admin access assignments          |
+| Route                       | Minimum capability         | Purpose                                                |
+| --------------------------- | -------------------------- | ------------------------------------------------------ |
+| `/`                         | `admin.console.enter`      | Admin landing/dashboard                                |
+| `/portfolio`                | `portfolio.content.read`   | Portfolio CMS overview and section presentation        |
+| `/portfolio/home`           | `portfolio.content.read`   | Home, hero, proof strip, and resume presentation       |
+| `/portfolio/about`          | `portfolio.content.read`   | About and education content                            |
+| `/portfolio/skills`         | `portfolio.content.read`   | Skill categories and skills                            |
+| `/portfolio/experience`     | `portfolio.content.read`   | Experience and credentials                             |
+| `/portfolio/github`         | `portfolio.content.read`   | GitHub contribution source and presentation            |
+| `/portfolio/analytics`      | `portfolio.content.read`   | Public Analytics page copy and navigation              |
+| `/portfolio/work`           | `portfolio.content.read`   | Work records, images, and case studies                 |
+| `/portfolio/blog/[id]`      | `portfolio.content.read`   | Read-only article details                              |
+| `/portfolio/blog/[id]/edit` | `portfolio.content.update` | Full-page article editing; viewers redirect to details |
+| `/portfolio/blog/new`       | `portfolio.content.create` | Full-page article creation                             |
+| `/portfolio/blog`           | `portfolio.content.read`   | Blog records and publication                           |
+| `/portfolio/contact`        | `portfolio.content.read`   | Contact presentation and destination                   |
+| `/users`                    | `admin.users.read`         | Identities and Admin access assignments                |
 
 ## Compatibility page routes
 
-| Existing URL              | Canonical destination   |
-| ------------------------- | ----------------------- |
-| `/portfolio/hero`         | `/portfolio/home`       |
-| `/portfolio/projects`     | `/portfolio/work`       |
-| `/portfolio/activity`     | `/portfolio/github`     |
-| `/portfolio/education`    | `/portfolio/about`      |
-| `/portfolio/certificates` | `/portfolio/experience` |
-| `/portfolio/writing`      | `/portfolio/blog`       |
-| `/blog`                   | `/portfolio/blog`       |
-| `/writing`                | `/portfolio/blog`       |
-| `/portfolio/section-copy` | `/portfolio`            |
-| `/portfolio/navigation`   | `/portfolio`            |
+| Existing URL                | Canonical destination      |
+| --------------------------- | -------------------------- | ------------------------------------------------------ | ------------------------- |
+| `/portfolio/hero`           | `/portfolio/home`          |
+| `/portfolio/projects`       | `/portfolio/work`          |
+| `/portfolio/activity`       | `/portfolio/github`        |
+| `/portfolio/education`      | `/portfolio/about`         |
+| `/portfolio/certificates`   | `/portfolio/experience`    |
+| `/portfolio/writing`        | `/portfolio/blog/[id]`     | `portfolio.content.read`                               | Read-only article details |
+| `/portfolio/blog/[id]/edit` | `portfolio.content.update` | Full-page article editing; viewers redirect to details |
+| `/portfolio/blog/new`       | `portfolio.content.create` | Full-page article creation                             |
+| `/portfolio/blog`           |
+| `/blog`                     | `/portfolio/blog/[id]`     | `portfolio.content.read`                               | Read-only article details |
+| `/portfolio/blog/[id]/edit` | `portfolio.content.update` | Full-page article editing; viewers redirect to details |
+| `/portfolio/blog/new`       | `portfolio.content.create` | Full-page article creation                             |
+| `/portfolio/blog`           |
+| `/writing`                  | `/portfolio/blog/[id]`     | `portfolio.content.read`                               | Read-only article details |
+| `/portfolio/blog/[id]/edit` | `portfolio.content.update` | Full-page article editing; viewers redirect to details |
+| `/portfolio/blog/new`       | `portfolio.content.create` | Full-page article creation                             |
+| `/portfolio/blog`           |
+| `/portfolio/section-copy`   | `/portfolio`               |
+| `/portfolio/navigation`     | `/portfolio`               |
 
 The redirect map is centralized in `src/lib/config/portfolio-route-map.ts` so
 page redirects, active navigation, and breadcrumbs share one interpretation.

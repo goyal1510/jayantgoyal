@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Bold, Italic, Link2, List, Quote, Code2 } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
@@ -16,6 +16,11 @@ export function MarkdownEditor({
   disabled: boolean;
 }) {
   const input = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    // Opening a long article should start at its beginning, not the end of its controlled value.
+    input.current?.setSelectionRange(0, 0);
+    if (input.current) input.current.scrollTop = 0;
+  }, []);
   function format(prefix: string, suffix = "", line = false) {
     const field = input.current;
     if (!field) return;

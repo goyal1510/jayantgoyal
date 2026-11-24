@@ -24,30 +24,34 @@ import {
 } from "@jayantgoyal/web-auth/profile";
 import type { UserRole } from "@/lib/types";
 
-const quickTools = [
-  {
-    id: "content-queue",
-    label: "Content Queue",
-    icon: (
-      <ListTodo
-        aria-hidden="true"
-        className="text-amber-600 dark:text-amber-400"
-      />
-    ),
-    content: <QuickBlogTool />,
-  },
-  {
-    id: "publish-checks",
-    label: "Publish Checks",
-    icon: (
-      <ListChecks
-        aria-hidden="true"
-        className="text-emerald-600 dark:text-emerald-400"
-      />
-    ),
-    content: <QuickBlogTool checks />,
-  },
-] satisfies readonly ApplicationQuickTool[];
+function getQuickTools(canEdit: boolean) {
+  return [
+    {
+      id: "content-queue",
+      closeOnNavigate: true,
+      label: "Content Queue",
+      icon: (
+        <ListTodo
+          aria-hidden="true"
+          className="text-amber-600 dark:text-amber-400"
+        />
+      ),
+      content: <QuickBlogTool canEdit={canEdit} />,
+    },
+    {
+      id: "publish-checks",
+      closeOnNavigate: true,
+      label: "Publish Checks",
+      icon: (
+        <ListChecks
+          aria-hidden="true"
+          className="text-emerald-600 dark:text-emerald-400"
+        />
+      ),
+      content: <QuickBlogTool checks canEdit={canEdit} />,
+    },
+  ] satisfies readonly ApplicationQuickTool[];
+}
 
 export default async function AdminLayout({
   children,
@@ -79,7 +83,7 @@ export default async function AdminLayout({
 
   return (
     <ApplicationShell
-      quickTools={quickTools}
+      quickTools={getQuickTools(profile.canUpdate)}
       sidebar={<AppSidebar user={authUser} />}
       header={
         <ApplicationTopbar

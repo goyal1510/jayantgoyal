@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -16,19 +17,18 @@ import {
   getBlogPublicationState,
   isPublicBlogPost,
 } from "@jayantgoyal/portfolio-contracts";
-import { createBlogData, updateBlogData, deleteBlogData } from "@/lib/blog-api";
+import { updateBlogData, deleteBlogData } from "@/lib/blog-api";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { ConfirmationDialog } from "@jayantgoyal/web-ui/confirmation-dialog";
 import { IconAction } from "@jayantgoyal/web-ui/icon-action";
 import { StatusBadge } from "@jayantgoyal/web-ui/status-badge";
 import { applicationOrigin, applicationUrl } from "@jayantgoyal/web-urls";
 import type { BlogPost } from "@/lib/types";
-import { BlogDialog, emptyBlogForm, type BlogFormData } from "./blog-dialog";
+import { blogPostHref, type BlogPermissions } from "@/lib/blog-routes";
 
 interface BlogListProps {
   initialData: BlogPost[];
-  editingId?: string;
-  focusField?: string;
+  permissions: BlogPermissions;
 }
 
 const PORTFOLIO_ORIGIN = applicationOrigin(
@@ -36,34 +36,9 @@ const PORTFOLIO_ORIGIN = applicationOrigin(
   process.env.NEXT_PUBLIC_PORTFOLIO_URL,
 );
 
-function postFormData(item: BlogPost): BlogFormData {
-  return {
-    title: item.title,
-    slug: item.slug,
-    excerpt: item.excerpt ?? "",
-    content: item.content,
-    cover_image: item.cover_image ?? "",
-    tags: item.tags ?? [],
-    is_published: item.is_published,
-    published_at: item.published_at ?? "",
-    is_visible: item.is_visible,
-  };
-}
-
-export function BlogList({
-  initialData,
-  editingId,
-  focusField,
-}: BlogListProps) {
-  const initialPost = initialData.find((post) => post.id === editingId) ?? null;
+export function BlogList({ initialData, permissions }: BlogListProps) {
   const router = useRouter();
   const [items, setItems] = useState(initialData);
-  const [dialogOpen, setDialogOpen] = useState(Boolean(initialPost));
-  const [editingItem, setEditingItem] = useState<BlogPost | null>(initialPost);
-  const [formData, setFormData] = useState<BlogFormData>(() =>
-    initialPost ? postFormData(initialPost) : emptyBlogForm,
-  );
-  const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<BlogPost | null>(null);
 
@@ -71,65 +46,8 @@ export function BlogList({
     setItems(initialData);
   }, [initialData]);
 
-  const openAddDialog = () => {
-    setEditingItem(null);
-    setFormData({
-      ...emptyBlogForm,
-    });
-    setDialogOpen(true);
-  };
-
-  const openEditDialog = (item: BlogPost) => {
-    setEditingItem(item);
-    setFormData(postFormData(item));
-    setDialogOpen(true);
-  };
-
-  function changeDialog(open: boolean) {
-    setDialogOpen(open);
-    if (!open && editingId)
-      router.replace("/portfolio/blog", { scroll: false });
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-
-    try {
-      const payload = { ...formData };
-      const sanitized = {
-        ...payload,
-        excerpt: payload.excerpt || null,
-        cover_image: payload.cover_image || null,
-        published_at: payload.published_at || null,
-      };
-
-      if (editingItem) {
-        const result = await updateBlogData(
-          "blog_posts",
-          editingItem.id,
-          sanitized,
-        );
-        if (result.error) throw new Error(result.error);
-        toast.success("Blog post updated");
-      } else {
-        const result = await createBlogData("blog_posts", sanitized);
-        if (result.error) throw new Error(result.error);
-        toast.success("Blog post added");
-      }
-
-      changeDialog(false);
-      router.refresh();
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to save blog post";
-      toast.error(message);
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const handleDelete = async (id: string) => {
+    if (!permissions.canDelete) return;
     setDeleting(id);
     try {
       const result = await deleteBlogData("blog_posts", id);
@@ -147,6 +65,7 @@ export function BlogList({
   };
 
   const toggleVisibility = async (item: BlogPost) => {
+    if (!permissions.canUpdate) return;
     try {
       const result = await updateBlogData("blog_posts", item.id, {
         is_visible: !item.is_visible,
@@ -165,11 +84,16 @@ export function BlogList({
 
   return (
     <>
-      <div className="flex items-center justify-end mb-4">
-        <Button onClick={openAddDialog} size="sm">
-          <Plus className="mr-2 h-4 w-4" />
-          Add Post
-        </Button>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">Posts</h2>
+        {permissions.canCreate && (
+          <Button asChild size="sm">
+            <Link href="/portfolio/blog/new" aria-label="Add post">
+              <Plus className="size-4" />
+              <span className="sr-only sm:not-sr-only">Add post</span>
+            </Link>
+          </Button>
+        )}
       </div>
 
       <div className="rounded-lg border">
@@ -185,7 +109,12 @@ export function BlogList({
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="font-medium truncate">{item.title}</p>
+                  <Link
+                    href={blogPostHref(item.id)}
+                    className="truncate font-medium hover:underline"
+                  >
+                    {item.title}
+                  </Link>
                   {(() => {
                     const state = getBlogPublicationState(item);
                     return (
@@ -226,44 +155,47 @@ export function BlogList({
                 </a>
               ) : null}
               <div className="flex shrink-0 items-center gap-1">
-                <IconAction
-                  icon={item.is_visible ? Eye : EyeOff}
-                  label={item.is_visible ? "Hide article" : "Show article"}
-                  variant="ghost"
-                  onClick={() => toggleVisibility(item)}
-                />
-                <IconAction
-                  icon={Pencil}
-                  label="Edit article"
-                  variant="ghost"
-                  onClick={() => openEditDialog(item)}
-                />
-                <IconAction
-                  icon={deleting === item.id ? Loader2 : Trash2}
-                  iconClassName={
-                    deleting === item.id ? "size-4 animate-spin" : undefined
-                  }
-                  label="Delete article"
-                  variant="ghost"
-                  onClick={() => setPendingDelete(item)}
-                  disabled={deleting === item.id}
-                />
+                {permissions.canUpdate && (
+                  <>
+                    <IconAction
+                      icon={item.is_visible ? Eye : EyeOff}
+                      label={item.is_visible ? "Hide article" : "Show article"}
+                      variant="ghost"
+                      onClick={() => toggleVisibility(item)}
+                    />
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="icon"
+                      title="Edit article"
+                    >
+                      <Link
+                        href={blogPostHref(item.id, true)}
+                        aria-label="Edit article"
+                      >
+                        <Pencil className="size-4" />
+                      </Link>
+                    </Button>
+                  </>
+                )}
+                {permissions.canDelete && (
+                  <IconAction
+                    icon={deleting === item.id ? Loader2 : Trash2}
+                    iconClassName={
+                      deleting === item.id ? "size-4 animate-spin" : undefined
+                    }
+                    label="Delete article"
+                    variant="ghost"
+                    onClick={() => setPendingDelete(item)}
+                    disabled={deleting === item.id}
+                  />
+                )}
               </div>
             </div>
           ))
         )}
       </div>
 
-      <BlogDialog
-        open={dialogOpen}
-        onOpenChange={changeDialog}
-        focusField={editingItem?.id === editingId ? focusField : undefined}
-        editing={editingItem}
-        formData={formData}
-        setFormData={setFormData}
-        onSubmit={handleSubmit}
-        saving={saving}
-      />
       <ConfirmationDialog
         open={pendingDelete !== null}
         onOpenChange={(open) => {

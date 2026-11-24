@@ -26,10 +26,12 @@ export function PublishChecks({
   post,
   editHref,
   collapsible = false,
+  readOnly = false,
 }: {
   post: PortfolioBlogWriteInput;
   editHref?: string;
   collapsible?: boolean;
+  readOnly?: boolean;
 }) {
   const malformedLinks = Array.from(
     post.content.matchAll(/\]\(\s*<?([a-z][a-z\d+.-]*:[^\s)>]*)/gi),
@@ -70,10 +72,10 @@ export function PublishChecks({
       />
       <span className="min-w-0 flex-1 font-semibold">
         {collapsible
-          ? "Publish checks"
+          ? "Publish Checks"
           : hasIssues
-            ? "Needs attention"
-            : "Checks passed"}
+            ? "Needs Attention"
+            : "Checks Passed"}
       </span>
       <span className={badgeVariants({ variant: tone })}>
         {hasIssues
@@ -88,33 +90,39 @@ export function PublishChecks({
         <ul className="space-y-1">
           {checks.map(({ field, label }) => (
             <li key={field}>
-              <Button
-                asChild={Boolean(editHref)}
-                type={editHref ? undefined : "button"}
-                variant="ghost"
-                className="h-auto min-h-9 w-full justify-between whitespace-normal px-2 py-1.5 text-left text-amber-900 hover:bg-amber-100 hover:text-amber-950 dark:text-amber-200 dark:hover:bg-amber-400/15 dark:hover:text-amber-100"
-                onClick={
-                  editHref
-                    ? undefined
-                    : () => {
-                        const target = document.getElementById(field);
-                        target?.focus();
-                        target?.scrollIntoView({ block: "nearest" });
-                      }
-                }
-              >
-                {editHref ? (
-                  <Link href={`${editHref}&field=${field}`}>
-                    <span>{label}</span>
-                    <ChevronRight aria-hidden="true" />
-                  </Link>
-                ) : (
-                  <>
-                    <span>{label}</span>
-                    <ChevronRight aria-hidden="true" />
-                  </>
-                )}
-              </Button>
+              {readOnly ? (
+                <p className="px-2 py-1.5 text-sm">{label}</p>
+              ) : (
+                <Button
+                  asChild={Boolean(editHref)}
+                  type={editHref ? undefined : "button"}
+                  variant="ghost"
+                  className="h-auto min-h-9 w-full justify-between whitespace-normal px-2 py-1.5 text-left text-amber-900 hover:bg-amber-100 hover:text-amber-950 dark:text-amber-200 dark:hover:bg-amber-400/15 dark:hover:text-amber-100"
+                  onClick={
+                    editHref
+                      ? undefined
+                      : () => {
+                          const target = document.getElementById(field);
+                          target?.focus();
+                          target?.scrollIntoView({ block: "nearest" });
+                        }
+                  }
+                >
+                  {editHref ? (
+                    <Link
+                      href={`${editHref}${editHref.includes("?") ? "&" : "?"}field=${field}`}
+                    >
+                      <span>{label}</span>
+                      <ChevronRight aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <>
+                      <span>{label}</span>
+                      <ChevronRight aria-hidden="true" />
+                    </>
+                  )}
+                </Button>
+              )}
             </li>
           ))}
         </ul>

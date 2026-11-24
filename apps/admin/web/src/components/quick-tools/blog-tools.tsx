@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@jayantgoyal/web-ui/badge";
 import { Button } from "@jayantgoyal/web-ui/button";
@@ -11,6 +12,7 @@ import {
   getBlogPublicationState,
   type PortfolioBlogPostRecord,
 } from "@jayantgoyal/portfolio-contracts";
+import { blogPostHref } from "@/lib/blog-routes";
 import { PublishChecks } from "./publish-checks";
 
 type QueuePost = Pick<
@@ -18,11 +20,14 @@ type QueuePost = Pick<
   "id" | "title" | "is_published" | "is_visible" | "published_at"
 >;
 
-function editPost(id: string) {
-  return `/portfolio/blog?edit=${encodeURIComponent(id)}`;
-}
-
-export function QuickBlogTool({ checks = false }: { checks?: boolean }) {
+export function QuickBlogTool({
+  checks = false,
+  canEdit = false,
+}: {
+  checks?: boolean;
+  canEdit?: boolean;
+}) {
+  const pathname = usePathname();
   const [posts, setPosts] = useState<QueuePost[]>();
   const [selected, setSelected] = useState("");
   const [post, setPost] = useState<PortfolioBlogPostRecord>();
@@ -46,7 +51,7 @@ export function QuickBlogTool({ checks = false }: { checks?: boolean }) {
           setError("Could not load the content queue.");
       });
     return () => controller.abort();
-  }, [refresh]);
+  }, [refresh, pathname]);
 
   useEffect(() => {
     if (!checks || !selected) return;
@@ -67,7 +72,7 @@ export function QuickBlogTool({ checks = false }: { checks?: boolean }) {
           setCheckError("Could not load the article.");
       });
     return () => controller.abort();
-  }, [checks, selected, refresh]);
+  }, [checks, selected, refresh, pathname]);
 
   function reload() {
     setError("");
@@ -116,7 +121,11 @@ export function QuickBlogTool({ checks = false }: { checks?: boolean }) {
                 {checkError}
               </p>
             ) : post ? (
-              <PublishChecks post={post} editHref={editPost(post.id)} />
+              <PublishChecks
+                post={post}
+                readOnly={!canEdit}
+                editHref={canEdit ? blogPostHref(post.id, true) : undefined}
+              />
             ) : (
               selected && (
                 <PendingIndicator
@@ -131,7 +140,7 @@ export function QuickBlogTool({ checks = false }: { checks?: boolean }) {
             {posts.map((item) => (
               <li key={item.id}>
                 <Link
-                  href={editPost(item.id)}
+                  href={blogPostHref(item.id)}
                   className="flex items-center justify-between gap-2 rounded-md px-3 py-2.5 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <div className="min-w-0 space-y-1">

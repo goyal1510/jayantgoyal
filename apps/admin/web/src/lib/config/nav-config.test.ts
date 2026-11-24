@@ -9,6 +9,7 @@ import { PORTFOLIO_WORKSPACE_ROUTES } from "@jayantgoyal/portfolio-contracts";
 import {
   adminNavigationDomains,
   getAdminNavigationContext,
+  isAdminNavigationItemActive,
   getVisibleAdminNavigationDomains,
 } from "./nav-config";
 import {
@@ -120,4 +121,19 @@ describe("Admin navigation domains", () => {
       "Overview",
     );
   });
+});
+
+it("keeps nested article pages in Blog without selecting Overview", () => {
+  const context = getAdminNavigationContext("/portfolio/blog/post-1/edit");
+  expect(context?.pageLabel).toBe("Blog");
+  const items = adminNavigationDomains.find(
+    (domain) => domain.id === "portfolio",
+  )!.items;
+  expect(
+    items
+      .filter((item) =>
+        isAdminNavigationItemActive("/portfolio/blog/post-1/edit", item),
+      )
+      .map((item) => item.label),
+  ).toEqual(["Blog"]);
 });

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 import { cn } from "../lib/utils";
 import { Button } from "./button";
@@ -12,6 +13,8 @@ export interface ApplicationQuickTool {
   label: string;
   icon: ReactNode;
   content: ReactNode;
+  /** Close the panel after following its internal links; keep the icon rail available. */
+  closeOnNavigate?: boolean;
 }
 
 /** Keeps the rail available and the selected panel mounted during its close animation. */
@@ -20,12 +23,20 @@ export function ApplicationQuickTools({
 }: {
   tools?: readonly ApplicationQuickTool[];
 }) {
+  const pathname = usePathname();
+  const previousPath = useRef(pathname);
   const panelId = useId();
   const opener = useRef<HTMLButtonElement | null>(null);
   const [selectedId, setSelectedId] = useState<string>();
   const [open, setOpen] = useState(false);
   const selectedTool = tools?.find(({ id }) => id === selectedId);
   const expanded = open && Boolean(selectedTool);
+
+  useEffect(() => {
+    const changed = previousPath.current !== pathname;
+    previousPath.current = pathname;
+    if (changed && selectedTool?.closeOnNavigate) setOpen(false);
+  }, [pathname, selectedTool?.closeOnNavigate]);
 
   if (!tools?.length) return null;
 
@@ -115,6 +126,30 @@ function QuickToolPanel({
 
   return (
     <aside
+      onClick={(event) => {
+        if (
+          !tool.closeOnNavigate ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          !(event.target instanceof Element)
+        )
+          return;
+        const link = event.target.closest<HTMLAnchorElement>("a[href]");
+        if (
+          !link ||
+          (link.target && link.target !== "_self") ||
+          link.hasAttribute("download")
+        )
+          return;
+        if (
+          new URL(link.href, window.location.href).origin ===
+          window.location.origin
+        )
+          close();
+      }}
       aria-labelledby={titleId}
       data-open={open}
       className="flex w-80 max-w-[calc(100vw_-_var(--application-quick-tools-width))] shrink-0 translate-x-6 flex-col border-l border-border bg-background transition-transform duration-300 ease-in-out data-[open=true]:translate-x-0 motion-reduce:transition-none"

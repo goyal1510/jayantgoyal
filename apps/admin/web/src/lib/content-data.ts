@@ -113,6 +113,15 @@ export function readBlogQueue(client: SupabaseClient) {
   );
 }
 
+/** Load one article under the caller's normal IAM/RLS session. */
+export function readBlogPost(client: SupabaseClient, id: string) {
+  return withUserDatabase(
+    "admin",
+    client,
+    async (tx) => (await readQuery(tx, "blog_posts", id))[0] ?? null,
+  );
+}
+
 function single(rows: unknown[]) {
   if (rows.length !== 1)
     return {

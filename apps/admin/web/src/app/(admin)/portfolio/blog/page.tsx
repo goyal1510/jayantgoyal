@@ -1,5 +1,7 @@
+import { redirect } from "next/navigation";
+import { readBlogAccess } from "@/lib/blog-access";
+import { blogPostHref } from "@/lib/blog-routes";
 import type { Metadata } from "next";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { SectionEditorialPanel } from "@/components/portfolio/section-editorial-panel";
 import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { loadBlogWorkspace } from "@/lib/portfolio-workspace";
@@ -18,7 +20,8 @@ export default async function BlogWorkspacePage({
   const { edit, field } = await searchParams;
   const editingId = typeof edit === "string" ? edit : undefined;
   const focusField = typeof field === "string" ? field : undefined;
-  const supabase = await createSupabaseServerClient();
+  if (editingId) redirect(blogPostHref(editingId, true, focusField));
+  const { client: supabase, permissions } = await readBlogAccess();
   const { posts, editorial, editorialBySection } =
     await loadBlogWorkspace(supabase);
 
@@ -30,19 +33,16 @@ export default async function BlogWorkspacePage({
         title="Blog Presentation"
         description="Home blog block and index framing. The article-card action is the named label below, not a second phrase in Primary action."
         {...editorial}
+        readOnly={!permissions.canUpdate}
       />
       <SectionEditorialPanel
         sectionKey="article"
         title="Blog Article Presentation"
         description="Shape the public blog index without splitting its copy into a detached settings screen."
         {...editorialBySection.article!}
+        readOnly={!permissions.canUpdate}
       />
-      <BlogList
-        key={`${editingId ?? ""}:${focusField ?? ""}`}
-        initialData={posts ?? []}
-        editingId={editingId}
-        focusField={focusField}
-      />
+      <BlogList initialData={posts ?? []} permissions={permissions} />
     </div>
   );
 }

@@ -26,6 +26,19 @@ export function DynamicBreadcrumb() {
           : []),
       ]
     : [];
+  if (pathname.startsWith("/portfolio/blog/")) {
+    const blog = items.find((item) => item.id === "page");
+    if (blog) blog.href = "/portfolio/blog";
+    items.push({
+      id: "post",
+      label:
+        pathname === "/portfolio/blog/new"
+          ? "New Post"
+          : pathname.endsWith("/edit")
+            ? "Edit Post"
+            : "Post",
+    });
+  }
 
   return <BreadcrumbTrail homeHref="/portfolio" items={items} />;
 }

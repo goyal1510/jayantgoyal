@@ -63,7 +63,7 @@ vi.mock("@/lib/content-data", () => ({
   },
 }));
 
-import { GET, POST, PUT } from "./route";
+import { GET, POST, PUT, DELETE } from "./route";
 
 function request(
   url: string,
@@ -219,3 +219,25 @@ describe("Admin Blog CMS route contract", () => {
     expect(revalidateMock).toHaveBeenCalledOnce();
   });
 });
+
+it.each([
+  ["POST", POST, "portfolio.content.create"],
+  ["PUT", PUT, "portfolio.content.update"],
+  ["DELETE", DELETE, "portfolio.content.delete"],
+] as const)(
+  "rejects a viewer's direct %s before any mutation",
+  async (method, handler, capability) => {
+    authorizeAndGetClientMock.mockResolvedValueOnce({
+      error: new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+      }),
+    });
+    const response = await handler(
+      request("/api/blog/blog_posts?id=post-1", { method }),
+      routeParams(),
+    );
+    expect(requireResponse(response).status).toBe(403);
+    expect(authorizeAndGetClientMock).toHaveBeenCalledWith(capability);
+    expect(revalidateMock).not.toHaveBeenCalled();
+  },
+);

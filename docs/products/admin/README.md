@@ -123,11 +123,19 @@ for divider alignment, scrolling, and account-menu sizing.
 
 ## Blog editor
 
-Blog creation and editing use a broad editor with title and content first,
-Edit/Preview views and a persistent save footer. Post Settings groups the slug,
-excerpt, cover, tags, publication date and visibility without duplicating a long
-preview beside the editor. A Markdown toolbar formats selected text; stored
-content remains Markdown. On desktop the editor fits beside the current sidebar
-width and below the application header. Post Settings starts collapsed on phones.
-Required-field errors reveal settings before focus
-moves there. Publication semantics and capability checks remain unchanged.
+Blog articles have dedicated detail, edit and creation routes under
+`/portfolio/blog`. Selecting an article in Content Queue opens its read-only
+detail page and closes the tool panel while keeping its icon rail. Edit, create, visibility and delete actions reflect independently
+verified live capabilities; viewers never receive the editor from a Quick tools
+link or a direct edit URL. Mutation APIs reauthorize every write.
+
+Editing uses a normal page inside the Admin shell, with Save and Cancel beside
+the title in a sticky header. The application footer remains owned by the shell.
+Title and content come first, with Edit/Preview views. Post Settings groups the
+slug, excerpt, cover, tags, publication date and visibility; it starts collapsed
+on phones. A Markdown toolbar formats selected text while stored content remains
+Markdown. Required-field errors reveal settings before moving focus. Cancel,
+internal navigation and reload protect unsaved changes; failed saves retain the
+draft. Publish Checks links to the relevant editor field for writers and shows
+read-only findings for viewers. Legacy `?edit=<id>&field=<field>` links redirect
+to the canonical editor, which sends viewers to article details.

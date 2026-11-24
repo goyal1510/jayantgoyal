@@ -37,6 +37,7 @@ interface SectionEditorialPanelProps {
   navigation: NavItem | null;
   title?: string;
   description?: string;
+  readOnly?: boolean;
 }
 
 const PUBLIC_SECTION_PATHS: Record<PortfolioSectionKey, string> = {
@@ -81,6 +82,7 @@ function serializePresentation(
 
 export function SectionEditorialPanel({
   sectionKey,
+  readOnly = false,
   sectionContent,
   navigation,
   title = "Section presentation",
@@ -200,227 +202,245 @@ export function SectionEditorialPanel({
         </div>
       </CardHeader>
       <CardContent>
-        <AccessibleForm onSubmit={save} className="space-y-5">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor={`${sectionKey}-eyebrow`}>
-                {hints.eyebrow.label}
-              </Label>
-              <Input
-                id={`${sectionKey}-eyebrow`}
-                value={copy.eyebrow}
-                aria-invalid={Boolean(fieldErrors.eyebrow)}
-                aria-describedby={
-                  fieldErrors.eyebrow
-                    ? `${sectionKey}-eyebrow-error`
-                    : `${sectionKey}-eyebrow-help`
-                }
-                onChange={(event) =>
-                  setCopy({ ...copy, eyebrow: event.target.value })
-                }
-                placeholder="A small framing label"
-              />
-              <p
-                id={`${sectionKey}-eyebrow-help`}
-                className="text-xs text-muted-foreground"
-              >
-                {hints.eyebrow.help}
-              </p>
-              <FormMessage id={`${sectionKey}-eyebrow-error`}>
-                {fieldErrors.eyebrow}
-              </FormMessage>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={`${sectionKey}-accent`}>{hints.accent.label}</Label>
-              <Input
-                id={`${sectionKey}-accent`}
-                value={copy.accent}
-                aria-describedby={`${sectionKey}-accent-help`}
-                onChange={(event) =>
-                  setCopy({ ...copy, accent: event.target.value })
-                }
-                placeholder="Optional highlighted phrase"
-              />
-              <p
-                id={`${sectionKey}-accent-help`}
-                className="text-xs text-muted-foreground"
-              >
-                {hints.accent.help}
-              </p>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor={`${sectionKey}-headline`}>
-              {hints.headline.label}
-            </Label>
-            <Input
-              id={`${sectionKey}-headline`}
-              value={copy.headline}
-              aria-describedby={`${sectionKey}-headline-help`}
-              onChange={(event) =>
-                setCopy({ ...copy, headline: event.target.value })
-              }
-              placeholder="The section's main editorial statement"
-            />
-            <p
-              id={`${sectionKey}-headline-help`}
-              className="text-xs text-muted-foreground"
-            >
-              {hints.headline.help}
-            </p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor={`${sectionKey}-description`}>
-                {hints.description.label}
-              </Label>
-              <Textarea
-                id={`${sectionKey}-description`}
-                value={copy.description}
-                aria-describedby={`${sectionKey}-description-help`}
-                onChange={(event) =>
-                  setCopy({ ...copy, description: event.target.value })
-                }
-                rows={4}
-              />
-              <p
-                id={`${sectionKey}-description-help`}
-                className="text-xs text-muted-foreground"
-              >
-                {hints.description.help}
-              </p>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={`${sectionKey}-supporting`}>
-                {hints.supporting_text.label}
-              </Label>
-              <Textarea
-                id={`${sectionKey}-supporting`}
-                value={copy.supporting_text}
-                aria-describedby={`${sectionKey}-supporting-help`}
-                onChange={(event) =>
-                  setCopy({ ...copy, supporting_text: event.target.value })
-                }
-                rows={4}
-              />
-              <p
-                id={`${sectionKey}-supporting-help`}
-                className="text-xs text-muted-foreground"
-              >
-                {hints.supporting_text.help}
-              </p>
-            </div>
-          </div>
-          {extraFields.length > 0 ? (
-            <div className="grid gap-4 rounded-xl border bg-background p-4 md:grid-cols-2">
-              {extraFields.map((field) => (
-                <div className="space-y-2" key={field.key}>
-                  <Label htmlFor={`${sectionKey}-${field.key}`}>
-                    {field.label}
-                  </Label>
-                  <Input
-                    id={`${sectionKey}-${field.key}`}
-                    value={copy.labels[field.key] ?? ""}
-                    aria-describedby={`${sectionKey}-${field.key}-help`}
-                    onChange={(event) =>
-                      setCopy({
-                        ...copy,
-                        labels: {
-                          ...copy.labels,
-                          [field.key]: event.target.value,
-                        },
-                      })
-                    }
-                  />
-                  <p
-                    id={`${sectionKey}-${field.key}-help`}
-                    className="text-xs text-muted-foreground"
-                  >
-                    {field.help}
-                  </p>
-                </div>
-              ))}
-            </div>
-          ) : null}
-          {navigation ? (
-            <div className="grid gap-4 rounded-xl border bg-background p-4 md:grid-cols-[1fr_1fr_120px_auto] md:items-end">
+        <AccessibleForm
+          onSubmit={(event) => {
+            if (readOnly) {
+              event.preventDefault();
+              return;
+            }
+            void save(event);
+          }}
+          className="space-y-5"
+        >
+          <fieldset disabled={readOnly || saving} className="min-w-0 space-y-5">
+            <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor={`${sectionKey}-label`}>Navigation label</Label>
+                <Label htmlFor={`${sectionKey}-eyebrow`}>
+                  {hints.eyebrow.label}
+                </Label>
                 <Input
-                  id={`${sectionKey}-label`}
-                  value={nav.label}
-                  aria-invalid={Boolean(fieldErrors.navigationLabel)}
+                  id={`${sectionKey}-eyebrow`}
+                  value={copy.eyebrow}
+                  aria-invalid={Boolean(fieldErrors.eyebrow)}
                   aria-describedby={
-                    fieldErrors.navigationLabel
-                      ? `${sectionKey}-label-error`
-                      : undefined
+                    fieldErrors.eyebrow
+                      ? `${sectionKey}-eyebrow-error`
+                      : `${sectionKey}-eyebrow-help`
                   }
                   onChange={(event) =>
-                    setNav({ ...nav, label: event.target.value })
+                    setCopy({ ...copy, eyebrow: event.target.value })
                   }
+                  placeholder="A small framing label"
                 />
-                <FormMessage id={`${sectionKey}-label-error`}>
-                  {fieldErrors.navigationLabel}
+                <p
+                  id={`${sectionKey}-eyebrow-help`}
+                  className="text-xs text-muted-foreground"
+                >
+                  {hints.eyebrow.help}
+                </p>
+                <FormMessage id={`${sectionKey}-eyebrow-error`}>
+                  {fieldErrors.eyebrow}
                 </FormMessage>
               </div>
               <div className="space-y-2">
-                <Label htmlFor={`${sectionKey}-note`}>Mobile note</Label>
+                <Label htmlFor={`${sectionKey}-accent`}>
+                  {hints.accent.label}
+                </Label>
                 <Input
-                  id={`${sectionKey}-note`}
-                  value={nav.note ?? ""}
+                  id={`${sectionKey}-accent`}
+                  value={copy.accent}
+                  aria-describedby={`${sectionKey}-accent-help`}
                   onChange={(event) =>
-                    setNav({ ...nav, note: event.target.value })
+                    setCopy({ ...copy, accent: event.target.value })
                   }
+                  placeholder="Optional highlighted phrase"
                 />
+                <p
+                  id={`${sectionKey}-accent-help`}
+                  className="text-xs text-muted-foreground"
+                >
+                  {hints.accent.help}
+                </p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={`${sectionKey}-headline`}>
+                {hints.headline.label}
+              </Label>
+              <Input
+                id={`${sectionKey}-headline`}
+                value={copy.headline}
+                aria-describedby={`${sectionKey}-headline-help`}
+                onChange={(event) =>
+                  setCopy({ ...copy, headline: event.target.value })
+                }
+                placeholder="The section's main editorial statement"
+              />
+              <p
+                id={`${sectionKey}-headline-help`}
+                className="text-xs text-muted-foreground"
+              >
+                {hints.headline.help}
+              </p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor={`${sectionKey}-description`}>
+                  {hints.description.label}
+                </Label>
+                <Textarea
+                  id={`${sectionKey}-description`}
+                  value={copy.description}
+                  aria-describedby={`${sectionKey}-description-help`}
+                  onChange={(event) =>
+                    setCopy({ ...copy, description: event.target.value })
+                  }
+                  rows={4}
+                />
+                <p
+                  id={`${sectionKey}-description-help`}
+                  className="text-xs text-muted-foreground"
+                >
+                  {hints.description.help}
+                </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor={`${sectionKey}-order`}>Order</Label>
-                <Input
-                  id={`${sectionKey}-order`}
-                  type="number"
-                  value={nav.sort_order}
+                <Label htmlFor={`${sectionKey}-supporting`}>
+                  {hints.supporting_text.label}
+                </Label>
+                <Textarea
+                  id={`${sectionKey}-supporting`}
+                  value={copy.supporting_text}
+                  aria-describedby={`${sectionKey}-supporting-help`}
                   onChange={(event) =>
-                    setNav({ ...nav, sort_order: Number(event.target.value) })
+                    setCopy({ ...copy, supporting_text: event.target.value })
                   }
+                  rows={4}
                 />
+                <p
+                  id={`${sectionKey}-supporting-help`}
+                  className="text-xs text-muted-foreground"
+                >
+                  {hints.supporting_text.help}
+                </p>
               </div>
-              <label className="flex items-center gap-2 pb-2 text-sm">
+            </div>
+            {extraFields.length > 0 ? (
+              <div className="grid gap-4 rounded-xl border bg-background p-4 md:grid-cols-2">
+                {extraFields.map((field) => (
+                  <div className="space-y-2" key={field.key}>
+                    <Label htmlFor={`${sectionKey}-${field.key}`}>
+                      {field.label}
+                    </Label>
+                    <Input
+                      id={`${sectionKey}-${field.key}`}
+                      value={copy.labels[field.key] ?? ""}
+                      aria-describedby={`${sectionKey}-${field.key}-help`}
+                      onChange={(event) =>
+                        setCopy({
+                          ...copy,
+                          labels: {
+                            ...copy.labels,
+                            [field.key]: event.target.value,
+                          },
+                        })
+                      }
+                    />
+                    <p
+                      id={`${sectionKey}-${field.key}-help`}
+                      className="text-xs text-muted-foreground"
+                    >
+                      {field.help}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            {navigation ? (
+              <div className="grid gap-4 rounded-xl border bg-background p-4 md:grid-cols-[1fr_1fr_120px_auto] md:items-end">
+                <div className="space-y-2">
+                  <Label htmlFor={`${sectionKey}-label`}>
+                    Navigation label
+                  </Label>
+                  <Input
+                    id={`${sectionKey}-label`}
+                    value={nav.label}
+                    aria-invalid={Boolean(fieldErrors.navigationLabel)}
+                    aria-describedby={
+                      fieldErrors.navigationLabel
+                        ? `${sectionKey}-label-error`
+                        : undefined
+                    }
+                    onChange={(event) =>
+                      setNav({ ...nav, label: event.target.value })
+                    }
+                  />
+                  <FormMessage id={`${sectionKey}-label-error`}>
+                    {fieldErrors.navigationLabel}
+                  </FormMessage>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor={`${sectionKey}-note`}>Mobile note</Label>
+                  <Input
+                    id={`${sectionKey}-note`}
+                    value={nav.note ?? ""}
+                    onChange={(event) =>
+                      setNav({ ...nav, note: event.target.value })
+                    }
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor={`${sectionKey}-order`}>Order</Label>
+                  <Input
+                    id={`${sectionKey}-order`}
+                    type="number"
+                    value={nav.sort_order}
+                    onChange={(event) =>
+                      setNav({ ...nav, sort_order: Number(event.target.value) })
+                    }
+                  />
+                </div>
+                <label className="flex items-center gap-2 pb-2 text-sm">
+                  <Switch
+                    checked={nav.is_visible}
+                    onCheckedChange={(is_visible) =>
+                      setNav({ ...nav, is_visible })
+                    }
+                  />
+                  Visible
+                </label>
+              </div>
+            ) : null}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Switch
-                  checked={nav.is_visible}
+                  checked={copy.is_visible}
                   onCheckedChange={(is_visible) =>
-                    setNav({ ...nav, is_visible })
+                    setCopy({ ...copy, is_visible })
                   }
                 />
-                Visible
+                Include this section in the public Portfolio
               </label>
-            </div>
-          ) : null}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Switch
-                checked={copy.is_visible}
-                onCheckedChange={(is_visible) =>
-                  setCopy({ ...copy, is_visible })
-                }
-              />
-              Include this section in the public Portfolio
-            </label>
-            <div className="flex items-center gap-3">
-              {sectionContent?.updated_at ? (
-                <span className="hidden text-xs text-muted-foreground sm:inline">
-                  Updated {new Date(sectionContent.updated_at).toLocaleString()}
-                </span>
-              ) : null}
-              <Button type="submit" disabled={saving}>
-                {saving ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <Save className="size-4" />
+              <div className="flex items-center gap-3">
+                {sectionContent?.updated_at ? (
+                  <span className="hidden text-xs text-muted-foreground sm:inline">
+                    Updated{" "}
+                    {new Date(sectionContent.updated_at).toLocaleString()}
+                  </span>
+                ) : null}
+                {!readOnly && (
+                  <Button type="submit" disabled={saving}>
+                    {saving ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Save className="size-4" />
+                    )}
+                    Save presentation
+                  </Button>
                 )}
-                Save presentation
-              </Button>
+              </div>
             </div>
-          </div>
+          </fieldset>
         </AccessibleForm>
       </CardContent>
     </Card>
