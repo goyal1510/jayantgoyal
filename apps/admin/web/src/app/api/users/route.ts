@@ -6,6 +6,8 @@ import { NextResponse } from "next/server";
 import { createSupabaseServiceRoleClient } from "@jayantgoyal/web-auth/service-role";
 import { ADMIN_CAPABILITIES, authorizeAdminCapability } from "@/lib/access";
 import type { AdminRoleKey } from "@/lib/types";
+import { readUserAccess } from "@/lib/user-access.server";
+import { emptyProductAccess } from "@/lib/user-access";
 
 interface ProfileRow {
   user_id: string;
@@ -79,32 +81,18 @@ export async function GET() {
   }
 
   const adminClient = createSupabaseServiceRoleClient();
-  const [
-    profilesResult,
-    assignmentsResult,
-    membershipsResult,
-    authUsersResult,
-  ] = await Promise.all([
-    backendQueryData(access.supabase, "iam.profiles", {
-      select: "*",
-      order: [["created_at", false]],
-    }),
-    backendQueryData(access.supabase, "iam.product_role_assignments", {
-      select: "user_id, role_key",
-      filters: [["product_key", "eq", "admin"]],
-    }),
-    backendQueryData(access.supabase, "iam.product_memberships", {
-      select: "user_id, status",
-      filters: [["product_key", "eq", "admin"]],
-    }),
-    adminClient.auth.admin.listUsers(),
-  ]);
+  const [profilesResult, productAccessResult, authUsersResult] =
+    await Promise.all([
+      backendQueryData(access.supabase, "iam.profiles", {
+        select: "*",
+        order: [["created_at", false]],
+      }),
+      readUserAccess(access.supabase),
+      adminClient.auth.admin.listUsers({ perPage: 1000 }),
+    ]);
 
   const queryError =
-    profilesResult.error ??
-    assignmentsResult.error ??
-    membershipsResult.error ??
-    authUsersResult.error;
+    profilesResult.error ?? productAccessResult.error ?? authUsersResult.error;
   if (queryError) {
     return NextResponse.json({ error: queryError.message }, { status: 500 });
   }
@@ -114,21 +102,54 @@ export async function GET() {
       .filter((user) => Boolean(user.email))
       .map((user) => [user.id, user.email!]),
   );
+  const accessRows = productAccessResult.data ?? [];
+  const adminRows = accessRows.filter(
+    (row) => row.product_key === "admin" && row.active,
+  );
   const roleByUser = new Map(
-    (assignmentsResult.data ?? []).map((assignment) => [
-      assignment.user_id,
-      assignment.role_key as AdminRoleKey,
-    ]),
+    adminRows.map((row) => [row.user_id, row.roles.find(isAdminRole) ?? null]),
   );
-  const activeAdminUsers = new Set(
-    (membershipsResult.data ?? [])
-      .filter((membership) => membership.status === "active")
-      .map((membership) => membership.user_id),
-  );
+  const activeAdminUsers = new Set(adminRows.map((row) => row.user_id));
 
+  if (
+    (productAccessResult.data?.length ?? 0) > 10000 ||
+    authUsersResult.data.users.length >= 1000
+  )
+    return NextResponse.json(
+      {
+        error:
+          "The user directory exceeds the supported limit. Contact an operator to load the complete directory.",
+      },
+      { status: 503 },
+    );
   const profiles = (profilesResult.data as ProfileRow[]).map((profile) => ({
     ...profile,
     email: emailByUser.get(profile.user_id) ?? "Unknown",
+    product_access: Object.fromEntries(
+      (["admin", "studio"] as const).map((product) => {
+        const row = accessRows.find(
+          (item) =>
+            item.user_id === profile.user_id && item.product_key === product,
+        );
+        return [
+          product,
+          row
+            ? {
+                status: row.status,
+                active: row.active,
+                roles: row.roles,
+                revision: row.revision,
+              }
+            : emptyProductAccess(),
+        ];
+      }),
+    ),
+    auth_access: accessRows.some(
+      (item) =>
+        item.user_id === profile.user_id &&
+        item.product_key === "auth" &&
+        item.active,
+    ),
     admin_role: activeAdminUsers.has(profile.user_id)
       ? (roleByUser.get(profile.user_id) ?? null)
       : null,
@@ -145,7 +166,10 @@ export async function GET() {
       created_at: user.created_at,
     }));
 
-  return NextResponse.json({ profiles, availableUsers });
+  return NextResponse.json(
+    { profiles, availableUsers },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }
 
 export async function POST(request: Request) {

@@ -19,6 +19,7 @@ import type {
   PortfolioSkillRecord,
   PortfolioSocialLink,
 } from "@jayantgoyal/portfolio-contracts";
+import type { UserProductAccess } from "./user-access";
 
 export type UserRole = "viewer" | "full_access";
 export type AdminRoleKey = "admin.viewer" | "admin.full_access";
@@ -33,6 +34,9 @@ export interface Profile {
   avatar_storage_path: string | null;
   avatar_updated_at: string | null;
   admin_role: AdminRoleKey | null;
+  status?: string;
+  product_access?: UserProductAccess;
+  auth_access?: boolean;
   created_at: string;
   updated_at: string;
   email?: string; // Joined from auth.users

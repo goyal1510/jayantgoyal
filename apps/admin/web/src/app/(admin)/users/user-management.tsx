@@ -1,260 +1,157 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { RefreshCw } from "lucide-react";
 import { toast } from "@jayantgoyal/web-ui/sonner";
-import { Plus, RefreshCw } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { CompactPageHeader } from "@jayantgoyal/web-ui/compact-page-header";
 import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
-import { ConfirmationDialog } from "@jayantgoyal/web-ui/confirmation-dialog";
-import { Card, CardContent } from "@jayantgoyal/web-ui/card";
-import type { AdminRoleKey, Profile } from "@/lib/types";
-import { AddUserDialog } from "./add-user-dialog";
+import { Input } from "@jayantgoyal/web-ui/input";
+import type { Profile } from "@/lib/types";
+import type { ManagedProduct } from "@/lib/user-access";
 import { UsersTable } from "./users-table";
-
-interface AvailableUser {
-  id: string;
-  email: string;
-  created_at: string;
-}
-
-interface UserManagementProps {
-  currentUserId: string;
-  canManageAccess: boolean;
-}
+import { UserAccessSheet } from "./user-access-sheet";
 
 export function UserManagement({
   currentUserId,
   canManageAccess,
-}: UserManagementProps) {
+}: {
+  currentUserId: string;
+  canManageAccess: boolean;
+}) {
   const [profiles, setProfiles] = useState<Profile[]>();
-  const [availableUsers, setAvailableUsers] = useState<AvailableUser[]>([]);
   const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
-
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [selectedUserId, setSelectedUserId] = useState("");
-  const [newRole, setNewRole] = useState<AdminRoleKey>("admin.viewer");
-  const [addingUser, setAddingUser] = useState(false);
-  const [pendingRemoval, setPendingRemoval] = useState<{
-    userId: string;
-    name: string;
-  } | null>(null);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [selectedId, setSelectedId] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const pending = useRef(false);
+  const controller = useRef<AbortController | null>(null);
 
   const fetchUsers = useCallback(async () => {
+    controller.current?.abort();
+    const request = new AbortController();
+    controller.current = request;
     setLoading(true);
+    setError("");
     try {
-      const response = await fetch("/api/users");
+      const response = await fetch("/api/users", {
+        cache: "no-store",
+        signal: request.signal,
+      });
       const data = await response.json();
-
-      if (!response.ok) {
-        toast.error(data.error || "Failed to fetch users");
-        return;
-      }
-
-      setProfiles(data.profiles || []);
-      setAvailableUsers(data.availableUsers || []);
+      if (!response.ok || !Array.isArray(data.profiles))
+        throw new Error("Could not load accounts. Please retry.");
+      if (!request.signal.aborted) setProfiles(data.profiles);
     } catch {
-      toast.error("Failed to fetch users");
+      if (!request.signal.aborted)
+        setError("Could not load accounts. Please retry.");
     } finally {
-      setLoading(false);
+      if (!request.signal.aborted) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchUsers();
+    void fetchUsers();
+    return () => controller.current?.abort();
   }, [fetchUsers]);
 
-  async function updateRole(userId: string, role: AdminRoleKey) {
-    if (userId === currentUserId) {
-      toast.error("You cannot change your own role");
+  async function saveAccess(product: ManagedProduct, role: string | null) {
+    const profile = profiles?.find((item) => item.user_id === selectedId);
+    if (
+      pending.current ||
+      loading ||
+      error ||
+      !profile ||
+      !canManageAccess ||
+      profile.user_id === currentUserId
+    )
       return;
-    }
-
-    setActionLoading(userId);
-
+    pending.current = true;
+    setSaving(true);
     try {
-      const response = await fetch("/api/users", {
+      const response = await fetch("/api/users/access", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: userId, role }),
+        body: JSON.stringify({
+          user_id: profile.user_id,
+          product,
+          role,
+          expected_revision: profile.product_access?.[product].revision ?? null,
+        }),
       });
       const data = await response.json();
-      if (!response.ok) {
-        toast.error(data.error || "Failed to update access");
-        return;
-      }
-
+      if (!response.ok) throw new Error(data.error || "Could not save access.");
       toast.success(data.message);
-      fetchUsers();
-    } catch {
-      toast.error("Failed to update role");
+      await fetchUsers();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not save access.",
+      );
     } finally {
-      setActionLoading(null);
+      pending.current = false;
+      setSaving(false);
     }
   }
 
-  async function removeUser(userId: string) {
-    if (userId === currentUserId) {
-      toast.error("You cannot remove yourself");
-      return;
-    }
-
-    setActionLoading(userId);
-
-    try {
-      const response = await fetch("/api/users", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: userId }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        toast.error(data.error || "Failed to remove access");
-        return;
-      }
-
-      toast.success(data.message);
-      fetchUsers();
-    } catch {
-      toast.error("Failed to remove user");
-    } finally {
-      setActionLoading(null);
-    }
-  }
-
-  async function handleAddUser(e: React.FormEvent) {
-    e.preventDefault();
-
-    if (!selectedUserId) {
-      toast.error("Please select a user");
-      return;
-    }
-
-    setAddingUser(true);
-
-    try {
-      const response = await fetch("/api/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: selectedUserId, role: newRole }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        toast.error(data.error || "Failed to add user");
-        return;
-      }
-
-      toast.success(data.message);
-      setSelectedUserId("");
-      setNewRole("admin.viewer");
-      setDialogOpen(false);
-      fetchUsers();
-    } catch {
-      toast.error("Failed to add user");
-    } finally {
-      setAddingUser(false);
-    }
-  }
+  const query = search.trim().toLowerCase();
+  const selected = profiles?.find((profile) => profile.user_id === selectedId);
+  const visible = profiles?.filter((profile) =>
+    `${profile.email} ${profile.first_name} ${profile.last_name}`
+      .toLowerCase()
+      .includes(query),
+  );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <CompactPageHeader
         title="Users"
         actions={
-          <>
-            {canManageAccess && (
-              <Button
-                size="sm"
-                disabled={loading || availableUsers.length === 0}
-                onClick={() => setDialogOpen(true)}
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Grant access
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={fetchUsers}
-              disabled={loading}
-            >
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Refresh
-            </Button>
-          </>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={loading || saving}
+            onClick={() => void fetchUsers()}
+          >
+            <RefreshCw className="size-4" /> Refresh
+          </Button>
         }
       />
-      <Card>
-        <CardContent className="relative">
-          {loading && (
-            <PendingIndicator
-              label={profiles ? "Refreshing users" : "Loading users"}
-              className={
-                profiles
-                  ? "pointer-events-none absolute inset-0 z-10"
-                  : "min-h-24"
-              }
-            />
-          )}
-          {!profiles && loading ? null : !profiles?.length ? (
-            <p className="text-sm text-muted-foreground">No users found</p>
-          ) : (
-            <div inert={loading}>
-              <UsersTable
-                profiles={profiles}
-                currentUserId={currentUserId}
-                canManageAccess={canManageAccess}
-                actionLoading={actionLoading}
-                onUpdateRole={updateRole}
-                onRemoveUser={(userId) => {
-                  const profile = profiles.find(
-                    (item) => item.user_id === userId,
-                  );
-                  setPendingRemoval({
-                    userId,
-                    name: profile
-                      ? `${profile.first_name} ${profile.last_name}`.trim() ||
-                        profile.email ||
-                        "this user"
-                      : "this user",
-                  });
-                }}
-              />
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <AddUserDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        availableUsers={availableUsers}
-        selectedUserId={selectedUserId}
-        setSelectedUserId={setSelectedUserId}
-        newRole={newRole}
-        setNewRole={setNewRole}
-        onSubmit={handleAddUser}
-        adding={addingUser}
-        disabled={!canManageAccess}
+      <Input
+        aria-label="Search users"
+        placeholder="Search by name or email"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        className="max-w-sm"
       />
-      <ConfirmationDialog
-        open={pendingRemoval !== null}
-        onOpenChange={(open) => {
-          if (!open) setPendingRemoval(null);
-        }}
-        title="Remove Admin Access?"
-        description={`This will revoke Admin membership and assigned Admin roles for ${pendingRemoval?.name ?? "this user"}.`}
-        confirmLabel="Remove access"
-        destructive
-        onConfirm={() => {
-          if (pendingRemoval) {
-            return removeUser(pendingRemoval.userId);
-          }
-        }}
-      />
+      {error && (
+        <p role="alert" className="text-sm text-muted-foreground">
+          {error} Use Refresh to retry; access controls are disabled until the
+          directory reloads.
+        </p>
+      )}
+      {!profiles && loading ? (
+        <PendingIndicator label="Loading users" className="min-h-32" />
+      ) : (
+        <UsersTable
+          profiles={visible ?? []}
+          currentUserId={currentUserId}
+          onSelect={setSelectedId}
+        />
+      )}
+      {selected && (
+        <UserAccessSheet
+          profile={selected}
+          currentUserId={currentUserId}
+          canManageAccess={canManageAccess}
+          disabled={loading || saving || !!error}
+          saving={saving}
+          onClose={() => {
+            if (!saving) setSelectedId(undefined);
+          }}
+          onSave={saveAccess}
+        />
+      )}
     </div>
   );
 }

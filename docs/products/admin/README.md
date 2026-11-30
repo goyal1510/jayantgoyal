@@ -15,7 +15,7 @@ of the domains it administers. Its current responsibilities are:
 
 - Portfolio editorial overview and section workspaces;
 - Portfolio Work, Blog, and public asset administration;
-- identity profile and Admin access administration.
+- identity profiles and independent Admin/Studio product access administration.
 
 Portfolio owns its public content contract. Auth owns credentials, MFA, and
 account security. Studio owns its product capabilities even though a reserved
@@ -64,10 +64,25 @@ Portfolio reads. Authorized APIs operate on `portfolio.*`, including
 `portfolio.blog_posts`, and the `portfolio-assets` bucket.
 
 Account administration combines `iam.profiles`, product memberships, and role
-assignments with Supabase Auth admin data so full-access operators can associate
-Admin access with real identities. Assignment and revocation use transactional,
-service-role-only IAM functions that re-evaluate the actor's capability and
-write an audit event.
+assignments with Supabase Auth emails. Users can be searched by name or email.
+Each row opens a full-height access sheet: authorized operators independently
+assign Admin Viewer/Full access or Studio Member, or revoke the selected product.
+Viewers can inspect the same sheet without changing it. Account/profile status
+and Auth membership are visible; Portfolio CMS capabilities follow the Admin
+role. Profile lifecycle and Auth access remain separate account-security flows.
+
+Each product change requires confirmation. The browser reloads canonical state
+after success and reports results through Sonner. Mutation APIs bind the actor
+to the verified session, require a same-origin request, allowlist product/role
+pairs, and use a locked Drizzle transaction under `jg_admin`. The transaction
+rechecks the exact create/update/delete capability, rejects self-edits and stale
+membership revisions, and records an IAM audit event atomically. Auth email
+lookup is the only service-role operation in this directory and follows a live
+`admin.users.read` check. No application database functions are used.
+
+The product-access regression runner is
+`pnpm test:db:access:local`.
+It uses a disposable local PostgreSQL cluster and never writes hosted records.
 
 The Portfolio hero editor treats public person identity as read-only shared
 configuration. It edits mutable positioning and SEO-description content, then

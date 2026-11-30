@@ -1,131 +1,106 @@
 "use client";
 
-import { Loader2, Trash2 } from "lucide-react";
 import { Badge } from "@jayantgoyal/web-ui/badge";
-import { IconAction } from "@jayantgoyal/web-ui/icon-action";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@jayantgoyal/web-ui/select";
-import type { AdminRoleKey, Profile } from "@/lib/types";
-
-const roleLabels: Record<AdminRoleKey, string> = {
-  "admin.viewer": "Viewer",
-  "admin.full_access": "Full access",
-};
-
-interface UsersTableProps {
-  profiles: Profile[];
-  currentUserId: string;
-  canManageAccess: boolean;
-  actionLoading: string | null;
-  onUpdateRole: (userId: string, newRole: AdminRoleKey) => void;
-  onRemoveUser: (userId: string) => void;
-}
+import { Button } from "@jayantgoyal/web-ui/button";
+import type { Profile } from "@/lib/types";
 
 export function UsersTable({
   profiles,
   currentUserId,
-  canManageAccess,
-  actionLoading,
-  onUpdateRole,
-  onRemoveUser,
-}: UsersTableProps) {
+  onSelect,
+}: {
+  profiles: Profile[];
+  currentUserId: string;
+  onSelect: (id: string) => void;
+}) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-lg border">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b text-left text-muted-foreground">
-            <th className="pb-3 pr-4 font-medium">Email</th>
-            <th className="pb-3 pr-4 font-medium">First name</th>
-            <th className="pb-3 pr-4 font-medium">Last name</th>
-            <th className="pb-3 pr-4 font-medium">Admin access</th>
-            <th className="pb-3 font-medium text-right">Actions</th>
+          <tr className="border-b bg-muted/30 text-left text-muted-foreground">
+            {["Account", "Status", "Admin", "Studio", "Access"].map((label) => (
+              <th
+                key={label}
+                className="whitespace-nowrap px-4 py-3 font-medium"
+              >
+                {label}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
           {profiles.map((profile) => {
-            const isCurrentUser = profile.user_id === currentUserId;
-            const isLoading = actionLoading === profile.user_id;
-
+            const admin = profile.product_access?.admin;
+            const studio = profile.product_access?.studio;
+            const adminRole = admin?.active
+              ? admin.roles.find((role) =>
+                  ["admin.viewer", "admin.full_access"].includes(role),
+                )
+              : null;
             return (
               <tr key={profile.user_id} className="border-b last:border-0">
-                <td className="py-3 pr-4">
-                  <span className="font-medium">
-                    {profile.email || profile.user_id}
-                  </span>
-                  {isCurrentUser && (
-                    <span className="ml-2 text-xs text-muted-foreground">
-                      (You)
-                    </span>
-                  )}
+                <td className="px-4 py-3">
+                  <p className="font-medium">
+                    {profile.email || "Unknown email"}
+                    {profile.user_id === currentUserId && (
+                      <span className="ml-2 text-xs text-muted-foreground">
+                        (You)
+                      </span>
+                    )}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {[profile.first_name, profile.last_name]
+                      .filter(Boolean)
+                      .join(" ")}
+                  </p>
                 </td>
-                <td className="py-3 pr-4">
-                  {profile.first_name || (
-                    <span className="text-muted-foreground">—</span>
-                  )}
+                <td className="px-4 py-3">
+                  <Badge variant="secondary">
+                    {profile.status ?? "Pending setup"}
+                  </Badge>
                 </td>
-                <td className="py-3 pr-4">
-                  {profile.last_name || (
-                    <span className="text-muted-foreground">—</span>
-                  )}
+                <td className="px-4 py-3">
+                  <Badge variant={adminRole ? "default" : "secondary"}>
+                    {adminRole === "admin.full_access"
+                      ? "Full access"
+                      : adminRole === "admin.viewer"
+                        ? "Viewer"
+                        : "No access"}
+                  </Badge>
                 </td>
-                <td className="py-3 pr-4">
-                  {profile.admin_role ? (
-                    <Badge
-                      variant={
-                        profile.admin_role === "admin.full_access"
-                          ? "default"
-                          : "secondary"
-                      }
-                    >
-                      {roleLabels[profile.admin_role]}
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary">No access</Badge>
-                  )}
+                <td className="px-4 py-3">
+                  <Badge
+                    variant={
+                      studio?.active && studio.roles.includes("studio.member")
+                        ? "success"
+                        : "secondary"
+                    }
+                  >
+                    {studio?.active && studio.roles.includes("studio.member")
+                      ? "Member"
+                      : "No access"}
+                  </Badge>
                 </td>
-                <td className="py-3 text-right">
-                  {canManageAccess && !isCurrentUser && (
-                    <div className="flex items-center justify-end gap-2">
-                      <Select
-                        value={profile.admin_role ?? undefined}
-                        onValueChange={(value) =>
-                          onUpdateRole(profile.user_id, value as AdminRoleKey)
-                        }
-                        disabled={isLoading}
-                      >
-                        <SelectTrigger className="h-8 w-32 text-xs">
-                          <SelectValue placeholder="Assign role" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="admin.viewer">Viewer</SelectItem>
-                          <SelectItem value="admin.full_access">
-                            Full access
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                      {profile.admin_role && (
-                        <IconAction
-                          icon={isLoading ? Loader2 : Trash2}
-                          iconClassName={
-                            isLoading ? "size-3.5 animate-spin" : "size-3.5"
-                          }
-                          label={`Remove ${profile.email || "user"}`}
-                          variant="destructive"
-                          onClick={() => onRemoveUser(profile.user_id)}
-                          disabled={isLoading}
-                        />
-                      )}
-                    </div>
-                  )}
+                <td className="px-4 py-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    aria-label={`View access for ${profile.email}`}
+                    onClick={() => onSelect(profile.user_id)}
+                  >
+                    View access
+                  </Button>
                 </td>
               </tr>
             );
           })}
+          {!profiles.length && (
+            <tr>
+              <td colSpan={5} className="p-8 text-center text-muted-foreground">
+                No matching users.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     </div>

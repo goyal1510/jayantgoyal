@@ -21,7 +21,7 @@ admission paths, and privileged route handlers.
 | `/portfolio/blog/new`       | `portfolio.content.create` | Full-page article creation                             |
 | `/portfolio/blog`           | `portfolio.content.read`   | Blog records and publication                           |
 | `/portfolio/contact`        | `portfolio.content.read`   | Contact presentation and destination                   |
-| `/users`                    | `admin.users.read`         | Identities and Admin access assignments                |
+| `/users`                    | `admin.users.read`         | Identities and Admin/Studio access assignments         |
 
 ## Compatibility page routes
 
@@ -79,16 +79,26 @@ Successful mutations revalidate Portfolio content or Blog paths.
 
 ## Account APIs
 
-| Method and route             | Minimum capability         | Scope                                                                |
-| ---------------------------- | -------------------------- | -------------------------------------------------------------------- |
-| `GET /api/users`             | `admin.users.read`         | Combine profiles, Auth emails, memberships, and role assignments     |
-| `POST /api/users`            | `admin.users.create`       | Activate Admin membership and assign an allowed role transactionally |
-| `PATCH /api/users`           | `admin.users.update`       | Replace an existing Admin role transactionally                       |
-| `DELETE /api/users`          | `admin.users.delete`       | Revoke Admin membership and role assignments transactionally         |
-| `DELETE /api/account/delete` | authenticated current user | Delete the caller's account through the approved account flow        |
+| Method and route             | Minimum capability                                                          | Scope                                                                               |
+| ---------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `GET /api/users`             | `admin.users.read`                                                          | Combine profiles, Auth emails, memberships, and role assignments                    |
+| `POST /api/users`            | `admin.users.create`                                                        | Activate Admin membership and assign an allowed role transactionally                |
+| `PATCH /api/users`           | `admin.users.update`                                                        | Replace an existing Admin role transactionally                                      |
+| `DELETE /api/users`          | `admin.users.delete`                                                        | Revoke Admin membership and role assignments transactionally                        |
+| `PATCH /api/users/access`    | live Admin entry plus operation-specific `admin.users.create/update/delete` | Independently grant/revoke an allowed Admin or Studio role with revision protection |
+| `DELETE /api/account/delete` | authenticated current user                                                  | Delete the caller's account through the approved account flow                       |
 
 Account APIs recheck the live capability before creating a service-role client.
-Assignable roles are limited to `admin.viewer` and `admin.full_access`.
+The Users screen uses `/api/users/access`. Assignable product/role pairs are
+Admin with `admin.viewer` or `admin.full_access`, and Studio with `studio.member`.
+Legacy `/api/users` mutation methods retain their Admin-only contract.
+The new handler requires same-origin requests and a loaded membership revision;
+its locked IAM transaction rechecks the live operation capability and writes an
+audit event. Self-edits return 409, stale revisions return 409, unavailable roles
+return 400, and authorization failures return 403. User/access responses are
+private and uncached. The directory currently supports fewer than 1000 Auth
+identities and up to 10000 product memberships; it fails explicitly above these
+bounds rather than returning a silently incomplete list.
 
 ## Privileged operation sequence
 
