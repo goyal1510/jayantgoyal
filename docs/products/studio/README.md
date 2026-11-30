@@ -57,9 +57,9 @@ sidebar dividers, and account controls described in the
 
 ## Implemented surface
 
-The current web route tree contains product discovery, 78 utility pages, nine
+The current web route tree contains product discovery, 79 utility pages, nine
 games, and three account workspaces. The public
-utility collection has 78 tool pages in 11 categories. Game Hub has nine games,
+utility collection has 79 tool pages in 11 categories. Game Hub has nine games,
 eight with online-room support. Exact current inventories are documented in:
 
 - [capability catalog](capability-catalog.md): products, tools, games, and

@@ -18,7 +18,7 @@ Retired Weather, GitHub Stats, Calculator Builder, and Activity Tracker page
 and product-detail URLs redirect to `/products`; their removed API routes
 return 404.
 
-All 78 `/tools/<category>/<slug>` pages are listed in the [capability
+All 79 `/tools/<category>/<slug>` pages are listed in the [capability
 catalog](capability-catalog.md) and generated into Studio's sitemap. The proxy
 and client AuthGate must classify the same public routes.
 

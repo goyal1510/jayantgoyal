@@ -10,6 +10,7 @@ import {
   FileCode2,
   FileJson,
   FileType,
+  Fuel,
   GitBranch,
   Globe,
   Globe2,
@@ -238,6 +239,14 @@ export const secondaryToolCategories: ToolCategory[] = [
     icon: Calculator,
     color: "text-blue-500 dark:text-blue-400",
     tools: [
+      {
+        id: "fuel-density-calculator",
+        title: "Fuel Density Calculator",
+        description:
+          "Convert petrol and diesel hydrometer readings to density at 15°C using ASTM Table 53B equations, with glass hydrometer correction.",
+        icon: Fuel,
+        path: "/tools/calculators/fuel-density-calculator",
+      },
       {
         id: "math-evaluator",
         title: "Math Evaluator",

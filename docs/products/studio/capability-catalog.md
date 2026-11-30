@@ -8,7 +8,7 @@ files.
 
 | Product card    | Access  | Status    | Owned implementation                                                          |
 | --------------- | ------- | --------- | ----------------------------------------------------------------------------- |
-| Tech Tools      | public  | available | 78 browser utility pages plus optional account usage history                  |
+| Tech Tools      | public  | available | 79 browser utility pages plus optional account usage history                  |
 | Game Hub        | account | available | Nine local/computer games; eight online-room variants                         |
 | Expense Tracker | account | available | Accounts, transfers, nested categories, budgets and settings                  |
 | File Manager    | account | available | Private folders/files, upload, move, copy, rename, Trash previews and restore |
@@ -26,12 +26,26 @@ usage through `/api/tools/usage`.
 Each tool's reference section, including its usage warning and FAQs, follows
 the active tool during navigation without requiring a page refresh.
 
-### Calculators (4)
+### Calculators (5)
 
 - `/tools/calculators/chronometer`
 - `/tools/calculators/eta-calculator`
+- `/tools/calculators/fuel-density-calculator`
 - `/tools/calculators/math-evaluator`
 - `/tools/calculators/percentage-calculator`
+
+Fuel Density Calculator converts 15°C-calibrated glass-hydrometer readings
+using the ASTM Table 53B (1980) correlations, including glass expansion.
+It runs locally, supports 0–55°C and reference densities of 653–1075 kg/m³,
+and displays one decimal place. It uses the same shared cards and inputs as
+the other calculators, with the result appearing after both readings are valid.
+Correlation selection follows reference
+density, including the gasoline/kerosene transition region. Full-precision
+iteration does not reproduce the standard’s intermediate rounding/truncation;
+the result is labelled an estimate and requires checking against the pump’s
+approved book before official recording. It does not assess fuel quality.
+The coefficient and glass-correction sources are linked in the calculation
+module at `src/lib/tools/fuel-density.ts`.
 
 ### Code and developer tools (9)
 
