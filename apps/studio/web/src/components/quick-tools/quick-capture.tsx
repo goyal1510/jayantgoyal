@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, RefreshCw } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { QuickToolHeaderActions } from "@jayantgoyal/web-ui/application-quick-tools";
 import {
@@ -19,9 +19,15 @@ import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import { SelectField } from "@jayantgoyal/web-ui/select-field";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { toast } from "@jayantgoyal/web-ui/sonner";
-import { loadBoard, saveBoard } from "@/lib/scratchpad/client";
+import {
+  loadBoard,
+  saveBoard,
+  ScratchpadLoadError,
+} from "@/lib/scratchpad/client";
 import type { BoardData } from "@/lib/scratchpad/types";
 import { QuickCreateBoard } from "./create-board";
+import { QuickToolPanelState } from "./panel-state";
+import { QuickToolSignIn } from "./sign-in";
 
 export function QuickCapture({
   attachment,
@@ -36,7 +42,7 @@ export function QuickCapture({
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [pageLink, setPageLink] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<ScratchpadLoadError | null>(null);
   const router = useRouter();
   const [refresh, setRefresh] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -52,13 +58,21 @@ export function QuickCapture({
       .then((result) => {
         if (controller.signal.aborted) return;
         setData(result);
+        setError(null);
         setStatus(result.statuses[0]?.id ?? "");
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!controller.signal.aborted) {
           setData(undefined);
           setStatus("");
-          setError("Could not load your boards.");
+          setError(
+            error instanceof ScratchpadLoadError
+              ? error
+              : new ScratchpadLoadError(
+                  503,
+                  "Boards are temporarily unavailable. Please try again.",
+                ),
+          );
         }
       })
       .finally(() => {
@@ -114,7 +128,7 @@ export function QuickCapture({
         onCancel={() => setCreatingBoard(false)}
         onCreated={(id) => {
           setData(undefined);
-          setError("");
+          setError(null);
           setLoading(true);
           setStatus("");
           setBoard(id);
@@ -123,35 +137,23 @@ export function QuickCapture({
       />
     );
 
-  if (!data && loading)
-    return <PendingIndicator label="Loading boards" className="min-h-24" />;
-  if (!data)
+  if (error?.status === 401)
     return (
-      <div className="space-y-2">
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-        <QuickToolHeaderActions>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              setError("");
-              setLoading(true);
-              setRefresh((count) => count + 1);
-            }}
-          >
-            Retry
-          </Button>
-        </QuickToolHeaderActions>
-      </div>
+      <QuickToolSignIn>Sign in again to access your boards.</QuickToolSignIn>
     );
+
+  const accessDenied = error?.status === 403;
   const boardAction = (
     <QuickToolHeaderActions>
       <Button
         size="sm"
         variant="outline"
-        disabled={saving || loading}
+        disabled={saving || accessDenied}
+        title={
+          accessDenied
+            ? "Studio access is required to create a board"
+            : undefined
+        }
         onClick={() => setCreatingBoard(true)}
       >
         Add board
@@ -159,13 +161,50 @@ export function QuickCapture({
     </QuickToolHeaderActions>
   );
 
+  if (!data)
+    return (
+      <>
+        {boardAction}
+        {loading ? (
+          <PendingIndicator label="Loading boards" className="min-h-44" />
+        ) : (
+          <>
+            <QuickToolHeaderActions>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label="Retry loading boards"
+                title="Retry loading boards"
+                onClick={() => {
+                  setError(null);
+                  setLoading(true);
+                  setRefresh((count) => count + 1);
+                }}
+              >
+                <RefreshCw aria-hidden="true" />
+              </Button>
+            </QuickToolHeaderActions>
+            <QuickToolPanelState
+              alert
+              title={accessDenied ? "Access Required" : "Boards Unavailable"}
+              description={
+                error?.message ??
+                "Boards are temporarily unavailable. Please try again."
+              }
+            />
+          </>
+        )}
+      </>
+    );
+
   if (!data.boards.length)
     return (
       <>
         {boardAction}
-        <p className="text-sm text-muted-foreground">
-          No boards yet. Add a board to start saving cards.
-        </p>
+        <QuickToolPanelState
+          title="No Boards Yet"
+          description="Add a board using the action above to start saving cards."
+        />
       </>
     );
 
@@ -183,7 +222,7 @@ export function QuickCapture({
               setData(undefined);
               setStatus("");
               setLoading(true);
-              setError("");
+              setError(null);
             }}
           >
             {data.boards.map((item) => (

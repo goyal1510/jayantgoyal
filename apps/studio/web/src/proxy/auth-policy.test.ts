@@ -49,6 +49,21 @@ function createContext({
 }
 
 describe("Studio authentication middleware policy", () => {
+  it("keeps a real membership denial distinct from an authorization outage", async () => {
+    const denied = createContext({ productAccess: false });
+    const deniedResponse = await routeGuardMiddleware(denied);
+    expect(deniedResponse?.status).toBe(403);
+    await expect(deniedResponse?.json()).resolves.toEqual({
+      error: "Studio access is not assigned.",
+    });
+
+    const unavailable = { ...denied, productAccessError: true };
+    const unavailableResponse = await routeGuardMiddleware(unavailable);
+    expect(unavailableResponse?.status).toBe(503);
+    await expect(unavailableResponse?.json()).resolves.toEqual({
+      error: "Studio access could not be verified. Please try again.",
+    });
+  });
   it("redirects an anonymous protected request to canonical Auth", async () => {
     const result = await routeGuardMiddleware(
       createContext({ isAuthed: false }),

@@ -154,7 +154,11 @@ app supplies its tools and panel content. Tools place state-dependent actions
 beside the close control through `QuickToolHeaderActions`; the body holds
 instructions, forms, results, and errors. Studio's Sign in and Retry controls
 use that header slot. Scratchpad supports inline board creation and selects
-the new board for capture. File Picker exposes upload and folder creation
+the new board for capture. Empty, signed-out, and failed quick-tool loads use
+a centered status chip and muted explanation. Scratchpad keeps Add board
+available during loading and retryable outages; a confirmed access denial
+disables creation and explains why. Authorization lookup failures return 503,
+distinct from a confirmed 403 membership denial. File Picker exposes upload and folder creation
 in its header, including when there are no recent files. Workspace links close
 Studio's panel after navigation. Studio offers Calculator, Scratchpad
 Quick Capture, and File Picker. Admin offers the Blog Content Queue and

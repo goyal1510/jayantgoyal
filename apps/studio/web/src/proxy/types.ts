@@ -7,6 +7,7 @@ export interface ProxyContext {
   pathname: string;
   isAuthed: boolean;
   productAccess: boolean;
+  productAccessError?: boolean;
   termsAccepted: boolean;
   isPublic: boolean;
   mfaStatus: StudioMfaStatus | null;

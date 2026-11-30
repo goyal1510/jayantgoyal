@@ -23,6 +23,12 @@ export async function routeGuardMiddleware(
   }
 
   if (ctx.isAuthed && !ctx.productAccess && !ctx.isPublic) {
+    // A failed IAM lookup is an outage, not proof that membership is missing.
+    if (ctx.productAccessError)
+      return NextResponse.json(
+        { error: "Studio access could not be verified. Please try again." },
+        { status: 503 },
+      );
     return NextResponse.json(
       { error: "Studio access is not assigned." },
       { status: 403 },

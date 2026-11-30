@@ -226,9 +226,9 @@ export default async function proxy(request: NextRequest) {
   );
   if (isPublicPage) return protectedResponse;
 
-  const productAccess = readyUser
-    ? (await checkProductAccess(supabase, "studio")).allowed
-    : false;
+  const productDecision = readyUser
+    ? await checkProductAccess(supabase, "studio")
+    : { allowed: false, error: null };
 
   // Required releases are live database state; an old consent cookie cannot bypass them.
   const termsAccepted =
@@ -244,7 +244,8 @@ export default async function proxy(request: NextRequest) {
     response: protectedResponse,
     pathname,
     isAuthed,
-    productAccess,
+    productAccess: productDecision.allowed,
+    productAccessError: Boolean(productDecision.error),
     termsAccepted,
     isPublic,
     mfaStatus,

@@ -12,6 +12,7 @@ import { ArrowLeft, FolderPlus, Upload } from "lucide-react";
 import { QuickToolHeaderActions } from "@jayantgoyal/web-ui/application-quick-tools";
 import { UploadDialog } from "@/components/file-manager/upload-dialog";
 import { CreateFolderDialog } from "@/components/file-manager/create-folder-dialog";
+import { QuickToolPanelState } from "./panel-state";
 
 type RecentFile = Pick<
   DirectoryListingItem,
@@ -117,11 +118,11 @@ export function QuickFilePicker() {
         />
       )}
       {error ? (
-        <div className="space-y-2">
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        </div>
+        <QuickToolPanelState
+          alert
+          title="Files Unavailable"
+          description="Your recent files could not be loaded. Try again using the action above."
+        />
       ) : visibleFiles?.length ? (
         <ul className="divide-y rounded-lg border px-3">
           {visibleFiles.map((file) => {
@@ -170,10 +171,10 @@ export function QuickFilePicker() {
           No matching recent files.
         </p>
       ) : files ? (
-        <p className="text-sm text-muted-foreground">
-          No recent files. Upload files or create a folder using the actions
-          above.
-        </p>
+        <QuickToolPanelState
+          title="No Recent Files"
+          description="Upload files or create a folder using the actions above."
+        />
       ) : null}
       <Button asChild className="w-full">
         <Link href="/files">Open File Manager</Link>
