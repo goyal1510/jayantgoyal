@@ -1,12 +1,29 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
+
+const HeaderActionsContext = createContext<HTMLDivElement | null>(null);
+
+/** Places state-dependent tool actions beside the panel's close control. */
+export function QuickToolHeaderActions({ children }: { children: ReactNode }) {
+  const target = useContext(HeaderActionsContext);
+  return target ? createPortal(children, target) : null;
+}
 
 export interface ApplicationQuickTool {
   id: string;
@@ -119,70 +136,79 @@ function QuickToolPanel({
 }) {
   const title = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
+  const [headerActions, setHeaderActions] = useState<HTMLDivElement | null>(
+    null,
+  );
 
   useEffect(() => {
     if (open) title.current?.focus({ preventScroll: true });
   }, [open]);
 
   return (
-    <aside
-      onClick={(event) => {
-        if (
-          !tool.closeOnNavigate ||
-          event.button !== 0 ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey ||
-          !(event.target instanceof Element)
-        )
-          return;
-        const link = event.target.closest<HTMLAnchorElement>("a[href]");
-        if (
-          !link ||
-          (link.target && link.target !== "_self") ||
-          link.hasAttribute("download")
-        )
-          return;
-        if (
-          new URL(link.href, window.location.href).origin ===
-          window.location.origin
-        )
-          close();
-      }}
-      aria-labelledby={titleId}
-      data-open={open}
-      className="flex w-80 max-w-[calc(100vw_-_var(--application-quick-tools-width))] shrink-0 translate-x-6 flex-col border-l border-border bg-background transition-transform duration-300 ease-in-out data-[open=true]:translate-x-0 motion-reduce:transition-none"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && !event.defaultPrevented) {
-          event.stopPropagation();
-          close();
-        }
-      }}
-    >
-      <div className="flex min-h-12 shrink-0 items-center justify-between gap-2 border-b px-3">
-        <h2
-          ref={title}
-          id={titleId}
-          tabIndex={-1}
-          className="flex min-w-0 items-center gap-2 text-sm font-semibold outline-none"
-        >
-          {tool.label}
-        </h2>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Close Quick tools"
-          title="Close Quick tools"
-          onClick={close}
-        >
-          <X aria-hidden="true" />
-        </Button>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4">
-        {tool.content}
-      </div>
-    </aside>
+    <HeaderActionsContext.Provider value={headerActions}>
+      <aside
+        onClick={(event) => {
+          if (
+            !tool.closeOnNavigate ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            !(event.target instanceof Element)
+          )
+            return;
+          const link = event.target.closest<HTMLAnchorElement>("a[href]");
+          if (
+            !link ||
+            (link.target && link.target !== "_self") ||
+            link.hasAttribute("download")
+          )
+            return;
+          if (
+            new URL(link.href, window.location.href).origin ===
+            window.location.origin
+          )
+            close();
+        }}
+        aria-labelledby={titleId}
+        data-open={open}
+        className="flex w-80 max-w-[calc(100vw_-_var(--application-quick-tools-width))] shrink-0 translate-x-6 flex-col border-l border-border bg-background transition-transform duration-300 ease-in-out data-[open=true]:translate-x-0 motion-reduce:transition-none"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && !event.defaultPrevented) {
+            event.stopPropagation();
+            close();
+          }
+        }}
+      >
+        <div className="flex min-h-12 shrink-0 items-center justify-between gap-2 border-b px-3">
+          <h2
+            ref={title}
+            id={titleId}
+            tabIndex={-1}
+            className="min-w-0 flex-1 truncate text-sm font-semibold outline-none"
+          >
+            {tool.label}
+          </h2>
+          <div
+            ref={setHeaderActions}
+            className="flex shrink-0 items-center gap-1"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Close Quick tools"
+            title="Close Quick tools"
+            onClick={close}
+          >
+            <X aria-hidden="true" />
+          </Button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4">
+          {tool.content}
+        </div>
+      </aside>
+    </HeaderActionsContext.Provider>
   );
 }

@@ -61,6 +61,7 @@
     "@jayantgoyal/eslint-config": "workspace:*",
     "@jayantgoyal/typescript-config": "workspace:*",
     "@types/react": "^19.1.0",
+    "@types/react-dom": "19.2.2",
     "eslint": "^9.39.1",
     "framer-motion": "^12.23.24",
     "typescript": "5.9.2"

@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@jayantgoyal/web-ui/button";
+import { QuickToolHeaderActions } from "@jayantgoyal/web-ui/application-quick-tools";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -21,6 +21,7 @@ import { Textarea } from "@jayantgoyal/web-ui/textarea";
 import { toast } from "@jayantgoyal/web-ui/sonner";
 import { loadBoard, saveBoard } from "@/lib/scratchpad/client";
 import type { BoardData } from "@/lib/scratchpad/types";
+import { QuickCreateBoard } from "./create-board";
 
 export function QuickCapture({
   attachment,
@@ -40,6 +41,7 @@ export function QuickCapture({
   const [refresh, setRefresh] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [creatingBoard, setCreatingBoard] = useState(false);
   const pending = useRef(false);
 
   useEffect(() => {
@@ -53,7 +55,11 @@ export function QuickCapture({
         setStatus(result.statuses[0]?.id ?? "");
       })
       .catch(() => {
-        if (!controller.signal.aborted) setError("Could not load your boards.");
+        if (!controller.signal.aborted) {
+          setData(undefined);
+          setStatus("");
+          setError("Could not load your boards.");
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -102,6 +108,21 @@ export function QuickCapture({
     }
   }
 
+  if (creatingBoard)
+    return (
+      <QuickCreateBoard
+        onCancel={() => setCreatingBoard(false)}
+        onCreated={(id) => {
+          setData(undefined);
+          setError("");
+          setLoading(true);
+          setStatus("");
+          setBoard(id);
+          setCreatingBoard(false);
+        }}
+      />
+    );
+
   if (!data && loading)
     return <PendingIndicator label="Loading boards" className="min-h-24" />;
   if (!data)
@@ -110,28 +131,47 @@ export function QuickCapture({
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            setError("");
-            setLoading(true);
-            setRefresh((count) => count + 1);
-          }}
-        >
-          Retry
-        </Button>
+        <QuickToolHeaderActions>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setError("");
+              setLoading(true);
+              setRefresh((count) => count + 1);
+            }}
+          >
+            Retry
+          </Button>
+        </QuickToolHeaderActions>
       </div>
     );
+  const boardAction = (
+    <QuickToolHeaderActions>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={saving || loading}
+        onClick={() => setCreatingBoard(true)}
+      >
+        Add board
+      </Button>
+    </QuickToolHeaderActions>
+  );
+
   if (!data.boards.length)
     return (
-      <Link className="text-sm underline" href="/scratchpad/settings">
-        Create a board to start capturing cards
-      </Link>
+      <>
+        {boardAction}
+        <p className="text-sm text-muted-foreground">
+          No boards yet. Add a board to start saving cards.
+        </p>
+      </>
     );
 
   return (
     <form className="space-y-3" onSubmit={save}>
+      {boardAction}
       <fieldset disabled={saving} className="min-w-0 space-y-3">
         <div className="space-y-1">
           <span className="text-sm font-medium">Board</span>
@@ -140,6 +180,7 @@ export function QuickCapture({
             value={board || data.boardId || ""}
             onValueChange={(id) => {
               setBoard(id);
+              setData(undefined);
               setStatus("");
               setLoading(true);
               setError("");

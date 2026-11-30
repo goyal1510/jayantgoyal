@@ -40,6 +40,7 @@ const quickTools = (isAuthenticated: boolean) =>
     },
     {
       id: "scratchpad",
+      closeOnNavigate: true,
       label: "Sync Scratchpad",
       icon: (
         <NotebookPen
@@ -57,6 +58,7 @@ const quickTools = (isAuthenticated: boolean) =>
     },
     {
       id: "file-picker",
+      closeOnNavigate: true,
       label: "File Picker",
       icon: (
         <FolderOpen

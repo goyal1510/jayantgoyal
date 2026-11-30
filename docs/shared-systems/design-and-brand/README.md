@@ -150,7 +150,13 @@ icon slides its panel open beside the rail. Select the same icon again to
 close it, or another icon to switch tools. The rail and panel sit within the page
 content area, between the top bar and footer, on desktop and phones. The shell
 owns selection, layout, and focus, while each
-app supplies its tools and panel content. Studio offers Calculator, Scratchpad
+app supplies its tools and panel content. Tools place state-dependent actions
+beside the close control through `QuickToolHeaderActions`; the body holds
+instructions, forms, results, and errors. Studio's Sign in and Retry controls
+use that header slot. Scratchpad supports inline board creation and selects
+the new board for capture. File Picker exposes upload and folder creation
+in its header, including when there are no recent files. Workspace links close
+Studio's panel after navigation. Studio offers Calculator, Scratchpad
 Quick Capture, and File Picker. Admin offers the Blog Content Queue and
 Publish Checks, which also run against unsaved changes inside the editor.
 Auth's account pages show Recovery Readiness.

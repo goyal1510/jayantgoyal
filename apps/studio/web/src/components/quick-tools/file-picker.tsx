@@ -8,6 +8,10 @@ import { Input } from "@jayantgoyal/web-ui/input";
 import { PendingIndicator } from "@jayantgoyal/web-ui/pending-indicator";
 import type { DirectoryListingItem } from "@/lib/file-manager/types";
 import { QuickCapture } from "./quick-capture";
+import { ArrowLeft, FolderPlus, Upload } from "lucide-react";
+import { QuickToolHeaderActions } from "@jayantgoyal/web-ui/application-quick-tools";
+import { UploadDialog } from "@/components/file-manager/upload-dialog";
+import { CreateFolderDialog } from "@/components/file-manager/create-folder-dialog";
 
 type RecentFile = Pick<
   DirectoryListingItem,
@@ -20,6 +24,8 @@ export function QuickFilePicker() {
   const [search, setSearch] = useState("");
   const [refresh, setRefresh] = useState(0);
   const [attachment, setAttachment] = useState<{ id: string; name: string }>();
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [folderOpen, setFolderOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -33,6 +39,7 @@ export function QuickFilePicker() {
         if (!controller.signal.aborted) setFiles(result.files);
       })
       .catch(() => {
+        if (!controller.signal.aborted) setFiles(undefined);
         if (!controller.signal.aborted)
           setError("Could not load recent files.");
       });
@@ -42,13 +49,16 @@ export function QuickFilePicker() {
   if (attachment)
     return (
       <div className="space-y-3">
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => setAttachment(undefined)}
-        >
-          Back to files
-        </Button>
+        <QuickToolHeaderActions>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label="Back to files"
+            onClick={() => setAttachment(undefined)}
+          >
+            <ArrowLeft aria-hidden="true" />
+          </Button>
+        </QuickToolHeaderActions>
         <QuickCapture attachment={attachment} />
       </div>
     );
@@ -62,6 +72,42 @@ export function QuickFilePicker() {
 
   return (
     <div className="space-y-3">
+      <QuickToolHeaderActions>
+        {error ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setError("");
+              setFiles(undefined);
+              setRefresh((count) => count + 1);
+            }}
+          >
+            Retry
+          </Button>
+        ) : (
+          <>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label="New folder"
+              title="New folder"
+              onClick={() => setFolderOpen(true)}
+            >
+              <FolderPlus aria-hidden="true" />
+            </Button>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label="Upload files"
+              title="Upload files"
+              onClick={() => setUploadOpen(true)}
+            >
+              <Upload aria-hidden="true" />
+            </Button>
+          </>
+        )}
+      </QuickToolHeaderActions>
       {!!files?.length && (
         <Input
           aria-label="Search recent files"
@@ -75,16 +121,6 @@ export function QuickFilePicker() {
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              setError("");
-              setRefresh((count) => count + 1);
-            }}
-          >
-            Retry
-          </Button>
         </div>
       ) : visibleFiles?.length ? (
         <ul className="divide-y rounded-lg border px-3">
@@ -106,6 +142,7 @@ export function QuickFilePicker() {
                     onClick={async () => {
                       try {
                         await navigator.clipboard.writeText(name);
+                        toast.success("File name copied.");
                       } catch {
                         toast.error(
                           "Clipboard unavailable. Select and copy the file name.",
@@ -132,6 +169,11 @@ export function QuickFilePicker() {
         <p className="text-sm text-muted-foreground">
           No matching recent files.
         </p>
+      ) : files ? (
+        <p className="text-sm text-muted-foreground">
+          No recent files. Upload files or create a folder using the actions
+          above.
+        </p>
       ) : null}
       <Button asChild className="w-full">
         <Link href="/files">Open File Manager</Link>
@@ -139,6 +181,24 @@ export function QuickFilePicker() {
       {!files && !error && (
         <PendingIndicator label="Loading files" className="min-h-8" />
       )}
+      <UploadDialog
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+        directoryPath="/"
+        onSuccess={() => {
+          setError("");
+          setRefresh((count) => count + 1);
+        }}
+      />
+      <CreateFolderDialog
+        open={folderOpen}
+        onOpenChange={setFolderOpen}
+        parentPath="/"
+        onSuccess={() => {
+          setError("");
+          setRefresh((count) => count + 1);
+        }}
+      />
     </div>
   );
 }
