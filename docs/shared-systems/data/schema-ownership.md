@@ -45,6 +45,12 @@ This is the deployed structure. Future migrations must keep shared database
 primitives private, central access state in IAM, and product resources in the
 owning product schema.
 
+Admin’s Users screen manages the existing Admin and Studio product roles through
+restricted, capability-authorized transactions. Mutation policies permit those
+products while preserving target-versus-actor protection. Portfolio membership
+continues to accompany an Admin grant; Auth membership is provisioned separately.
+Product-role changes and their access audit events commit or roll back together.
+
 ## Identity and access model
 
 Supabase Auth answers who authenticated. IAM answers whether that user is an

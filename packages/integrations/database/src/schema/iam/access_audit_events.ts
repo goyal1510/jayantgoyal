@@ -45,7 +45,7 @@ export const iamAccessAuditEvents = iam
         for: "insert",
         to: ["jg_admin"],
         withCheck: sql.raw(
-          "product_key='admin' and actor_user_id=(select auth.uid()) and target_user_id <> (select auth.uid()) and source='admin_web' and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
+          "product_key in ('admin','studio') and actor_user_id=(select auth.uid()) and target_user_id <> (select auth.uid()) and source='admin_web' and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
 

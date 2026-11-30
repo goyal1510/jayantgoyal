@@ -69,7 +69,7 @@ export const iamProductMemberships = iam
         for: "select",
         to: ["jg_admin"],
         using: sql.raw(
-          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
+          "product_key in ('admin','portfolio','studio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
       pgPolicy("product_memberships_transaction_insert", {
@@ -77,7 +77,7 @@ export const iamProductMemberships = iam
         for: "insert",
         to: ["jg_admin"],
         withCheck: sql.raw(
-          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
+          "product_key in ('admin','portfolio','studio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
       pgPolicy("product_memberships_transaction_update", {
@@ -85,10 +85,10 @@ export const iamProductMemberships = iam
         for: "update",
         to: ["jg_admin"],
         using: sql.raw(
-          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
+          "product_key in ('admin','portfolio','studio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
         withCheck: sql.raw(
-          "product_key in ('admin','portfolio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
+          "product_key in ('admin','portfolio','studio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
 

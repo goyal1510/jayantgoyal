@@ -626,7 +626,7 @@ ALTER TABLE ONLY "iam"."workforces"
 ALTER TABLE "iam"."access_audit_events" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "access_audit_events_transaction_insert" ON "iam"."access_audit_events" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = 'admin'::"text") AND ("actor_user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("target_user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND ("source" = 'admin_web'::"text") AND (( SELECT (EXISTS ( SELECT 1
+CREATE POLICY "access_audit_events_transaction_insert" ON "iam"."access_audit_events" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'studio'::"text"])) AND ("actor_user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("target_user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND ("source" = 'admin_web'::"text") AND (( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
           WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
@@ -712,7 +712,7 @@ CREATE POLICY "product_memberships_select_self_or_access_reader" ON "iam"."produ
 
 
 
-CREATE POLICY "product_memberships_transaction_insert" ON "iam"."product_memberships" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+CREATE POLICY "product_memberships_transaction_insert" ON "iam"."product_memberships" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text", 'studio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
           WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
@@ -722,7 +722,7 @@ CREATE POLICY "product_memberships_transaction_insert" ON "iam"."product_members
 
 
 
-CREATE POLICY "product_memberships_transaction_select" ON "iam"."product_memberships" FOR SELECT TO "jg_admin" USING ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+CREATE POLICY "product_memberships_transaction_select" ON "iam"."product_memberships" FOR SELECT TO "jg_admin" USING ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text", 'studio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
           WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
@@ -732,13 +732,13 @@ CREATE POLICY "product_memberships_transaction_select" ON "iam"."product_members
 
 
 
-CREATE POLICY "product_memberships_transaction_update" ON "iam"."product_memberships" FOR UPDATE TO "jg_admin" USING ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+CREATE POLICY "product_memberships_transaction_update" ON "iam"."product_memberships" FOR UPDATE TO "jg_admin" USING ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text", 'studio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
           WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
           WHERE ("current_capabilities"."capability_key" = 'admin.users.update'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
-          WHERE ("current_capabilities"."capability_key" = 'admin.users.delete'::"text"))) AS "exists")))) WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+          WHERE ("current_capabilities"."capability_key" = 'admin.users.delete'::"text"))) AS "exists")))) WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'portfolio'::"text", 'studio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
           WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
@@ -763,7 +763,7 @@ CREATE POLICY "product_role_assignments_select_self_or_access_reader" ON "iam"."
 
 
 
-CREATE POLICY "product_role_assignments_transaction_delete" ON "iam"."product_role_assignments" FOR DELETE TO "jg_admin" USING ((("product_key" = 'admin'::"text") AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+CREATE POLICY "product_role_assignments_transaction_delete" ON "iam"."product_role_assignments" FOR DELETE TO "jg_admin" USING ((("product_key" = ANY (ARRAY['admin'::"text", 'studio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
           WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
@@ -773,7 +773,7 @@ CREATE POLICY "product_role_assignments_transaction_delete" ON "iam"."product_ro
 
 
 
-CREATE POLICY "product_role_assignments_transaction_insert" ON "iam"."product_role_assignments" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = 'admin'::"text") AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+CREATE POLICY "product_role_assignments_transaction_insert" ON "iam"."product_role_assignments" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'studio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
           WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
@@ -783,7 +783,7 @@ CREATE POLICY "product_role_assignments_transaction_insert" ON "iam"."product_ro
 
 
 
-CREATE POLICY "product_role_assignments_transaction_select" ON "iam"."product_role_assignments" FOR SELECT TO "jg_admin" USING ((("product_key" = 'admin'::"text") AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
+CREATE POLICY "product_role_assignments_transaction_select" ON "iam"."product_role_assignments" FOR SELECT TO "jg_admin" USING ((("product_key" = ANY (ARRAY['admin'::"text", 'studio'::"text"])) AND ("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
           WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"

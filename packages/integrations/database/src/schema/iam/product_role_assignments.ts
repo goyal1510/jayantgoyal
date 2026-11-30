@@ -40,7 +40,7 @@ export const iamProductRoleAssignments = iam
         for: "select",
         to: ["jg_admin"],
         using: sql.raw(
-          "product_key='admin' and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
+          "product_key in ('admin','studio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
       pgPolicy("product_role_assignments_transaction_insert", {
@@ -48,7 +48,7 @@ export const iamProductRoleAssignments = iam
         for: "insert",
         to: ["jg_admin"],
         withCheck: sql.raw(
-          "product_key='admin' and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
+          "product_key in ('admin','studio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
       pgPolicy("product_role_assignments_transaction_delete", {
@@ -56,7 +56,7 @@ export const iamProductRoleAssignments = iam
         for: "delete",
         to: ["jg_admin"],
         using: sql.raw(
-          "product_key='admin' and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
+          "product_key in ('admin','studio') and user_id <> (select auth.uid()) and ((select exists(select 1 from iam.current_capabilities where capability_key='admin.users.create')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.update')) or (select exists(select 1 from iam.current_capabilities where capability_key='admin.users.delete')))",
         ),
       }),
 
