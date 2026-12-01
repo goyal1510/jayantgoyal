@@ -47,7 +47,7 @@ export function RoleEditor({
   );
   return (
     <form
-      className="space-y-5 rounded-lg border p-4 sm:p-6"
+      className="space-y-4"
       onInput={(event) => {
         const name = (event.target as HTMLInputElement).name;
         if (["name", "description", "slug"].includes(name)) onDirty?.(true);
@@ -69,7 +69,7 @@ export function RoleEditor({
     >
       <div className="flex items-start justify-between gap-4">
         <h2 className="text-lg font-semibold">
-          {role ? role.name : "New Role"}
+          {role ? "Role Permissions" : "New Role"}
         </h2>
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
           Close
@@ -81,72 +81,77 @@ export function RoleEditor({
           permissions.
         </p>
       )}
-      <fieldset disabled={readOnly} className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="role-product">Product</Label>
-            <SelectField
-              id="role-product"
-              value={product}
-              disabled={!!role}
-              onValueChange={(value) => {
-                setProduct(value as "admin" | "studio");
-                setSelected([]);
-                onDirty?.(true);
-              }}
-            >
-              <option value="studio">Studio</option>
-              <option value="admin">Admin</option>
-            </SelectField>
+      <details
+        key={role?.key ?? "new"}
+        open={!role}
+        className="rounded-md border px-3 py-2"
+      >
+        <summary className="cursor-pointer text-sm text-muted-foreground">
+          Role settings
+        </summary>
+        <fieldset disabled={readOnly} className="mt-3 space-y-3">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="role-product">Product</Label>
+              <SelectField
+                searchable
+                id="role-product"
+                value={product}
+                disabled={!!role}
+                onValueChange={(value) => {
+                  setProduct(value as "admin" | "studio");
+                  setSelected([]);
+                  onDirty?.(true);
+                }}
+              >
+                <option value="studio">Studio</option>
+                <option value="admin">Admin</option>
+              </SelectField>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="role-slug">Role key</Label>
+              <Input
+                id="role-slug"
+                name="slug"
+                placeholder="files_reader"
+                defaultValue={
+                  role?.key.split(".")[1] ??
+                  (initialRole ? initialRole.key.split(".")[1] + "_copy" : "")
+                }
+                required
+                pattern="[a-z][a-z0-9_]{0,63}"
+                disabled={!!role}
+              />
+              <p className="text-xs text-muted-foreground">
+                {role?.key ?? product + ".your_key"}
+              </p>
+            </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="role-slug">Role key</Label>
+            <Label htmlFor="role-name">Name</Label>
             <Input
-              id="role-slug"
-              name="slug"
-              placeholder="files_reader"
+              id="role-name"
+              name="name"
               defaultValue={
-                role?.key.split(".")[1] ??
-                (initialRole ? initialRole.key.split(".")[1] + "_copy" : "")
+                role?.name ?? (initialRole ? initialRole.name + " copy" : "")
               }
+              maxLength={100}
               required
-              pattern="[a-z][a-z0-9_]{0,63}"
-              disabled={!!role}
             />
-            <p className="text-xs text-muted-foreground">
-              {role?.key ?? product + ".your_key"}
-            </p>
           </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="role-name">Name</Label>
-          <Input
-            id="role-name"
-            name="name"
-            defaultValue={
-              role?.name ?? (initialRole ? initialRole.name + " copy" : "")
-            }
-            maxLength={100}
-            required
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="role-description">Description</Label>
-          <Textarea
-            id="role-description"
-            name="description"
-            defaultValue={role?.description ?? initialRole?.description ?? ""}
-            maxLength={500}
-          />
-        </div>
-      </fieldset>
+          <div className="space-y-2">
+            <Label htmlFor="role-description">Description</Label>
+            <Textarea
+              id="role-description"
+              name="description"
+              defaultValue={role?.description ?? initialRole?.description ?? ""}
+              maxLength={500}
+            />
+          </div>
+        </fieldset>
+      </details>
       <div className="space-y-3">
-        <h3 className="font-medium">Permissions</h3>
-        <p className="text-sm text-muted-foreground">
-          Select the actions this role allows. Studio ownership and ABAC rules
-          still apply. Access-control administration stays with the protected
-          Full access role.
-        </p>
+        {!role && <h3 className="font-medium">Permissions</h3>}
         <PermissionMatrix
           capabilities={visible}
           selected={selected}

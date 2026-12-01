@@ -88,7 +88,8 @@ export function RuleEditor({
         </div>
         <div className="space-y-2">
           <Label htmlFor="rule-capability">Permission</Label>
-          <select
+          <SelectField
+            searchable
             id="rule-capability"
             name="capability"
             defaultValue={rule?.capability_key ?? ""}
@@ -105,11 +106,12 @@ export function RuleEditor({
                   {c.key}
                 </option>
               ))}
-          </select>
+          </SelectField>
         </div>
         <div className="space-y-2">
           <Label htmlFor="rule-condition">Attribute condition</Label>
           <SelectField
+            searchable
             id="rule-condition"
             value={condition}
             onValueChange={(value) => setCondition(value as typeof condition)}

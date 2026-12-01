@@ -115,6 +115,7 @@ export function UserAccessSheet({
                     {definition.label} role
                   </Label>
                   <SelectField
+                    searchable
                     id={`access-${product}`}
                     value={value}
                     disabled={!editable}

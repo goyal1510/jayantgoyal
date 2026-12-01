@@ -105,10 +105,6 @@ export function AccessManager({
           </Button>
         }
       />
-      <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-        Choose a user to manage individual access, or a role to set shared
-        permissions.
-      </p>
       {!canManage && (
         <p className="rounded-md border p-3 text-sm">
           Your role allows viewing access control only.

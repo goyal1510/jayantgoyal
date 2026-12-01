@@ -176,12 +176,15 @@ shows a warning icon that opens an automatically dismissed notification.
 Breadcrumbs provide the return link from article details to Blog.
 
 Users and Roles share a feature-by-action permission matrix with product filters
-and permission search. The user view shows a searchable account list, active role
-assignments, and per-cell Use role default / Allow / Deny overrides with the resulting
-access. Role assignment stays in the same workspace. Reset overrides stages a
+and permission search. The user view uses the shared searchable shadcn Combobox for account selection,
+with role assignments above the matrix. Cells contain compact tick/cross controls:
+outlined green/gray indicates role defaults, while filled green/red indicates
+explicit user overrides. A per-cell reset icon restores role inheritance.
+One legend explains the colors; hover/focus details retain the permission source
+and effective access, including MFA or other restrictions. Role assignment stays in the same workspace. Reset overrides stages a
 return to role defaults; Discard drops the local draft. A review dialog precedes
 each save. Views and selected users remain locked while a draft is unsaved.
-The role view edits the same action matrix and can duplicate a protected system
+The role picker and product filters also use the shared Combobox. Existing role metadata stays in collapsed Role settings so the permission grid remains primary. The role view edits the same compact action matrix and can duplicate a protected system
 role into a custom role. Users directory rows link directly to the user's matrix.
 
 Overrides require Full access, cannot edit the caller or recovery permissions,

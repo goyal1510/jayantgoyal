@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Button } from "@jayantgoyal/web-ui/button";
+import { Combobox } from "@jayantgoyal/web-ui/combobox";
 import { RoleEditor } from "./role-editor";
 import type {
   AccessCatalog,
@@ -37,26 +38,23 @@ export function RoleWorkspace({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <label className="flex min-w-52 flex-1 flex-col gap-2 text-sm font-medium">
-          Role
-          <select
-            className="h-10 rounded-md border bg-background px-3 font-normal"
-            value={role?.key ?? ""}
-            disabled={dirty}
-            onChange={(e) => {
-              setKey(e.target.value);
-              setCreating(false);
-              setClone(null);
-            }}
-          >
-            {catalog.roles.map((r) => (
-              <option key={r.key} value={r.key}>
-                {r.name} · {r.product_key}
-                {r.is_system ? " · System" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Combobox
+          aria-label="Select role"
+          className="h-9 min-h-9 w-full max-w-md rounded-md"
+          value={role?.key ?? ""}
+          disabled={dirty}
+          onValueChange={(value) => {
+            setKey(value);
+            setCreating(false);
+            setClone(null);
+          }}
+          options={catalog.roles.map((r) => ({
+            value: r.key,
+            label:
+              r.name + " · " + r.product_key + (r.is_system ? " · System" : ""),
+          }))}
+        />
+
         <Button
           variant="outline"
           disabled={disabled || dirty}

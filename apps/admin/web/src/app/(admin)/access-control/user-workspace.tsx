@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@jayantgoyal/web-ui/button";
-import { UserDirectory } from "./user-directory";
+import { UserSelector } from "./user-selector";
 import { Badge } from "@jayantgoyal/web-ui/badge";
 import { PermissionReview } from "./permission-review";
 import { toast } from "@jayantgoyal/web-ui/sonner";
@@ -188,24 +188,16 @@ export function UserWorkspace({
     }
   }
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
-      <UserDirectory
-        profiles={profiles}
-        userId={userId}
-        currentUserId={currentUserId}
-        disabled={busy || dirty}
-        onSelect={setUserId}
-      />
+    <div>
       <section className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="break-all text-lg font-semibold">
-              {profile?.email ?? "Select a User"}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Manage inherited role access and individual exceptions together.
-            </p>
-          </div>
+          <UserSelector
+            profiles={profiles}
+            userId={userId}
+            currentUserId={currentUserId}
+            disabled={busy || dirty}
+            onSelect={setUserId}
+          />
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"

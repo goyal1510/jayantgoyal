@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
 import { Input } from "@jayantgoyal/web-ui/input";
-import { Badge } from "@jayantgoyal/web-ui/badge";
+import { PermissionCell, PermissionLegend } from "./permission-cell";
+import { Combobox } from "@jayantgoyal/web-ui/combobox";
 import type { AccessCatalog } from "@/lib/access-control";
 import { isProtectedCapability } from "@/lib/access-control";
 import {
-  permissionOutcome,
   type PermissionOverride,
   type UserPermissionRow,
 } from "@/lib/user-permissions";
@@ -59,19 +59,19 @@ export function PermissionMatrix({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <select
+        <Combobox
           aria-label="Filter permissions by product"
-          className="h-10 rounded-md border bg-background px-3 text-sm"
+          className="h-9 min-h-9 w-44 rounded-md"
           value={product}
-          onChange={(e) => setProduct(e.target.value)}
-        >
-          <option value="all">All products</option>
-          {products.map((p) => (
-            <option key={p} value={p}>
-              {p[0]?.toUpperCase() + p.slice(1)}
-            </option>
-          ))}
-        </select>
+          onValueChange={setProduct}
+          options={[
+            { value: "all", label: "All products" },
+            ...products.map((p) => ({
+              value: p,
+              label: p[0]?.toUpperCase() + p.slice(1),
+            })),
+          ]}
+        />
       </div>
       <div className="max-h-[65vh] overflow-auto rounded-lg border">
         <table className="w-full border-separate border-spacing-0 text-sm">
@@ -92,7 +92,7 @@ export function PermissionMatrix({
                 <th
                   scope="col"
                   key={action}
-                  className="min-w-40 border-b p-3 text-center capitalize"
+                  className="min-w-24 border-b px-3 py-2 text-center capitalize"
                 >
                   {action}
                 </th>
@@ -109,7 +109,7 @@ export function PermissionMatrix({
                 <tr key={resource}>
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 border-b bg-background p-3 text-left align-top"
+                    className="sticky left-0 z-10 border-b bg-background px-3 py-2 text-left align-middle"
                   >
                     <span className="block text-xs font-normal capitalize text-muted-foreground">
                       {first.product_key}
@@ -124,7 +124,7 @@ export function PermissionMatrix({
                       return (
                         <td
                           key={action}
-                          className="border-b p-3 text-center text-muted-foreground"
+                          className="border-b px-3 py-1 text-center text-muted-foreground"
                         >
                           —
                         </td>
@@ -138,74 +138,28 @@ export function PermissionMatrix({
                     return (
                       <td
                         key={action}
-                        className="border-b border-l p-3 align-top text-center"
+                        className="border-b border-l px-2 py-1 text-center"
                       >
-                        {row ? (
-                          <div className="space-y-2">
-                            <select
-                              aria-label={permission.key + " override"}
-                              className="h-9 w-full rounded-md border bg-background px-2 text-sm"
-                              disabled={disabled || protectedPermission}
-                              value={effect}
-                              onChange={(e) =>
-                                onOverride?.(
-                                  permission.key,
-                                  e.target.value as PermissionOverride,
-                                )
-                              }
-                            >
-                              <option value="inherit">Use role default</option>
-                              <option value="allow">Allow</option>
-                              <option value="deny">Deny</option>
-                            </select>
-                            <Badge
-                              variant={
-                                permissionOutcome(row, effect).startsWith(
-                                  "Allowed",
-                                )
-                                  ? "success"
-                                  : "secondary"
-                              }
-                              className="text-xs"
-                            >
-                              {permissionOutcome(row, effect)}
-                            </Badge>
-                            <span
-                              className="block text-xs text-muted-foreground"
-                              title={row.role_sources.join(", ")}
-                            >
-                              {protectedPermission
-                                ? "Protected permission"
-                                : effect !== "inherit"
-                                  ? "User override"
-                                  : row.role_sources.length
-                                    ? "Inherited from role"
-                                    : "No role grant"}
-                            </span>
-                          </div>
-                        ) : (
-                          <label className="inline-flex min-h-10 items-center gap-2">
-                            <input
-                              type="checkbox"
-                              aria-label={permission.key}
-                              checked={
-                                selected?.includes(permission.key) ?? false
-                              }
-                              disabled={
-                                disabled ||
-                                permission.key.startsWith("admin.access.")
-                              }
-                              onChange={(e) =>
-                                onRoleChange?.(permission.key, e.target.checked)
-                              }
-                            />
-                            <span className="text-xs">
-                              {selected?.includes(permission.key)
-                                ? "Allowed"
-                                : "Not allowed"}
-                            </span>
-                          </label>
-                        )}
+                        <PermissionCell
+                          permission={permission.key}
+                          row={row}
+                          effect={effect}
+                          roleAllowed={
+                            selected?.includes(permission.key) ?? false
+                          }
+                          disabled={
+                            disabled ||
+                            (row
+                              ? protectedPermission
+                              : permission.key.startsWith("admin.access."))
+                          }
+                          onOverride={(effect) =>
+                            onOverride?.(permission.key, effect)
+                          }
+                          onRoleChange={(allowed) =>
+                            onRoleChange?.(permission.key, allowed)
+                          }
+                        />
                       </td>
                     );
                   })}
@@ -220,13 +174,16 @@ export function PermissionMatrix({
           </p>
         )}
       </div>
-      {rows && (
-        <p className="text-xs leading-5 text-muted-foreground">
-          User overrides take precedence over roles. Product membership,
-          ownership and attribute rules still apply. “Allowed with MFA” requires
-          the user’s verified MFA session.
-        </p>
-      )}
+      <PermissionLegend
+        userMode={!!rows}
+        restricted={
+          rows?.some(
+            (row) =>
+              visible.some((cap) => cap.key === row.key) &&
+              (!row.admitted || !row.time_allowed || row.requires_mfa),
+          ) ?? false
+        }
+      />
     </div>
   );
 }
