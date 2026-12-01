@@ -161,7 +161,7 @@ Cloudflare analytics, Resend, and optional Google Resume export. Exact exposure,
 failure behavior is listed in the [environment variable
 reference](../../reference/environment-variables.md).
 
-Portfolio must never receive or use `SUPABASE_SERVICE_ROLE_KEY`. Contact and
+Portfolio must never receive or use `SUPABASE_SECRET_KEY`. Contact and
 provider credentials remain in server-only modules.
 
 ## Failure behavior

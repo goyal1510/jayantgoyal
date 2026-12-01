@@ -5,14 +5,14 @@ clients. The `.env.example` files remain the executable contract.
 
 ## Shared Supabase and Auth variables
 
-| Variable                         | Clients                        | Exposure      | Purpose and missing behavior                                                                                                              |
-| -------------------------------- | ------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`       | Portfolio, Studio, Admin, Auth | public        | Supabase project origin. Required for canonical data/auth; product-specific public fallbacks are limited.                                 |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`  | Portfolio, Studio, Admin, Auth | public        | RLS-bound anonymous key. It is not a service-role secret.                                                                                 |
-| `SUPABASE_SERVICE_ROLE_KEY`      | Studio, Admin                  | secret/server | Elevated operations after independent authorization. Never used by Portfolio/Auth or client modules.                                      |
-| `NEXT_PUBLIC_AUTH_SESSION_MODE`  | Studio, Admin, Auth            | public        | `platform`, `compatibility`, or `legacy`; defaults to shared `platform`.                                                                  |
-| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` | Studio, Admin, Auth            | public        | Optional validated `.localhost`/`.test` shared development domain; production domain is code-owned.                                       |
-| `NEXT_PUBLIC_AUTH_URL`           | Portfolio, Studio, Admin, Auth | public        | Canonical/local Auth entry and account-menu lookup origin; strict resolution falls back to canonical production or recognized local Auth. |
+| Variable                               | Clients                        | Exposure      | Purpose and missing behavior                                                                                                              |
+| -------------------------------------- | ------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Portfolio, Studio, Admin, Auth | public        | Supabase project origin. Required for canonical data/auth; product-specific public fallbacks are limited.                                 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Portfolio, Studio, Admin, Auth | public        | RLS-bound anonymous key. It is not a service-role secret.                                                                                 |
+| `SUPABASE_SECRET_KEY`                  | Studio, Admin                  | secret/server | Elevated operations after independent authorization. Never used by Portfolio/Auth or client modules.                                      |
+| `NEXT_PUBLIC_AUTH_SESSION_MODE`        | Studio, Admin, Auth            | public        | `platform`, `compatibility`, or `legacy`; defaults to shared `platform`.                                                                  |
+| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN`       | Studio, Admin, Auth            | public        | Optional validated `.localhost`/`.test` shared development domain; production domain is code-owned.                                       |
+| `NEXT_PUBLIC_AUTH_URL`                 | Portfolio, Studio, Admin, Auth | public        | Canonical/local Auth entry and account-menu lookup origin; strict resolution falls back to canonical production or recognized local Auth. |
 
 ## Application origin variables
 
@@ -56,13 +56,13 @@ treated as unavailable and uses the static/CMS Resume fallback.
 | -------------------- | ------------- | ------------------------------------------------------------------------------------- |
 | `WORDLE_SEED_SECRET` | secret/server | Protects deterministic online Wordle seed selection; required for secure online play. |
 
-Studio's service-role key is reserved for server-only, independently authorized
+Studio's secret key is reserved for server-only, independently authorized
 Auth administration operations. Application queries and atomic SQL routines use
 the verified session and restricted database login with RLS; Storage uses the session client.
 
 ## Admin variables
 
-Admin's service-role key supports Auth administration and Storage operations only
+Admin's secret key supports Auth administration and Storage operations only
 after a live capability check. Content, IAM and section-presentation database
 operations use its restricted database login and request authorization.
 
@@ -71,19 +71,19 @@ operations use its restricted database login and request authorization.
 Auth uses the shared Supabase/session variables plus `NEXT_PUBLIC_SITE_URL`,
 `NEXT_PUBLIC_PORTFOLIO_URL`, `NEXT_PUBLIC_STUDIO_URL`,
 `NEXT_PUBLIC_ADMIN_URL`, and `NEXT_PUBLIC_AUTH_RETURN_ORIGINS`. It intentionally
-has no `SUPABASE_SERVICE_ROLE_KEY`.
+has no `SUPABASE_SECRET_KEY`.
 
 ## LinkedIn operator variables
 
-| Variable                        | Exposure            | Requirement/fallback                                                                   |
-| ------------------------------- | ------------------- | -------------------------------------------------------------------------------------- |
-| `LINKEDIN_CLIENT_ID`            | local configuration | Required by `scripts/linkedin/auth.mjs`; stored only in the ignored LinkedIn env file. |
-| `LINKEDIN_CLIENT_SECRET`        | secret/local        | Required for OAuth token exchange; never committed, printed, or passed as an argument. |
-| `LINKEDIN_REDIRECT_URI`         | local configuration | Optional; defaults to `http://localhost:3333/callback`.                                |
-| `NEXT_PUBLIC_SUPABASE_URL`      | public              | Reused from Admin local configuration for authenticated ledger requests.               |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | public              | Reused with a normal user session; RLS enforces Portfolio capabilities.                |
+| Variable                               | Exposure            | Requirement/fallback                                                                   |
+| -------------------------------------- | ------------------- | -------------------------------------------------------------------------------------- |
+| `LINKEDIN_CLIENT_ID`                   | local configuration | Required by `scripts/linkedin/auth.mjs`; stored only in the ignored LinkedIn env file. |
+| `LINKEDIN_CLIENT_SECRET`               | secret/local        | Required for OAuth token exchange; never committed, printed, or passed as an argument. |
+| `LINKEDIN_REDIRECT_URI`                | local configuration | Optional; defaults to `http://localhost:3333/callback`.                                |
+| `NEXT_PUBLIC_SUPABASE_URL`             | public              | Reused from Admin local configuration for authenticated ledger requests.               |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public              | Reused with a normal user session; RLS enforces Portfolio capabilities.                |
 
-The tooling never accepts a service-role key. LinkedIn and Supabase tokens are
+The tooling never accepts a secret key. LinkedIn and Supabase tokens are
 stored in separate ignored owner-only files so either provider can be renewed
 without coupling the credentials.
 
@@ -129,3 +129,8 @@ Optional `APP_DATABASE_CA_PEM` overrides the reviewed bundled Supabase root CA.
 Both certificate and hostname verification remain enabled. The normal Supabase
 HTTP/session environment remains required for Auth, Storage and Realtime.
 See [Drizzle and Supabase](../shared-systems/data/drizzle.md).
+
+Supabase API keys use the modern `sb_publishable_` and `sb_secret_` formats.
+API keys belong in the `apikey` header; bearer authorization carries a signed-in
+user access token, not a modern API key. Existing user sessions and database
+credentials are independent of this API key configuration.

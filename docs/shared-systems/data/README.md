@@ -49,13 +49,13 @@ exists now.
 
 ## Runtime access modes
 
-| Mode                   | Credential                                 | Boundary                                                      |
-| ---------------------- | ------------------------------------------ | ------------------------------------------------------------- |
-| Public content read    | Restricted Portfolio login assuming `anon` | Public RLS policies and explicit selected columns             |
-| User-owned workspace   | Verified session and restricted app login  | `auth.uid()` RLS plus route/object validation                 |
-| Admin content write    | Authenticated Admin membership             | Operation capability plus table/payload allowlists            |
-| Service-role operation | Server-only service-role key               | Live user and capability authorization before client creation |
-| Storage upload/read    | User/admin session or signed URL           | Bucket policy, object ownership, MIME/size/path validation    |
+| Mode                   | Credential                                     | Boundary                                                      |
+| ---------------------- | ---------------------------------------------- | ------------------------------------------------------------- |
+| Public content read    | Restricted Portfolio login assuming `anon`     | Public RLS policies and explicit selected columns             |
+| User-owned workspace   | Verified session and restricted app login      | `auth.uid()` RLS plus route/object validation                 |
+| Admin content write    | Authenticated Admin membership                 | Operation capability plus table/payload allowlists            |
+| Service-role operation | Server-only secret key (`service_role` access) | Live user and capability authorization before client creation |
+| Storage upload/read    | User/admin session or signed URL               | Bucket policy, object ownership, MIME/size/path validation    |
 
 The service role bypasses RLS and is therefore never a substitute for an
 authorization check. Portfolio and Auth do not use it.

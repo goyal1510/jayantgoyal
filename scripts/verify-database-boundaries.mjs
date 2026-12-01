@@ -13,16 +13,16 @@ import { createDatabaseBoundaryRest } from "./lib/database-boundary-rest.mjs";
 const supabaseUrl =
   process.env.DATABASE_TEST_SUPABASE_URL ??
   process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anonKey =
-  process.env.DATABASE_TEST_ANON_KEY ??
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const serviceRoleKey =
-  process.env.DATABASE_TEST_SERVICE_ROLE_KEY ??
-  process.env.SUPABASE_SERVICE_ROLE_KEY;
+const publishableKey =
+  process.env.DATABASE_TEST_PUBLISHABLE_KEY ??
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const secretKey =
+  process.env.DATABASE_TEST_SECRET_KEY ??
+  process.env.SUPABASE_SECRET_KEY;
 
-if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+if (!supabaseUrl || !publishableKey || !secretKey) {
   throw new Error(
-    "Database boundary tests require the Supabase URL, anon key, and service-role key.",
+    "Database boundary tests require the Supabase URL, publishable key, and secret key.",
   );
 }
 
@@ -47,8 +47,8 @@ let sessionCreated = false;
 let ownStorageCreated = false;
 let rateLimitCreated = false;
 const { callUserRpc, restInsert, restSelect } = createDatabaseBoundaryRest({
-  anonKey,
-  serviceRoleKey,
+  publishableKey,
+  secretKey,
   authHeaders,
   expectStatus,
   getAccessToken: () => accessToken,
@@ -75,7 +75,7 @@ async function callGameAction(overrides = {}) {
 
   const result = await linkedGameAction(
     normalizedUrl,
-    anonKey,
+    publishableKey,
     accessToken,
     payload,
   );
@@ -92,7 +92,7 @@ async function cleanup() {
       `/storage/v1/object/studio-files/${ownStorageName}`,
       {
         method: "DELETE",
-        headers: authHeaders(serviceRoleKey),
+        headers: authHeaders(secretKey),
       },
     );
     if (![200, 204, 404].includes(response.status)) {
@@ -106,7 +106,7 @@ async function cleanup() {
       `/rest/v1/contact_rate_limits?key_hash=eq.${rateLimitHash}`,
       {
         method: "DELETE",
-        headers: authHeaders(serviceRoleKey, "portfolio"),
+        headers: authHeaders(secretKey, "portfolio"),
       },
     );
     if (![200, 204].includes(response.status)) {
@@ -120,7 +120,7 @@ async function cleanup() {
       `/rest/v1/game_sessions?id=eq.${sessionId}`,
       {
         method: "DELETE",
-        headers: authHeaders(serviceRoleKey, "studio"),
+        headers: authHeaders(secretKey, "studio"),
       },
     );
     if (![200, 204].includes(response.status)) {
@@ -132,7 +132,7 @@ async function cleanup() {
   if (userId) {
     const response = await request(`/auth/v1/admin/users/${userId}`, {
       method: "DELETE",
-      headers: authHeaders(serviceRoleKey),
+      headers: authHeaders(secretKey),
     });
     if (![200, 204, 404].includes(response.status)) {
       cleanupErrors.push(`test account (${response.status})`);
@@ -151,7 +151,7 @@ try {
   const createUserResponse = await request("/auth/v1/admin/users", {
     method: "POST",
     headers: {
-      ...authHeaders(serviceRoleKey),
+      ...authHeaders(secretKey),
       "content-type": "application/json",
     },
     body: JSON.stringify({
@@ -173,7 +173,7 @@ try {
   const signInResponse = await request("/auth/v1/token?grant_type=password", {
     method: "POST",
     headers: {
-      apikey: anonKey,
+      apikey: publishableKey,
       "content-type": "application/json",
     },
     body: JSON.stringify({ email: testEmail, password: testPassword }),
@@ -203,7 +203,7 @@ try {
   const blockedStudioInsert = await request("/rest/v1/scratchpad_entries", {
     method: "POST",
     headers: {
-      apikey: anonKey,
+      apikey: publishableKey,
       authorization: `Bearer ${accessToken}`,
       "content-type": "application/json",
       "content-profile": "studio",
@@ -241,7 +241,7 @@ try {
 
   const blockedRateLimitRead = await request(
     "/rest/v1/contact_rate_limits?select=key_hash&limit=1",
-    { headers: authHeaders(anonKey, "portfolio") },
+    { headers: authHeaders(publishableKey, "portfolio") },
   );
   await expectStatus(
     blockedRateLimitRead,
@@ -259,7 +259,7 @@ try {
     {
       method: "POST",
       headers: {
-        apikey: anonKey,
+        apikey: publishableKey,
         authorization: `Bearer ${accessToken}`,
         "content-type": "text/plain",
         "x-upsert": "false",
@@ -275,7 +275,7 @@ try {
     {
       method: "POST",
       headers: {
-        apikey: anonKey,
+        apikey: publishableKey,
         authorization: `Bearer ${accessToken}`,
         "content-type": "text/plain",
         "x-upsert": "false",
@@ -312,7 +312,7 @@ try {
   const blockedGameCall = await request("/rest/v1/rpc/record_game_action", {
     method: "POST",
     headers: {
-      ...authHeaders(anonKey, "studio"),
+      ...authHeaders(publishableKey, "studio"),
       "content-type": "application/json",
     },
     body: JSON.stringify({

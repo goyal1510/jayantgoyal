@@ -10,7 +10,7 @@ const sourceRoots = [
 ];
 const clientDirective = /^\s*["']use client["'];?/m;
 const serviceRolePattern =
-  /SUPABASE_SERVICE_ROLE_KEY|createSupabaseAdminClient|supabase\/admin|@jayantgoyal\/web-auth\/service-role|@jayantgoyal\/web-auth\/(?:database|data|profile-data)|@jayantgoyal\/database(?:\/node)?["']/;
+  /SUPABASE_(?:SECRET_KEY|SERVICE_ROLE_KEY)|createSupabaseAdminClient|supabase\/admin|@jayantgoyal\/web-auth\/service-role|@jayantgoyal\/web-auth\/(?:database|data|profile-data)|@jayantgoyal\/database(?:\/node)?["']/;
 const violations = [];
 
 function walk(directory) {
@@ -34,11 +34,11 @@ for (const sourceRoot of sourceRoots) {
     }
 
     if (
-      sourceRoot === "apps/portfolio/web/src" &&
-      /SUPABASE_SERVICE_ROLE_KEY/.test(source)
+      ["apps/portfolio/web/src", "apps/auth/web/src"].includes(sourceRoot) &&
+      /SUPABASE_(?:SECRET_KEY|SERVICE_ROLE_KEY)/.test(source)
     ) {
       violations.push(
-        `${file}: Portfolio cannot reference the service-role credential`,
+        `${file}: Portfolio and Auth cannot reference a privileged Supabase credential`,
       );
     }
   }
@@ -50,5 +50,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  "Service-role boundaries are clean: credentials remain server-only and Portfolio-free.",
+  "Service-role boundaries are clean: credentials remain server-only and Portfolio/Auth-free.",
 );

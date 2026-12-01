@@ -1,7 +1,6 @@
 export function databaseAuthHeaders(key, profile) {
   return {
     apikey: key,
-    authorization: `Bearer ${key}`,
     ...(profile
       ? {
           "accept-profile": profile,

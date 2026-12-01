@@ -10,12 +10,12 @@ async function requestLedger(
     accessTokenProvider = getDatabaseAccessToken,
   } = {},
 ) {
-  const { url, anonKey } = getSupabaseConfig();
+  const { url, publishableKey } = getSupabaseConfig();
   const accessToken = await accessTokenProvider(fetchImplementation);
   const response = await fetchImplementation(`${url}/rest/v1/${pathname}`, {
     method,
     headers: {
-      apikey: anonKey,
+      apikey: publishableKey,
       Authorization: `Bearer ${accessToken}`,
       "Accept-Profile": "portfolio",
       ...(method !== "GET" && { "Content-Profile": "portfolio" }),

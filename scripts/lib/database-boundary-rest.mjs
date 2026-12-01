@@ -1,7 +1,7 @@
 /** Create schema-explicit PostgREST helpers for the linked boundary test. */
 export function createDatabaseBoundaryRest({
-  anonKey,
-  serviceRoleKey,
+  publishableKey,
+  secretKey,
   authHeaders,
   expectStatus,
   getAccessToken,
@@ -11,7 +11,7 @@ export function createDatabaseBoundaryRest({
     const response = await request(`/rest/v1/${table}`, {
       method: "POST",
       headers: {
-        ...authHeaders(serviceRoleKey, profile),
+        ...authHeaders(secretKey, profile),
         "content-type": "application/json",
         prefer: "return=representation",
       },
@@ -22,7 +22,7 @@ export function createDatabaseBoundaryRest({
 
   async function restSelect(table, profile, query) {
     const response = await request(`/rest/v1/${table}?${query}`, {
-      headers: authHeaders(serviceRoleKey, profile),
+      headers: authHeaders(secretKey, profile),
     });
     return expectStatus(response, [200], `Select from ${profile}.${table}`);
   }
@@ -31,7 +31,7 @@ export function createDatabaseBoundaryRest({
     const response = await request(`/rest/v1/rpc/${name}`, {
       method: "POST",
       headers: {
-        apikey: anonKey,
+        apikey: publishableKey,
         authorization: `Bearer ${getAccessToken()}`,
         "content-type": "application/json",
         "accept-profile": profile,

@@ -21,14 +21,14 @@ function use(product: "studio" | "portfolio") {
 /** Use the test user's real JWT; production code still performs live user and signature verification. */
 export function linkedGameAction(
   url: string,
-  anonKey: string,
+  publishableKey: string,
   token: string,
   args: Record<string, unknown>,
 ) {
   if (new URL(url).hostname !== `${projectRef}.supabase.co`)
     throw new Error("Wrong linked test project.");
   use("studio");
-  const sdk = createClient(url, anonKey, {
+  const sdk = createClient(url, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const client = {

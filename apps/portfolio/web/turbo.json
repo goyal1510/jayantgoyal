@@ -5,7 +5,7 @@
       "outputs": ["$TURBO_EXTENDS$", "public/pdfjs/**"],
       "env": [
         "NEXT_PUBLIC_SUPABASE_URL",
-        "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
         "NEXT_PUBLIC_SITE_URL",
         "NEXT_PUBLIC_STUDIO_URL",
         "CONTACT_RATE_LIMIT_SECRET",
@@ -31,7 +31,7 @@
     "lint": {
       "env": [
         "NEXT_PUBLIC_SUPABASE_URL",
-        "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
         "NEXT_PUBLIC_SITE_URL",
         "NEXT_PUBLIC_STUDIO_URL",
         "CONTACT_RATE_LIMIT_SECRET",

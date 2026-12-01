@@ -59,7 +59,7 @@ and scoped override together once they are unnecessary.
   secrets.
 - Supabase service-role, Resend, Google service-account, GitHub, and
   product seed secrets remain server-only.
-- Portfolio and Auth do not use `SUPABASE_SERVICE_ROLE_KEY`.
+- Portfolio and Auth do not use `SUPABASE_SECRET_KEY`.
 - A client module must never import service-role code, even indirectly.
 - `.env.local`, `supabase/.temp`, tokens, connection strings, and generated
   credential files must not be committed.

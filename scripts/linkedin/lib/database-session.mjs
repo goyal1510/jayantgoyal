@@ -9,11 +9,11 @@ const DATABASE_TOKEN_FILE = path.join(
 );
 
 async function authRequest(pathname, body, fetchImplementation = fetch) {
-  const { url, anonKey } = getSupabaseConfig();
+  const { url, publishableKey } = getSupabaseConfig();
   const response = await fetchImplementation(`${url}/auth/v1/${pathname}`, {
     method: "POST",
     headers: {
-      apikey: anonKey,
+      apikey: publishableKey,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
