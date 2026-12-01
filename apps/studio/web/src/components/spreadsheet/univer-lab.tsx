@@ -295,27 +295,29 @@ export default function SpreadsheetEditor({
           </DropdownMenu>
         </div>
       </header>
-      <nav
-        aria-label="Open workbooks"
-        className="flex h-10 shrink-0 items-stretch gap-1 overflow-x-auto border-b bg-muted/20 px-5"
-      >
-        {editor.workbooks.map((book) => (
-          <button
-            key={book.id}
-            type="button"
-            aria-pressed={editor.active === book.id}
-            onClick={() =>
-              void editor
-                .activate(book.id)
-                .catch(() => toast.error("Could not switch workbooks."))
-            }
-            className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3 text-xs transition-colors ${editor.active === book.id ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground"}`}
-          >
-            <Table2 className="size-3.5" aria-hidden="true" />
-            {book.name.replace(/\.xlsx$/i, "")}
-          </button>
-        ))}
-      </nav>
+      {editor.workbooks.length > 1 && (
+        <nav
+          aria-label="Open workbooks"
+          className="flex h-10 shrink-0 items-stretch gap-1 overflow-x-auto border-b bg-muted/20 px-5"
+        >
+          {editor.workbooks.map((book) => (
+            <button
+              key={book.id}
+              type="button"
+              aria-pressed={editor.active === book.id}
+              onClick={() =>
+                void editor
+                  .activate(book.id)
+                  .catch(() => toast.error("Could not switch workbooks."))
+              }
+              className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3 text-xs transition-colors ${editor.active === book.id ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground"}`}
+            >
+              <Table2 className="size-3.5" aria-hidden="true" />
+              {book.name.replace(/\.xlsx$/i, "")}
+            </button>
+          ))}
+        </nav>
+      )}
       {editor.error ? (
         <p role="alert" className="px-5 py-4 text-sm">
           {editor.error}

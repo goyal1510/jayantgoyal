@@ -4,7 +4,9 @@ Studio's account workspace at `/spreadsheet` lists private spreadsheet documents
 Users can create a blank spreadsheet, edit its title, save it to the cloud, and
 reopen it. The editor uses a single title line with an adjacent Unsaved, Saving,
 or Saved badge. Native Univer controls provide the formula bar, grid, formatting,
-and worksheet tabs. A separate compact row switches loaded workbooks. The editor
+and worksheet tabs. A compact workbook switcher appears only when a document
+contains multiple loaded workbooks; single-workbook documents show just their
+user-given title. The editor
 fills the available shell area without page padding or a footer. A client-side
 shell follows navigation between the list and workbook routes, so sizing and
 sidebar selection remain correct without a hard refresh. Native keyboard focus
