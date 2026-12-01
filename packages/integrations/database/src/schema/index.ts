@@ -1,5 +1,6 @@
 // Maintained application schema; platform and security objects remain in reviewed SQL.
 export { iamAccessAuditEvents } from "./iam/access_audit_events";
+export { iamAccessRules } from "./iam/access_rules";
 export { iamCapabilities } from "./iam/capabilities";
 export { iamPolicyAcceptances } from "./iam/policy_acceptances";
 export { iamPolicyVersions } from "./iam/policy_versions";

@@ -32,6 +32,11 @@ export const iamCapabilities = iam
         .default(sql.raw("now()")),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("capabilities_admin_catalog", {
+        for: "select",
+        to: ["jg_admin"],
+        using: sql`true`,
+      }),
       pgPolicy("capabilities_select_authenticated", {
         as: "permissive",
         for: "select",

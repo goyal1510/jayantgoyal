@@ -19,7 +19,7 @@ Canonical storage buckets are `studio-files`, `portfolio-assets`, and
 every query error, and preserve RLS or an equivalent server authorization
 boundary.
 
-The current snapshots contain 49 application tables: 13 in `iam`, 22 in
+The current snapshots contain 50 application tables: 14 in `iam`, 22 in
 `studio`, and 14 in `portfolio`. `foundation` and `iam_private` contain no application objects. See the [schema
 catalog](schema-catalog.md) for table purpose, access model, permission views,
 and Storage ownership.

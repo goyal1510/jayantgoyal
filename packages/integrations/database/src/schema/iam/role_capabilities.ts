@@ -27,6 +27,17 @@ export const iamRoleCapabilities = iam
         .default(sql.raw("now()")),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("role_capabilities_admin_read", {
+        for: "select",
+        to: ["jg_admin"],
+        using: sql`exists(select 1 from iam.current_capabilities where capability_key='admin.access.read')`,
+      }),
+      pgPolicy("role_capabilities_admin_manage", {
+        for: "all",
+        to: ["jg_admin"],
+        using: sql`exists(select 1 from iam.roles r where r.key=role_key and not r.is_system) and exists(select 1 from iam.current_capabilities where capability_key='admin.access.manage')`,
+        withCheck: sql`capability_key not like 'admin.access.%' and exists(select 1 from iam.roles r join iam.capabilities c on c.key=capability_key where r.key=role_key and not r.is_system and (c.product_key=r.product_key or (r.product_key='admin' and c.product_key='portfolio'))) and exists(select 1 from iam.current_capabilities where capability_key='admin.access.manage')`,
+      }),
       pgPolicy("role_capabilities_select_authenticated", {
         as: "permissive",
         for: "select",

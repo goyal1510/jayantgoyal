@@ -43,6 +43,17 @@ export const iamRoles = iam
         .$onUpdateFn(() => sql`now()`),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("roles_admin_read", {
+        for: "select",
+        to: ["jg_admin"],
+        using: sql`true`,
+      }),
+      pgPolicy("roles_admin_manage", {
+        for: "all",
+        to: ["jg_admin"],
+        using: sql`not is_system and exists(select 1 from iam.current_capabilities where capability_key='admin.access.manage')`,
+        withCheck: sql`not is_system and scope_type='product' and product_key in ('admin','studio') and exists(select 1 from iam.current_capabilities where capability_key='admin.access.manage')`,
+      }),
       pgPolicy("roles_select_authenticated", {
         as: "permissive",
         for: "select",

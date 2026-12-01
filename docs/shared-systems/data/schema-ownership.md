@@ -18,7 +18,7 @@ The project contains five application schemas:
 | Physical schema | Tables | Current contents                                                    |
 | --------------- | -----: | ------------------------------------------------------------------- |
 | `foundation`    |      0 | Empty private legacy namespace                                      |
-| `iam`           |     13 | Profiles, access, workforce, roles, capabilities, policy, and audit |
+| `iam`           |     14 | Profiles, access, workforce, roles, capabilities, policy, and audit |
 | `iam_private`   |      0 | Empty private legacy namespace                                      |
 | `studio`        |     22 | Studio workspaces, games, personalization, and file metadata        |
 | `portfolio`     |     14 | Portfolio, Blog, LinkedIn planning, and contact-abuse state         |
@@ -218,3 +218,16 @@ objects or capabilities are introduced.
 Finance and board schema/API changes require coordinated client deployment as
 described in [Studio](../../products/studio/README.md#workspace-database-contract).
 Do not refresh a hosted snapshot from a disposable local test database.
+
+## Configurable authorization
+
+Admin Access Control manages custom product roles and their capability bundles
+under the protected admin.access.manage capability. System roles are immutable;
+custom roles cannot acquire access-control administration. Role edits and account
+assignments serialize under one transaction lock.
+
+IAM access_rules adds conjunctive restrictions to current_capabilities. The
+verified session assurance (AAL2) and database UTC hour are the supported attributes.
+Rules cannot grant a capability, relax product ownership, or restrict control-plane
+recovery and Admin entry. Disabled rules have no effect. All edits use loaded
+revisions and append an audit event in the same transaction.

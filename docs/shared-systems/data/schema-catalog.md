@@ -9,7 +9,7 @@ are not current APIs.
 | Schema        | Tables | Owner             | Default access model                                      |
 | ------------- | -----: | ----------------- | --------------------------------------------------------- |
 | `foundation`  |      0 | Shared data layer | Empty private namespace                                   |
-| `iam`         |     13 | Cross-product IAM | Permission views; restricted backend operations           |
+| `iam`         |     14 | Cross-product IAM | Permission views; restricted backend operations           |
 | `iam_private` |      0 | Cross-product IAM | Empty private namespace                                   |
 | `studio`      |     22 | Studio            | Active membership, capabilities, and resource attributes  |
 | `portfolio`   |     14 | Portfolio         | Selected public reads; capability-authorized Admin writes |
@@ -24,21 +24,22 @@ Drizzle schema own UUID defaults and array checks; Drizzle writes timestamps.
 Supabase Auth owns credentials, identities, factors, refresh tokens, and
 sessions. IAM owns ecosystem identity and authorization state.
 
-| Table                            | Responsibility                                                      |
-| -------------------------------- | ------------------------------------------------------------------- |
-| `iam.profiles`                   | Canonical profile and lifecycle state for one `auth.users` identity |
-| `iam.products`                   | Implemented product registry                                        |
-| `iam.product_memberships`        | Product entry entitlement, validity, and revocation                 |
-| `iam.workforces`                 | Operator-owned workforce boundary                                   |
-| `iam.workforce_memberships`      | User affiliation and status in a workforce                          |
-| `iam.roles`                      | Product- or workforce-scoped role definitions                       |
-| `iam.capabilities`               | Exact `product.resource.action` operations                          |
-| `iam.role_capabilities`          | Capabilities bundled by a role                                      |
-| `iam.product_role_assignments`   | User role assignments within a product membership                   |
-| `iam.workforce_role_assignments` | User role assignments within a workforce membership                 |
-| `iam.policy_versions`            | Versioned product policy documents                                  |
-| `iam.policy_acceptances`         | Acceptance of an exact policy version                               |
-| `iam.access_audit_events`        | Append-only evidence for privileged access changes                  |
+| Table                            | Responsibility                                                       |
+| -------------------------------- | -------------------------------------------------------------------- |
+| `iam.profiles`                   | Canonical profile and lifecycle state for one `auth.users` identity  |
+| `iam.products`                   | Implemented product registry                                         |
+| `iam.product_memberships`        | Product entry entitlement, validity, and revocation                  |
+| `iam.workforces`                 | Operator-owned workforce boundary                                    |
+| `iam.workforce_memberships`      | User affiliation and status in a workforce                           |
+| `iam.roles`                      | Product- or workforce-scoped role definitions                        |
+| `iam.capabilities`               | Exact `product.resource.action` operations                           |
+| `iam.role_capabilities`          | Capabilities bundled by a role                                       |
+| `iam.access_rules`               | Capability restrictions for verified session assurance and UTC hours |
+| `iam.product_role_assignments`   | User role assignments within a product membership                    |
+| `iam.workforce_role_assignments` | User role assignments within a workforce membership                  |
+| `iam.policy_versions`            | Versioned product policy documents                                   |
+| `iam.policy_acceptances`         | Acceptance of an exact policy version                                |
+| `iam.access_audit_events`        | Append-only evidence for privileged access changes                   |
 
 On the first verified app request, new Auth users receive an IAM profile and
 Auth membership only. Admin and

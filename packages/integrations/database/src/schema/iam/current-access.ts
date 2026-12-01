@@ -50,6 +50,16 @@ export const iamCurrentCapabilities = iam
         and (assignment.expires_at is null or assignment.expires_at>now())
         and role_capability.capability_key=capability.key)
   )
+  and not exists (
+    select 1 from iam.access_rules rule
+    where rule.capability_key=capability.key and rule.enabled
+    and not coalesce(case rule.condition
+      when 'require_mfa' then (select auth.jwt()->>'aal')='aal2'
+      when 'utc_hours' then
+        extract(hour from (statement_timestamp() at time zone 'UTC'))>=rule.start_hour
+        and extract(hour from (statement_timestamp() at time zone 'UTC'))<rule.end_hour
+      else false end, false)
+  )
 `);
 
 /** Exposes only sessions the caller can already read through participant RLS. */

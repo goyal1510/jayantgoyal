@@ -46,6 +46,25 @@ CREATE TABLE IF NOT EXISTS "iam"."access_audit_events" (
 ALTER TABLE "iam"."access_audit_events" OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "iam"."access_rules" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "name" "text" NOT NULL,
+    "capability_key" "text" NOT NULL,
+    "condition" "text" NOT NULL,
+    "start_hour" integer,
+    "end_hour" integer,
+    "enabled" boolean DEFAULT true NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "access_rules_capability_check" CHECK ((("capability_key" !~~ 'admin.access.%'::"text") AND ("capability_key" <> 'admin.console.enter'::"text"))),
+    CONSTRAINT "access_rules_condition_check" CHECK (((("condition" = 'require_mfa'::"text") AND ("start_hour" IS NULL) AND ("end_hour" IS NULL)) OR (("condition" = 'utc_hours'::"text") AND ("start_hour" IS NOT NULL) AND ("end_hour" IS NOT NULL) AND ("start_hour" >= 0) AND ("start_hour" < "end_hour") AND ("end_hour" <= 24)))),
+    CONSTRAINT "access_rules_name_check" CHECK ((("length"("btrim"("name")) >= 1) AND ("length"("btrim"("name")) <= 100)))
+);
+
+
+ALTER TABLE "iam"."access_rules" OWNER TO "postgres";
+
+
 CREATE VIEW "iam"."admin_targets" WITH ("security_barrier"='true', "security_invoker"='false') AS
  SELECT "id"
    FROM "auth"."users";
@@ -226,7 +245,14 @@ CREATE VIEW "iam"."current_capabilities" WITH ("security_barrier"='true', "secur
              JOIN "iam"."workforce_memberships" "membership" ON ((("membership"."workforce_id" = "assignment"."workforce_id") AND ("membership"."user_id" = "assignment"."user_id"))))
              JOIN "iam"."workforces" "workforce" ON (("workforce"."id" = "assignment"."workforce_id")))
              JOIN "iam"."role_capabilities" "role_capability" ON (("role_capability"."role_key" = "assignment"."role_key")))
-          WHERE (("assignment"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("membership"."status" = 'active'::"text") AND ("workforce"."status" = 'active'::"text") AND (("membership"."expires_at" IS NULL) OR ("membership"."expires_at" > "now"())) AND (("assignment"."expires_at" IS NULL) OR ("assignment"."expires_at" > "now"())) AND ("role_capability"."capability_key" = "capability"."key"))))));
+          WHERE (("assignment"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("membership"."status" = 'active'::"text") AND ("workforce"."status" = 'active'::"text") AND (("membership"."expires_at" IS NULL) OR ("membership"."expires_at" > "now"())) AND (("assignment"."expires_at" IS NULL) OR ("assignment"."expires_at" > "now"())) AND ("role_capability"."capability_key" = "capability"."key"))))) AND (NOT (EXISTS ( SELECT 1
+           FROM "iam"."access_rules" "rule"
+          WHERE (("rule"."capability_key" = "capability"."key") AND "rule"."enabled" AND (NOT COALESCE(
+                CASE "rule"."condition"
+                    WHEN 'require_mfa'::"text" THEN (( SELECT ("auth"."jwt"() ->> 'aal'::"text")) = 'aal2'::"text")
+                    WHEN 'utc_hours'::"text" THEN ((EXTRACT(hour FROM ("statement_timestamp"() AT TIME ZONE 'UTC'::"text")) >= ("rule"."start_hour")::numeric) AND (EXTRACT(hour FROM ("statement_timestamp"() AT TIME ZONE 'UTC'::"text")) < ("rule"."end_hour")::numeric))
+                    ELSE false
+                END, false)))))));
 
 
 ALTER VIEW "iam"."current_capabilities" OWNER TO "postgres";
@@ -300,6 +326,11 @@ ALTER TABLE "iam"."roles" OWNER TO "postgres";
 
 ALTER TABLE ONLY "iam"."access_audit_events"
     ADD CONSTRAINT "access_audit_events_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "iam"."access_rules"
+    ADD CONSTRAINT "access_rules_pkey" PRIMARY KEY ("id");
 
 
 
@@ -403,6 +434,10 @@ CREATE INDEX "access_audit_events_workforce_idx" ON "iam"."access_audit_events" 
 
 
 
+CREATE INDEX "access_rules_capability_idx" ON "iam"."access_rules" USING "btree" ("capability_key") WHERE "enabled";
+
+
+
 CREATE INDEX "capabilities_product_key_idx" ON "iam"."capabilities" USING "btree" ("product_key", "key");
 
 
@@ -500,6 +535,11 @@ ALTER TABLE ONLY "iam"."access_audit_events"
 
 ALTER TABLE ONLY "iam"."access_audit_events"
     ADD CONSTRAINT "access_audit_events_workforce_id_fkey" FOREIGN KEY ("workforce_id") REFERENCES "iam"."workforces"("id") ON DELETE SET NULL;
+
+
+
+ALTER TABLE ONLY "iam"."access_rules"
+    ADD CONSTRAINT "access_rules_capability_key_capabilities_key_fk" FOREIGN KEY ("capability_key") REFERENCES "iam"."capabilities"("key") ON DELETE RESTRICT;
 
 
 
@@ -626,6 +666,18 @@ ALTER TABLE ONLY "iam"."workforces"
 ALTER TABLE "iam"."access_audit_events" ENABLE ROW LEVEL SECURITY;
 
 
+CREATE POLICY "access_audit_events_control_insert" ON "iam"."access_audit_events" FOR INSERT TO "jg_admin" WITH CHECK ((("actor_user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("source" = 'admin_web'::"text") AND ("target_user_id" IS NULL) AND ("subject_type" = ANY (ARRAY['role'::"text", 'access_rule'::"text"])) AND (EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.manage'::"text")))));
+
+
+
+CREATE POLICY "access_audit_events_control_read" ON "iam"."access_audit_events" FOR SELECT TO "jg_admin" USING ((EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))));
+
+
+
 CREATE POLICY "access_audit_events_transaction_insert" ON "iam"."access_audit_events" FOR INSERT TO "jg_admin" WITH CHECK ((("product_key" = ANY (ARRAY['admin'::"text", 'studio'::"text"])) AND ("actor_user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("target_user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND ("source" = 'admin_web'::"text") AND (( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
           WHERE ("current_capabilities"."capability_key" = 'admin.users.create'::"text"))) AS "exists") OR ( SELECT (EXISTS ( SELECT 1
@@ -636,7 +688,28 @@ CREATE POLICY "access_audit_events_transaction_insert" ON "iam"."access_audit_ev
 
 
 
+ALTER TABLE "iam"."access_rules" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "access_rules_manage" ON "iam"."access_rules" TO "jg_admin" USING ((EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.manage'::"text")))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.manage'::"text"))));
+
+
+
+CREATE POLICY "access_rules_read" ON "iam"."access_rules" FOR SELECT TO "jg_admin" USING ((EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))));
+
+
+
 ALTER TABLE "iam"."capabilities" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "capabilities_admin_catalog" ON "iam"."capabilities" FOR SELECT TO "jg_admin" USING (true);
+
 
 
 CREATE POLICY "capabilities_select_authenticated" ON "iam"."capabilities" FOR SELECT TO "authenticated" USING (true);
@@ -830,11 +903,42 @@ CREATE POLICY "profiles_update_self" ON "iam"."profiles" FOR UPDATE TO "authenti
 ALTER TABLE "iam"."role_capabilities" ENABLE ROW LEVEL SECURITY;
 
 
+CREATE POLICY "role_capabilities_admin_manage" ON "iam"."role_capabilities" TO "jg_admin" USING (((EXISTS ( SELECT 1
+   FROM "iam"."roles" "r"
+  WHERE (("r"."key" = "role_capabilities"."role_key") AND (NOT "r"."is_system")))) AND (EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.manage'::"text"))))) WITH CHECK ((("capability_key" !~~ 'admin.access.%'::"text") AND (EXISTS ( SELECT 1
+   FROM ("iam"."roles" "r"
+     JOIN "iam"."capabilities" "c" ON (("c"."key" = "role_capabilities"."capability_key")))
+  WHERE (("r"."key" = "role_capabilities"."role_key") AND (NOT "r"."is_system") AND (("c"."product_key" = "r"."product_key") OR (("r"."product_key" = 'admin'::"text") AND ("c"."product_key" = 'portfolio'::"text")))))) AND (EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.manage'::"text")))));
+
+
+
+CREATE POLICY "role_capabilities_admin_read" ON "iam"."role_capabilities" FOR SELECT TO "jg_admin" USING ((EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))));
+
+
+
 CREATE POLICY "role_capabilities_select_authenticated" ON "iam"."role_capabilities" FOR SELECT TO "authenticated" USING (true);
 
 
 
 ALTER TABLE "iam"."roles" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "roles_admin_manage" ON "iam"."roles" TO "jg_admin" USING (((NOT "is_system") AND (EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.manage'::"text"))))) WITH CHECK (((NOT "is_system") AND ("scope_type" = 'product'::"text") AND ("product_key" = ANY (ARRAY['admin'::"text", 'studio'::"text"])) AND (EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.manage'::"text")))));
+
+
+
+CREATE POLICY "roles_admin_read" ON "iam"."roles" FOR SELECT TO "jg_admin" USING (true);
+
 
 
 CREATE POLICY "roles_select_authenticated" ON "iam"."roles" FOR SELECT TO "authenticated" USING (true);
@@ -881,7 +985,11 @@ GRANT USAGE ON SCHEMA "iam" TO "jg_portfolio";
 
 
 GRANT ALL ON TABLE "iam"."access_audit_events" TO "service_role";
-GRANT INSERT ON TABLE "iam"."access_audit_events" TO "jg_admin";
+GRANT SELECT,INSERT ON TABLE "iam"."access_audit_events" TO "jg_admin";
+
+
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "iam"."access_rules" TO "jg_admin";
 
 
 
@@ -892,6 +1000,7 @@ GRANT SELECT ON TABLE "iam"."admin_targets" TO "service_role";
 
 GRANT SELECT ON TABLE "iam"."capabilities" TO "authenticated";
 GRANT ALL ON TABLE "iam"."capabilities" TO "service_role";
+GRANT SELECT ON TABLE "iam"."capabilities" TO "jg_admin";
 
 
 
@@ -978,6 +1087,7 @@ GRANT SELECT,INSERT,DELETE ON TABLE "iam"."product_role_assignments" TO "jg_admi
 
 GRANT SELECT ON TABLE "iam"."role_capabilities" TO "authenticated";
 GRANT ALL ON TABLE "iam"."role_capabilities" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "iam"."role_capabilities" TO "jg_admin";
 
 
 
@@ -1026,3 +1136,4 @@ GRANT SELECT,INSERT,UPDATE ON TABLE "iam"."policy_versions" TO "jg_admin";
 
 GRANT SELECT ON TABLE "iam"."roles" TO "authenticated";
 GRANT ALL ON TABLE "iam"."roles" TO "service_role";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "iam"."roles" TO "jg_admin";

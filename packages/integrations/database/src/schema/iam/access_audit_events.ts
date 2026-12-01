@@ -40,6 +40,16 @@ export const iamAccessAuditEvents = iam
         .default(sql.raw("now()")),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("access_audit_events_control_read", {
+        for: "select",
+        to: ["jg_admin"],
+        using: sql`exists(select 1 from iam.current_capabilities where capability_key='admin.access.read')`,
+      }),
+      pgPolicy("access_audit_events_control_insert", {
+        for: "insert",
+        to: ["jg_admin"],
+        withCheck: sql`actor_user_id=(select auth.uid()) and source='admin_web' and target_user_id is null and subject_type in ('role','access_rule') and exists(select 1 from iam.current_capabilities where capability_key='admin.access.manage')`,
+      }),
       pgPolicy("access_audit_events_transaction_insert", {
         as: "permissive",
         for: "insert",
