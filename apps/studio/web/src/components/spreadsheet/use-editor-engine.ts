@@ -27,6 +27,8 @@ export function useEditorEngine(
   const host = useRef<HTMLDivElement>(null);
   const runtime = useRef<SpreadsheetEngine | null>(null);
   const commitEditing = useRef<() => Promise<unknown>>(async () => {});
+  const pendingEdit = useRef<() => boolean>(() => false);
+  const [editing, setEditing] = useState(false);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [workbooks, setWorkbooks] = useState<{ id: string; name: string }[]>(
@@ -41,6 +43,7 @@ export function useEditorEngine(
     let stopChanges = () => {};
     const container = window.document.createElement("div");
     container.style.height = "100%";
+    container.style.width = "100%";
     host.current.append(container);
     const { univer, univerAPI } = createUniver({
       locale: LocaleType.EN_US,
@@ -51,13 +54,14 @@ export function useEditorEngine(
       presets: [
         UniverSheetsCorePreset({
           container,
-          disableAutoFocus: true,
           formula: { initialFormulaComputing: CalculationMode.FORCED },
         }),
       ],
     });
     const engine = adaptUniver(univer, univerAPI);
     runtime.current = engine;
+    pendingEdit.current = () =>
+      univerAPI.getActiveWorkbook()?.isCellEditing() ?? false;
     commitEditing.current = async () => {
       await univerAPI.getActiveWorkbook()?.endEditingAsync(true);
     };
@@ -108,7 +112,19 @@ export function useEditorEngine(
               onChange();
           },
         );
-        stopChanges = () => subscription.dispose();
+        const editStarted = univerAPI.addEvent(
+          univerAPI.Event.SheetEditStarted,
+          () => setEditing(true),
+        );
+        const editEnded = univerAPI.addEvent(
+          univerAPI.Event.SheetEditEnded,
+          () => setEditing(false),
+        );
+        stopChanges = () => {
+          subscription.dispose();
+          editStarted.dispose();
+          editEnded.dispose();
+        };
       })
       .catch(() => {
         if (!disposed)
@@ -119,6 +135,7 @@ export function useEditorEngine(
       stopWaiting();
       stopChanges();
       runtime.current = null;
+      pendingEdit.current = () => false;
       queueMicrotask(() => {
         engine.dispose();
         container.remove();
@@ -131,10 +148,13 @@ export function useEditorEngine(
     error,
     workbooks,
     active,
-    async capture(): Promise<SpreadsheetDocument> {
+    editing,
+    hasPendingEdit: () => pendingEdit.current(),
+    finishEditing: () => commitEditing.current(),
+    async capture(commit = true): Promise<SpreadsheetDocument> {
       if (!runtime.current || !ready)
         throw new Error("The spreadsheet is still loading.");
-      await commitEditing.current();
+      if (commit) await commitEditing.current();
       await runtime.current.recalculateWorkbook();
       return {
         format: "studio-spreadsheet",
@@ -159,6 +179,7 @@ export function useEditorEngine(
     },
     resetSample() {
       setReady(false);
+      setEditing(false);
       setError(null);
       setReset((value) => value + 1);
       onChange();

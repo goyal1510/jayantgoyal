@@ -90,6 +90,7 @@ export default async function RootLayout({
               "/expenses",
               "/files",
               "/scratchpad",
+              "/spreadsheet",
               "/api",
               "/auth",
               "/welcome",

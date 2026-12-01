@@ -4,12 +4,24 @@ Studio's account workspace at `/spreadsheet` lists private spreadsheet documents
 Users can create a blank spreadsheet, edit its title, save it to the cloud, and
 reopen it. The editor uses a single title line with an adjacent Unsaved, Saving,
 or Saved badge. Native Univer controls provide the formula bar, grid, formatting,
-and worksheet tabs. A separate compact row switches loaded workbooks.
+and worksheet tabs. A separate compact row switches loaded workbooks. The editor
+fills the available shell area without page padding or a footer. A client-side
+shell follows navigation between the list and workbook routes, so sizing and
+sidebar selection remain correct without a hard refresh. Native keyboard focus
+is enabled: select a cell and type to replace its contents; F2 or double-click
+edits the existing contents. Autosave captures committed cells without ending
+an in-progress cell edit.
 
 ## Cloud Persistence
 
-Save and Ctrl/Cmd+S explicitly persist the current document. This is manual save;
-autosave and revision history are not implemented. Local download remains
+Committed cell edits, formatting changes, and title edits autosave after 1.5 seconds
+of inactivity, with a five-second maximum wait during continuous edits. Saves serialize revisions and include edits made during an in-flight
+save. Temporary failures retry with bounded backoff and on reconnection; permission,
+session, and revision-conflict failures require attention. The save badge stays
+unsaved or shows a failure until the latest edit is acknowledged. Sidebar links
+flush pending edits before leaving, and closing a tab warns about unsaved changes.
+Save and Ctrl/Cmd+S also save immediately. Revision history is not implemented.
+Local download remains
 available as a native `.studio-sheet.json` backup, not an Excel export.
 
 Workbook contents live as immutable JSON objects in the existing private
@@ -71,7 +83,7 @@ user-facing circular-reference diagnostic is not implemented.
 
 | Capability                        | Current Behavior                                                        |
 | --------------------------------- | ----------------------------------------------------------------------- |
-| Cloud save and reopen             | Private native document with manual save and stale-revision detection   |
+| Cloud save and reopen             | Private native document with autosave and stale-revision detection      |
 | Multiple loaded workbooks         | Persisted together in one document and one calculation runtime          |
 | Cross-document references         | Not integrated; no stable remote reference bindings or dependency graph |
 | XLSX import/export                | Not integrated; official Exchange is a commercial server module         |

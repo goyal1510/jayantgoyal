@@ -96,6 +96,14 @@ export function DynamicBreadcrumb() {
       return getSurfaceBreadcrumb("tech-tools");
     }
 
+    if (pathname === "/spreadsheet" || pathname.startsWith("/spreadsheet/")) {
+      return {
+        appName: "Spreadsheets",
+        appHref: "/spreadsheet",
+        pageName: null,
+      };
+    }
+
     if (pathname === "/scratchpad" || pathname.startsWith("/scratchpad/")) {
       const surface = getStudioSurface("scratchpad");
       return {

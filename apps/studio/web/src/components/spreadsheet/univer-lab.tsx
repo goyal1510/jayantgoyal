@@ -24,12 +24,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@jayantgoyal/web-ui/dropdown-menu";
-import { buildAuthLoginUrl } from "@jayantgoyal/web-auth/entry";
 import {
   SPREADSHEET_SUFFIX,
   type SavedSpreadsheet,
   type SpreadsheetDocument,
 } from "@/lib/spreadsheet/document";
+import { useCloudSave } from "./use-cloud-save";
 import { useEditorEngine } from "./use-editor-engine";
 
 /** One editable title and adjacent save badge; cloud state never becomes a repeated subtitle. */
@@ -46,97 +46,41 @@ export default function SpreadsheetEditor({
   const [name, setName] = useState(
     initialFile?.name ?? (sample ? "Sales Dashboard" : "Untitled Spreadsheet"),
   );
-  const [saved, setSaved] = useState(initialFile);
-  const [dirty, setDirty] = useState(!initialFile);
-  const [saving, setSaving] = useState(false);
-  const nameRef = useRef(name);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
-  const generation = useRef(0);
-  const fileId = useRef(initialFile?.id ?? crypto.randomUUID());
-  const inFlight = useRef(false);
-  const changed = useCallback(() => {
-    generation.current++;
-    setDirty(true);
-  }, []);
+  const notifyChange = useRef<() => void>(() => {});
+  const changed = useCallback(() => notifyChange.current(), []);
   const editor = useEditorEngine(initialDocument, sample, changed);
-
+  const cloud = useCloudSave({
+    initialFile,
+    name,
+    ready: editor.ready,
+    sample,
+    capture: () => editor.capture(false),
+  });
+  notifyChange.current = cloud.changed;
+  const { dirty: pendingDirty, saving, file: saved } = cloud;
+  const dirty = pendingDirty || editor.editing;
   async function save() {
-    if (
-      !editor.ready ||
-      inFlight.current ||
-      (!dirty && saved) ||
-      !nameRef.current.trim()
-    )
-      return;
-    inFlight.current = true;
-    setSaving(true);
+    if (!editor.ready) return;
     try {
-      const document = await editor.capture();
-      const snapshotGeneration = generation.current;
-      const response = await fetch("/api/spreadsheet", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: fileId.current,
-          name: nameRef.current,
-          revision: saved?.revision ?? null,
-          document,
-        }),
-      });
-      const result = response.headers
-        .get("content-type")
-        ?.includes("application/json")
-        ? await response.json()
-        : {
-            error: "Your session needs attention. Sign in again before saving.",
-          };
-      if (!response.ok || response.redirected) {
-        if (response.status === 401 || response.redirected) {
-          toast.error("Sign in to save your spreadsheet.", {
-            action: {
-              label: "Sign in",
-              onClick: () => {
-                window.location.href = buildAuthLoginUrl({
-                  requestUrl: window.location.href,
-                  returnPath: "/spreadsheet/new",
-                }).toString();
-              },
-            },
-          });
-          return;
-        }
-        throw new Error(result.error || "Could not save your spreadsheet.");
-      }
-      if (!result.file?.id || !result.file?.revision)
-        throw new Error(
-          result.error || "Could not confirm your save. Please retry.",
-        );
-      setSaved(result.file);
-      if (generation.current === snapshotGeneration) setDirty(false);
-      if (!sample)
-        window.history.replaceState(null, "", `/spreadsheet/${result.file.id}`);
-      toast.success("Spreadsheet saved.");
-    } catch (error) {
+      await editor.finishEditing();
+      if (await cloud.flush()) toast.success("Spreadsheet saved.");
+    } catch {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Could not save your spreadsheet.",
+        "Could not finish your cell edit. Your changes are still open.",
       );
-    } finally {
-      inFlight.current = false;
-      setSaving(false);
     }
   }
   useEffect(() => {
     const beforeUnload = (event: BeforeUnloadEvent) => {
-      if (dirty && generation.current > 0) {
+      if (cloud.hasChanges() || editor.hasPendingEdit()) {
         event.preventDefault();
         event.returnValue = "";
       }
     };
     window.addEventListener("beforeunload", beforeUnload);
     return () => window.removeEventListener("beforeunload", beforeUnload);
-  }, [dirty]);
+  }, [cloud, editor]);
   useEffect(() => {
     const keyboard = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
@@ -147,11 +91,51 @@ export default function SpreadsheetEditor({
     window.addEventListener("keydown", keyboard);
     return () => window.removeEventListener("keydown", keyboard);
   });
-  function navigate(path: string) {
-    const action = () => router.push(path);
-    if (dirty && generation.current > 0) setPendingAction(() => action);
-    else action();
+  async function navigate(path: string) {
+    try {
+      if (editor.ready) await editor.finishEditing();
+      if (!cloud.hasChanges() || (await cloud.flush())) router.push(path);
+      else setPendingAction(() => () => router.push(path));
+    } catch {
+      toast.error(
+        "Could not finish your cell edit. Your changes are still open.",
+      );
+    }
   }
+  useEffect(() => {
+    const leave = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const anchor =
+        event.target instanceof Element
+          ? event.target.closest("a[href]")
+          : null;
+      if (
+        !(anchor instanceof HTMLAnchorElement) ||
+        anchor.target === "_blank" ||
+        anchor.hasAttribute("download")
+      )
+        return;
+      const url = new URL(anchor.href);
+      if (
+        url.origin !== location.origin ||
+        (url.pathname === location.pathname && url.search === location.search)
+      )
+        return;
+      event.preventDefault();
+      event.stopPropagation();
+      void navigate(url.pathname + url.search + url.hash);
+    };
+    document.addEventListener("click", leave, true);
+    return () => document.removeEventListener("click", leave, true);
+  });
   async function download() {
     try {
       const document = await editor.capture();
@@ -169,7 +153,7 @@ export default function SpreadsheetEditor({
   }
   return (
     <main
-      className={`flex min-h-[600px] flex-col overflow-hidden bg-background ${sample ? "h-dvh" : "h-[calc(100dvh-var(--application-header-height))]"}`}
+      className={`flex min-h-0 min-w-0 w-full flex-col overflow-hidden bg-background ${sample ? "h-dvh" : "h-full flex-1"}`}
     >
       <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border px-3 sm:gap-3 sm:px-5">
         <Button
@@ -190,7 +174,6 @@ export default function SpreadsheetEditor({
             value={name}
             maxLength={120}
             onChange={(event) => {
-              nameRef.current = event.target.value;
               setName(event.target.value);
               changed();
             }}
@@ -199,6 +182,10 @@ export default function SpreadsheetEditor({
         </h1>
         <span
           role="status"
+          title={
+            cloud.error ||
+            (sample ? "Save to keep this sample" : "Changes save automatically")
+          }
           className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] ${!dirty && saved ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400" : "border-border text-muted-foreground"}`}
         >
           {saving ? (
@@ -208,7 +195,13 @@ export default function SpreadsheetEditor({
           ) : (
             <span className="size-1.5 rounded-full bg-amber-500" />
           )}
-          {saving ? "Saving" : !dirty && saved ? "Saved" : "Unsaved"}
+          {saving
+            ? "Saving"
+            : cloud.error
+              ? "Save failed"
+              : !dirty && saved
+                ? "Saved"
+                : "Unsaved"}
         </span>
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <Button
@@ -320,7 +313,7 @@ export default function SpreadsheetEditor({
       <div
         ref={editor.host}
         aria-label="Spreadsheet editor"
-        className="min-h-0 flex-1"
+        className="relative min-h-0 min-w-0 w-full flex-1"
       />
       <ConfirmationDialog
         open={!!pendingAction}
