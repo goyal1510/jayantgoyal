@@ -19,14 +19,16 @@ interface ToolFavoriteButtonProps {
 export function ToolFavoriteButton({
   toolId,
   className,
-  size = "sm",
+  size = "icon",
   variant = "outline",
 }: ToolFavoriteButtonProps) {
   const hasHydrated = useToolsUsageHydration();
   const favoriteToolIds = useToolsUsageStore((state) => state.favoriteToolIds);
   const toggleFavorite = useToolsUsageStore((state) => state.toggleFavorite);
-  const pending = useToolsUsageStore(state => state.pendingToolIds.includes(toolId));
-  const error = useToolsUsageStore(state => state.error);
+  const pending = useToolsUsageStore((state) =>
+    state.pendingToolIds.includes(toolId),
+  );
+  const error = useToolsUsageStore((state) => state.error);
   const isFavorite = favoriteToolIds.includes(toolId);
 
   return (

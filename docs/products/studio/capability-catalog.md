@@ -23,6 +23,9 @@ All tool pages live below `/tools`, are public/indexable, and keep their
 implementation in Studio. Signed-in users can favorite tools and record recent
 usage through `/api/tools/usage`.
 
+Tool favorites use a star-only button with an accessible add/remove label and
+pressed state.
+
 Each tool's reference section, including its usage warning and FAQs, follows
 the active tool during navigation without requiring a page refresh.
 
@@ -37,12 +40,17 @@ the active tool during navigation without requiring a page refresh.
 Fuel Density Calculator converts 15°C-calibrated glass-hydrometer readings
 using the ASTM Table 53B (1980) correlations, including glass expansion.
 It runs locally, supports 0–55°C and reference densities of 653–1075 kg/m³,
-and displays one decimal place. It uses the same shared cards and inputs as
-the other calculators, with the result appearing after both readings are valid.
+and displays one decimal place. A compact row keeps density, temperature, and
+the corrected result together on mobile. A separate Original input accepts a reference density
+from 653 to 1075. The signed difference is corrected density minus Original,
+calculated before display rounding. It remains blank until Original and both
+sample readings are valid. Empty or invalid sample readings clear both outputs.
+Mobile uses reduced page spacing and no surrounding card padding or density unit labels. The calculator has no copy action or explanatory
+text; instrument requirements and calculation limits remain in its reference section.
 Correlation selection follows reference
 density, including the gasoline/kerosene transition region. Full-precision
 iteration does not reproduce the standard’s intermediate rounding/truncation;
-the result is labelled an estimate and requires checking against the pump’s
+the reference section describes the estimate and checking against the pump’s
 approved book before official recording. It does not assess fuel quality.
 The coefficient and glass-correction sources are linked in the calculation
 module at `src/lib/tools/fuel-density.ts`.

@@ -17,11 +17,20 @@ export function ToolUsageShell({ children }: ToolUsageShellProps) {
   if (!tool) return <>{children}</>;
 
   return (
-    <div className="space-y-4">
-      <CompactPageHeader
-        title={tool.title}
-        actions={<ToolFavoriteButton toolId={tool.id} />}
-      />
+    <div className="studio-tool space-y-3 sm:space-y-4">
+      {tool.id === "fuel-density-calculator" ? (
+        <header className="flex items-center justify-between gap-2">
+          <h1 className="text-base font-semibold tracking-tight sm:text-2xl">
+            {tool.title}
+          </h1>
+          <ToolFavoriteButton toolId={tool.id} size="icon" />
+        </header>
+      ) : (
+        <CompactPageHeader
+          title={tool.title}
+          actions={<ToolFavoriteButton toolId={tool.id} />}
+        />
+      )}
       {children}
     </div>
   );
