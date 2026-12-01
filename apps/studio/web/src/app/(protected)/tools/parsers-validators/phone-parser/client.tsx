@@ -65,7 +65,13 @@ export default function PhoneParserClient() {
           <CardDescription>Enter phone number to parse</CardDescription>
         </CardHeader>
         <CardContent>
+          <Label htmlFor="phone-number" className="sr-only">
+            Phone number
+          </Label>
           <Input
+            id="phone-number"
+            type="tel"
+            autoComplete="tel"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="+1 (555) 123-4567"

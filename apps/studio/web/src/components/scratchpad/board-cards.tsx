@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -90,7 +90,7 @@ function BoardLane({
     <section
       ref={setNodeRef}
       aria-label={`${column.name} column`}
-      className={`min-h-80 min-w-0 snap-start space-y-3 rounded-xl p-0 transition-colors ${isOver ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "border-transparent bg-transparent"}`}
+      className={`min-h-80 min-w-0 w-[calc(100%_-_1rem)] shrink-0 sm:w-auto sm:min-w-[280px] sm:flex-1 snap-start space-y-3 rounded-xl p-0 transition-colors ${isOver ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "border-transparent bg-transparent"}`}
     >
       <h2
         className={`flex min-h-14 items-center gap-2 rounded-t-xl px-3 text-sm font-semibold ${laneTints[column.color] ?? "bg-muted/60"}`}
@@ -136,6 +136,8 @@ export function BoardCards({
   busy: boolean;
   onCreate: (status?: string) => void;
 }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [selectedColumn, setSelectedColumn] = useState(0);
   const [file, setFile] = useState<DirectoryListingItem | null>(null);
   const [active, setActive] = useState<BoardCard | null>(null);
   const columns = data.statuses;
@@ -162,6 +164,37 @@ export function BoardCards({
   );
   return (
     <>
+      {view === "board" && columns.length > 0 && (
+        <label
+          htmlFor="scratchpad-column"
+          className="flex items-center gap-2 text-sm sm:hidden"
+        >
+          Column
+          <select
+            id="scratchpad-column"
+            className="h-11 min-w-0 flex-1 rounded-lg border bg-background px-3 text-base"
+            value={Math.min(selectedColumn, columns.length - 1)}
+            onChange={(event) => {
+              const index = Number(event.target.value);
+              setSelectedColumn(index);
+              const lane = scroller.current?.firstElementChild?.children.item(
+                index,
+              ) as HTMLElement | null;
+              if (lane)
+                scroller.current?.scrollTo({
+                  left: lane.offsetLeft,
+                  behavior: "smooth",
+                });
+            }}
+          >
+            {columns.map((column, index) => (
+              <option key={column.id} value={index}>
+                {column.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <DndContext
         sensors={sensors}
         collisionDetection={(args) =>
@@ -201,12 +234,27 @@ export function BoardCards({
       >
         {view === "board" ? (
           <div
+            ref={scroller}
+            onScroll={(event) => {
+              const lanes = event.currentTarget.firstElementChild?.children;
+              if (!lanes?.length) return;
+              const left = event.currentTarget.scrollLeft;
+              let closest = 0;
+              for (let index = 1; index < lanes.length; index++) {
+                if (
+                  Math.abs((lanes[index] as HTMLElement).offsetLeft - left) <
+                  Math.abs((lanes[closest] as HTMLElement).offsetLeft - left)
+                )
+                  closest = index;
+              }
+              setSelectedColumn(closest);
+            }}
             role="region"
             aria-label="Kanban board, scroll horizontally for more columns"
             tabIndex={0}
-            className="relative min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-2xl pb-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="relative min-w-0 max-w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl pb-4 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            <div className="grid min-h-96 auto-cols-[minmax(280px,1fr)] grid-flow-col items-start gap-4 snap-x snap-proximity">
+            <div className="flex min-h-96 items-start gap-3 sm:gap-4">
               {columns.map((column) => {
                 const cards = data.cards.filter(
                   (c) => c.status_id === column.id,

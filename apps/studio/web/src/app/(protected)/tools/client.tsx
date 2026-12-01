@@ -50,27 +50,27 @@ function ToolCard({
   return (
     <Card
       className={cn(
-        "group relative h-full min-h-[11.5rem] overflow-hidden rounded-[1.35rem] shadow-none transition-transform duration-300 hover:-translate-y-0.5",
+        "group relative h-full min-h-[9rem] sm:min-h-[11.5rem] overflow-hidden rounded-[1.35rem] shadow-none transition-transform duration-300 hover:-translate-y-0.5",
         TOOL_TONES[toneIndex],
       )}
     >
       <Link
         href={href}
         onClick={() => window.scrollTo({ top: 0, behavior: "auto" })}
-        className="flex h-full min-h-[11.5rem] flex-col p-5 pr-16 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex h-full min-h-[9rem] sm:min-h-[11.5rem] flex-col p-3 pr-14 sm:p-5 sm:pr-16 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <span className="inline-flex size-12 items-center justify-center rounded-xl border border-current/15 bg-white/15 dark:bg-black/10">
           <Icon className="size-5" />
         </span>
 
-        <span className="mt-5 block text-lg font-semibold leading-tight tracking-[-0.025em]">
+        <span className="mt-3 block text-base sm:mt-5 sm:text-lg font-semibold leading-tight tracking-[-0.025em]">
           {tool.title}
         </span>
         <span className="mt-2 line-clamp-2 text-sm leading-6 opacity-85">
           {tool.description}
         </span>
 
-        <span className="mt-auto flex items-end justify-between gap-3 pt-5">
+        <span className="mt-auto flex items-end justify-between gap-3 pt-3 sm:pt-5">
           {showCategory ? (
             <span className="font-[family-name:var(--font-ibm-plex-mono)] text-[0.65rem] font-medium uppercase tracking-[0.13em] opacity-85">
               {category.title}
@@ -196,13 +196,13 @@ export default function ToolsClient({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-6">
+    <div className="mx-auto w-full max-w-[1440px] space-y-3 sm:space-y-6">
       <header className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div className="max-w-3xl space-y-3">
-          <h1 className="text-balance text-4xl font-semibold leading-none tracking-[-0.045em] sm:text-5xl">
+          <h1 className="text-balance text-2xl font-semibold leading-none tracking-[-0.045em] sm:text-5xl">
             Tech Tools
           </h1>
-          <p className="text-base leading-7 text-muted-foreground">
+          <p className="hidden text-base leading-7 text-muted-foreground sm:block">
             Search, filter, and save focused utilities in one catalog.
           </p>
         </div>
@@ -234,8 +234,30 @@ export default function ToolsClient({
       )}
       <section className="space-y-4" aria-labelledby="tool-results">
         <div className="flex flex-col gap-3 border-b border-border/80 pb-4 xl:flex-row xl:items-end xl:justify-between">
+          <label
+            htmlFor="tool-catalog-category"
+            className="flex items-center gap-2 text-sm sm:hidden"
+          >
+            <span className="sr-only">Filter tools by category</span>
+            <select
+              id="tool-catalog-category"
+              className="h-11 w-full min-w-0 rounded-lg border bg-background px-3 text-base"
+              value={selectedFilter}
+              onChange={(event) => selectFilter(event.target.value)}
+            >
+              <option value={ALL_FILTER}>All categories</option>
+              <option value={FAVORITES_FILTER} disabled={!hasHydrated}>
+                Favorites
+              </option>
+              {toolCategories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.title}
+                </option>
+              ))}
+            </select>
+          </label>
           <div
-            className="flex flex-wrap gap-2"
+            className="hidden flex-wrap gap-2 sm:flex"
             aria-label="Filter tools by category"
           >
             <Button

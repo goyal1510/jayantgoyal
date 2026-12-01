@@ -48,8 +48,23 @@ File Manager, Scratchpad, Expense Tracker, and individual tools use compact
 titles with their primary actions beside them. File Manager places upload and folder creation
 above the file list. Scratchpad shows the active board name, board switcher,
 and card creation above the board. Expense Tracker keeps the month selector
-beside the title on monthly views. Individual tools put Favorite beside the
+beside the title on monthly views. Individual tools put a star-only Favorite control beside the
 title and keep instructions with the tool content.
+
+On phones, Studio gives the page its full width and opens quick tools from a
+floating bottom-right button in a full-width sheet. The button clears the
+footer and phone safe area and hides while editing to keep input/results clear.
+A dropdown in the sheet header switches tools without adding rows of buttons;
+the first tool opens by default. The desktop icon rail remains available.
+Page gutters are 12px (8px for the fuel calculator), page titles are 20px,
+and card titles and padding use a compact 16px / 12px scale. Catalog headings
+use 24px and the home hero uses 30px. Inputs retain 16px text. Tool references
+are collapsed disclosures. Text workbenches switch between Input and Result on
+phones while showing both editors on desktop; values survive switching. The
+tool catalog uses a category selector on phones and retains category chips on
+larger screens. Search promotes matching destination titles above fuzzy results.
+Scratchpad provides a mobile column selector with snapping lanes. Spreadsheet
+headers prioritize the document name and retain accessible save controls/status.
 
 Studio uses the shared application shell, responsive footer, aligned
 sidebar dividers, and account controls described in the

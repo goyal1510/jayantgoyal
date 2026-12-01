@@ -119,15 +119,17 @@ export function Wordle() {
               <p className="text-sm text-muted-foreground">
                 Guess one five-letter word in six tries.
               </p>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-2 sm:gap-3">
                 <GameAction
                   icon={CalendarDays}
                   label="Daily challenge"
+                  showLabel
                   onClick={() => startGame("daily")}
                 />
                 <GameAction
                   icon={Shuffle}
                   label="Random word"
+                  showLabel
                   onClick={() => startGame("random")}
                 />
               </div>

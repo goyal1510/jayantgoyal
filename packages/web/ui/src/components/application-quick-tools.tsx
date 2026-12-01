@@ -19,6 +19,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 const HeaderActionsContext = createContext<HTMLDivElement | null>(null);
 
+/** Reuses panel actions when an application presents quick tools in a mobile sheet. */
+export const QuickToolHeaderActionsProvider = HeaderActionsContext.Provider;
+
 /** Places state-dependent tool actions beside the panel's close control. */
 export function QuickToolHeaderActions({ children }: { children: ReactNode }) {
   const target = useContext(HeaderActionsContext);
@@ -75,6 +78,7 @@ export function ApplicationQuickTools({
   return (
     <>
       <div
+        data-slot="quick-tools-panel"
         id={panelId}
         inert={!expanded}
         aria-hidden={!expanded}
@@ -91,6 +95,7 @@ export function ApplicationQuickTools({
         )}
       </div>
       <nav
+        data-slot="quick-tools-rail"
         aria-label="Quick tools"
         className="flex w-[var(--application-quick-tools-width)] shrink-0 flex-col items-center gap-2 overflow-y-auto border-l border-border bg-sidebar px-1 py-2"
       >

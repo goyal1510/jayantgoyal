@@ -83,7 +83,7 @@ export default function IPv6ULAGeneratorClient() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <CardTitle>Generated IPv6 ULA Addresses</CardTitle>
               <CardDescription>
@@ -91,7 +91,7 @@ export default function IPv6ULAGeneratorClient() {
                 generated according to RFC4193
               </CardDescription>
             </div>
-            <div className="flex gap-2">
+            <div className="flex min-w-0 flex-wrap gap-2">
               <Button variant="outline" onClick={generateAddresses}>
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Generate
@@ -117,12 +117,15 @@ export default function IPv6ULAGeneratorClient() {
                   key={index}
                   className="flex items-center gap-2 p-2 rounded border"
                 >
-                  <code className="flex-1 font-mono text-sm">{address}</code>
+                  <code className="min-w-0 flex-1 break-all font-mono text-sm">
+                    {address}
+                  </code>
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={() => copyToClipboard(address)}
-                    className="h-8 w-8"
+                    aria-label="Copy generated value"
+                    className="size-11 shrink-0 sm:size-8"
                   >
                     <Copy className="h-3 w-3" />
                   </Button>

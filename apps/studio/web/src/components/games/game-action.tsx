@@ -8,10 +8,12 @@ export function GameAction({
   label,
   icon: Icon,
   className,
+  showLabel = false,
   ...props
 }: Omit<ComponentProps<typeof Button>, "children"> & {
   label: string;
   icon: LucideIcon;
+  showLabel?: boolean;
 }) {
   return (
     <Button
@@ -26,7 +28,9 @@ export function GameAction({
       )}
     >
       <Icon aria-hidden="true" className="size-4" />
-      <span className="sr-only sm:not-sr-only">{label}</span>
+      <span className={showLabel ? undefined : "sr-only sm:not-sr-only"}>
+        {label}
+      </span>
     </Button>
   );
 }

@@ -276,7 +276,7 @@ export function OnlineChessRoom({ roomCode }: { roomCode: string }) {
           status={status}
           onCopyInvite={copyInvite}
         />
-        <CardContent className="flex justify-center pb-6">
+        <CardContent data-mobile-edge className="flex justify-center pb-6">
           <ChessBoard
             chess={chess}
             selected={selected}

@@ -72,12 +72,12 @@ export function StudioProductDetail({ product }: { product: StudioProduct }) {
     <article className="mx-auto w-full max-w-[1280px] space-y-6">
       <section
         className={cn(
-          "overflow-hidden rounded-[2rem] border p-7 sm:p-8 lg:p-9",
+          "overflow-hidden rounded-[2rem] border p-4 sm:p-8 lg:p-9",
           typeTones[product.type],
         )}
       >
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div className="max-w-3xl space-y-5">
+        <div className="grid gap-4 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <div className="max-w-3xl space-y-3 sm:space-y-5">
             <span className="inline-flex size-14 items-center justify-center rounded-2xl border border-current/15 bg-white/15">
               <product.icon className="size-7" strokeWidth={1.7} />
             </span>
@@ -93,7 +93,7 @@ export function StudioProductDetail({ product }: { product: StudioProduct }) {
               </Badge>
             </div>
             <div className="space-y-4">
-              <h1 className="text-balance text-4xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-5xl lg:text-6xl">
+              <h1 className="text-balance text-2xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-5xl lg:text-6xl">
                 {product.name}
               </h1>
               <p className="max-w-2xl text-base leading-7 opacity-85 sm:text-lg sm:leading-8">

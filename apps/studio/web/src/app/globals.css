@@ -3,6 +3,7 @@
 @import "tailwindcss";
 @import "@jayantgoyal/web-ui/privacy.css";
 @import "@jayantgoyal/web-ui/application-surface.css";
+@import "./studio-mobile.css";
 
 @custom-variant dark (&:is(.dark *));
 

@@ -2,12 +2,7 @@
 
 import { usePathname } from "next/navigation";
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@jayantgoyal/web-ui/card";
+import { CardContent } from "@jayantgoyal/web-ui/card";
 
 import { getToolByPath } from "@/lib/tools/tools";
 import { toolSeoContentByPath } from "@/lib/tools/seo-content";
@@ -65,12 +60,13 @@ export function ToolSeoContent({ baseUrl }: ToolSeoContentProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareAppJsonLd) }}
       />
-      <Card>
-        <CardHeader>
-          <CardTitle id="tool-reference-heading" className="text-lg">
-            {tool.title} Reference
-          </CardTitle>
-        </CardHeader>
+      <details className="rounded-lg border bg-card">
+        <summary
+          id="tool-reference-heading"
+          className="cursor-pointer px-3 py-3 text-sm font-medium sm:px-6 sm:text-base"
+        >
+          {tool.title} Reference
+        </summary>
         <CardContent className="space-y-5 text-sm leading-6 text-muted-foreground">
           <p>{content.summary}</p>
 
@@ -124,7 +120,7 @@ export function ToolSeoContent({ baseUrl }: ToolSeoContentProps) {
             </div>
           ) : null}
         </CardContent>
-      </Card>
+      </details>
     </section>
   );
 }

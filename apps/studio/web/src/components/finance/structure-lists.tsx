@@ -29,7 +29,7 @@ export function FinanceStructureLists({
     <>
       {" "}
       {view === "accounts" && (
-        <section className="space-y-4 rounded-xl border border-border/80 bg-card p-5 sm:p-6">
+        <section className="space-y-4 rounded-xl border border-border/80 bg-card p-3 sm:p-6">
           <ul className="divide-y">
             {data.accounts.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 py-3">
@@ -65,7 +65,7 @@ export function FinanceStructureLists({
         </section>
       )}
       {view === "categories" && (
-        <section className="space-y-4 rounded-xl border border-border/80 bg-card p-5 sm:p-6">
+        <section className="space-y-4 rounded-xl border border-border/80 bg-card p-3 sm:p-6">
           <p className="text-sm text-muted-foreground">
             Income and expense trees are separate. Parent totals include their
             subgroups.

@@ -8,7 +8,10 @@ export function CompactPageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <header
+      data-slot="compact-page-header"
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+    >
       <h1 className="min-w-0 wrap-break-word text-2xl font-semibold tracking-tight">
         {title}
       </h1>

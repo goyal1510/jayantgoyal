@@ -47,7 +47,7 @@ export function SpendingSheet({
             Spending Breakdown
           </SheetTitle>
         </SheetHeader>
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3 sm:p-5">
           <p className="text-sm text-muted-foreground">
             Select a group to filter its records. Transfers are excluded.
           </p>

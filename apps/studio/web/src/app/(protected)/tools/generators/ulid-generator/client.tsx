@@ -103,7 +103,7 @@ export default function ULIDGeneratorClient() {
 
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <CardTitle>Generated ULIDs</CardTitle>
                 <CardDescription>
@@ -134,12 +134,15 @@ export default function ULIDGeneratorClient() {
                     key={index}
                     className="flex items-center gap-2 p-2 rounded border"
                   >
-                    <code className="flex-1 font-mono text-sm">{ulid}</code>
+                    <code className="min-w-0 flex-1 break-all font-mono text-sm">
+                      {ulid}
+                    </code>
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => copyToClipboard(ulid)}
-                      className="h-8 w-8"
+                      aria-label="Copy generated value"
+                      className="size-11 shrink-0 sm:size-8"
                     >
                       <Copy className="h-3 w-3" />
                     </Button>

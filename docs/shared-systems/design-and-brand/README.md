@@ -148,7 +148,10 @@ desktop rail hides them. Studio's signed-out drawer keeps its Sign in label.
 Quick tools uses an icon rail on the right of the shared shell. Selecting an
 icon slides its panel open beside the rail. Select the same icon again to
 close it, or another icon to switch tools. The rail and panel sit within the page
-content area, between the top bar and footer, on desktop and phones. The shell
+content area, between the top bar and footer. Studio replaces the rail on phones
+with a floating bottom-right launcher above the footer and phone safe area,
+opening a full-width quick-tools sheet and keeping workspace
+content full-width. The shell
 owns selection, layout, and focus, while each
 app supplies its tools and panel content. Tools place state-dependent actions
 beside the close control through `QuickToolHeaderActions`; the body holds

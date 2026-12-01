@@ -1,0 +1,84 @@
+/* Studio's mobile density contract. Desktop and other products retain their own scale. */
+@media (width < 48rem) {
+  .studio-shell [data-slot="quick-tools-rail"],
+  .studio-shell [data-slot="quick-tools-panel"] {
+    display: none;
+  }
+
+  /* Keep the launcher off inputs/results while the mobile keyboard is in use. */
+  .studio-shell:has(
+      input:not([type="checkbox"]):not([type="radio"]):focus,
+      textarea:focus,
+      [contenteditable="true"]:focus
+    )
+    .studio-mobile-quick-tools-trigger {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .studio-header > header {
+    padding-inline: 0.5rem;
+  }
+
+  .studio-shell [data-slot="compact-page-header"] {
+    column-gap: 0.5rem;
+  }
+
+  .studio-shell [data-slot="compact-page-header"] h1 {
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+
+  .studio-shell [data-slot="card"] {
+    min-width: 0;
+  }
+
+  .studio-shell [data-slot="card-header"] {
+    padding: 0.75rem;
+  }
+
+  .studio-shell [data-slot="card-title"] {
+    font-size: 1rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .studio-shell [data-slot="card-content"]:not(.p-0),
+  .studio-shell [data-slot="card-footer"]:not(.p-0) {
+    min-width: 0;
+    padding: 0 0.75rem 0.75rem;
+  }
+
+  .studio-shell
+    [data-slot="card"]:has(> [data-slot="card-content"]:first-child)
+    > [data-slot="card-content"]:first-child {
+    padding-top: 0.75rem;
+  }
+
+  .studio-tool > .space-y-6 > :not(:last-child),
+  .studio-tool > .space-y-8 > :not(:last-child) {
+    margin-block-end: 0.75rem;
+  }
+
+  .studio-tool input,
+  .studio-tool textarea,
+  .studio-tool select {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 1rem;
+  }
+
+  .studio-tool textarea:not([data-workbench-editor]) {
+    min-height: 7rem;
+    height: 7rem;
+  }
+
+  .studio-shell [data-mobile-edge] {
+    padding: 0;
+  }
+
+  .studio-tool pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

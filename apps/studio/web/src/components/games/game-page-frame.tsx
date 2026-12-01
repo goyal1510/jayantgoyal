@@ -12,7 +12,7 @@ export function GamePageFrame({
   return (
     <article
       aria-label={GAME_META[game].name}
-      className="mx-auto w-full max-w-6xl space-y-5"
+      className="mx-auto w-full max-w-6xl space-y-3 sm:space-y-5"
     >
       {children}
     </article>
@@ -29,7 +29,7 @@ export function GamePageHeader({
 }) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="min-w-0 text-2xl font-semibold tracking-tight">
+      <h1 className="min-w-0 text-xl font-semibold sm:text-2xl tracking-tight">
         {GAME_META[game].name}
       </h1>
       {actions && (

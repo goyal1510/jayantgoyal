@@ -41,6 +41,7 @@ export function ApplicationCommandPalette({
   placeholder = "Search…",
   emptyMessage = "No results found.",
   groups,
+  prioritizeTitleMatches = false,
 }: {
   ariaLabel?: string;
   title?: string;
@@ -48,8 +49,24 @@ export function ApplicationCommandPalette({
   placeholder?: string;
   emptyMessage?: string;
   groups: readonly ApplicationCommandPaletteGroup[];
+  prioritizeTitleMatches?: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState("");
+  const normalizedQuery = query.trim().toLowerCase();
+  const titleMatches =
+    prioritizeTitleMatches && normalizedQuery
+      ? groups
+          .flatMap((group) => group.items)
+          .filter((item) => item.label.toLowerCase().includes(normalizedQuery))
+          .sort(
+            (a, b) =>
+              Number(b.label.toLowerCase().startsWith(normalizedQuery)) -
+              Number(a.label.toLowerCase().startsWith(normalizedQuery)),
+          )
+          .slice(0, 5)
+      : [];
+  const titleMatchIds = new Set(titleMatches.map((item) => item.id));
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -80,6 +97,20 @@ export function ApplicationCommandPalette({
     [isMobile, router, setOpenMobile],
   );
 
+  const renderItem = (item: ApplicationCommandPaletteItem) => (
+    <CommandItem
+      key={item.id}
+      value={item.value}
+      onSelect={() => navigate(item)}
+    >
+      <item.icon
+        className={item.iconClassName ?? "size-4"}
+        aria-hidden="true"
+      />
+      <span>{item.label}</span>
+    </CommandItem>
+  );
+
   return (
     <>
       <button
@@ -103,24 +134,23 @@ export function ApplicationCommandPalette({
         title={title}
         description={description}
       >
-        <CommandInput placeholder={placeholder} />
+        <CommandInput
+          placeholder={placeholder}
+          value={query}
+          onValueChange={setQuery}
+        />
         <CommandList>
           <CommandEmpty>{emptyMessage}</CommandEmpty>
+          {titleMatches.length > 0 && (
+            <CommandGroup heading="Best Matches">
+              {titleMatches.map(renderItem)}
+            </CommandGroup>
+          )}
           {groups.map((group) => (
             <CommandGroup key={group.id} heading={group.label}>
-              {group.items.map((item) => (
-                <CommandItem
-                  key={item.id}
-                  value={item.value}
-                  onSelect={() => navigate(item)}
-                >
-                  <item.icon
-                    className={item.iconClassName ?? "size-4"}
-                    aria-hidden="true"
-                  />
-                  <span>{item.label}</span>
-                </CommandItem>
-              ))}
+              {group.items
+                .filter((item) => !titleMatchIds.has(item.id))
+                .map(renderItem)}
             </CommandGroup>
           ))}
         </CommandList>

@@ -46,23 +46,23 @@ export function StudioInventory() {
   return (
     <div className="@container mx-auto w-full max-w-[1440px] space-y-5 pb-6 pt-0 sm:space-y-6 sm:pb-10 lg:grid lg:min-h-[max(36rem,calc(100svh-8rem))] lg:grid-rows-[minmax(min-content,1fr)_auto] lg:gap-5 lg:space-y-0 lg:pb-0 xl:min-h-[max(36rem,calc(100svh-9rem))]">
       <section className="grid gap-5 lg:gap-6 lg:@min-[44rem]:grid-cols-[minmax(0,1.12fr)_minmax(22rem,0.88fr)]">
-        <div className="flex min-h-0 flex-col justify-center px-1 py-6 sm:px-4 sm:py-8 lg:px-0 lg:py-0 lg:pr-10 xl:pr-12 2xl:pr-16">
+        <div className="flex min-h-0 flex-col justify-center px-1 py-3 sm:px-4 sm:py-8 lg:px-0 lg:py-0 lg:pr-10 xl:pr-12 2xl:pr-16">
           <p className="font-[family-name:var(--font-ibm-plex-mono)] text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground sm:text-sm">
             {APP_BRANDS.studio.publicName}
           </p>
-          <h1 className="mt-7 max-w-3xl text-balance text-5xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-6xl lg:mt-4 lg:text-5xl 2xl:mt-7 2xl:text-7xl">
+          <h1 className="mt-4 max-w-3xl text-balance text-3xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-6xl lg:mt-4 lg:text-5xl 2xl:mt-7 2xl:text-7xl">
             A Studio For
             <span className="block">Practical Ideas.</span>
           </h1>
-          <p className="mt-7 max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl lg:mt-4 lg:text-base lg:leading-7 2xl:mt-7 2xl:text-xl 2xl:leading-8">
+          <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground sm:text-xl lg:mt-4 lg:text-base lg:leading-7 2xl:mt-7 2xl:text-xl 2xl:leading-8">
             Tools, workspaces, and experiments designed to solve real everyday
             problems.
           </p>
-          <div className="mt-10 lg:mt-6 2xl:mt-10">
+          <div className="mt-5 sm:mt-10 lg:mt-6 2xl:mt-10">
             <Button
               asChild
               size="lg"
-              className="h-14 rounded-lg px-6 text-base shadow-none lg:h-12 2xl:h-14"
+              className="h-11 rounded-lg sm:h-14 px-6 text-base shadow-none lg:h-12 2xl:h-14"
             >
               <Link href="/products">
                 <Compass className="size-5" />
@@ -72,7 +72,7 @@ export function StudioInventory() {
           </div>
         </div>
 
-        <article className="flex min-h-[28rem] flex-col rounded-xl bg-[#ff4d3f] p-7 text-[#211512] sm:p-9 lg:min-h-0 lg:p-7 2xl:p-10">
+        <article className="flex min-h-0 sm:min-h-[28rem] flex-col rounded-xl bg-[#ff4d3f] p-4 text-[#211512] sm:p-9 lg:min-h-0 lg:p-7 2xl:p-10">
           <div className="flex items-center gap-5 sm:gap-6">
             <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-lg border border-[#211512]/25 bg-[#fff7ed]/15 lg:size-12 2xl:size-14">
               <techTools.icon
@@ -81,7 +81,7 @@ export function StudioInventory() {
               />
             </span>
             <div className="min-w-0">
-              <h2 className="text-4xl font-semibold tracking-[-0.04em] sm:text-5xl lg:text-4xl 2xl:text-5xl">
+              <h2 className="text-2xl font-semibold tracking-[-0.04em] sm:text-5xl lg:text-4xl 2xl:text-5xl">
                 {techTools.name}
               </h2>
               <p className="mt-2 text-lg font-medium lg:text-base 2xl:text-lg">
@@ -145,7 +145,7 @@ export function StudioInventory() {
       <section className="grid gap-5 lg:gap-6 lg:@min-[44rem]:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)]">
         <Link
           href={fileManager.href}
-          className="group flex min-h-52 items-center gap-5 rounded-xl border border-border/80 p-7 transition-colors hover:bg-secondary/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-8 lg:min-h-44 lg:p-6 2xl:p-8"
+          className="group flex min-h-36 items-center gap-3 sm:min-h-52 sm:gap-5 rounded-xl border border-border/80 p-4 sm:p-7 transition-colors hover:bg-secondary/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-8 lg:min-h-44 lg:p-6 2xl:p-8"
         >
           <span className="inline-flex size-20 shrink-0 items-center justify-center rounded-2xl border border-border bg-primary/25 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:size-24 lg:size-20 2xl:size-24">
             <fileManager.icon
@@ -154,7 +154,7 @@ export function StudioInventory() {
             />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-3xl font-semibold tracking-[-0.04em] sm:text-4xl lg:text-3xl 2xl:text-4xl">
+            <span className="block text-2xl font-semibold tracking-[-0.04em] sm:text-4xl lg:text-3xl 2xl:text-4xl">
               {fileManager.name}
             </span>
             <span className="mt-3 block max-w-xl text-base leading-7 text-muted-foreground sm:text-lg lg:mt-2 lg:text-sm lg:leading-6 2xl:mt-3 2xl:text-lg 2xl:leading-7">
@@ -166,7 +166,7 @@ export function StudioInventory() {
 
         <Link
           href={gameHub.href}
-          className="group flex min-h-52 items-center gap-5 rounded-xl bg-[#e8dcf5] p-7 text-[#211512] transition-colors hover:bg-[#dfcff0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-[#2f2938] dark:text-[#fff8ef] dark:hover:bg-[#382f43] sm:p-8 lg:min-h-44 lg:p-6 2xl:p-8"
+          className="group flex min-h-36 items-center gap-3 sm:min-h-52 sm:gap-5 rounded-xl bg-[#e8dcf5] p-4 sm:p-7 text-[#211512] transition-colors hover:bg-[#dfcff0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-[#2f2938] dark:text-[#fff8ef] dark:hover:bg-[#382f43] sm:p-8 lg:min-h-44 lg:p-6 2xl:p-8"
         >
           <span className="inline-flex size-20 shrink-0 items-center justify-center rounded-2xl border border-current/20 bg-white/20 transition-transform duration-300 group-hover:rotate-3 group-hover:scale-105 sm:size-24 lg:size-20 2xl:size-24">
             <gameHub.icon
@@ -175,7 +175,7 @@ export function StudioInventory() {
             />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-3xl font-semibold tracking-[-0.04em] sm:text-4xl lg:text-3xl 2xl:text-4xl">
+            <span className="block text-2xl font-semibold tracking-[-0.04em] sm:text-4xl lg:text-3xl 2xl:text-4xl">
               {gameHub.name}
             </span>
             <span className="mt-3 block text-base leading-7 opacity-75 sm:text-lg lg:mt-2 lg:text-sm lg:leading-6 2xl:mt-3 2xl:text-lg 2xl:leading-7">

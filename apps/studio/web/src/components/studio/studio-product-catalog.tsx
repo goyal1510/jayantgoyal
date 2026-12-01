@@ -49,7 +49,7 @@ export function StudioProductCatalog({
   return (
     <div className="mx-auto w-full max-w-[1440px] space-y-6">
       <header className="max-w-4xl space-y-3">
-        <h1 className="text-balance text-4xl font-semibold leading-none tracking-[-0.045em] sm:text-5xl">
+        <h1 className="text-balance text-2xl font-semibold leading-none tracking-[-0.045em] sm:text-5xl">
           Studio Products
         </h1>
         <p className="max-w-3xl text-base leading-7 text-muted-foreground">

@@ -112,9 +112,9 @@ export default function RomanNumeralConverterClient() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>Mode</CardTitle>
-            <div className="flex gap-2">
+            <div className="flex min-w-0 flex-wrap gap-2">
               <Button
                 variant={mode === "to-roman" ? "default" : "outline"}
                 onClick={() => {
@@ -162,7 +162,7 @@ export default function RomanNumeralConverterClient() {
 
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <CardTitle>
                   {mode === "to-roman" ? "Roman Numeral" : "Number"}

@@ -55,9 +55,9 @@ export default function MIMETypesClient() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>Convert</CardTitle>
-            <div className="flex gap-2">
+            <div className="flex min-w-0 flex-wrap gap-2">
               <button
                 onClick={() => setMode("mime")}
                 className={`cursor-pointer px-3 py-1 rounded text-sm ${mode === "mime" ? "bg-primary text-primary-foreground" : "bg-muted"}`}

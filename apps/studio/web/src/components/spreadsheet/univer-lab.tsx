@@ -157,7 +157,7 @@ export default function SpreadsheetEditor({
     <main
       className={`flex min-h-0 min-w-0 w-full flex-col overflow-hidden bg-background ${sample ? "h-dvh" : "h-full flex-1"}`}
     >
-      <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border px-3 sm:gap-3 sm:px-5">
+      <header className="flex h-12 shrink-0 sm:h-16 items-center gap-2 border-b border-border px-3 sm:gap-3 sm:px-5">
         <Button
           variant="ghost"
           size="icon"
@@ -167,7 +167,7 @@ export default function SpreadsheetEditor({
         >
           <ArrowLeft className="size-4" />
         </Button>
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-foreground">
+        <span className="hidden size-8 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-foreground sm:flex">
           <Table2 className="size-4" aria-hidden="true" />
         </span>
         <h1 aria-label={name} className="min-w-0 max-w-72 flex-1 sm:flex-none">
@@ -188,7 +188,7 @@ export default function SpreadsheetEditor({
             cloud.error ||
             (sample ? "Save to keep this sample" : "Changes save automatically")
           }
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] ${!dirty && saved ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400" : "border-border text-muted-foreground"}`}
+          className={`inline-flex shrink-0 items-center gap-1 rounded-full border p-1.5 sm:gap-1.5 sm:px-2 sm:py-0.5 text-[11px] ${!dirty && saved ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400" : "border-border text-muted-foreground"}`}
         >
           {saving ? (
             <Loader2 className="size-3 animate-spin" />
@@ -197,13 +197,15 @@ export default function SpreadsheetEditor({
           ) : (
             <span className="size-1.5 rounded-full bg-amber-500" />
           )}
-          {saving
-            ? "Saving"
-            : cloud.error
-              ? "Save failed"
-              : !dirty && saved
-                ? "Saved"
-                : "Unsaved"}
+          <span className="sr-only sm:not-sr-only">
+            {saving
+              ? "Saving"
+              : cloud.error
+                ? "Save failed"
+                : !dirty && saved
+                  ? "Saved"
+                  : "Unsaved"}
+          </span>
         </span>
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <Button
@@ -217,7 +219,8 @@ export default function SpreadsheetEditor({
           </Button>
           <Button
             size="sm"
-            className="h-8 gap-1.5 rounded-md px-3"
+            aria-label="Save spreadsheet"
+            className="h-11 gap-1.5 rounded-md px-3 sm:h-8"
             disabled={
               !editor.ready || saving || (!dirty && !!saved) || !name.trim()
             }
@@ -228,7 +231,7 @@ export default function SpreadsheetEditor({
             ) : (
               <Cloud className="size-3.5" />
             )}
-            Save
+            <span className="sr-only sm:not-sr-only">Save</span>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

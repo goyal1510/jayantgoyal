@@ -98,7 +98,7 @@ export default function Base64FileConverterClient() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="file-input">Select File</Label>
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <Input
                   id="file-input"
                   type="file"
@@ -142,7 +142,7 @@ export default function Base64FileConverterClient() {
               />
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex min-w-0 flex-wrap gap-2">
               <Button
                 variant="outline"
                 onClick={copyToClipboard}

@@ -160,7 +160,7 @@ export function RecordForm({
     <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
       <fieldset
         disabled={busy}
-        className="min-h-0 min-w-0 flex-1 space-y-5 overflow-y-auto p-5"
+        className="min-h-0 min-w-0 flex-1 space-y-5 overflow-y-auto p-3 sm:p-5"
       >
         <legend className="sr-only">Record details</legend>
         <RadioGroup

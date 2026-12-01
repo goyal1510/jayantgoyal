@@ -50,11 +50,11 @@ export function StudioProductCard({
     >
       <Card
         className={cn(
-          "flex h-full min-h-[24rem] flex-col overflow-hidden rounded-[1.75rem] shadow-none transition-transform duration-300 group-hover:-translate-y-1",
+          "flex h-full min-h-[16rem] sm:min-h-[24rem] flex-col overflow-hidden rounded-[1.75rem] shadow-none transition-transform duration-300 group-hover:-translate-y-1",
           typeTones[product.type],
         )}
       >
-        <CardHeader className="gap-7 p-7 sm:p-8">
+        <CardHeader className="gap-3 sm:gap-7 p-4 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <span className="inline-flex size-14 items-center justify-center rounded-2xl border border-current/15 bg-white/15">
               <product.icon className="size-7" strokeWidth={1.7} />
@@ -78,10 +78,10 @@ export function StudioProductCard({
             </div>
           </div>
           <div className="space-y-4">
-            <CardTitle className="text-3xl leading-none tracking-[-0.04em]">
+            <CardTitle className="text-xl sm:text-3xl leading-none tracking-[-0.04em]">
               {product.name}
             </CardTitle>
-            <CardDescription className="text-base leading-7 text-current opacity-85">
+            <CardDescription className="text-sm sm:text-base leading-6 sm:leading-7 text-current opacity-85">
               {product.description}
             </CardDescription>
           </div>
