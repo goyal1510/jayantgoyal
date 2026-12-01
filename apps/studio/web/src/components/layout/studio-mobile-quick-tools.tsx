@@ -46,9 +46,9 @@ export function StudioMobileQuickTools({
           variant="default"
           size="icon"
           aria-label="Open quick tools"
-          className="studio-mobile-quick-tools-trigger fixed right-4 bottom-[calc(env(safe-area-inset-bottom)_+_var(--application-footer-height)_+_0.75rem)] z-30 size-14 rounded-full border border-primary-foreground/10 shadow-lg md:hidden"
+          className="studio-mobile-quick-tools-trigger fixed right-2 bottom-[calc(env(safe-area-inset-bottom)_+_0.25rem)] z-30 size-11 rounded-full border border-primary-foreground/10 shadow-sm md:hidden"
         >
-          <Wrench className="size-5" aria-hidden="true" />
+          <Wrench className="size-4" aria-hidden="true" />
         </Button>
       </SheetTrigger>
       <SheetContent

@@ -70,7 +70,20 @@
   --sidebar-ring: hsl(76 30% 70%);
 }
 
-/* Composite fields provide one focus indicator around their whole surface. */
+/* One inset indicator replaces component rings plus the former outer outline.
+   Embedded inputs leave focus ownership with their composite field. */
+.application-surface
+  :where(
+    button,
+    a,
+    input:not([data-variant="embedded"]),
+    textarea,
+    select
+  ):focus {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+}
+
 .application-surface
   :where(
     button,
@@ -80,7 +93,12 @@
     select
   ):focus-visible {
   outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+
+.application-surface
+  :where(input, textarea, select, button)[aria-invalid="true"]:focus-visible {
+  outline-color: hsl(var(--destructive));
 }
 
 .application-surface :where(code, kbd, pre, [data-font="mono"]) {

@@ -69,7 +69,10 @@ Studio’s local `SearchField` owns the search icon, background, border and focu
 surface. Its embedded Input has no separate border or background. Command
 palette and Combobox search rows follow the same focus ownership, with space
 reserved for the palette close button. The application-wide focus rule excludes
-these inner inputs; standalone inputs retain their own focus indicator.
+these inner inputs; standalone controls use one 2px inset focus outline.
+Component ring shadows are suppressed while focused so they cannot add a second
+outer indicator or extend into adjacent headers. Invalid fields retain a
+failure-colored focus outline. Composite fields keep their own single indicator.
 
 `DateField` combines an editable date or local-datetime input with a Calendar in
 a Popover. Date-only values remain `YYYY-MM-DD`; local datetimes retain the
@@ -149,7 +152,7 @@ Quick tools uses an icon rail on the right of the shared shell. Selecting an
 icon slides its panel open beside the rail. Select the same icon again to
 close it, or another icon to switch tools. The rail and panel sit within the page
 content area, between the top bar and footer. Studio replaces the rail on phones
-with a floating bottom-right launcher above the footer and phone safe area,
+with a 44px floating bottom-right launcher beside the footer controls, clearing the phone safe area,
 opening a full-width quick-tools sheet and keeping workspace
 content full-width. The shell
 owns selection, layout, and focus, while each

@@ -16,6 +16,15 @@
     pointer-events: none;
   }
 
+  /* Reserve a footer position for the floating launcher without covering legal controls. */
+  .studio-shell .application-footer {
+    height: calc(
+      var(--application-footer-height) + env(safe-area-inset-bottom)
+    );
+    padding-inline: 0.5rem 3.75rem;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
   .studio-header > header {
     padding-inline: 0.5rem;
   }
@@ -80,5 +89,11 @@
   .studio-tool pre {
     max-width: 100%;
     overflow-x: auto;
+  }
+}
+
+@media (width < 22.5rem) {
+  .studio-shell .privacy-preferences--compact > span:last-child {
+    display: none;
   }
 }

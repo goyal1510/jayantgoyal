@@ -52,8 +52,9 @@ beside the title on monthly views. Individual tools put a star-only Favorite con
 title and keep instructions with the tool content.
 
 On phones, Studio gives the page its full width and opens quick tools from a
-floating bottom-right button in a full-width sheet. The button clears the
-footer and phone safe area and hides while editing to keep input/results clear.
+44px floating bottom-right button in a full-width sheet. The button sits beside
+the footer controls, clears the phone safe area and hides while editing to keep
+input/results clear.
 A dropdown in the sheet header switches tools without adding rows of buttons;
 the first tool opens by default. The desktop icon rail remains available.
 Page gutters are 12px (8px for the fuel calculator), page titles are 20px,
