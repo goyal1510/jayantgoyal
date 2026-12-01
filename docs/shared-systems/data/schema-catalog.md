@@ -9,7 +9,7 @@ are not current APIs.
 | Schema        | Tables | Owner             | Default access model                                      |
 | ------------- | -----: | ----------------- | --------------------------------------------------------- |
 | `foundation`  |      0 | Shared data layer | Empty private namespace                                   |
-| `iam`         |     14 | Cross-product IAM | Permission views; restricted backend operations           |
+| `iam`         |     15 | Cross-product IAM | Permission views; restricted backend operations           |
 | `iam_private` |      0 | Cross-product IAM | Empty private namespace                                   |
 | `studio`      |     22 | Studio            | Active membership, capabilities, and resource attributes  |
 | `portfolio`   |     14 | Portfolio         | Selected public reads; capability-authorized Admin writes |
@@ -34,6 +34,7 @@ sessions. IAM owns ecosystem identity and authorization state.
 | `iam.roles`                      | Product- or workforce-scoped role definitions                        |
 | `iam.capabilities`               | Exact `product.resource.action` operations                           |
 | `iam.role_capabilities`          | Capabilities bundled by a role                                       |
+| `iam.user_permission_overrides`  | Explicit per-user allow/deny exceptions to role permissions          |
 | `iam.access_rules`               | Capability restrictions for verified session assurance and UTC hours |
 | `iam.product_role_assignments`   | User role assignments within a product membership                    |
 | `iam.workforce_role_assignments` | User role assignments within a workforce membership                  |

@@ -18,7 +18,7 @@ The project contains five application schemas:
 | Physical schema | Tables | Current contents                                                    |
 | --------------- | -----: | ------------------------------------------------------------------- |
 | `foundation`    |      0 | Empty private legacy namespace                                      |
-| `iam`           |     14 | Profiles, access, workforce, roles, capabilities, policy, and audit |
+| `iam`           |     15 | Profiles, access, workforce, roles, capabilities, policy, and audit |
 | `iam_private`   |      0 | Empty private legacy namespace                                      |
 | `studio`        |     22 | Studio workspaces, games, personalization, and file metadata        |
 | `portfolio`     |     14 | Portfolio, Blog, LinkedIn planning, and contact-abuse state         |
@@ -231,3 +231,12 @@ verified session assurance (AAL2) and database UTC hour are the supported attrib
 Rules cannot grant a capability, relax product ownership, or restrict control-plane
 recovery and Admin entry. Disabled rules have no effect. All edits use loaded
 revisions and append an audit event in the same transaction.
+
+Per-user exceptions live in iam.user_permission_overrides, keyed by user and
+capability. Explicit denial takes precedence over role grants; explicit allowance
+can grant a capability outside the user's role. Deleting the exception restores
+inheritance. Active profile/product membership, resource ownership, and attribute
+rules remain mandatory. Admin entry and access-control administration are protected
+from overrides, and operators cannot edit themselves. Reviewed user diffs and
+their before/after audit records commit atomically with a fingerprint of loaded
+permissions. Matrix reads include live product and workforce inheritance.

@@ -31,6 +31,8 @@ export const iamCurrentCapabilities = iam
   select capability.key as capability_key from iam.capabilities capability
   where capability.product_key in (select product_key from iam.current_products)
   and (
+    exists(select 1 from iam.user_permission_overrides o where o.user_id=(select auth.uid()) and o.capability_key=capability.key and o.effect='allow')
+    or
     exists(select 1 from iam.product_role_assignments assignment
       join iam.product_memberships membership
         on membership.product_key=assignment.product_key and membership.user_id=assignment.user_id
@@ -50,6 +52,7 @@ export const iamCurrentCapabilities = iam
         and (assignment.expires_at is null or assignment.expires_at>now())
         and role_capability.capability_key=capability.key)
   )
+  and not exists(select 1 from iam.user_permission_overrides o where o.user_id=(select auth.uid()) and o.capability_key=capability.key and o.effect='deny')
   and not exists (
     select 1 from iam.access_rules rule
     where rule.capability_key=capability.key and rule.enabled

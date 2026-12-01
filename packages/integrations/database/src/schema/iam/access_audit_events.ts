@@ -40,6 +40,11 @@ export const iamAccessAuditEvents = iam
         .default(sql.raw("now()")),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("access_audit_events_override_insert", {
+        for: "insert",
+        to: ["jg_admin"],
+        withCheck: sql`actor_user_id=(select auth.uid()) and target_user_id<>(select auth.uid()) and source='admin_web' and subject_type='permission_override' and exists(select 1 from iam.current_capabilities where capability_key='admin.access.manage')`,
+      }),
       pgPolicy("access_audit_events_control_read", {
         for: "select",
         to: ["jg_admin"],

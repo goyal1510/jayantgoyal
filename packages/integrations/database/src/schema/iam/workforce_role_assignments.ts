@@ -35,6 +35,11 @@ export const iamWorkforceRoleAssignments = iam
       }),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("workforce_role_assignments_matrix_read", {
+        for: "select",
+        to: ["jg_admin"],
+        using: sql`exists(select 1 from iam.current_capabilities where capability_key='admin.access.read')`,
+      }),
       pgPolicy("workforce_role_assignments_select_self_or_access_reader", {
         as: "permissive",
         for: "select",

@@ -182,6 +182,19 @@ CREATE TABLE IF NOT EXISTS "iam"."role_capabilities" (
 ALTER TABLE "iam"."role_capabilities" OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "iam"."user_permission_overrides" (
+    "user_id" "uuid" NOT NULL,
+    "capability_key" "text" NOT NULL,
+    "effect" "text" NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "user_permission_overrides_effect_check" CHECK (("effect" = ANY (ARRAY['allow'::"text", 'deny'::"text"]))),
+    CONSTRAINT "user_permission_overrides_protected_check" CHECK ((("capability_key" !~~ 'admin.access.%'::"text") AND ("capability_key" <> 'admin.console.enter'::"text")))
+);
+
+
+ALTER TABLE "iam"."user_permission_overrides" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "iam"."workforce_memberships" (
     "workforce_id" "uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -237,6 +250,8 @@ CREATE VIEW "iam"."current_capabilities" WITH ("security_barrier"='true', "secur
    FROM "iam"."capabilities" "capability"
   WHERE (("product_key" IN ( SELECT "current_products"."product_key"
            FROM "iam"."current_products")) AND ((EXISTS ( SELECT 1
+           FROM "iam"."user_permission_overrides" "o"
+          WHERE (("o"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("o"."capability_key" = "capability"."key") AND ("o"."effect" = 'allow'::"text")))) OR (EXISTS ( SELECT 1
            FROM (("iam"."product_role_assignments" "assignment"
              JOIN "iam"."product_memberships" "membership" ON ((("membership"."product_key" = "assignment"."product_key") AND ("membership"."user_id" = "assignment"."user_id"))))
              JOIN "iam"."role_capabilities" "role_capability" ON (("role_capability"."role_key" = "assignment"."role_key")))
@@ -246,6 +261,8 @@ CREATE VIEW "iam"."current_capabilities" WITH ("security_barrier"='true', "secur
              JOIN "iam"."workforces" "workforce" ON (("workforce"."id" = "assignment"."workforce_id")))
              JOIN "iam"."role_capabilities" "role_capability" ON (("role_capability"."role_key" = "assignment"."role_key")))
           WHERE (("assignment"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("membership"."status" = 'active'::"text") AND ("workforce"."status" = 'active'::"text") AND (("membership"."expires_at" IS NULL) OR ("membership"."expires_at" > "now"())) AND (("assignment"."expires_at" IS NULL) OR ("assignment"."expires_at" > "now"())) AND ("role_capability"."capability_key" = "capability"."key"))))) AND (NOT (EXISTS ( SELECT 1
+           FROM "iam"."user_permission_overrides" "o"
+          WHERE (("o"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("o"."capability_key" = "capability"."key") AND ("o"."effect" = 'deny'::"text"))))) AND (NOT (EXISTS ( SELECT 1
            FROM "iam"."access_rules" "rule"
           WHERE (("rule"."capability_key" = "capability"."key") AND "rule"."enabled" AND (NOT COALESCE(
                 CASE "rule"."condition"
@@ -391,6 +408,11 @@ ALTER TABLE ONLY "iam"."roles"
 
 ALTER TABLE ONLY "iam"."roles"
     ADD CONSTRAINT "roles_pkey" PRIMARY KEY ("key");
+
+
+
+ALTER TABLE ONLY "iam"."user_permission_overrides"
+    ADD CONSTRAINT "user_permission_overrides_user_id_capability_key_pk" PRIMARY KEY ("user_id", "capability_key");
 
 
 
@@ -623,6 +645,16 @@ ALTER TABLE ONLY "iam"."roles"
 
 
 
+ALTER TABLE ONLY "iam"."user_permission_overrides"
+    ADD CONSTRAINT "user_permission_overrides_capability_key_capabilities_key_fk" FOREIGN KEY ("capability_key") REFERENCES "iam"."capabilities"("key") ON DELETE RESTRICT;
+
+
+
+ALTER TABLE ONLY "iam"."user_permission_overrides"
+    ADD CONSTRAINT "user_permission_overrides_user_id_profiles_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "iam"."profiles"("user_id") ON DELETE CASCADE;
+
+
+
 ALTER TABLE ONLY "iam"."workforce_memberships"
     ADD CONSTRAINT "workforce_memberships_granted_by_fkey" FOREIGN KEY ("granted_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
@@ -675,6 +707,12 @@ CREATE POLICY "access_audit_events_control_insert" ON "iam"."access_audit_events
 CREATE POLICY "access_audit_events_control_read" ON "iam"."access_audit_events" FOR SELECT TO "jg_admin" USING ((EXISTS ( SELECT 1
    FROM "iam"."current_capabilities"
   WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))));
+
+
+
+CREATE POLICY "access_audit_events_override_insert" ON "iam"."access_audit_events" FOR INSERT TO "jg_admin" WITH CHECK ((("actor_user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("target_user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND ("source" = 'admin_web'::"text") AND ("subject_type" = 'permission_override'::"text") AND (EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.manage'::"text")))));
 
 
 
@@ -869,6 +907,12 @@ CREATE POLICY "product_role_assignments_transaction_select" ON "iam"."product_ro
 ALTER TABLE "iam"."products" ENABLE ROW LEVEL SECURITY;
 
 
+CREATE POLICY "products_matrix_read" ON "iam"."products" FOR SELECT TO "jg_admin" USING ((EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))));
+
+
+
 CREATE POLICY "products_select_authenticated" ON "iam"."products" FOR SELECT TO "authenticated" USING (true);
 
 
@@ -945,7 +989,30 @@ CREATE POLICY "roles_select_authenticated" ON "iam"."roles" FOR SELECT TO "authe
 
 
 
+ALTER TABLE "iam"."user_permission_overrides" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "user_permission_overrides_manage" ON "iam"."user_permission_overrides" TO "jg_admin" USING ((("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.manage'::"text"))))) WITH CHECK ((("user_id" <> ( SELECT "auth"."uid"() AS "uid")) AND (EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.manage'::"text")))));
+
+
+
+CREATE POLICY "user_permission_overrides_read" ON "iam"."user_permission_overrides" FOR SELECT TO "jg_admin" USING ((EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))));
+
+
+
 ALTER TABLE "iam"."workforce_memberships" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "workforce_memberships_matrix_read" ON "iam"."workforce_memberships" FOR SELECT TO "jg_admin" USING ((EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))));
+
 
 
 CREATE POLICY "workforce_memberships_select_self_or_access_reader" ON "iam"."workforce_memberships" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT (EXISTS ( SELECT 1
@@ -957,6 +1024,12 @@ CREATE POLICY "workforce_memberships_select_self_or_access_reader" ON "iam"."wor
 ALTER TABLE "iam"."workforce_role_assignments" ENABLE ROW LEVEL SECURITY;
 
 
+CREATE POLICY "workforce_role_assignments_matrix_read" ON "iam"."workforce_role_assignments" FOR SELECT TO "jg_admin" USING ((EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))));
+
+
+
 CREATE POLICY "workforce_role_assignments_select_self_or_access_reader" ON "iam"."workforce_role_assignments" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT (EXISTS ( SELECT 1
            FROM "iam"."current_capabilities"
           WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))) AS "has_capability")));
@@ -964,6 +1037,12 @@ CREATE POLICY "workforce_role_assignments_select_self_or_access_reader" ON "iam"
 
 
 ALTER TABLE "iam"."workforces" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "workforces_matrix_read" ON "iam"."workforces" FOR SELECT TO "jg_admin" USING ((EXISTS ( SELECT 1
+   FROM "iam"."current_capabilities"
+  WHERE ("current_capabilities"."capability_key" = 'admin.access.read'::"text"))));
+
 
 
 CREATE POLICY "workforces_select_members_or_access_reader" ON "iam"."workforces" FOR SELECT TO "authenticated" USING (((EXISTS ( SELECT 1
@@ -1024,6 +1103,7 @@ GRANT SELECT("user_id"),INSERT("user_id") ON TABLE "iam"."product_memberships" T
 
 GRANT SELECT ON TABLE "iam"."products" TO "authenticated";
 GRANT ALL ON TABLE "iam"."products" TO "service_role";
+GRANT SELECT ON TABLE "iam"."products" TO "jg_admin";
 
 
 
@@ -1091,18 +1171,25 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "iam"."role_capabilities" TO "jg_admi
 
 
 
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "iam"."user_permission_overrides" TO "jg_admin";
+
+
+
 GRANT SELECT ON TABLE "iam"."workforce_memberships" TO "authenticated";
 GRANT ALL ON TABLE "iam"."workforce_memberships" TO "service_role";
+GRANT SELECT ON TABLE "iam"."workforce_memberships" TO "jg_admin";
 
 
 
 GRANT SELECT ON TABLE "iam"."workforce_role_assignments" TO "authenticated";
 GRANT ALL ON TABLE "iam"."workforce_role_assignments" TO "service_role";
+GRANT SELECT ON TABLE "iam"."workforce_role_assignments" TO "jg_admin";
 
 
 
 GRANT SELECT ON TABLE "iam"."workforces" TO "authenticated";
 GRANT ALL ON TABLE "iam"."workforces" TO "service_role";
+GRANT SELECT ON TABLE "iam"."workforces" TO "jg_admin";
 
 
 

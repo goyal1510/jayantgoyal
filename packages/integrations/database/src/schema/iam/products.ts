@@ -32,6 +32,11 @@ export const iamProducts = iam
         .$onUpdateFn(() => sql`now()`),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("products_matrix_read", {
+        for: "select",
+        to: ["jg_admin"],
+        using: sql`exists(select 1 from iam.current_capabilities where capability_key='admin.access.read')`,
+      }),
       pgPolicy("products_select_authenticated", {
         as: "permissive",
         for: "select",

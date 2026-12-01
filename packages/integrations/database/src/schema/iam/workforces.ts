@@ -38,6 +38,11 @@ export const iamWorkforces = iam
         .$onUpdateFn(() => sql`now()`),
     },
     (t): PgTableExtraConfigValue[] => [
+      pgPolicy("workforces_matrix_read", {
+        for: "select",
+        to: ["jg_admin"],
+        using: sql`exists(select 1 from iam.current_capabilities where capability_key='admin.access.read')`,
+      }),
       pgPolicy("workforces_select_members_or_access_reader", {
         as: "permissive",
         for: "select",
