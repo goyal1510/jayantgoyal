@@ -95,58 +95,61 @@ export function FileListToolbar({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <Breadcrumb className="min-w-0 flex-1">
-        <BreadcrumbList>
-          {(() => {
-            const segments = getBreadcrumbSegments(currentPath, rootLabel);
-            const currentSegment = segments[segments.length - 1];
-            const parentSegments = segments.slice(0, -1);
+      {currentPath !== "/" && (
+        <Breadcrumb className="min-w-0 flex-1">
+          <BreadcrumbList>
+            {(() => {
+              const segments = getBreadcrumbSegments(currentPath, rootLabel);
+              const currentSegment = segments[segments.length - 1];
+              const parentSegments = segments.slice(0, -1);
 
-            if (parentSegments.length > 0) {
-              return (
-                <>
-                  <BreadcrumbItem>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-auto p-1 gap-1"
-                        >
-                          <Ellipsis className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="start">
-                        {parentSegments.map((segment) => (
-                          <DropdownMenuItem
-                            key={segment.path}
-                            onClick={() => onBreadcrumbClick(segment.path)}
-                            className="cursor-pointer"
+              if (parentSegments.length > 0) {
+                return (
+                  <>
+                    <BreadcrumbItem>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-auto p-1 gap-1"
                           >
-                            {segment.name}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator />
-                  <BreadcrumbItem>
-                    <BreadcrumbPage className="truncate max-w-[200px]">
-                      {currentSegment?.name}
-                    </BreadcrumbPage>
-                  </BreadcrumbItem>
-                </>
-              );
-            }
+                            <Ellipsis className="h-4 w-4" />
+                            <span className="sr-only">Open parent folder</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start">
+                          {parentSegments.map((segment) => (
+                            <DropdownMenuItem
+                              key={segment.path}
+                              onClick={() => onBreadcrumbClick(segment.path)}
+                              className="cursor-pointer"
+                            >
+                              {segment.name}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbPage className="truncate max-w-[200px]">
+                        {currentSegment?.name}
+                      </BreadcrumbPage>
+                    </BreadcrumbItem>
+                  </>
+                );
+              }
 
-            return (
-              <BreadcrumbItem>
-                <BreadcrumbPage>{currentSegment?.name}</BreadcrumbPage>
-              </BreadcrumbItem>
-            );
-          })()}
-        </BreadcrumbList>
-      </Breadcrumb>
+              return (
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{currentSegment?.name}</BreadcrumbPage>
+                </BreadcrumbItem>
+              );
+            })()}
+          </BreadcrumbList>
+        </Breadcrumb>
+      )}
 
       <SearchField
         aria-label="Search files"
