@@ -5,6 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { toast } from "@jayantgoyal/web-ui/sonner";
 import type { DirectoryListingItem } from "@/lib/file-manager/types";
 
+import { isSpreadsheetFile } from "@/lib/spreadsheet/document";
 import { useFilePreferences } from "./use-file-preferences";
 
 type SortField = "name" | "date" | "size" | "type";
@@ -144,6 +145,10 @@ export function useFileList({
   }, [currentPath, fetchFiles]);
 
   const handleItemClick = (file: DirectoryListingItem) => {
+    if (!showTrash && !file.is_directory && isSpreadsheetFile(file.file_name)) {
+      router.push(`/spreadsheet/${file.id}`);
+      return;
+    }
     if (file.is_directory) {
       const folderPath = file.file_path.endsWith("/")
         ? file.file_path

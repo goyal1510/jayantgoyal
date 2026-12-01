@@ -278,6 +278,7 @@ const FINANCE_NAV: NavItem[] = [
 // All apps configuration
 // Ordered: private apps first (dropdowns → direct links), then public apps (dropdowns → direct links)
 export const HUB_APPS: AppConfig[] = [
+  createSurfaceApp("spreadsheet"),
   // --- Private apps (dropdowns first) ---
   createSurfaceApp("game-hub", GAME_HUB_NAV),
   createSurfaceApp("expense-tracker", FINANCE_NAV),

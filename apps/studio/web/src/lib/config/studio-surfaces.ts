@@ -6,6 +6,7 @@ import {
   Gamepad2,
   LayoutGrid,
   MessageSquare,
+  Table2,
   User,
   Wrench,
   type LucideIcon,
@@ -34,6 +35,18 @@ type StudioSurfaceDefinition = {
 };
 
 export const STUDIO_SURFACES = {
+  spreadsheet: {
+    id: "spreadsheet",
+    name: "Spreadsheet",
+    navLabel: "Spreadsheets",
+    href: "/spreadsheet",
+    icon: Table2,
+    color: "text-emerald-600 dark:text-emerald-400",
+    section: "workspace",
+    isPublic: false,
+    external: false,
+    searchKeywords: ["spreadsheet", "sheets", "workbook", "formulas", "excel"],
+  },
   "studio-home": {
     id: "studio-home",
     name: "Studio",
@@ -104,7 +117,16 @@ export const STUDIO_SURFACES = {
     section: "workspace",
     isPublic: false,
     external: false,
-    searchKeywords: ["scratchpad", "sync", "notes", "snippets", "tasks", "kanban", "boards", "links"],
+    searchKeywords: [
+      "scratchpad",
+      "sync",
+      "notes",
+      "snippets",
+      "tasks",
+      "kanban",
+      "boards",
+      "links",
+    ],
   },
   "game-hub": {
     id: "game-hub",

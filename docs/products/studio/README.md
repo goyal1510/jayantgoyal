@@ -119,6 +119,10 @@ RLS:
 
 ## Dependencies
 
+The [spreadsheet workspace](spreadsheet.md) provides a native Univer grid, formulas,
+private cloud save and reopen, and File Manager integration. Its compact header
+shows the editable document title and save status.
+
 Studio consumes `@jayantgoyal/web-auth`, `@jayantgoyal/web-brand`, `@jayantgoyal/web-urls`,
 `@jayantgoyal/web-seo`, `@jayantgoyal/web-ui`, shared Tailwind, and tooling
 configuration. Studio product rules, game engines, file operations,

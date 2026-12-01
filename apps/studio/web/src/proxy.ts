@@ -48,6 +48,7 @@ const ZERO_COST_PATHS = [
 
 /** Public pages remain viewable while sign-in is pending. */
 const PUBLIC_PAGES = [
+  ...(process.env.NODE_ENV === "development" ? ["/spreadsheet-lab"] : []),
   "/",
   "/about",
   "/products",
@@ -94,6 +95,10 @@ function forwardVerifiedRequestHeaders(
 
 export default async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  if (pathname === "/spreadsheet-lab" && process.env.NODE_ENV !== "development") {
+    return new NextResponse(null, { status: 404 });
+  }
 
   if (pathname === "/welcome") {
     return NextResponse.redirect(

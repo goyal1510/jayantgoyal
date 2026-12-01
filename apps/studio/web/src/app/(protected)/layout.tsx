@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { cookies, headers } from "next/headers";
 
@@ -84,6 +85,9 @@ export default async function ProtectedLayout({
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
 
   const isAuthenticated = Boolean(headerStore.get("x-user-id"));
+  const spreadsheetEditor = headerStore
+    .get("x-pathname")
+    ?.startsWith("/spreadsheet/");
   const sidebarPreferences = parseSidebarPreferences({
     state: cookieStore.get(SIDEBAR_STATE_COOKIE_NAME)?.value,
     width: cookieStore.get(SIDEBAR_WIDTH_COOKIE_NAME)?.value,
@@ -102,13 +106,21 @@ export default async function ProtectedLayout({
             className="border-border bg-background/90"
             breadcrumb={
               <div className="w-full [&_[data-slot=breadcrumb-link]]:inline-flex [&_[data-slot=breadcrumb-link]]:h-8 [&_[data-slot=breadcrumb-link]]:items-center [&_[data-slot=breadcrumb-link]]:justify-center [&_[data-slot=breadcrumb-link]]:rounded-md [&_[data-slot=breadcrumb-link]]:px-2 [&_[data-slot=breadcrumb-link]]:hover:bg-accent [&_[data-slot=breadcrumb-link]]:hover:text-accent-foreground">
-                <DynamicBreadcrumb />
+                {spreadsheetEditor ? (
+                  <Link href="/spreadsheet" className="text-sm font-medium">
+                    Spreadsheets
+                  </Link>
+                ) : (
+                  <DynamicBreadcrumb />
+                )}
               </div>
             }
             actions={<LazyCommandPalette />}
           />
         }
-        contentClassName="gap-4 p-4 sm:p-6 lg:p-8 xl:p-10"
+        contentClassName={
+          spreadsheetEditor ? "gap-0 p-0" : "gap-4 p-4 sm:p-6 lg:p-8 xl:p-10"
+        }
         {...sidebarPreferences}
       >
         <LazyMotionProvider>

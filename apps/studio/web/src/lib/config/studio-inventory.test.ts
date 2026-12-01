@@ -39,6 +39,7 @@ describe("Studio product inventory", () => {
 
   it("features an intentional subset and builds public detail routes", () => {
     expect(FEATURED_STUDIO_PRODUCTS.map((product) => product.id)).toEqual([
+      "spreadsheet",
       "tech-tools",
       "game-hub",
     ]);

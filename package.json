@@ -44,7 +44,8 @@
     "test:db:policies:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/studio/web/tsconfig.json scripts/database/verify-policies.ts",
     "test:db:access:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/admin/web/tsconfig.json scripts/database/verify-product-access.ts",
     "test:db:access-control:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/admin/web/tsconfig.json scripts/database/verify-access-control.ts",
-    "test:db:user-permissions:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/admin/web/tsconfig.json scripts/database/verify-user-permissions.ts"
+    "test:db:user-permissions:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/admin/web/tsconfig.json scripts/database/verify-user-permissions.ts",
+    "test:db:spreadsheets:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/studio/web/tsconfig.json scripts/database/verify-spreadsheets.ts"
   },
   "devDependencies": {
     "@next/bundle-analyzer": "16.4.2",

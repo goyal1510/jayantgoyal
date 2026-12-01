@@ -13,6 +13,12 @@ export async function routeGuardMiddleware(
 ): Promise<NextResponse | null> {
   // Unauthenticated on protected route → redirect to welcome
   if (!ctx.isAuthed && !ctx.isPublic) {
+    if (ctx.pathname === "/api/spreadsheet") {
+      return NextResponse.json(
+        { error: "Sign in to save your spreadsheet." },
+        { status: 401 },
+      );
+    }
     return NextResponse.redirect(
       buildAuthLoginUrl({
         requestUrl: ctx.request.url,

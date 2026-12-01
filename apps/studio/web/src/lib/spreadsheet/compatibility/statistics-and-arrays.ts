@@ -1,0 +1,132 @@
+import type { FormulaCase } from "./formula-cases";
+
+export const STATISTICS_AND_ARRAYS: FormulaCase[] = [
+  { name: "COUNT", formula: '=COUNT(1,"a",2)', expected: 2 },
+  { name: "COUNTA", formula: '=COUNTA(1,"a",TRUE)', expected: 3 },
+  { name: "COUNTIF", formula: '=COUNTIF(Data!C1:C3,"alpha")', expected: 2 },
+  {
+    name: "COUNTIFS",
+    formula: '=COUNTIFS(Data!A1:A3,">1",Data!B1:B3,">10")',
+    expected: 2,
+  },
+  { name: "AVERAGE", formula: "=AVERAGE(1,2,3)", expected: 2 },
+  {
+    name: "AVERAGEIF",
+    formula: '=AVERAGEIF(Data!A1:A3,">1",Data!B1:B3)',
+    expected: 25,
+  },
+  {
+    name: "AVERAGEIFS",
+    formula: '=AVERAGEIFS(Data!B1:B3,Data!A1:A3,">1")',
+    expected: 25,
+  },
+  { name: "MIN", formula: "=MIN(1,2,3)", expected: 1 },
+  { name: "MAX", formula: "=MAX(1,2,3)", expected: 3 },
+  { name: "MEDIAN", formula: "=MEDIAN(1,2,3)", expected: 2 },
+  { name: "STDEV", formula: "=STDEV(2,4,6)", expected: 2 },
+  { name: "VAR", formula: "=VAR(2,4,6)", expected: 4 },
+  { name: "RANK", formula: "=RANK(2,Data!A1:A3,0)", expected: 2 },
+  {
+    name: "FILTER",
+    formula: "=FILTER(Data!A1:A3,Data!B1:B3>10)",
+    expected: [[2], [3]],
+    range: "A1:A2",
+  },
+  {
+    name: "SORT",
+    formula: "=SORT({3;1;2})",
+    expected: [[1], [2], [3]],
+    range: "A1:A3",
+  },
+  {
+    name: "SORTBY",
+    formula: "=SORTBY(Data!A1:A3,Data!B1:B3,-1)",
+    expected: [[3], [2], [1]],
+    range: "A1:A3",
+  },
+  {
+    name: "UNIQUE",
+    formula: "=UNIQUE(Data!C1:C3)",
+    expected: [["alpha"], ["beta"]],
+    range: "A1:A2",
+  },
+  {
+    name: "SEQUENCE",
+    formula: "=SEQUENCE(2,2)",
+    expected: [
+      [1, 2],
+      [3, 4],
+    ],
+    range: "A1:B2",
+  },
+  {
+    name: "TAKE",
+    formula: "=TAKE(Data!A1:A3,2)",
+    expected: [[1], [2]],
+    range: "A1:A2",
+  },
+  {
+    name: "DROP",
+    formula: "=DROP(Data!A1:A3,1)",
+    expected: [[2], [3]],
+    range: "A1:A2",
+  },
+  {
+    name: "CHOOSECOLS",
+    formula: "=CHOOSECOLS(Data!A1:B3,2)",
+    expected: [[10], [20], [30]],
+    range: "A1:A3",
+  },
+  {
+    name: "CHOOSEROWS",
+    formula: "=CHOOSEROWS(Data!A1:B3,2)",
+    expected: [[2, 20]],
+    range: "A1:B1",
+  },
+  {
+    name: "VSTACK",
+    formula: "=VSTACK({1;2},{3})",
+    expected: [[1], [2], [3]],
+    range: "A1:A3",
+  },
+  {
+    name: "HSTACK",
+    formula: "=HSTACK({1;2},{3;4})",
+    expected: [
+      [1, 3],
+      [2, 4],
+    ],
+    range: "A1:B2",
+  },
+  { name: "LET", formula: "=LET(x,2,x*3)", expected: 6 },
+  { name: "LAMBDA", formula: "=LAMBDA(x,x+1)(2)", expected: 3 },
+  {
+    name: "MAP",
+    formula: "=MAP({1;2},LAMBDA(x,x*2))",
+    expected: [[2], [4]],
+    range: "A1:A2",
+  },
+  {
+    name: "REDUCE",
+    formula: "=REDUCE(0,{1;2;3},LAMBDA(a,b,a+b))",
+    expected: 6,
+  },
+  {
+    name: "SCAN",
+    formula: "=SCAN(0,{1;2;3},LAMBDA(a,b,a+b))",
+    expected: [[1], [3], [6]],
+    range: "A1:A3",
+  },
+  {
+    name: "BYROW",
+    formula: "=BYROW({1,2;3,4},LAMBDA(row,SUM(row)))",
+    expected: [[3], [7]],
+    range: "A1:A2",
+  },
+  {
+    name: "BYCOL",
+    formula: "=BYCOL({1,2;3,4},LAMBDA(col,SUM(col)))",
+    expected: [[4, 6]],
+    range: "A1:B1",
+  },
+];

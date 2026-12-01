@@ -24,18 +24,21 @@ and client AuthGate must classify the same public routes.
 
 ## Account workspace pages
 
-| Route                  | Capability                                                         |
-| ---------------------- | ------------------------------------------------------------------ |
-| `/expenses`            | Compatibility redirect to `/expenses/dashboard`                    |
-| `/expenses/dashboard`  | Monthly totals, spending breakdown and record create/edit sheets   |
-| `/expenses/accounts`   | Account balances and account management                            |
-| `/expenses/categories` | Nested income/expense category management                          |
-| `/expenses/budgets`    | Monthly budget planning and income targets                         |
-| `/expenses/settings`   | Currency, default account, display preferences and backup          |
-| `/trash/[[...path]]`   | Preview deleted files, browse deleted folders and restore them     |
-| `/files/[[...path]]`   | Private file/folder tree                                           |
-| `/scratchpad`          | Personal Kanban boards; `?board=<id>&card=<id>` opens a saved card |
-| `/scratchpad/settings` | Board, status, tag and due-time preferences                        |
+| Route                       | Capability                                                         |
+| --------------------------- | ------------------------------------------------------------------ |
+| `/expenses`                 | Compatibility redirect to `/expenses/dashboard`                    |
+| `/expenses/dashboard`       | Monthly totals, spending breakdown and record create/edit sheets   |
+| `/expenses/accounts`        | Account balances and account management                            |
+| `/expenses/categories`      | Nested income/expense category management                          |
+| `/expenses/budgets`         | Monthly budget planning and income targets                         |
+| `/expenses/settings`        | Currency, default account, display preferences and backup          |
+| `/trash/[[...path]]`        | Preview deleted files, browse deleted folders and restore them     |
+| `/files/[[...path]]`        | Private file/folder tree                                           |
+| `/spreadsheet`              | Private spreadsheet list and search                                |
+| `/spreadsheet/new`          | Create a blank spreadsheet                                         |
+| `/spreadsheet/[workbookId]` | Open an owned native workbook document                             |
+| `/scratchpad`               | Personal Kanban boards; `?board=<id>&card=<id>` opens a saved card |
+| `/scratchpad/settings`      | Board, status, tag and due-time preferences                        |
 
 ## Game pages
 
@@ -185,3 +188,16 @@ Protected/API request
 
 When adding a route, update this catalog and every executable classifier that
 applies. A page's route group name alone does not define its public policy.
+
+## Spreadsheet API
+
+`GET /api/spreadsheet` lists the 100 most recently modified owned native
+spreadsheet files. `GET /api/spreadsheet?id=<uuid>` downloads and validates a
+private native document. `POST /api/spreadsheet` saves a document of up to 2 MB
+using the previous database revision as an optimistic concurrency check. A stale
+revision returns 409; the editor retains its unsaved changes. The existing
+`studio.files` capabilities and individual overrides apply. See the
+[spreadsheet contract](spreadsheet.md) for storage and format limits.
+
+`/spreadsheet-lab` is a development-only synthetic preview; it returns 404 in
+production and does not bypass authentication for cloud operations.

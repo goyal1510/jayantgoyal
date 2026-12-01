@@ -134,6 +134,10 @@ const nextConfig: NextConfig = {
         headers: noindexHeaders,
       },
       {
+        source: "/spreadsheet/:path*",
+        headers: noindexHeaders,
+      },
+      {
         source: "/welcome",
         headers: noindexHeaders,
       },

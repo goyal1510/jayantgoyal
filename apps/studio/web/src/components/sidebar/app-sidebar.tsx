@@ -19,6 +19,7 @@ const DISCOVERY_IDS = [
   "tech-tools",
 ];
 const WORKSPACE_IDS = [
+  "spreadsheet",
   "expense-tracker",
   "file-manager",
   "scratchpad",

@@ -31,6 +31,24 @@ export type StudioProduct = {
 
 export const STUDIO_PRODUCTS: readonly StudioProduct[] = [
   {
+    id: "spreadsheet",
+    name: STUDIO_SURFACES.spreadsheet.name,
+    description:
+      "Create spreadsheets with formulas, formatting, multiple sheets, and private cloud save.",
+    href: STUDIO_SURFACES.spreadsheet.href,
+    icon: STUDIO_SURFACES.spreadsheet.icon,
+    access: "account",
+    type: "app",
+    status: "beta",
+    capability: "Cloud workbooks",
+    highlights: [
+      "Formulas and cell formatting",
+      "Multiple worksheets",
+      "Private save and native backups",
+    ],
+    featured: true,
+  },
+  {
     id: "tech-tools",
     name: STUDIO_SURFACES["tech-tools"].name,
     description:
