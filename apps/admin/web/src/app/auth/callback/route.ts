@@ -14,9 +14,9 @@ export async function GET(request: NextRequest) {
   const next = safeReturnPath(searchParams.get("next"));
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  if (!supabaseUrl || !supabaseAnonKey || !code) {
+  if (!supabaseUrl || !supabasePublishableKey || !code) {
     return NextResponse.redirect(new URL("/welcome?error=auth", request.url));
   }
 
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
 
   const supabase = await createSupabaseRequestClient({
     supabaseUrl,
-    supabaseAnonKey,
+    supabasePublishableKey,
     requestCookies: request.cookies,
     responseCookies: response.cookies,
     responseHeaders: response.headers,

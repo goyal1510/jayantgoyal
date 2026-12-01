@@ -43,7 +43,7 @@ beforeEach(() => {
   });
   mocks.accepted.mockResolvedValue(true);
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
-  vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "anon-key");
   mocks.getUser.mockResolvedValue({
     data: {
       user: {

@@ -135,21 +135,21 @@ export async function promoteLegacySession({
 
 function createRequestClient({
   supabaseUrl,
-  supabaseAnonKey,
+  supabasePublishableKey,
   requestCookies,
   responseCookies,
   responseHeaders,
   cookieOptions,
 }: {
   supabaseUrl: string;
-  supabaseAnonKey: string;
+  supabasePublishableKey: string;
   requestCookies: ReadableCookieStore;
   responseCookies: WritableCookieStore;
   responseHeaders: WritableHeaders;
   cookieOptions?: SessionCookieOptions;
 }) {
   return reuseRequestAuth(
-    createServerClient(supabaseUrl, supabaseAnonKey, {
+    createServerClient(supabaseUrl, supabasePublishableKey, {
       ...(cookieOptions ? { cookieOptions } : {}),
       cookies: {
         getAll: () => requestCookies.getAll(),
@@ -168,7 +168,7 @@ function createRequestClient({
 
 export async function createSupabaseRequestClient({
   supabaseUrl,
-  supabaseAnonKey,
+  supabasePublishableKey,
   requestCookies,
   responseCookies,
   responseHeaders,
@@ -176,7 +176,7 @@ export async function createSupabaseRequestClient({
   sessionMode,
 }: {
   supabaseUrl: string;
-  supabaseAnonKey: string;
+  supabasePublishableKey: string;
   requestCookies: ReadableCookieStore;
   responseCookies: WritableCookieStore;
   responseHeaders: WritableHeaders;
@@ -194,7 +194,7 @@ export async function createSupabaseRequestClient({
   if (!platformCookieOptions) {
     return createRequestClient({
       supabaseUrl,
-      supabaseAnonKey,
+      supabasePublishableKey,
       requestCookies: requestCookieSnapshot,
       responseCookies,
       responseHeaders,
@@ -209,7 +209,7 @@ export async function createSupabaseRequestClient({
   });
   const platformClient = createRequestClient({
     supabaseUrl,
-    supabaseAnonKey,
+    supabasePublishableKey,
     requestCookies: requestCookieSnapshot,
     responseCookies,
     responseHeaders,
@@ -220,7 +220,7 @@ export async function createSupabaseRequestClient({
 
   const legacyClient = createRequestClient({
     supabaseUrl,
-    supabaseAnonKey,
+    supabasePublishableKey,
     requestCookies: requestCookieSnapshot,
     responseCookies,
     responseHeaders,
@@ -245,9 +245,10 @@ export function createSupabaseServerComponentClient(
   }: { hostname?: string | null; sessionMode?: AuthSessionMode } = {},
 ) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabasePublishableKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  if (!supabaseUrl || !supabaseAnonKey) {
+  if (!supabaseUrl || !supabasePublishableKey) {
     throw new Error("Missing Supabase environment variables.");
   }
 
@@ -274,7 +275,7 @@ export function createSupabaseServerComponentClient(
   }
 
   return reuseRequestAuth(
-    createServerClient(supabaseUrl, supabaseAnonKey, {
+    createServerClient(supabaseUrl, supabasePublishableKey, {
       ...(cookieOptions ? { cookieOptions } : {}),
       cookies: {
         getAll: () => cookieValues,

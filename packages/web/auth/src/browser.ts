@@ -1,9 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 
-import {
-  resolveAuthSessionMode,
-  resolveSessionCookieOptions,
-} from "./cookies";
+import { resolveAuthSessionMode, resolveSessionCookieOptions } from "./cookies";
 
 function currentHostname(): string | undefined {
   if (typeof window !== "undefined") return window.location.hostname;
@@ -20,9 +17,10 @@ function currentHostname(): string | undefined {
 
 export function createSupabaseBrowserClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabasePublishableKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  if (!supabaseUrl || !supabaseAnonKey) {
+  if (!supabaseUrl || !supabasePublishableKey) {
     throw new Error("Missing Supabase environment variables.");
   }
 
@@ -32,7 +30,7 @@ export function createSupabaseBrowserClient() {
     mode,
   });
 
-  return createBrowserClient(supabaseUrl, supabaseAnonKey, {
+  return createBrowserClient(supabaseUrl, supabasePublishableKey, {
     ...(cookieOptions ? { cookieOptions } : {}),
   });
 }

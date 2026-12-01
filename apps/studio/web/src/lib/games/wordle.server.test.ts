@@ -20,7 +20,7 @@ describe("Wordle session solution", () => {
 
   it("does not fall back to Supabase credentials or public configuration", () => {
     vi.stubEnv("WORDLE_SEED_SECRET", "");
-    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "service-role-is-not-a-game-seed");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "service-role-is-not-a-game-seed");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
 
     expect(() => getWordleSolutionForSession("session-1")).toThrow(

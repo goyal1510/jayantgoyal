@@ -56,7 +56,10 @@ const responseHeaders = { set: vi.fn() };
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project-ref.supabase.co");
-  vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "synthetic-anon-key");
+  vi.stubEnv(
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    "sb_publishable_synthetic",
+  );
 });
 
 afterAll(() => {
@@ -70,7 +73,7 @@ describe("createSupabaseRequestClient session selection", () => {
 
     const result = await createSupabaseRequestClient({
       supabaseUrl: "https://project-ref.supabase.co",
-      supabaseAnonKey: "synthetic-anon-key",
+      supabasePublishableKey: "sb_publishable_synthetic",
       requestCookies: { getAll: () => [] },
       responseCookies,
       responseHeaders,
@@ -91,7 +94,7 @@ describe("createSupabaseRequestClient session selection", () => {
 
     const result = await createSupabaseRequestClient({
       supabaseUrl: "https://project-ref.supabase.co",
-      supabaseAnonKey: "synthetic-anon-key",
+      supabasePublishableKey: "sb_publishable_synthetic",
       requestCookies: { getAll: () => [] },
       responseCookies,
       responseHeaders,
@@ -115,7 +118,7 @@ describe("createSupabaseRequestClient session selection", () => {
 
     const result = await createSupabaseRequestClient({
       supabaseUrl: "https://project-ref.supabase.co",
-      supabaseAnonKey: "synthetic-anon-key",
+      supabasePublishableKey: "sb_publishable_synthetic",
       requestCookies: {
         getAll: () => [
           { name: "sb-project-ref-auth-token", value: "legacy" },
@@ -141,7 +144,7 @@ describe("createSupabaseRequestClient session selection", () => {
 
     const result = await createSupabaseRequestClient({
       supabaseUrl: "https://project-ref.supabase.co",
-      supabaseAnonKey: "synthetic-anon-key",
+      supabasePublishableKey: "sb_publishable_synthetic",
       requestCookies: {
         getAll: () => [
           { name: "sb-project-ref-auth-token.0", value: "synthetic" },
@@ -199,7 +202,7 @@ describe("createSupabaseRequestClient session selection", () => {
     const [studioResult, adminResult] = await Promise.all([
       createSupabaseRequestClient({
         supabaseUrl: "https://project-ref.supabase.co",
-        supabaseAnonKey: "synthetic-anon-key",
+        supabasePublishableKey: "sb_publishable_synthetic",
         requestCookies: { getAll: () => legacyCookie },
         responseCookies: { set: vi.fn() },
         responseHeaders: { set: vi.fn() },
@@ -208,7 +211,7 @@ describe("createSupabaseRequestClient session selection", () => {
       }),
       createSupabaseRequestClient({
         supabaseUrl: "https://project-ref.supabase.co",
-        supabaseAnonKey: "synthetic-anon-key",
+        supabasePublishableKey: "sb_publishable_synthetic",
         requestCookies: { getAll: () => legacyCookie },
         responseCookies: { set: vi.fn() },
         responseHeaders: { set: vi.fn() },

@@ -59,7 +59,7 @@ export default async function proxy(request: NextRequest) {
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   const response = NextResponse.next({ request: { headers: request.headers } });
 
@@ -69,7 +69,7 @@ export default async function proxy(request: NextRequest) {
   const isPublic = publicPaths.includes(pathname);
 
   // If Supabase config is missing, allow public pages and block protected ones.
-  if (!supabaseUrl || !supabaseAnonKey) {
+  if (!supabaseUrl || !supabasePublishableKey) {
     if (isPublic) {
       return response;
     }
@@ -84,7 +84,7 @@ export default async function proxy(request: NextRequest) {
 
   const supabase = await createSupabaseRequestClient({
     supabaseUrl,
-    supabaseAnonKey,
+    supabasePublishableKey,
     requestCookies: request.cookies,
     responseCookies: response.cookies,
     responseHeaders: response.headers,

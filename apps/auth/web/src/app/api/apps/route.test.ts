@@ -23,7 +23,7 @@ const request = (origin = "https://studio.jayantgoyal.com") =>
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
-  vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "public-test-key");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "public-test-key");
   mocks.client.mockResolvedValue({ auth: { getUser: mocks.user } });
   mocks.user.mockResolvedValue({
     data: { user: { id: "verified" } },
@@ -132,7 +132,7 @@ it("preserves refreshed cookies on the credentialed response", async () => {
 it("fails closed without configuration or when a provider throws", async () => {
   mocks.user.mockRejectedValue(new Error("Provider unavailable"));
   expect((await GET(request())).status).toBe(503);
-  vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "");
   expect((await GET(request())).status).toBe(503);
 });
 

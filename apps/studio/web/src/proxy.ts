@@ -142,7 +142,7 @@ export default async function proxy(request: NextRequest) {
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const authSessionMode = resolveAuthSessionMode();
   const requestHeaders = new Headers(request.headers);
   // Strip internal headers to prevent client forgery
@@ -152,7 +152,7 @@ export default async function proxy(request: NextRequest) {
   requestHeaders.set("x-pathname", pathname);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
 
-  if (!supabaseUrl || !supabaseAnonKey) {
+  if (!supabaseUrl || !supabasePublishableKey) {
     const isPublic =
       matchPath(pathname, PUBLIC_PAGES) ||
       matchPath(pathname, AUTH_PUBLIC_PATHS);
@@ -192,7 +192,7 @@ export default async function proxy(request: NextRequest) {
   // ──────────────────────────────────────────────────────────────
   const supabase = await createSupabaseRequestClient({
     supabaseUrl,
-    supabaseAnonKey,
+    supabasePublishableKey,
     requestCookies: request.cookies,
     responseCookies: response.cookies,
     responseHeaders: response.headers,

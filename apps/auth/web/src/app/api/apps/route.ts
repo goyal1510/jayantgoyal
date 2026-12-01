@@ -87,13 +87,13 @@ export async function GET(request: NextRequest) {
   };
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseAnonKey) return finish(false, false, 503);
+  const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !supabasePublishableKey) return finish(false, false, 503);
 
   try {
     const client = await createSupabaseRequestClient({
       supabaseUrl,
-      supabaseAnonKey,
+      supabasePublishableKey,
       requestCookies: request.cookies,
       responseCookies: sessionResponse.cookies,
       responseHeaders: sessionResponse.headers,

@@ -33,9 +33,9 @@ export default async function proxy(request: NextRequest) {
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const protectedRoute = isProtectedAuthPath(request.nextUrl.pathname);
-  if (!supabaseUrl || !supabaseAnonKey) {
+  if (!supabaseUrl || !supabasePublishableKey) {
     return protectedRoute
       ? NextResponse.redirect(new URL("/error?code=configuration", request.url))
       : NextResponse.next();
@@ -61,7 +61,7 @@ export default async function proxy(request: NextRequest) {
 
   const supabase = await createSupabaseRequestClient({
     supabaseUrl,
-    supabaseAnonKey,
+    supabasePublishableKey,
     requestCookies: request.cookies,
     responseCookies: response.cookies,
     responseHeaders: response.headers,

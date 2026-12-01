@@ -14,7 +14,7 @@ describe("createSupabaseServiceRoleClient", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project-ref.supabase.co");
-    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "synthetic-service-role-key");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "sb_secret_synthetic");
     createClientMock.mockReturnValue({ kind: "service-role-client" });
   });
 
@@ -28,13 +28,13 @@ describe("createSupabaseServiceRoleClient", () => {
     });
     expect(createClientMock).toHaveBeenCalledWith(
       "https://project-ref.supabase.co",
-      "synthetic-service-role-key",
+      "sb_secret_synthetic",
       { auth: { autoRefreshToken: false, persistSession: false } },
     );
   });
 
   it("fails closed when service-role configuration is incomplete", () => {
-    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "");
 
     expect(() => createSupabaseServiceRoleClient()).toThrow(
       "Missing Supabase service role configuration.",
