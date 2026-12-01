@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTheme } from "@jayantgoyal/web-ui/theme-provider";
 import {
   ArrowLeft,
   Check,
@@ -43,6 +44,7 @@ export default function SpreadsheetEditor({
   sample?: boolean;
 }) {
   const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
   const [name, setName] = useState(
     initialFile?.name ?? (sample ? "Sales Dashboard" : "Untitled Spreadsheet"),
   );
@@ -277,6 +279,15 @@ export default function SpreadsheetEditor({
                   >
                     <RotateCcw />
                     Reset sample
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      setTheme(resolvedTheme === "dark" ? "light" : "dark")
+                    }
+                  >
+                    {resolvedTheme === "dark"
+                      ? "Use light mode"
+                      : "Use dark mode"}
                   </DropdownMenuItem>
                 </>
               )}

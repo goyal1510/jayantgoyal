@@ -10,7 +10,8 @@ shell follows navigation between the list and workbook routes, so sizing and
 sidebar selection remain correct without a hard refresh. Native keyboard focus
 is enabled: select a cell and type to replace its contents; F2 or double-click
 edits the existing contents. Autosave captures committed cells without ending
-an in-progress cell edit.
+an in-progress cell edit. Light/dark mode changes update the existing Univer
+runtime through its theme API, without recreating the workbook or discarding edits.
 
 ## Cloud Persistence
 

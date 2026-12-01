@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "@jayantgoyal/web-ui/theme-provider";
 import {
   CommandType,
   LifecycleStages,
@@ -24,6 +25,8 @@ export function useEditorEngine(
   sample: boolean,
   onChange: () => void,
 ) {
+  const { resolvedTheme } = useTheme();
+  const applyDarkMode = useRef<(dark: boolean) => void>(() => {});
   const host = useRef<HTMLDivElement>(null);
   const runtime = useRef<SpreadsheetEngine | null>(null);
   const commitEditing = useRef<() => Promise<unknown>>(async () => {});
@@ -58,6 +61,7 @@ export function useEditorEngine(
         }),
       ],
     });
+    applyDarkMode.current = (dark) => univerAPI.toggleDarkMode(dark);
     const engine = adaptUniver(univer, univerAPI);
     runtime.current = engine;
     pendingEdit.current = () =>
@@ -135,6 +139,7 @@ export function useEditorEngine(
       stopWaiting();
       stopChanges();
       runtime.current = null;
+      applyDarkMode.current = () => {};
       pendingEdit.current = () => false;
       queueMicrotask(() => {
         engine.dispose();
@@ -142,6 +147,10 @@ export function useEditorEngine(
       });
     };
   }, [document, sample, reset, onChange]);
+  useEffect(() => {
+    if (resolvedTheme === "dark" || resolvedTheme === "light")
+      applyDarkMode.current(resolvedTheme === "dark");
+  }, [resolvedTheme]);
   return {
     host,
     ready,
