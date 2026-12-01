@@ -140,3 +140,18 @@ stale editors. Publication and acceptance share a transaction lock.
 `/api/policies` loads required release reviews and accepts exact reviewed IDs for
 Admin users. Other protected Admin APIs reject requests until required versions
 are accepted. The policy review endpoint remains accessible during that gate.
+
+## User permission matrix APIs
+
+`GET /api/access-control/users?user=<uuid>` requires both admin.access.read and
+admin.users.read. It returns role sources, explicit overrides, product admission,
+MFA/time requirements, and a fingerprint for one selected user. It never
+impersonates that user's session. The matrix's allowed state is conditional on
+resource ownership and any displayed MFA requirement.
+
+`PATCH /api/access-control/users` requires admin.access.manage and admin.users.read,
+a same-origin request, the loaded fingerprint, and a bounded list of changed
+permissions. Each change is inherit, allow, or deny. Unknown or protected keys,
+self-edits, stale fingerprints and audit failures reject the transaction.
+Permission snapshots are private and uncached. Resetting deletes exceptions;
+changing a role leaves explicit user exceptions in place.

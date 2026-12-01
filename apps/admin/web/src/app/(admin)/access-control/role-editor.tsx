@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { PermissionMatrix } from "./permission-matrix";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Input } from "@jayantgoyal/web-ui/input";
 import { Textarea } from "@jayantgoyal/web-ui/textarea";
@@ -13,19 +14,31 @@ import type {
 
 export function RoleEditor({
   role,
+  initialRole,
   capabilities,
   disabled,
   onSave,
   onCancel,
+  onDirty,
 }: {
   role: AccessRole | null;
+  initialRole?: AccessRole | null;
   capabilities: AccessCatalog["capabilities"];
   disabled: boolean;
   onSave: (value: AccessChange) => void;
   onCancel: () => void;
+  onDirty?: (dirty: boolean) => void;
 }) {
-  const [product, setProduct] = useState(role?.product_key ?? "studio");
-  const [selected, setSelected] = useState(role?.capabilities ?? []);
+  const [product, setProduct] = useState(
+    role?.product_key ?? initialRole?.product_key ?? "studio",
+  );
+  const [selected, setSelected] = useState(
+    role?.capabilities ??
+      initialRole?.capabilities.filter(
+        (key) => !key.startsWith("admin.access."),
+      ) ??
+      [],
+  );
   const readOnly = disabled || !!role?.is_system;
   const visible = capabilities.filter(
     (c) =>
@@ -35,6 +48,10 @@ export function RoleEditor({
   return (
     <form
       className="space-y-5 rounded-lg border p-4 sm:p-6"
+      onInput={(event) => {
+        const name = (event.target as HTMLInputElement).name;
+        if (["name", "description", "slug"].includes(name)) onDirty?.(true);
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -75,6 +92,7 @@ export function RoleEditor({
               onValueChange={(value) => {
                 setProduct(value as "admin" | "studio");
                 setSelected([]);
+                onDirty?.(true);
               }}
             >
               <option value="studio">Studio</option>
@@ -87,7 +105,10 @@ export function RoleEditor({
               id="role-slug"
               name="slug"
               placeholder="files_reader"
-              defaultValue={role?.key.split(".")[1] ?? ""}
+              defaultValue={
+                role?.key.split(".")[1] ??
+                (initialRole ? initialRole.key.split(".")[1] + "_copy" : "")
+              }
               required
               pattern="[a-z][a-z0-9_]{0,63}"
               disabled={!!role}
@@ -102,7 +123,9 @@ export function RoleEditor({
           <Input
             id="role-name"
             name="name"
-            defaultValue={role?.name ?? ""}
+            defaultValue={
+              role?.name ?? (initialRole ? initialRole.name + " copy" : "")
+            }
             maxLength={100}
             required
           />
@@ -112,48 +135,35 @@ export function RoleEditor({
           <Textarea
             id="role-description"
             name="description"
-            defaultValue={role?.description ?? ""}
+            defaultValue={role?.description ?? initialRole?.description ?? ""}
             maxLength={500}
           />
         </div>
-        <div className="space-y-3">
-          <h3 className="font-medium">Permissions</h3>
-          <p className="text-sm text-muted-foreground">
-            Select the actions this role allows. Studio ownership and ABAC rules
-            still apply. Access-control administration stays with the protected
-            Full access role.
-          </p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {visible.map((c) => (
-              <label
-                key={c.key}
-                className="flex items-start gap-3 rounded-md border p-3 text-sm"
-              >
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={selected.includes(c.key)}
-                  disabled={readOnly || c.key.startsWith("admin.access.")}
-                  onChange={(e) =>
-                    setSelected((values) =>
-                      e.target.checked
-                        ? [...values, c.key]
-                        : values.filter((v) => v !== c.key),
-                    )
-                  }
-                />
-                <span className="min-w-0">
-                  <span className="block break-all font-medium">{c.key}</span>
-                  <span className="text-muted-foreground">
-                    {c.description || c.resource + " · " + c.action}
-                  </span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </div>
-        {!role?.is_system && <Button type="submit">Review and save</Button>}
       </fieldset>
+      <div className="space-y-3">
+        <h3 className="font-medium">Permissions</h3>
+        <p className="text-sm text-muted-foreground">
+          Select the actions this role allows. Studio ownership and ABAC rules
+          still apply. Access-control administration stays with the protected
+          Full access role.
+        </p>
+        <PermissionMatrix
+          capabilities={visible}
+          selected={selected}
+          onRoleChange={(key, allowed) => {
+            onDirty?.(true);
+            setSelected((values) =>
+              allowed ? [...values, key] : values.filter((v) => v !== key),
+            );
+          }}
+          disabled={readOnly}
+        />
+      </div>
+      {!role?.is_system && (
+        <Button type="submit" disabled={readOnly}>
+          Review and save
+        </Button>
+      )}
     </form>
   );
 }

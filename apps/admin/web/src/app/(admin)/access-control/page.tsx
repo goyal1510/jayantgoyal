@@ -7,5 +7,10 @@ export default async function Page() {
   if (!access.authorized)
     redirect(access.status === 401 ? "/welcome" : "/unauthorized");
   const manage = await authorizeAdminCapability("admin.access.manage");
-  return <AccessManager canManage={manage.authorized} />;
+  return (
+    <AccessManager
+      canManage={manage.authorized}
+      currentUserId={access.user.id}
+    />
+  );
 }

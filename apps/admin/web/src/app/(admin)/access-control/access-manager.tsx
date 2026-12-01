@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@jayantgoyal/web-ui/button";
 import { Badge } from "@jayantgoyal/web-ui/badge";
@@ -10,16 +9,24 @@ import { toast } from "@jayantgoyal/web-ui/sonner";
 import type {
   AccessCatalog,
   AccessChange,
-  AccessRole,
   AccessRule,
 } from "@/lib/access-control";
-import { RoleEditor } from "./role-editor";
+import { RoleWorkspace } from "./role-workspace";
+import { UserWorkspace } from "./user-workspace";
 import { RuleEditor } from "./rule-editor";
 
-export function AccessManager({ canManage }: { canManage: boolean }) {
+export function AccessManager({
+  canManage,
+  currentUserId,
+}: {
+  canManage: boolean;
+  currentUserId: string;
+}) {
   const [catalog, setCatalog] = useState<AccessCatalog | null>(null);
-  const [tab, setTab] = useState<"roles" | "rules" | "audit">("roles");
-  const [role, setRole] = useState<AccessRole | null | undefined>();
+  const [tab, setTab] = useState<"users" | "roles" | "rules" | "audit">(
+    "users",
+  );
+  const [userDirty, setUserDirty] = useState(false);
   const [rule, setRule] = useState<AccessRule | null | undefined>();
   const [pending, setPending] = useState<AccessChange | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,7 +76,6 @@ export function AccessManager({ canManage }: { canManage: boolean }) {
         throw new Error(data.error || "Could not save access control.");
       toast.success(data.message);
       setPending(null);
-      setRole(undefined);
       setRule(undefined);
       await load();
     } catch (error) {
@@ -92,7 +98,7 @@ export function AccessManager({ canManage }: { canManage: boolean }) {
           <Button
             variant="outline"
             size="sm"
-            disabled={busy || loading}
+            disabled={busy || loading || userDirty}
             onClick={() => void load()}
           >
             Refresh
@@ -100,12 +106,8 @@ export function AccessManager({ canManage }: { canManage: boolean }) {
         }
       />
       <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-        Roles define permitted actions (RBAC). Attribute rules add conditions to
-        those permissions (ABAC). Assign roles to accounts in{" "}
-        <Link className="underline" href="/users">
-          Users
-        </Link>
-        .
+        Choose a user to manage individual access, or a role to set shared
+        permissions.
       </p>
       {!canManage && (
         <p className="rounded-md border p-3 text-sm">
@@ -115,7 +117,8 @@ export function AccessManager({ canManage }: { canManage: boolean }) {
       <div className="flex flex-wrap gap-2" aria-label="Access control views">
         {(
           [
-            ["roles", "Roles & Permissions"],
+            ["users", "Users"],
+            ["roles", "Roles"],
             ["rules", "Attribute Rules"],
             ["audit", "Audit"],
           ] as const
@@ -124,10 +127,9 @@ export function AccessManager({ canManage }: { canManage: boolean }) {
             key={value}
             variant={tab === value ? "default" : "outline"}
             aria-pressed={tab === value}
-            disabled={busy}
+            disabled={busy || userDirty}
             onClick={() => {
               setTab(value);
-              setRole(undefined);
               setRule(undefined);
             }}
           >
@@ -143,86 +145,21 @@ export function AccessManager({ canManage }: { canManage: boolean }) {
       {!catalog && loading && (
         <PendingIndicator label="Loading access control" className="min-h-32" />
       )}
+      {catalog && tab === "users" && (
+        <UserWorkspace
+          catalog={catalog}
+          canManage={canManage}
+          currentUserId={currentUserId}
+          onDirty={setUserDirty}
+        />
+      )}
       {catalog && tab === "roles" && (
-        <>
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="font-semibold">Product Roles</h2>
-            <Button disabled={disabled} onClick={() => setRole(null)}>
-              Create role
-            </Button>
-          </div>
-          {role !== undefined && (
-            <RoleEditor
-              key={role?.key ?? "new"}
-              role={role}
-              capabilities={catalog.capabilities}
-              disabled={disabled}
-              onSave={setPending}
-              onCancel={() => setRole(undefined)}
-            />
-          )}
-          <div className="grid gap-3 md:grid-cols-2">
-            {catalog.roles.map((item) => (
-              <section
-                key={item.key}
-                className="space-y-3 rounded-lg border p-4"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-medium">{item.name}</h3>
-                    <p className="break-all text-xs text-muted-foreground">
-                      {item.key}
-                    </p>
-                  </div>
-                  <Badge variant="secondary">
-                    {item.is_system ? "System" : "Custom"}
-                  </Badge>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {item.description || "Custom product role."}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {item.capabilities.length} permissions · {item.assigned_count}{" "}
-                  assignments
-                </p>
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busy || loading}
-                    onClick={() => setRole(item)}
-                  >
-                    {item.is_system || !canManage
-                      ? "View permissions"
-                      : "Edit role"}
-                  </Button>
-                  {!item.is_system && canManage && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={disabled || item.assigned_count > 0}
-                      onClick={() =>
-                        setPending({
-                          kind: "role",
-                          action: "delete",
-                          key: item.key,
-                          revision: item.revision,
-                        })
-                      }
-                    >
-                      Delete
-                    </Button>
-                  )}
-                </div>
-                {!item.is_system && item.assigned_count > 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    Remove assignments in Users before deleting.
-                  </p>
-                )}
-              </section>
-            ))}
-          </div>
-        </>
+        <RoleWorkspace
+          catalog={catalog}
+          disabled={disabled}
+          onSave={setPending}
+          onDirty={setUserDirty}
+        />
       )}
       {catalog && tab === "rules" && (
         <>
@@ -281,7 +218,7 @@ export function AccessManager({ canManage }: { canManage: boolean }) {
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={busy || loading}
+                    disabled={busy || loading || userDirty}
                     onClick={() => setRule(item)}
                   >
                     {canManage ? "Edit rule" : "View rule"}

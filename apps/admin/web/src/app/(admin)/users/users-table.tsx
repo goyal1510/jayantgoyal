@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { Badge } from "@jayantgoyal/web-ui/badge";
 import { Button } from "@jayantgoyal/web-ui/button";
@@ -80,6 +81,11 @@ export function UsersTable({
                   </Badge>
                 </td>
                 <td className="px-4 py-3">
+                  <Button size="sm" variant="outline" asChild className="mr-2">
+                    <Link href={"/access-control?user=" + profile.user_id}>
+                      Permissions
+                    </Link>
+                  </Button>
                   <Button
                     size="sm"
                     variant="outline"

@@ -80,7 +80,7 @@ membership revisions, and records an IAM audit event atomically. Auth email
 lookup is the only service-role operation in this directory and follows a live
 `admin.users.read` check. No application database functions are used.
 
-Access Control at `/access-control` provides Roles & Permissions, Attribute Rules,
+Access Control at `/access-control` provides Users, Roles, Attribute Rules,
 and Audit views. Operators can create custom Admin/Studio roles, select existing
 product permissions, assign them in Users, and edit or delete unassigned custom
 roles. System roles remain immutable recovery defaults. Admin roles may also
@@ -174,3 +174,18 @@ Portfolio read-only access is centered in the top bar, with the same responsive
 width and 36px height as Search, rather than a content banner. Desktop shows a yellow status with a focusable explanation; mobile
 shows a warning icon that opens an automatically dismissed notification.
 Breadcrumbs provide the return link from article details to Blog.
+
+Users and Roles share a feature-by-action permission matrix with product filters
+and permission search. The user view shows a searchable account list, active role
+assignments, and per-cell Use role default / Allow / Deny overrides with the resulting
+access. Role assignment stays in the same workspace. Reset overrides stages a
+return to role defaults; Discard drops the local draft. A review dialog precedes
+each save. Views and selected users remain locked while a draft is unsaved.
+The role view edits the same action matrix and can duplicate a protected system
+role into a custom role. Users directory rows link directly to the user's matrix.
+
+Overrides require Full access, cannot edit the caller or recovery permissions,
+and remain subordinate to product admission, ownership and attribute rules.
+The server fingerprint detects concurrent changes, and an entire user diff plus
+its audit event is atomic. The local regression runner is
+`pnpm test:db:user-permissions:local`.
