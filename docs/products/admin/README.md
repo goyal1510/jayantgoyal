@@ -80,6 +80,21 @@ membership revisions, and records an IAM audit event atomically. Auth email
 lookup is the only service-role operation in this directory and follows a live
 `admin.users.read` check. No application database functions are used.
 
+Access Control at `/access-control` provides Roles & Permissions, Attribute Rules,
+and Audit views. Operators can create custom Admin/Studio roles, select existing
+product permissions, assign them in Users, and edit or delete unassigned custom
+roles. System roles remain immutable recovery defaults. Admin roles may also
+grant Portfolio CMS permissions; Studio roles remain Studio-only.
+
+Attribute rules require verified session MFA (AAL2) or a same-day UTC hour window
+for a selected capability. All enabled rules must pass in the live database
+capability view, so server APIs, RLS and Storage capability checks agree.
+Rules only narrow RBAC grants; ownership and membership boundaries remain fixed.
+Control-plane read/manage and Admin entry cannot be restricted by these rules.
+Every edit uses revision protection, explicit confirmation, and atomic audit.
+Viewers can inspect but cannot mutate. `pnpm test:db:access-control:local` tests
+these boundaries against disposable local PostgreSQL.
+
 The product-access regression runner is
 `pnpm test:db:access:local`.
 It uses a disposable local PostgreSQL cluster and never writes hosted records.

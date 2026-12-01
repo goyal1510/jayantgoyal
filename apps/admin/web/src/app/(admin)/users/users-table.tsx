@@ -32,11 +32,7 @@ export function UsersTable({
           {profiles.map((profile) => {
             const admin = profile.product_access?.admin;
             const studio = profile.product_access?.studio;
-            const adminRole = admin?.active
-              ? admin.roles.find((role) =>
-                  ["admin.viewer", "admin.full_access"].includes(role),
-                )
-              : null;
+            const adminRole = admin?.active ? admin.roles[0] : null;
             return (
               <tr key={profile.user_id} className="border-b last:border-0">
                 <td className="px-4 py-3">
@@ -65,19 +61,21 @@ export function UsersTable({
                       ? "Full access"
                       : adminRole === "admin.viewer"
                         ? "Viewer"
-                        : "No access"}
+                        : (adminRole ?? "No access")}
                   </Badge>
                 </td>
                 <td className="px-4 py-3">
                   <Badge
                     variant={
-                      studio?.active && studio.roles.includes("studio.member")
+                      studio?.active && studio.roles.length > 0
                         ? "success"
                         : "secondary"
                     }
                   >
-                    {studio?.active && studio.roles.includes("studio.member")
-                      ? "Member"
+                    {studio?.active && studio.roles.length > 0
+                      ? studio.roles[0] === "studio.member"
+                        ? "Member"
+                        : studio.roles[0]
                       : "No access"}
                   </Badge>
                 </td>

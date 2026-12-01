@@ -4,17 +4,12 @@ export const ACCESS_PRODUCTS = {
   admin: {
     label: "Admin",
     description:
-      "Viewer can read Admin and Portfolio content. Full access can edit content and manage access.",
-    roles: [
-      { value: "admin.viewer", label: "Viewer" },
-      { value: "admin.full_access", label: "Full access" },
-    ],
+      "Viewer can read Admin and Portfolio content. Full access can edit content and manage access. Custom roles use their selected permissions.",
   },
   studio: {
     label: "Studio",
     description:
-      "Member can use personal files, Scratchpad, Expense Tracker, games, and saved tools.",
-    roles: [{ value: "studio.member", label: "Member" }],
+      "Member includes personal files, Scratchpad, Expense Tracker, games, and saved tools. Custom roles allow only their selected actions.",
   },
 } as const;
 
@@ -32,9 +27,7 @@ export function emptyProductAccess(): ProductAccess {
 }
 
 /** Validate product/role pairs together so a Studio request cannot assign Admin privileges. */
-export function parseProductAccessChange(
-  body: unknown,
-): {
+export function parseProductAccessChange(body: unknown): {
   userId: string;
   product: ManagedProduct;
   role: string | null;
@@ -53,7 +46,8 @@ export function parseProductAccessChange(
   const product = value.product;
   if (
     value.role !== null &&
-    !ACCESS_PRODUCTS[product].roles.some((role) => role.value === value.role)
+    (typeof value.role !== "string" ||
+      !new RegExp("^" + product + "\\.[a-z][a-z0-9_]{0,63}$").test(value.role))
   )
     return null;
   if (

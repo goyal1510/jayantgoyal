@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LineChart,
   BookOpen,
+  ShieldCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -62,6 +63,7 @@ const portfolioNavItems: NavItem[] = [
 
 const systemNavItems: NavItem[] = [
   { label: "Users", href: "/users", icon: Users },
+  { label: "Access Control", href: "/access-control", icon: ShieldCheck },
   { label: "Legal policies", href: "/policies", icon: FileText },
 ];
 

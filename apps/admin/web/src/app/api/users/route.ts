@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServiceRoleClient } from "@jayantgoyal/web-auth/service-role";
 import { ADMIN_CAPABILITIES, authorizeAdminCapability } from "@/lib/access";
 import type { AdminRoleKey } from "@/lib/types";
-import { readUserAccess } from "@/lib/user-access.server";
+import { readAssignableRoles, readUserAccess } from "@/lib/user-access.server";
 import { emptyProductAccess } from "@/lib/user-access";
 
 interface ProfileRow {
@@ -81,7 +81,7 @@ export async function GET() {
   }
 
   const adminClient = createSupabaseServiceRoleClient();
-  const [profilesResult, productAccessResult, authUsersResult] =
+  const [profilesResult, productAccessResult, authUsersResult, rolesResult] =
     await Promise.all([
       backendQueryData(access.supabase, "iam.profiles", {
         select: "*",
@@ -89,10 +89,14 @@ export async function GET() {
       }),
       readUserAccess(access.supabase),
       adminClient.auth.admin.listUsers({ perPage: 1000 }),
+      readAssignableRoles(access.supabase),
     ]);
 
   const queryError =
-    profilesResult.error ?? productAccessResult.error ?? authUsersResult.error;
+    profilesResult.error ??
+    productAccessResult.error ??
+    authUsersResult.error ??
+    rolesResult.error;
   if (queryError) {
     return NextResponse.json({ error: queryError.message }, { status: 500 });
   }
@@ -167,7 +171,7 @@ export async function GET() {
     }));
 
   return NextResponse.json(
-    { profiles, availableUsers },
+    { profiles, availableUsers, role_options: rolesResult.data },
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }

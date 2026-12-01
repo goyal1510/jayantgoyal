@@ -57,7 +57,7 @@ describe("Admin navigation domains", () => {
       adminNavigationDomains
         .find((domain) => domain.id === "system")
         ?.items.map((item) => item.href),
-    ).toEqual(["/users", "/policies"]);
+    ).toEqual(["/users", "/access-control", "/policies"]);
   });
 
   it("maps routes to their app-owned breadcrumb domain", () => {

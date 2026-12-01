@@ -5,6 +5,28 @@ import { requireCapability } from "@jayantgoyal/database";
 import { runData } from "@jayantgoyal/web-auth/data";
 import type { ProductAccess } from "./user-access";
 
+/** Return product-owned role choices; grant commands revalidate this catalog under lock. */
+export function readAssignableRoles(client: SupabaseClient) {
+  return runData(
+    client,
+    async (tx) => {
+      await requireCapability(tx, "admin.users.read");
+      return [
+        ...(await tx.execute<
+          {
+            key: string;
+            name: string;
+            product_key: "admin" | "studio";
+          } & Record<string, unknown>
+        >(
+          sql`select key,name,product_key from iam.roles where scope_type='product' and product_key in ('admin','studio') order by is_system desc,name`,
+        )),
+      ];
+    },
+    true,
+  );
+}
+
 /** Read bounded IAM access state; revisions preserve PostgreSQL timestamp precision. */
 export function readUserAccess(client: SupabaseClient) {
   return runData(

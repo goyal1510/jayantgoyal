@@ -8,6 +8,14 @@ const input = {
   expected_revision: null,
 };
 describe("product access input", () => {
+  it("accepts a custom product role for live catalog validation", () => {
+    expect(
+      parseProductAccessChange({ ...input, role: "studio.notes_reader" })?.role,
+    ).toBe("studio.notes_reader");
+    expect(
+      parseProductAccessChange({ ...input, role: "studioXnotes_reader" }),
+    ).toBeNull();
+  });
   it("accepts the supported Studio assignment", () => {
     expect(parseProductAccessChange(input)).toMatchObject({
       product: "studio",

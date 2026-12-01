@@ -32,15 +32,15 @@ export function changeProductAccess(
         !["grant", "revoke"].includes(operation)
       )
         databaseError("22023");
-      if (
-        operation === "grant" &&
-        !(
-          product === "admin"
-            ? ["admin.viewer", "admin.full_access"]
-            : ["studio.member"]
-        ).includes(args.p_role_key ?? "")
-      )
-        databaseError("22023");
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended('iam-access-control',0))`,
+      );
+      if (operation === "grant") {
+        const [role] = await tx.execute(
+          sql`select key from iam.roles where key=${args.p_role_key ?? ""} and product_key=${product} and scope_type='product'`,
+        );
+        if (!role) databaseError("22023");
+      }
       // Serialize grants/revokes for one target, including targets without a membership row.
       await tx.execute(
         sql`select pg_advisory_xact_lock(hashtextextended(${`admin-access:${target}`},0))`,

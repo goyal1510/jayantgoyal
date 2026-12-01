@@ -21,6 +21,7 @@ import {
 
 export function UserAccessSheet({
   profile,
+  roles,
   currentUserId,
   canManageAccess,
   disabled,
@@ -29,6 +30,7 @@ export function UserAccessSheet({
   onSave,
 }: {
   profile: Profile;
+  roles: { key: string; name: string; product_key: ManagedProduct }[];
   currentUserId: string;
   canManageAccess: boolean;
   disabled: boolean;
@@ -43,9 +45,7 @@ export function UserAccessSheet({
   const isSelf = profile.user_id === currentUserId;
   const editable = canManageAccess && !isSelf && !disabled;
   const selectedRole = pending?.role
-    ? ACCESS_PRODUCTS[pending.product].roles.find(
-        (role) => role.value === pending.role,
-      )?.label
+    ? roles.find((role) => role.key === pending.role)?.name
     : null;
 
   return (
@@ -89,11 +89,14 @@ export function UserAccessSheet({
           )}
           {(["admin", "studio"] as const).map((product) => {
             const definition = ACCESS_PRODUCTS[product];
+            const choices = roles.filter(
+              (role) => role.product_key === product,
+            );
             const access =
               profile.product_access?.[product] ?? emptyProductAccess();
             const role = access.active
               ? access.roles.find((value) =>
-                  definition.roles.some((item) => item.value === value),
+                  choices.some((item) => item.key === value),
                 )
               : undefined;
             const value =
@@ -129,9 +132,9 @@ export function UserAccessSheet({
                       </option>
                     )}
                     <option value="none">No access</option>
-                    {definition.roles.map((item) => (
-                      <option key={item.value} value={item.value}>
-                        {item.label}
+                    {choices.map((item) => (
+                      <option key={item.key} value={item.key}>
+                        {item.name}
                       </option>
                     ))}
                   </SelectField>
@@ -144,7 +147,8 @@ export function UserAccessSheet({
             <p className="text-sm leading-6 text-muted-foreground">
               Portfolio CMS permissions follow the Admin role: Viewer can read;
               Full access can edit and publish. The public Portfolio remains
-              available to everyone.
+              available to everyone. Custom Admin roles use their selected
+              Portfolio permissions.
             </p>
           </section>
           <section className="space-y-2">

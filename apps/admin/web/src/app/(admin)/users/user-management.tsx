@@ -25,6 +25,9 @@ export function UserManagement({
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const [roles, setRoles] = useState<
+    { key: string; name: string; product_key: ManagedProduct }[]
+  >([]);
   const pending = useRef(false);
   const controller = useRef<AbortController | null>(null);
 
@@ -42,7 +45,10 @@ export function UserManagement({
       const data = await response.json();
       if (!response.ok || !Array.isArray(data.profiles))
         throw new Error("Could not load accounts. Please retry.");
-      if (!request.signal.aborted) setProfiles(data.profiles);
+      if (!request.signal.aborted) {
+        setProfiles(data.profiles);
+        setRoles(data.role_options ?? []);
+      }
     } catch {
       if (!request.signal.aborted)
         setError("Could not load accounts. Please retry.");
@@ -142,6 +148,7 @@ export function UserManagement({
       {selected && (
         <UserAccessSheet
           profile={selected}
+          roles={roles}
           currentUserId={currentUserId}
           canManageAccess={canManageAccess}
           disabled={loading || saving || !!error}

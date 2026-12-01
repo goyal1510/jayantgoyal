@@ -5,23 +5,24 @@ admission paths, and privileged route handlers.
 
 ## Active page routes
 
-| Route                       | Minimum capability         | Purpose                                                |
-| --------------------------- | -------------------------- | ------------------------------------------------------ |
-| `/`                         | `admin.console.enter`      | Admin landing/dashboard                                |
-| `/portfolio`                | `portfolio.content.read`   | Portfolio CMS overview and section presentation        |
-| `/portfolio/home`           | `portfolio.content.read`   | Home, hero, proof strip, and resume presentation       |
-| `/portfolio/about`          | `portfolio.content.read`   | About and education content                            |
-| `/portfolio/skills`         | `portfolio.content.read`   | Skill categories and skills                            |
-| `/portfolio/experience`     | `portfolio.content.read`   | Experience and credentials                             |
-| `/portfolio/github`         | `portfolio.content.read`   | GitHub contribution source and presentation            |
-| `/portfolio/analytics`      | `portfolio.content.read`   | Public Analytics page copy and navigation              |
-| `/portfolio/work`           | `portfolio.content.read`   | Work records, images, and case studies                 |
-| `/portfolio/blog/[id]`      | `portfolio.content.read`   | Read-only article details                              |
-| `/portfolio/blog/[id]/edit` | `portfolio.content.update` | Full-page article editing; viewers redirect to details |
-| `/portfolio/blog/new`       | `portfolio.content.create` | Full-page article creation                             |
-| `/portfolio/blog`           | `portfolio.content.read`   | Blog records and publication                           |
-| `/portfolio/contact`        | `portfolio.content.read`   | Contact presentation and destination                   |
-| `/users`                    | `admin.users.read`         | Identities and Admin/Studio access assignments         |
+| Route                       | Minimum capability         | Purpose                                                      |
+| --------------------------- | -------------------------- | ------------------------------------------------------------ |
+| `/`                         | `admin.console.enter`      | Admin landing/dashboard                                      |
+| `/portfolio`                | `portfolio.content.read`   | Portfolio CMS overview and section presentation              |
+| `/portfolio/home`           | `portfolio.content.read`   | Home, hero, proof strip, and resume presentation             |
+| `/portfolio/about`          | `portfolio.content.read`   | About and education content                                  |
+| `/portfolio/skills`         | `portfolio.content.read`   | Skill categories and skills                                  |
+| `/portfolio/experience`     | `portfolio.content.read`   | Experience and credentials                                   |
+| `/portfolio/github`         | `portfolio.content.read`   | GitHub contribution source and presentation                  |
+| `/portfolio/analytics`      | `portfolio.content.read`   | Public Analytics page copy and navigation                    |
+| `/portfolio/work`           | `portfolio.content.read`   | Work records, images, and case studies                       |
+| `/portfolio/blog/[id]`      | `portfolio.content.read`   | Read-only article details                                    |
+| `/portfolio/blog/[id]/edit` | `portfolio.content.update` | Full-page article editing; viewers redirect to details       |
+| `/portfolio/blog/new`       | `portfolio.content.create` | Full-page article creation                                   |
+| `/portfolio/blog`           | `portfolio.content.read`   | Blog records and publication                                 |
+| `/portfolio/contact`        | `portfolio.content.read`   | Contact presentation and destination                         |
+| `/users`                    | `admin.users.read`         | Identities and Admin/Studio access assignments               |
+| `/access-control`           | `admin.access.read`        | Roles, permissions, attribute rules, and recent audit events |
 
 ## Compatibility page routes
 
@@ -90,7 +91,7 @@ Successful mutations revalidate Portfolio content or Blog paths.
 
 Account APIs recheck the live capability before creating a service-role client.
 The Users screen uses `/api/users/access`. Assignable product/role pairs are
-Admin with `admin.viewer` or `admin.full_access`, and Studio with `studio.member`.
+Admin and Studio roles from the live product role catalog. System roles remain available alongside custom roles.
 Legacy `/api/users` mutation methods retain their Admin-only contract.
 The new handler requires same-origin requests and a loaded membership revision;
 its locked IAM transaction rechecks the live operation capability and writes an
@@ -99,6 +100,16 @@ return 400, and authorization failures return 403. User/access responses are
 private and uncached. The directory currently supports fewer than 1000 Auth
 identities and up to 10000 product memberships; it fails explicitly above these
 bounds rather than returning a silently incomplete list.
+
+`GET /api/access-control` requires `admin.access.read` and returns the live role,
+capability and attribute-rule catalogs plus the latest 50 access audit events.
+`POST /api/access-control` requires `admin.access.manage`, same-origin requests,
+and a loaded revision for edits/deletes. It creates, edits or deletes custom
+Admin/Studio roles and attribute rules. System roles are immutable, assigned
+roles cannot be deleted, and operators cannot edit roles assigned to themselves.
+The protected Full access role owns management; Viewer can inspect the catalog.
+Each mutation and its audit event share a restricted transaction and lock with
+account role assignment. Custom roles cannot receive access-control administration.
 
 ## Privileged operation sequence
 

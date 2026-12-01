@@ -42,7 +42,8 @@
     "test:db:constraints:local": "tsx scripts/database/verify-native-constraints.ts",
     "test:db:retirement:local": "DB_TEST_WITHOUT_FUNCTIONS=1 pnpm test:db:workflows:local && DB_TEST_WITHOUT_FUNCTIONS=1 pnpm test:db:remaining:local",
     "test:db:policies:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/studio/web/tsconfig.json scripts/database/verify-policies.ts",
-    "test:db:access:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/admin/web/tsconfig.json scripts/database/verify-product-access.ts"
+    "test:db:access:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/admin/web/tsconfig.json scripts/database/verify-product-access.ts",
+    "test:db:access-control:local": "NODE_OPTIONS=--conditions=react-server tsx --tsconfig apps/admin/web/tsconfig.json scripts/database/verify-access-control.ts"
   },
   "devDependencies": {
     "@next/bundle-analyzer": "16.4.2",
