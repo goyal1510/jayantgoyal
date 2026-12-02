@@ -24,53 +24,31 @@ export default function FuelDensityCalculatorClient() {
       Number(original) > 1075)
       ? "Enter an original density from 653 to 1075."
       : null;
-  const difference =
+  const differenceValue =
     result?.densityAt15 !== undefined &&
     original.trim() !== "" &&
     !originalError
-      ? new Intl.NumberFormat("en", {
+      ? Number((result.densityAt15 - Number(original)).toFixed(1))
+      : null;
+  const difference =
+    differenceValue === null
+      ? null
+      : new Intl.NumberFormat("en", {
           minimumFractionDigits: 1,
           maximumFractionDigits: 1,
           signDisplay: "exceptZero",
-        }).format(result.densityAt15 - Number(original))
-      : null;
+        }).format(differenceValue);
+  const outsideRange =
+    differenceValue !== null && Math.abs(differenceValue) > 3;
+  const differenceColor =
+    differenceValue === null
+      ? "border-input bg-background"
+      : outsideRange
+        ? "border-red-500/40 bg-red-500/5 text-red-600 dark:text-red-400"
+        : "border-emerald-500/40 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400";
 
   return (
     <Card className="space-y-2 border-0 bg-transparent p-0 shadow-none sm:border sm:bg-card sm:p-4 sm:shadow-sm">
-      <div className="flex items-center gap-2">
-        <Label htmlFor="fuel-original" className="text-sm">
-          Original
-        </Label>
-        <Input
-          id="fuel-original"
-          aria-label="Original density"
-          className="h-10 w-24 px-2 tabular-nums"
-          type="number"
-          inputMode="decimal"
-          min={653}
-          max={1075}
-          step="any"
-          placeholder="750.0"
-          value={original}
-          onChange={(event) => setOriginal(event.target.value)}
-          aria-describedby={originalError ? "original-error" : undefined}
-          aria-invalid={Boolean(originalError)}
-        />
-        <Button
-          className="ml-auto"
-          variant="ghost"
-          size="sm"
-          disabled={!original && !density && !temperature}
-          aria-label="Clear readings"
-          onClick={() => {
-            setOriginal("");
-            setDensity("");
-            setTemperature("");
-          }}
-        >
-          <RotateCcw className="size-4" /> Clear
-        </Button>
-      </div>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-1.5 sm:gap-4">
         <div className="min-w-0 space-y-1">
           <Label
@@ -136,25 +114,77 @@ export default function FuelDensityCalculatorClient() {
           <output
             aria-labelledby="corrected-density-label"
             htmlFor="fuel-density fuel-temperature"
-            className="flex h-10 items-center text-xl font-semibold tabular-nums sm:text-2xl"
+            className="flex h-10 items-center rounded-md border border-input bg-background px-2 text-base font-semibold tabular-nums sm:text-xl"
           >
             {formatted ?? "—"}
             <span className="sr-only"> kg/m³</span>
           </output>
         </div>
       </div>
-      <div className="pt-1">
-        <p className="text-sm" aria-live="polite" aria-atomic="true">
-          <span className="text-muted-foreground">Difference: </span>
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-1.5 sm:gap-4">
+        <div className="min-w-0 space-y-1">
+          <Label htmlFor="fuel-original" className="block text-xs sm:text-sm">
+            Original
+          </Label>
+          <Input
+            id="fuel-original"
+            aria-label="Original density"
+            className="h-10 px-2 tabular-nums"
+            type="number"
+            inputMode="decimal"
+            min={653}
+            max={1075}
+            step="any"
+            placeholder="750.0"
+            value={original}
+            onChange={(event) => setOriginal(event.target.value)}
+            aria-describedby={originalError ? "original-error" : undefined}
+            aria-invalid={Boolean(originalError)}
+          />
+        </div>
+        <div
+          className="min-w-0 space-y-1"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <p
+            id="density-difference-label"
+            className="text-xs font-medium sm:text-sm"
+          >
+            Difference
+          </p>
           <output
             htmlFor="fuel-original fuel-density fuel-temperature"
-            aria-label="Corrected minus original density"
-            className="font-medium tabular-nums"
+            aria-labelledby="density-difference-label"
+            className={`flex h-10 items-center rounded-md border px-2 text-base font-semibold tabular-nums sm:text-xl ${differenceColor}`}
           >
             {difference ?? "—"}
-            <span className="sr-only"> kg/m³</span>
+            <span className="sr-only">
+              {" "}
+              kg/m³
+              {differenceValue !== null
+                ? outsideRange
+                  ? ", outside the −3 to +3 range"
+                  : ", within the −3 to +3 range"
+                : ""}
+            </span>
           </output>
-        </p>
+        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-11"
+          disabled={!original && !density && !temperature}
+          aria-label="Clear readings"
+          title="Clear readings"
+          onClick={() => {
+            setOriginal("");
+            setDensity("");
+            setTemperature("");
+          }}
+        >
+          <RotateCcw className="size-4" />
+        </Button>
       </div>
       <p
         id="original-error"
