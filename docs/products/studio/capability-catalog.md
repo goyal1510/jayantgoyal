@@ -41,10 +41,12 @@ Fuel Density Calculator converts 15°C-calibrated glass-hydrometer readings
 using the ASTM Table 53B (1980) correlations, including glass expansion.
 It runs locally, supports 0–55°C and reference densities of 653–1075 kg/m³,
 and displays one decimal place. The first compact row keeps density, temperature,
-and a boxed corrected result together on mobile. Below it, an Original input
-accepts a reference density from 653 to 1075 beside a boxed signed difference
-(corrected density minus Original). The one-decimal difference is red below −3
-or above +3 and green within that range, including both limits. It remains blank until Original and both
+and a boxed corrected result together on mobile. Below it, repeatable Original inputs
+accept reference densities from 653 to 1075, each beside its own boxed signed
+difference (corrected density minus that Original). The + control adds rows
+without a fixed limit; remove controls appear when multiple rows exist. Reset
+sits below the comparisons and clears readings back to one empty comparison. The one-decimal difference is red below −3
+or above +3 and green within that range, including both limits. Each difference remains blank until its Original and both
 sample readings are valid. Empty or invalid sample readings clear both outputs.
 Mobile uses reduced page spacing and no surrounding card padding or density unit labels. The calculator has no copy action or explanatory
 text; instrument requirements and calculation limits remain in its reference section.
