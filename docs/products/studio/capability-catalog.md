@@ -38,7 +38,7 @@ the active tool during navigation without requiring a page refresh.
 - `/tools/calculators/percentage-calculator`
 
 Fuel Density Calculator converts 15°C-calibrated glass-hydrometer readings
-using the ASTM Table 53B (1980) correlations, including glass expansion.
+using the ASTM Table 53B (1980) calculation procedure, including glass expansion.
 It runs locally, supports 0–55°C and reference densities of 653–1075 kg/m³,
 and displays one decimal place. The first compact row keeps density, temperature,
 and a boxed corrected result together on mobile. Below it, repeatable Original inputs
@@ -50,13 +50,15 @@ or above +3 and green within that range, including both limits. Each difference 
 sample readings are valid. Empty or invalid sample readings clear both outputs.
 Mobile uses reduced page spacing and no surrounding card padding or density unit labels. The calculator has no copy action or explanatory
 text; instrument requirements and calculation limits remain in its reference section.
-Correlation selection follows reference
-density, including the gasoline/kerosene transition region. Full-precision
-iteration does not reproduce the standard’s intermediate rounding/truncation;
-the reference section describes the estimate and checking against the pump’s
-approved book before official recording. It does not assess fuel quality.
-The coefficient and glass-correction sources are linked in the calculation
-module at `src/lib/tools/fuel-density.ts`.
+The calculation rounds observed density to 0.5 kg/m³ and temperature to 0.05°C,
+then follows the prescribed hydrometer, expansion-coefficient, VCF and iteration
+rounding/truncation before returning density to 0.1 kg/m³. Fixed-curve iteration
+restarts when the corrected density crosses a correlation boundary, including
+the gasoline/kerosene transition region. The reference section describes input
+rounding and checking against the pump’s approved book before official recording.
+It does not assess fuel quality. The original procedure and its seven checkout
+examples are linked in `src/lib/tools/fuel-density-table53b.ts` and covered by
+the calculator tests.
 
 ### Code and developer tools (9)
 

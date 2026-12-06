@@ -6,7 +6,7 @@ export const calculatorToolReferences = {
     "/tools/calculators/fuel-density-calculator",
     {
       summary:
-        "Convert an observed petrol or diesel density and sample temperature to density at 15°C using the 1980 ASTM Table 53B correlations and glass hydrometer correction.",
+        "Convert an observed petrol or diesel density and sample temperature to density at 15°C using the 1980 ASTM Table 53B calculation procedure and glass hydrometer correction.",
       useCases: [
         "Calculate a reference density from a petrol pump sample without a manual chart lookup.",
         "Compare samples measured at different temperatures on the same 15°C basis.",
@@ -16,7 +16,7 @@ export const calculatorToolReferences = {
         "Enter 830 kg/m³ and 15°C: the reference density remains 830.0 kg/m³.",
       ],
       considerations:
-        "For glass hydrometers calibrated at 15°C, not digital density meters or API-gravity instruments. Supports 0–55°C and corrected densities of 653–1075 kg/m³. Commercial fuel names do not choose coefficients; reference density selects the Table B group. Uses full-precision equations rather than the standard’s intermediate rounding and truncation, so verify against the approved printed book before official recording. Density alone does not establish fuel quality or compliance.",
+        "For glass hydrometers calibrated at 15°C, not digital density meters or API-gravity instruments. Supports 0–55°C and corrected densities of 653–1075 kg/m³. Commercial fuel names do not choose coefficients; reference density selects the Table B group. Rounds observed density to 0.5 kg/m³ and temperature to 0.05°C, applies the Table 53B intermediate rounding and truncation, and returns density to 0.1 kg/m³. Verify against the approved printed book before official recording. Density alone does not establish fuel quality or compliance.",
       faqs: [
         {
           question: "Why convert to 15°C?",
