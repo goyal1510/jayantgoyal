@@ -49,8 +49,7 @@ spreadsheets, data and development workflows. Install from the public repository
 without manually cloning the monorepo:
 
 ```bash
-codex plugin marketplace add goyal1510/jayantgoyal --ref main --sparse .agents/plugins --sparse plugins/jayantgoyal
-codex plugin add jayantgoyal@jayantgoyal
+codex plugin marketplace add goyal1510/jayantgoyal && codex plugin add jayantgoyal@jayantgoyal
 ```
 
 From an existing checkout, `pnpm plugin:install` is also available with Python 3.9+
