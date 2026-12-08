@@ -1,5 +1,16 @@
 # Commands
 
+## Plugin distribution
+
+| Command               | Responsibility                                             |
+| --------------------- | ---------------------------------------------------------- |
+| `pnpm plugin:install` | Install this checkout's plugin for the current Codex user  |
+| `pnpm plugin:check`   | Validate install flow, resources, links and release inputs |
+| `pnpm plugin:package` | Build the submission ZIP under ignored `dist/plugins/`     |
+
+See the [plugin guide](../engineering/jayantgoyal-plugin.md) for installation, workflow details and
+source-access requirements.
+
 Run repository commands from the monorepo root unless a page says otherwise.
 
 ## Development and build

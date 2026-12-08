@@ -2,6 +2,9 @@
   "name": "jayantgoyal",
   "private": true,
   "scripts": {
+    "plugin:install": "python3 scripts/plugins/install.py",
+    "plugin:package": "python3 scripts/plugins/package.py",
+    "plugin:check": "python3 -m unittest discover -s scripts/plugins -p '*_test.py'",
     "analyze:portfolio": "ANALYZE=true pnpm --filter @jayantgoyal/portfolio-web exec next build --webpack",
     "analyze:portfolio:static": "ANALYZE=true ANALYZE_OPEN=false pnpm --filter @jayantgoyal/portfolio-web exec next build --webpack",
     "analyze:portfolio:turbopack": "pnpm --filter @jayantgoyal/portfolio-web exec next experimental-analyze",

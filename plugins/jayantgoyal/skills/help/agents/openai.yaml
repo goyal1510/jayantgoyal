@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plugin Help"
+  short_description: "Discover plugin workflows and examples"
+  default_prompt: "Use $help in the jayantgoyal.com plugin to explain the relevant source and contracts."

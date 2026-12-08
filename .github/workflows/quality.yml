@@ -65,6 +65,11 @@ jobs:
       - name: Check documentation
         run: pnpm check:docs
 
+      - name: Verify and package the Codex plugin
+        run: |
+          pnpm plugin:check
+          pnpm plugin:package
+
       - name: Lint
         run: pnpm lint
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Styling And Components"
+  short_description: "Inspect tokens, themes, controls, and sheets"
+  default_prompt: "Use $styling in the jayantgoyal.com plugin to explain the relevant source and contracts."

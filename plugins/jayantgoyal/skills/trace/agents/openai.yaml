@@ -1,0 +1,4 @@
+interface:
+  display_name: "Trace A Feature"
+  short_description: "Follow UI, API, auth, state, and data flows"
+  default_prompt: "Use $trace in the jayantgoyal.com plugin to explain the relevant source and contracts."

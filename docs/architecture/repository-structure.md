@@ -48,6 +48,10 @@ docs/
 
 scripts/
 supabase/
+plugins/
+└── jayantgoyal/
+.agents/plugins/
+.codex/
 ```
 
 ## Application convention
@@ -74,6 +78,11 @@ and grouped packages are therefore discovered without adding another root
 workspace exception.
 
 ## Assets and documentation
+
+`plugins/jayantgoyal` packages the development assistant and topic workflows, outside
+the pnpm workspace graph. `.agents/plugins/marketplace.json` exposes it and
+`.codex/config.toml` enables it for this project. See the
+[plugin guide](../engineering/jayantgoyal-plugin.md) for installation and source access.
 
 `assets/brand/web` is the canonical favicon source and `assets/brand/social`
 owns product social previews. Each web client serves synchronized copies from

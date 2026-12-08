@@ -81,6 +81,7 @@ or capabilities that do not exist.
 
 - [Local development](engineering/local-development.md)
 - [Configuration model](engineering/configuration.md)
+- [Development plugin and workflows](engineering/jayantgoyal-plugin.md)
 - [Code quality](engineering/code-quality.md)
 - [Testing and quality gates](engineering/testing.md)
 - [Documentation governance](engineering/documentation.md)

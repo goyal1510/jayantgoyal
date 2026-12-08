@@ -1,0 +1,4 @@
+interface:
+  display_name: "Auth"
+  short_description: "Trace entry, sessions, MFA, and safe returns"
+  default_prompt: "Use $auth in the jayantgoyal.com plugin to explain the relevant source and contracts."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Data And Storage"
+  short_description: "Map schemas, RLS, storage, and migrations"
+  default_prompt: "Use $data in the jayantgoyal.com plugin to explain the relevant source and contracts."

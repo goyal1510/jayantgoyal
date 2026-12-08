@@ -1,0 +1,4 @@
+interface:
+  display_name: "Database And Drizzle Setup"
+  short_description: "Explain credentials, schemas, migrations, and checks"
+  default_prompt: "Use $drizzle in the jayantgoyal.com plugin to explain database setup and the safe migration workflow."
