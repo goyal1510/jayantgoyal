@@ -13,6 +13,7 @@ validated at their actual boundaries.
 | `pnpm check:source-health`  | Authored source stays within the 500-line hard limit             |
 | `pnpm check:dead-code`      | Unused files, exports, types, and dependencies are rejected      |
 | `pnpm check:docs`           | Central docs structure, placement, reachability, and links       |
+| `pnpm plugin:check`         | Plugin install, metadata, packaged resources, and release safety |
 | `pnpm lint`                 | ESLint across every workspace with zero warnings                 |
 | `pnpm check-types`          | Next route generation plus strict TypeScript checks              |
 | `pnpm test`                 | Vitest projects for each web client, shared packages, contracts  |

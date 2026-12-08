@@ -8,6 +8,10 @@ node_modules
 # testing
 coverage
 
+# Public plugin release artifacts and Python tooling caches
+dist/plugins/
+__pycache__/
+
 # vercel
 .vercel
 

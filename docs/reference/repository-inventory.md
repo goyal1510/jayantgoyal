@@ -17,6 +17,9 @@ monorepo.
 | `supabase/schemas/`      | Current application schema snapshots                           | `foundation`, `iam`, `iam_private`, `studio`, `portfolio` |
 | `scripts/`               | Architecture, health, build, database, and provider automation | Root quality gates                                        |
 | `docs/`                  | Central current-state knowledge base                           | No app-local detailed READMEs                             |
+| `plugins/jayantgoyal/`   | Distributable development plugin                               | Public manifest, topic skills/references, brand icon      |
+| `.agents/plugins/`       | Repository plugin catalog                                      | Local marketplace                                         |
+| `.codex/config.toml`     | Project-scoped Codex settings                                  | Local codebase plugin enabled                             |
 | `.github/workflows/`     | Repository CI                                                  | Quality workflow for push/PR                              |
 
 Root `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `vitest.config.ts`,

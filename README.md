@@ -44,6 +44,21 @@ when it exists, while remaining in this monorepo.
 
 ## Local development
 
+The Codex plugin covers styling, repository structure, all four products,
+spreadsheets, data and development workflows. Install from the public repository
+without manually cloning the monorepo:
+
+```bash
+codex plugin marketplace add goyal1510/jayantgoyal --ref main --sparse .agents/plugins --sparse plugins/jayantgoyal
+codex plugin add jayantgoyal@jayantgoyal
+```
+
+From an existing checkout, `pnpm plugin:install` is also available with Python 3.9+
+and Codex CLI. No app dependencies or environment files are needed for source
+navigation. Start a new session and try `$jayantgoyal help` or
+`$jayantgoyal styling`. See the [plugin guide](docs/engineering/jayantgoyal-plugin.md)
+for the complete workflow menu and public-source reading requirements.
+
 Requirements: Node.js from `.nvmrc` (currently 22.23.4) and pnpm from the root
 `package.json` `packageManager` field (currently 10.34.7).
 
