@@ -1,0 +1,45 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "jayantgoyal",
+  "version": "0.3.0",
+  "description": "Explore styling, architecture, products, spreadsheets, data contracts, and development workflows in the jayantgoyal monorepo.",
+  "author": {
+    "name": "Jayant",
+    "url": "https://jayantgoyal.com"
+  },
+  "homepage": "https://jayantgoyal.com",
+  "keywords": [
+    "codebase",
+    "architecture",
+    "portfolio",
+    "auth",
+    "studio",
+    "admin",
+    "drizzle"
+  ],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/get-started/SKILL.md",
+      "interface": {
+        "displayName": "jayantgoyal.com",
+        "shortDescription": "Code, styles, and workflows",
+        "longDescription": "Explore Portfolio, Auth, Studio, Admin, shared styling and components, repository structure, spreadsheets, database and storage contracts, Drizzle setup and migrations, and development workflows. Discover focused skills, trace features, or plan changes with source links. Use an assigned checkout or read public GitHub source without cloning when the host provides web or repository tools. No live product records or account actions are exposed.",
+        "developerName": "Jayant",
+        "category": "Developer Tools",
+        "capabilities": ["Read"],
+        "websiteURL": "https://jayantgoyal.com",
+        "supportURL": "https://jayantgoyal.com/contact",
+        "privacyPolicyURL": "https://jayantgoyal.com/privacy",
+        "termsOfServiceURL": "https://jayantgoyal.com/terms",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png",
+        "defaultPrompt": [
+          "Show the available workflows, then explain the styling and side-sheet conventions.",
+          "Explain the repository structure and where a new feature belongs.",
+          "Trace spreadsheet formulas, autosave, storage, and authorization."
+        ]
+      }
+    }
+  },
+  "repository": "https://github.com/goyal1510/jayantgoyal"
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "jayantgoyal.com"
+  short_description: "Explore styles, structure, products, and data"
+  default_prompt: "Use $jayantgoyal to show the workflows and explain the relevant code, styling, and contracts."

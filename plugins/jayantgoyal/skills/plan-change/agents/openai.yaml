@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan A Change"
+  short_description: "Identify owning files, contracts, and checks"
+  default_prompt: "Use $plan-change in the jayantgoyal.com plugin to explain the relevant source and contracts."

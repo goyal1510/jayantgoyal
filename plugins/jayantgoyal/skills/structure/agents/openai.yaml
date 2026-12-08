@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repository Structure"
+  short_description: "Map repository ownership and dependencies"
+  default_prompt: "Use $structure in the jayantgoyal.com plugin to explain the relevant source and contracts."

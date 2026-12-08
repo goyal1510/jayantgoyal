@@ -1,0 +1,4 @@
+interface:
+  display_name: "Portfolio"
+  short_description: "Trace editorial content, Blog, and SEO"
+  default_prompt: "Use $portfolio in the jayantgoyal.com plugin to explain the relevant source and contracts."

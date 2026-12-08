@@ -1,0 +1,4 @@
+interface:
+  display_name: "Set Up jayantgoyal.com"
+  short_description: "Choose a checkout or public GitHub source"
+  default_prompt: "Use $get-started to select my checkout or public GitHub source and show the plugin workflows."

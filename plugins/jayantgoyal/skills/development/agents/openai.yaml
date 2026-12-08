@@ -1,0 +1,4 @@
+interface:
+  display_name: "Development And Operations"
+  short_description: "Find setup, configuration, checks, and deployment"
+  default_prompt: "Use $development in the jayantgoyal.com plugin to explain the relevant source and contracts."

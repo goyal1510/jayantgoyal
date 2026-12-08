@@ -1,0 +1,4 @@
+interface:
+  display_name: "Studio"
+  short_description: "Explore tools, games, files, and workspaces"
+  default_prompt: "Use $studio in the jayantgoyal.com plugin to explain the relevant source and contracts."

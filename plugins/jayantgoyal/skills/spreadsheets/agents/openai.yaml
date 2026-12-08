@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spreadsheets"
+  short_description: "Trace spreadsheet engine, formulas, and saving"
+  default_prompt: "Use $spreadsheets in the jayantgoyal.com plugin to explain the relevant source and contracts."

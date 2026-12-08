@@ -1,0 +1,4 @@
+interface:
+  display_name: "Admin"
+  short_description: "Inspect CMS, users, roles, and capabilities"
+  default_prompt: "Use $admin in the jayantgoyal.com plugin to explain the relevant source and contracts."
