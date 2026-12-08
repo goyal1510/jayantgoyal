@@ -46,7 +46,7 @@ commenting confusing code.
 
 ## General engineering rules
 
-The root pnpm override resolves vulnerable `minimatch` versions to 11.0.1.
+The root pnpm override resolves vulnerable `minimatch` versions to 11.0.10.
 Its checked-in patch preserves the callable CommonJS and default ESM imports
 used by ESLint 9, its config loaders, and React rules; matching still uses the
 fixed upstream implementation. Modern named exports remain available to
