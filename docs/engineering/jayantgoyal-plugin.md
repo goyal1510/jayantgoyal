@@ -13,23 +13,23 @@ With a current Codex CLI on `PATH`, register the public GitHub marketplace and
 install the plugin:
 
 ```bash
-codex plugin marketplace add goyal1510/jayantgoyal --ref main --sparse .agents/plugins --sparse plugins/jayantgoyal
-codex plugin add jayantgoyal@jayantgoyal
+codex plugin marketplace add goyal1510/jayantgoyal && codex plugin add jayantgoyal@jayantgoyal
 ```
 
-Codex downloads the catalog and plugin into its managed cache. These commands
-work after the plugin files are pushed to the selected public ref. No deployment,
+Codex downloads the catalog and plugin from the default branch (`main`) into its
+managed cache. `&&` installs the plugin only after marketplace registration succeeds.
+For fewer checked-out files, optionally add `--sparse .agents/plugins --sparse plugins/jayantgoyal`
+to the marketplace step. The short form can download more repository content. No deployment,
 Plugin Directory publication, identity verification, API billing or application
-dependency installation is needed. For an unmerged release branch, replace
-`--ref main` with `--ref <branch-or-tag>`; no code checkout is needed.
+dependency installation is needed. For another branch or tag, add
+`--ref <branch-or-tag>` to the marketplace registration step; no code checkout is needed.
 Start a new Codex session or restart the
 desktop app after installation. Workspace policies can restrict availability.
 
 To update, refresh the marketplace and reinstall the plugin:
 
 ```bash
-codex plugin marketplace upgrade jayantgoyal
-codex plugin add jayantgoyal@jayantgoyal
+codex plugin marketplace upgrade jayantgoyal && codex plugin add jayantgoyal@jayantgoyal
 ```
 
 ## Uninstall or switch marketplace sources

@@ -79,7 +79,6 @@
       "react": "^19.2.1",
       "react-dom": "^19.2.1",
       "ws@8.18.3": "8.21.1",
-      "dompurify@<3.4.17": "3.4.17",
       "postcss@<8.5.31": "8.5.31",
       "tar@>=7 <7.5.22": "7.5.22",
       "ajv@>=6 <6.14.0": "6.14.0",
@@ -92,11 +91,14 @@
       "vite@>=8 <8.1.6": "8.1.6",
       "@next/eslint-plugin-next@16.4.2>fast-glob": "-",
       "@esbuild-kit/core-utils>esbuild": "0.28.1",
-      "minimatch@<11.0.1": "11.0.1"
+      "dompurify@<3.5.0": "3.5.0",
+      "minimatch@<11.0.10": "11.0.10",
+      "cross-spawn@>=7.0.0 <7.1.1": "7.1.1",
+      "ws@>=7.0.0 <7.5.14": "7.5.14"
     },
     "patchedDependencies": {
       "@next/eslint-plugin-next@16.4.2": "patches/@next__eslint-plugin-next@16.4.2.patch",
-      "minimatch@11.0.1": "patches/minimatch@11.0.1.patch"
+      "minimatch@11.0.10": "patches/minimatch@11.0.10.patch"
     },
     "packageExtensions": {
       "@next/eslint-plugin-next@16.4.2": {

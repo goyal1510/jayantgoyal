@@ -16,7 +16,7 @@ describe("patched minimatch tooling compatibility", () => {
     const esm = await import(
       pathToFileURL(join(dirname(minimatchPath), "../esm/index.js")).href
     );
-    expect(requireEslint("minimatch/package.json").version).toBe("11.0.1");
+    expect(requireEslint("minimatch/package.json").version).toBe("11.0.10");
     for (const matcher of [
       commonjs,
       commonjs.minimatch,
@@ -55,5 +55,14 @@ describe("patched minimatch tooling compatibility", () => {
       },
     );
     expect(output).toMatch(/^(true|false)$/);
+  });
+
+  it("keeps untrusted prototype options from changing later cached matches", () => {
+    const matcher = requireEslint("minimatch");
+    const pattern = "case-sensitive-security-fixture.txt";
+    const file = pattern.toUpperCase();
+    expect(matcher(file, pattern)).toBe(false);
+    matcher(file, pattern, JSON.parse('{"__proto__":{"nocase":true}}'));
+    expect(matcher(file, pattern)).toBe(false);
   });
 });
